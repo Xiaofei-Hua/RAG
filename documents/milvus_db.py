@@ -14,12 +14,15 @@ Features:
 from __future__ import annotations
 
 import gc
+import threading
 import time
+import weakref
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import wraps
 from typing import Any, TypeVar
+from uuid import uuid4
 
 from langchain_core.documents import Document
 from pymilvus import DataType, MilvusClient, MilvusException
@@ -271,6 +274,13 @@ def _get_embedding_function():
     return base
 
 
+def _close_owned_client(client: MilvusClient) -> None:
+    try:
+        client.close()
+    except Exception:
+        pass
+
+
 class MilvusManager:
     """
     Lightweight Milvus manager for low-resource servers.
@@ -287,6 +297,8 @@ class MilvusManager:
         """Initialize with lazy loading."""
         self.config = config or MilvusConfig()
         self._client: MilvusClient | None = None
+        self._connection_lock = threading.RLock()
+        self._client_finalizer: weakref.finalize | None = None
         self._embedding_fn = None  # Lazy loaded
         self._collection_loaded = False
 
@@ -295,9 +307,10 @@ class MilvusManager:
     @property
     def client(self) -> MilvusClient:
         """Get Milvus client (lazy initialization)."""
-        if self._client is None:
-            self._connect()
-        return self._client
+        with self._connection_lock:
+            if self._client is None:
+                self._connect()
+            return self._client
 
     @property
     def embedding_function(self):
@@ -310,14 +323,19 @@ class MilvusManager:
 
     def _connect(self) -> None:
         """Connect to Milvus server."""
-        if self._client is not None:
-            return
-
-        try:
-            self._client = MilvusClient(uri=self.config.uri, timeout=self.config.connection_timeout)
-            log.info(f"Connected to Milvus: {self.config.uri}")
-        except Exception as e:
-            raise MilvusConnectionError(f"Connection failed: {e}") from e
+        with self._connection_lock:
+            if self._client is not None:
+                return
+            try:
+                self._client = MilvusClient(
+                    uri=self.config.uri,
+                    timeout=self.config.connection_timeout,
+                    alias=f"rag-{uuid4().hex}",
+                )
+                self._client_finalizer = weakref.finalize(self, _close_owned_client, self._client)
+                log.info(f"Connected to Milvus: {self.config.uri}")
+            except Exception as e:
+                raise MilvusConnectionError(f"Connection failed: {e}") from e
 
     def close(self) -> None:
         """
@@ -325,26 +343,24 @@ class MilvusManager:
 
         Call this when done to release resources.
         """
-        if self._client is not None:
-            client = self._client
-            try:
-                if self._collection_loaded:
-                    try:
-                        client.release_collection(self.config.collection_name)
-                    except Exception:
-                        pass
-            except Exception:
-                pass
-            finally:
+        with self._connection_lock:
+            if self._client is not None:
+                client = self._client
                 try:
-                    client.close()
+                    if self._collection_loaded:
+                        client.release_collection(self.config.collection_name)
                 except Exception:
                     pass
-                self._client = None
-                self._collection_loaded = False
+                finally:
+                    if self._client_finalizer is not None:
+                        self._client_finalizer()
+                        self._client_finalizer = None
+                    else:
+                        _close_owned_client(client)
+                    self._client = None
+                    self._collection_loaded = False
 
-        # Clear embedding function to free memory
-        self._embedding_fn = None
+            self._embedding_fn = None
 
         # Force garbage collection
         gc.collect()
@@ -558,15 +574,15 @@ class MilvusManager:
 
     def _reset_connection(self) -> None:
         """Reset Milvus client connection to recover from stale gRPC channels."""
-        try:
-            if self._client is not None:
-                self._client.close()
-        except Exception:
-            pass
-        self._client = None
-        self._collection_loaded = False
-        # Force new connection on next access
-        _ = self.client
+        with self._connection_lock:
+            if self._client_finalizer is not None:
+                self._client_finalizer()
+                self._client_finalizer = None
+            elif self._client is not None:
+                _close_owned_client(self._client)
+            self._client = None
+            self._collection_loaded = False
+            _ = self.client
         log.debug("Milvus connection reset")
 
     @retry_on_failure()
