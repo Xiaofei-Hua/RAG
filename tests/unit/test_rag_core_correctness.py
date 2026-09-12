@@ -974,6 +974,13 @@ class TestPerDocumentPromptSource:
 
 
 class TestEmbeddingCollectionMigration:
+    @pytest.fixture(autouse=True)
+    def _isolate_document_registry(self, monkeypatch):
+        from types import SimpleNamespace
+
+        registry = SimpleNamespace(count=lambda: 0, list_all=lambda **kwargs: [])
+        monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+
     @staticmethod
     def _install_gate_fakes(monkeypatch, *, parents, registry_rows, search_hits):
         from types import SimpleNamespace

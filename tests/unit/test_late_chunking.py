@@ -177,16 +177,22 @@ class TestMaybeApplyLateChunking:
 class TestAddDocumentsUsesLateChunkDense:
     """MilvusManager.add_documents uses _late_chunk_dense when present (F-05)."""
 
-    def test_late_dense_used_instead_of_embed(self):
+    def test_late_dense_used_instead_of_embed(self, tmp_path, tmp_data_dir):
         """When a chunk has _late_chunk_dense, add_documents writes that vector
         and does NOT call embed_documents for it."""
-        import tempfile
+        from pathlib import Path
 
+        from documents import embedding_registry
         from documents.milvus_db import MilvusConfig, MilvusManager
 
-        db_path = tempfile.mktemp(suffix=".db")
+        assert Path(embedding_registry.DEFAULT_DB_PATH).resolve().is_relative_to(tmp_data_dir)
+        db_path = str(tmp_path / "milvus.db")
         manager = MilvusManager(config=MilvusConfig(uri=db_path, dense_dim=4, enable_sparse=False))
         manager.create_collection(drop_if_exists=True)
+        registry = embedding_registry.get_registry()
+        assert Path(registry._db_path).resolve().is_relative_to(tmp_data_dir)
+        record = registry.get(manager.config.collection_name)
+        assert record is not None and record["dimension"] == 4 and record["sparse_enabled"] == 0
 
         late_vec = [0.9, 0.8, 0.7, 0.6]
         doc = Document(

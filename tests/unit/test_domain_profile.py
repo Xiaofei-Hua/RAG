@@ -421,6 +421,7 @@ class TestFastModeFallbackProfileDriven:
 
         reset_active_profile()
         monkeypatch.setenv("DOMAIN_PROFILE", "aviation_phm")
+        monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "false")
 
         # Stub the retriever to return no documents. fast_generate imports
         # get_hybrid_retriever locally from core.retrieval.hybrid_retriever.
