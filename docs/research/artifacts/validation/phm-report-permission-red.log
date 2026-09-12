@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_report_permission_matches_opencode_worktree_relative_paths ________
+
+    def test_report_permission_matches_opencode_worktree_relative_paths():
+        permissions = _permissions(report=Path("/synthetic/workspace/report.json"))
+>       assert permissions == [
+            {"permission": name, "pattern": "report.json", "action": "allow"}
+            for name in ("read", "edit")
+        ]
+E       AssertionError: assert [{'action': '...ion': 'edit'}] == [{'action': '...ion': 'edit'}]
+E         
+E         At index 0 diff: {'permission': 'read', 'pattern': '/synthetic/workspace/report.json', 'action': 'allow'} != {'permission': 'read', 'pattern': 'report.json', 'action': 'allow'}
+E         Use -v to get more diff
+
+tests/unit/test_phm_session_evidence.py:10: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:13:46 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_session_evidence.py::test_report_permission_matches_opencode_worktree_relative_paths
+1 failed in 1.69s

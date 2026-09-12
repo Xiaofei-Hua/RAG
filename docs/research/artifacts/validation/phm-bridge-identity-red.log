@@ -1,0 +1,55 @@
+.........FF.                                                             [100%]
+=================================== FAILURES ===================================
+____ test_csv_seconds_cannot_be_reported_with_millisecond_scenario_identity ____
+
+bridge_case = ({'aircraft_number': 'PHM-SYN-0001', 'evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0001-20260912', 'full_system_verified': False, ...}, <function bridge_case.<locals>.call at 0x7aa82f6c65c0>)
+
+    def test_csv_seconds_cannot_be_reported_with_millisecond_scenario_identity(bridge_case):
+        scenario, call = bridge_case
+        raw = copy.deepcopy(scenario["tools"]["phm_timeseries"]["response"])
+        raw["data"]["timestamps"] = [value // 1000 for value in raw["data"]["timestamps"]]
+>       _unavailable(
+            call("phm_timeseries", raw, headers={"x-phm-evidence-kind": "synthetic_contract_replay"})
+        )
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [200 OK]>
+
+    def _unavailable(response):
+        assert response.status_code == 200
+        row = response.json()
+>       assert row["available"] is False
+E       assert True is False
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:47: AssertionError
+___________ test_algorithm_row_outside_the_bound_csv_is_unavailable ____________
+
+bridge_case = ({'aircraft_number': 'PHM-SYN-0001', 'evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0001-20260912', 'full_system_verified': False, ...}, <function bridge_case.<locals>.call at 0x7aa824a00c20>)
+
+    def test_algorithm_row_outside_the_bound_csv_is_unavailable(bridge_case):
+        scenario, call = bridge_case
+        raw = copy.deepcopy(scenario["tools"]["phm_algorithm"]["response"])
+        rows = scenario["tools"]["phm_timeseries"]["response"]["data"]["timestamps"]
+        raw["result"][0]["ids"] = [len(rows)]
+>       _unavailable(
+            call("phm_algorithm", raw, headers={"x-phm-evidence-kind": "synthetic_contract_replay"})
+        )
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:145: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [200 OK]>
+
+    def _unavailable(response):
+        assert response.status_code == 200
+        row = response.json()
+>       assert row["available"] is False
+E       assert True is False
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_bridge_defender_boundaries.py::test_csv_seconds_cannot_be_reported_with_millisecond_scenario_identity
+FAILED tests/e2e/test_phm_bridge_defender_boundaries.py::test_algorithm_row_outside_the_bound_csv_is_unavailable
+2 failed, 10 passed in 2.55s

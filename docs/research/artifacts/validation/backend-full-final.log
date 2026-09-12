@@ -1,0 +1,32 @@
+........................................................................ [  5%]
+.....................................................................ss. [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+........................................................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 40%]
+........................................................................ [ 45%]
+........................................................................ [ 51%]
+........................................................................ [ 57%]
+........................................................................ [ 63%]
+........................................................................ [ 68%]
+........................................................................ [ 74%]
+.................................ss..................................... [ 80%]
+........................................................................ [ 86%]
+..........................ss............................................ [ 91%]
+...............................................ss....................... [ 97%]
+...............................                                          [100%]
+=============================== warnings summary ===============================
+tests/unit/test_audit_stage2_concurrency.py::test_b7_bm25_concurrent_add_and_retrieve_no_errors
+  /home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+tests/unit/test_audit_stage3_limits_upload.py::test_b10_upload_accepts_small
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/unit/test_audit_stage3_limits_upload.py::test_b10_upload_accepts_small
+  <frozen importlib._bootstrap>:241: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1247 passed, 8 skipped, 3 warnings in 97.45s (0:01:37)
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

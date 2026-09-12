@@ -1,0 +1,397 @@
+From 6dc741b00809c79e704899c77d0798aa0d9ac3f9 Mon Sep 17 00:00:00 2001
+From: Xiaofei_Hua <Xiaofei_Hua@outlook.com>
+Date: Sat, 12 Sep 2026 18:56:59 +0800
+Subject: [PATCH] fix(component): route PHM web services to explicit local
+ upstreams
+
+---
+ docs/specs/phm-local-deployment/design.md     | 19 ++++++
+ .../phm-local-deployment/requirements.md      | 11 ++++
+ docs/specs/phm-local-deployment/tasks.md      |  7 ++
+ src/api/analysisPipeline.ts                   |  3 +-
+ src/api/externalPlatform.ts                   |  6 +-
+ src/config/endpoints.ts                       |  6 +-
+ src/views/ExternalPlatformManagement.vue      |  2 +-
+ tests/e2e_ui/component-pipeline.spec.ts       | 54 ++++++++++++++++
+ tests/unit/component-proxy.test.ts            | 64 +++++++++++++++++++
+ tests/unit/component-routing.test.ts          | 47 ++++++++++++++
+ vite.config.ts                                | 23 ++++---
+ 11 files changed, 225 insertions(+), 17 deletions(-)
+ create mode 100644 docs/specs/phm-local-deployment/design.md
+ create mode 100644 docs/specs/phm-local-deployment/requirements.md
+ create mode 100644 docs/specs/phm-local-deployment/tasks.md
+ create mode 100644 tests/e2e_ui/component-pipeline.spec.ts
+ create mode 100644 tests/unit/component-proxy.test.ts
+ create mode 100644 tests/unit/component-routing.test.ts
+
+diff --git a/docs/specs/phm-local-deployment/design.md b/docs/specs/phm-local-deployment/design.md
+new file mode 100644
+index 0000000..687136f
+--- /dev/null
++++ b/docs/specs/phm-local-deployment/design.md
+@@ -0,0 +1,19 @@
++# Design
++
++## Decisions
++
++复用最新 dev 的现有 UI。`src/config/endpoints.ts` 恢复 `RAG/DOCUMENT=/document`、`TASK=/task`；已确认页面调用的 `analysisPipeline.ts` 改用 TASK 常量拼接。`vite.config.ts` 环境化 `VITE_PHM_PROXY_TARGET`（8001）、`VITE_ENTITY_PROXY_TARGET`（8002）、`VITE_OPENCODE_PROXY_TARGET`（4096）与既有 `VITE_RAG_PROXY_TARGET`（8000）。OpenCode 是独立 upstream，剥离 `/opencode` 前缀；RAG/entity 分别替换为 `/api`；路径匹配须尊重分量边界。
++
++Vite 默认 host=127.0.0.1、strictPort=true。生产构建仍需要反向代理，开发 proxy 不是生产网关；不在浏览器加入 admin secret，不扩大 mutation capability。保留现有组件和 SSE 解析，不把 RAG 会话塞入 OpenCode 会话。
++
++## Build Prerequisite
++
++`npm run build:check` 在最新 dev 基线复现四个 TypeScript 错误：外部平台参数 interface 不能赋给 Record，以及一个未使用的类型导入。将三个调用处转换为同字段对象并移除未使用导入，不改变请求协议。红证据保存在构建日志；永久回归为 `npm run typecheck` 和现有单元矩阵。
++
++## Review and Validation
++
++完整设计和独立评审位于相邻 RAG 仓库 `docs/specs/phm-component-16gb/`，v2 已采纳 F-01（流水线路由）、F-06（监听边界）并允许编码。先加失败测试实际调用 API，再修复前缀；用不同返回值的本机假上游验证 Vite 的最终转发路径。所有测试放 `tests/`，运行现有 Playwright 知识中心和对话回归。无数据模型迁移。
++
++## Rollback
++
++回退本次前缀和代理 commit 或恢复已审核环境目标即可。原 worktree 和远端 dev 不修改；不删除历史会话或平台数据。
+diff --git a/docs/specs/phm-local-deployment/requirements.md b/docs/specs/phm-local-deployment/requirements.md
+new file mode 100644
+index 0000000..51d8dc2
+--- /dev/null
++++ b/docs/specs/phm-local-deployment/requirements.md
+@@ -0,0 +1,11 @@
++# Requirements
++
++## Scope
++
++基于 2026-09-12 查证的最新 `origin/dev=e9e2ca6`，修复独立组件的请求路由和本机启动配置。用户已确认 RAG 与 OpenCode 单用户共享 16GB GPU 的完整集成任务。保留原工作区，使用独立 worktree。
++
++- **REQ-001** WHEN Web 请求知识库，THE SYSTEM SHALL 通过 `/document` 访问 RAG `/api`。
++- **REQ-002** WHEN Web 请求任务、display 或分析流水线绑定，THE SYSTEM SHALL 通过 `/task` 访问 PHM_entity `/api`。
++- **REQ-003** WHEN Web 请求 OpenCode，THE SYSTEM SHALL 通过 `/opencode` 访问配置的服务，保留 GET SSE 和 session 协议。
++- **REQ-004** WHEN 默认启动本机开发服务，THE SYSTEM SHALL 只监听 127.0.0.1，使用严格端口，四类上游可用环境变量覆盖。
++- **REQ-005** WHEN 交付，THE SYSTEM SHALL 保留最新 dev 主业务改动，完成请求路径单元测试、真实代理对照及 Playwright 知识中心/对话回归。
+diff --git a/docs/specs/phm-local-deployment/tasks.md b/docs/specs/phm-local-deployment/tasks.md
+new file mode 100644
+index 0000000..275f21e
+--- /dev/null
++++ b/docs/specs/phm-local-deployment/tasks.md
+@@ -0,0 +1,7 @@
++# Tasks
++
++- [x] [REQ-005] 从最新 dev 建立 worktree，完成设计及相邻 RAG 的独立评审。
++- [ ] [REQ-001/002/003] 失败测试复现错误请求前缀，修复实际客户端与代理。
++- [ ] [REQ-004] 环境化服务地址并落实 loopback/strictPort。
++- [ ] [REQ-005] 单元、假上游代理和 Playwright 回归通过。
++- [ ] [REQ-005] 记录红绿证据、部署命令、回滚和评审闭环。
+diff --git a/src/api/analysisPipeline.ts b/src/api/analysisPipeline.ts
+index 8b1ed7b..fc5c650 100644
+--- a/src/api/analysisPipeline.ts
++++ b/src/api/analysisPipeline.ts
+@@ -5,8 +5,9 @@
+ // ============================================================
+ 
+ import { createClient } from './client'
++import { API_PREFIX } from '@/config/endpoints'
+ 
+-const client = createClient({ baseURL: '/api/analysis/pipelines' })
++const client = createClient({ baseURL: `${API_PREFIX.TASK}/analysis/pipelines` })
+ 
+ export interface AnalysisPipelineBinding {
+   id: number
+diff --git a/src/api/externalPlatform.ts b/src/api/externalPlatform.ts
+index d14c0c0..339b065 100644
+--- a/src/api/externalPlatform.ts
++++ b/src/api/externalPlatform.ts
+@@ -68,12 +68,12 @@ export const externalPlatformApi = {
+ 
+   /** POST /external-platforms?platform=&ip=&port= 新增（每类平台唯一，重复会返回 success:false） */
+   create(p: ExternalPlatformWriteParams) {
+-    return client.post<ApiResponse>(withQuery('/external-platforms', p))
++    return client.post<ApiResponse>(withQuery('/external-platforms', { ...p }))
+   },
+ 
+   /** PUT /external-platforms/{id}?platform=&ip=&port= 更新 */
+   update(id: number, p: ExternalPlatformWriteParams) {
+-    return client.put<ApiResponse>(withQuery(`/external-platforms/${id}`, p))
++    return client.put<ApiResponse>(withQuery(`/external-platforms/${id}`, { ...p }))
+   },
+ 
+   /** DELETE /external-platforms/{id} 删除 */
+@@ -88,6 +88,6 @@ export const externalPlatformApi = {
+ 
+   /** POST /external-platforms/test?ip=&port= 测试 IP+端口连通性（不保存） */
+   testByAddress(p: ExternalPlatformProbeParams) {
+-    return client.post<ApiResponse>(withQuery('/external-platforms/test', p))
++    return client.post<ApiResponse>(withQuery('/external-platforms/test', { ...p }))
+   },
+ }
+diff --git a/src/config/endpoints.ts b/src/config/endpoints.ts
+index f5d3d52..2ebce4e 100644
+--- a/src/config/endpoints.ts
++++ b/src/config/endpoints.ts
+@@ -6,11 +6,11 @@ export const API_PREFIX = {
+   CORE: '/api',
+   PMGR: '/api/pmgr',
+   INSTANCE: '/instance',
+-  TASK: '/api',
++  TASK: '/task',
+   OPENCODE: '/opencode',
+-  RAG: '/api',
++  RAG: '/document',
+   // 兼容既有文档 API 调用；新代码优先使用语义更清晰的 RAG。
+-  DOCUMENT: '/api',
++  DOCUMENT: '/document',
+   EXTERNAL_PLATFORM: '/api',
+   /** 统一数据聚合查询（与外来平台同后端，接口挂在 /api/unified 下，故同样需独立前缀）→ proxy '/unified' */
+   UNIFIED: '/api/unified',
+diff --git a/src/views/ExternalPlatformManagement.vue b/src/views/ExternalPlatformManagement.vue
+index 654ef92..b4328a9 100644
+--- a/src/views/ExternalPlatformManagement.vue
++++ b/src/views/ExternalPlatformManagement.vue
+@@ -9,7 +9,7 @@ import {
+   platformNameToType,
+   type PlatformType,
+ } from '@/api/externalPlatform'
+-import type { ApiResponse, ExternalPlatform } from '@/types/entities'
++import type { ExternalPlatform } from '@/types/entities'
+ 
+ // ============================================================
+ // 外来平台配置管理
+diff --git a/tests/e2e_ui/component-pipeline.spec.ts b/tests/e2e_ui/component-pipeline.spec.ts
+new file mode 100644
+index 0000000..5649b79
+--- /dev/null
++++ b/tests/e2e_ui/component-pipeline.spec.ts
+@@ -0,0 +1,54 @@
++import { expect, test } from '@playwright/test'
++
++test('loads and creates aircraft pipeline bindings through the entity prefix', async ({ page }) => {
++  const bindings = [{ id: 1, aircraft_id: 'TEST-01', pipeline_id: 'existing' }]
++  const calls: Array<{ path: string; method: string; body: unknown }> = []
++  const errors: string[] = []
++  page.on('pageerror', (error) => errors.push(error.message))
++  await page.route((url) => /^\/(api|task|opencode|instance)(\/|$)/.test(url.pathname), async (route) => {
++    const request = route.request()
++    const path = new URL(request.url()).pathname
++    const method = request.method()
++    const body = request.postData() ? request.postDataJSON() : null
++    calls.push({ path, method, body })
++    let response: unknown = []
++    if (path === '/api/unified/aircraft/query') {
++      response = {
++        code: 200,
++        data: [{ aircraftNumber: 'TEST-01', modelCode: 'TEST', source: 'local' }],
++        local: { message: 'success' }, hangxin: { message: 'success' }, sansan: { message: 'success' },
++      }
++    } else if (path === '/task/tasks/aircraft/TEST-01') {
++      response = { tasks: [], initialization_required: false }
++    } else if (path === '/task/analysis/pipelines/') {
++      expect(new URL(request.url()).searchParams.get('aircraft_id') ?? body?.aircraft_id).toBe('TEST-01')
++      if (method === 'POST') {
++        const binding = { id: 2, aircraft_id: body.aircraft_id, pipeline_id: body.pipeline_id }
++        bindings.push(binding)
++        response = binding
++      } else response = bindings
++    } else if (path.startsWith('/api/pipelines/pipeline/')) {
++      response = { id: path.split('/').at(-1), nodes: {} }
++    } else if (path.endsWith('/cron/next')) response = { next: null }
++    else if (path.endsWith('/cron/contexts')) response = { data: [] }
++    await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(response) })
++  })
++
++  await page.goto('./aircraft/TEST-01')
++  await page.getByText('逻辑编排', { exact: true }).click()
++  await expect(page.locator('.navigator')).toContainText('existing')
++  await expect.poll(() => calls.some((call) => call.path === '/api/pipelines/pipeline/TEST-01_existing')).toBe(true)
++
++  await page.locator('.navigator .nav-header button').click()
++  const dialog = page.getByRole('dialog')
++  await dialog.locator('input').fill('maintenance')
++  await dialog.getByRole('button', { name: /确定|OK/ }).click()
++  await expect(page.locator('.navigator')).toContainText('maintenance')
++  await expect.poll(() => calls.some((call) => call.path === '/api/pipelines/pipeline/TEST-01_maintenance')).toBe(true)
++  expect(calls.filter((call) => call.method === 'POST')).toEqual([
++    { path: '/api/pipelines/pipeline', method: 'POST', body: { id: 'TEST-01_maintenance' } },
++    { path: '/task/analysis/pipelines/', method: 'POST', body: { aircraft_id: 'TEST-01', pipeline_id: 'maintenance' } },
++  ])
++  expect(calls.some((call) => call.path.startsWith('/api/analysis/pipelines'))).toBe(false)
++  expect(errors).toEqual([])
++})
+diff --git a/tests/unit/component-proxy.test.ts b/tests/unit/component-proxy.test.ts
+new file mode 100644
+index 0000000..5cefb1c
+--- /dev/null
++++ b/tests/unit/component-proxy.test.ts
+@@ -0,0 +1,64 @@
++// @vitest-environment node
++import { createServer as createHttpServer, type Server } from 'node:http'
++import type { AddressInfo } from 'node:net'
++import { afterEach, expect, it, vi } from 'vitest'
++import { createServer, type UserConfig, type UserConfigFn, type ViteDevServer } from 'vite'
++import configure from '../../vite.config'
++
++const upstreams: Server[] = []
++let vite: ViteDevServer | undefined
++
++afterEach(async () => {
++  await vite?.close()
++  await Promise.all(upstreams.splice(0).map((server) => new Promise<void>((resolve, reject) => {
++    server.closeAllConnections()
++    server.close((error) => error ? reject(error) : resolve())
++  })))
++  vi.unstubAllEnvs()
++})
++
++it('forwards component requests and SSE to distinct loopback upstreams', async () => {
++  const received: Array<{ service: string; path: string }> = []
++  for (const [service, env] of [
++    ['rag', 'VITE_RAG_PROXY_TARGET'], ['entity', 'VITE_ENTITY_PROXY_TARGET'],
++    ['opencode', 'VITE_OPENCODE_PROXY_TARGET'], ['gateway', 'VITE_PHM_PROXY_TARGET'],
++  ]) {
++    const server = createHttpServer((req, res) => {
++      const record = { service: service!, path: req.url! }
++      received.push(record)
++      const stream = req.url?.endsWith('/event') || req.url?.endsWith('/chat/stream')
++      res.setHeader('Content-Type', stream ? 'text/event-stream' : 'application/json')
++      res.end(stream ? `data: ${JSON.stringify(record)}\n\n` : JSON.stringify(record))
++    })
++    upstreams.push(server)
++    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
++    vi.stubEnv(env!, `http://127.0.0.1:${(server.address() as AddressInfo).port}`)
++  }
++  const config = await (configure as UserConfigFn)({ command: 'serve', mode: 'test' }) as UserConfig
++  expect(config.server?.host).toBe('127.0.0.1')
++  expect(config.server?.strictPort).toBe(true)
++  vite = await createServer({ ...config, configFile: false,
++    server: { ...config.server, middlewareMode: true, hmr: false, warmup: undefined },
++    optimizeDeps: { noDiscovery: true, include: [] },
++  })
++  const proxy = createHttpServer(vite.middlewares)
++  upstreams.push(proxy)
++  await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve))
++  const address = proxy.address() as AddressInfo
++  expect(address.address).toBe('127.0.0.1')
++  const base = `http://127.0.0.1:${address.port}`
++  for (const [path, service, destination] of [
++    ['/document/retrieval', 'rag', '/api/retrieval'],
++    ['/task/analysis/pipelines/?aircraft_id=fixture', 'entity', '/api/analysis/pipelines/?aircraft_id=fixture'],
++    ['/opencode/global/health', 'opencode', '/global/health'],
++    ['/api/unified/models', 'gateway', '/api/unified/models'],
++  ]) {
++    expect(await (await fetch(base + path)).json()).toEqual({ service, path: destination })
++  }
++  expect((await fetch(base + '/opencode/event')).headers.get('content-type')).toBe('text/event-stream')
++  expect(await (await fetch(base + '/document/chat/stream', { method: 'POST' })).text()).toContain('/api/chat/stream')
++  const count = received.length
++  await fetch(base + '/documentary/unrelated')
++  await fetch(base + '/taskboard/unrelated')
++  expect(received).toHaveLength(count)
++}, 30000)
+diff --git a/tests/unit/component-routing.test.ts b/tests/unit/component-routing.test.ts
+new file mode 100644
+index 0000000..2612b22
+--- /dev/null
++++ b/tests/unit/component-routing.test.ts
+@@ -0,0 +1,47 @@
++import { afterEach, describe, expect, it, vi } from 'vitest'
++import { getDocumentList } from '@/api/document'
++import { taskApi } from '@/api/task'
++import { queryDisplay } from '@/api/display'
++import {
++  listAnalysisPipelines, createAnalysisPipeline,
++  updateAnalysisPipeline, deleteAnalysisPipeline,
++} from '@/api/analysisPipeline'
++import { opencodeApi } from '@/api/opencode'
++
++describe('component request routing', () => {
++  afterEach(() => vi.unstubAllGlobals())
++
++  it('sends documents to RAG and task/display to the entity component', async () => {
++    const fetchMock = vi.fn().mockImplementation((url: string) => Promise.resolve(
++      new Response(JSON.stringify(url.includes('documents') ? { total: 0, documents: [] } : []), {
++        headers: { 'content-type': 'application/json' },
++      }),
++    ))
++    vi.stubGlobal('fetch', fetchMock)
++    await getDocumentList()
++    await taskApi.list()
++    await queryDisplay({ data: 'fixture', columns: ['time', 'value'], type: 'SINGLE_TIMESERIES_2D' })
++    const paths = fetchMock.mock.calls.map(([url]) => new URL(url, 'http://localhost').pathname)
++    expect(paths).toEqual(['/document/documents', '/task/tasks/', '/task/display/raw-data'])
++  })
++
++  it('sends every pipeline binding operation to the entity prefix', async () => {
++    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(new Response('{}')))
++    vi.stubGlobal('fetch', fetchMock)
++    await listAnalysisPipelines('fixture-aircraft')
++    await createAnalysisPipeline({ aircraft_id: 'fixture-aircraft', pipeline_id: 'fixture' })
++    await updateAnalysisPipeline(7, { pipeline_id: 'updated' })
++    await deleteAnalysisPipeline(7)
++    expect(fetchMock.mock.calls.map(([url]) => new URL(url, 'http://localhost').pathname)).toEqual([
++      '/task/analysis/pipelines/', '/task/analysis/pipelines/',
++      '/task/analysis/pipelines/7', '/task/analysis/pipelines/7',
++    ])
++  })
++
++  it('keeps OpenCode session protocol on its own prefix', async () => {
++    const fetchMock = vi.fn().mockResolvedValue(new Response('{"healthy":true}'))
++    vi.stubGlobal('fetch', fetchMock)
++    await opencodeApi.health({})
++    expect(fetchMock.mock.calls[0]?.[0]).toBe('/opencode/global/health')
++  })
++})
+diff --git a/vite.config.ts b/vite.config.ts
+index 7cf9b3a..defcc80 100644
+--- a/vite.config.ts
++++ b/vite.config.ts
+@@ -8,6 +8,9 @@ import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+ export default defineConfig(({ command, mode }) => {
+   const env = loadEnv(mode, process.cwd(), '')
+   const ragProxyTarget = env.VITE_RAG_PROXY_TARGET || 'http://127.0.0.1:8000'
++  const phmProxyTarget = env.VITE_PHM_PROXY_TARGET || 'http://127.0.0.1:8001'
++  const entityProxyTarget = env.VITE_ENTITY_PROXY_TARGET || 'http://127.0.0.1:8002'
++  const opencodeProxyTarget = env.VITE_OPENCODE_PROXY_TARGET || 'http://127.0.0.1:4096'
+ 
+   return {
+     base: command === 'build' ? '/phms' : '/phm',
+@@ -72,30 +75,32 @@ export default defineConfig(({ command, mode }) => {
+       chunkSizeWarningLimit: 500,
+     },
+     server: {
+-      host: '0.0.0.0',
++      host: '127.0.0.1',
++      strictPort: true,
+       warmup: {
+         clientFiles: ['./src/main.ts', './src/views/HomeView.vue', './src/views/DocumentView.vue'],
+       },
+       proxy: {
+         '/api': {
+-          target: 'http://192.168.31.178:8001',
++          target: phmProxyTarget,
+           changeOrigin: true,
+         },
+         '/instance': {
+-          target: 'http://192.168.31.178:8001',
++          target: phmProxyTarget,
+           changeOrigin: true,
+           rewrite: (path) => path.replace(/^\/instance/, ''),
+         },
+-        '/opencode': {
+-          target: 'http://192.168.31.178:8001',
++        '^/opencode(?:/|$)': {
++          target: opencodeProxyTarget,
+           changeOrigin: true,
++          rewrite: (path) => path.replace(/^\/opencode(?=\/|$)/, '') || '/',
+         },
+-        '/task': {
+-          target: 'http://127.0.0.1:8000',
++        '^/task(?:/|$)': {
++          target: entityProxyTarget,
+           changeOrigin: true,
+-          rewrite: (path) => path.replace(/^\/task/, '/api'),
++          rewrite: (path) => path.replace(/^\/task(?=\/|$)/, '/api'),
+         },
+-        '/document': {
++        '^/document(?:/|$)': {
+           target: ragProxyTarget,
+           changeOrigin: true,
+           rewrite: (path) => path.replace(/^\/document(?=\/|$)/, '/api'),
+-- 
+2.43.0
+

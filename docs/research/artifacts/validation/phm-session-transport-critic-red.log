@@ -1,0 +1,115 @@
+F.FF                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_external_cancellation_aborts_only_the_owned_session ___________
+
+    def test_external_cancellation_aborts_only_the_owned_session():
+        aborts = []
+    
+        async def exercise():
+            polling = asyncio.Event()
+            message_calls = 0
+    
+            async def upstream(request):
+                nonlocal message_calls
+                if request.url.path.endswith("/abort"):
+                    aborts.append((request.url.path, request.url.params.get("directory")))
+                    return httpx.Response(200, json=True)
+                if request.url.path.endswith("/message"):
+                    message_calls += 1
+                    if message_calls == 1:
+                        return httpx.Response(200, json=[])
+                    polling.set()
+                    await asyncio.Event().wait()
+                return httpx.Response(204 if request.method == "POST" else 200, json={})
+    
+            with anyio.fail_after(2):
+                task = asyncio.create_task(_run(upstream, time.monotonic() + 10))
+                await polling.wait()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+    
+        asyncio.run(exercise())
+>       assert aborts == [("/opencode/session/ses_owned/abort", "/synthetic-owned")]
+E       AssertionError: assert [] == [('/opencode/...hetic-owned')]
+E         
+E         Right contains one more item: ('/opencode/session/ses_owned/abort', '/synthetic-owned')
+E         Use -v to get more diff
+
+tests/e2e/test_phm_session_critic_transport.py:51: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:05:08 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+________ test_malformed_poll_response_returns_unknown_transport_result _________
+
+    def test_malformed_poll_response_returns_unknown_transport_result():
+        message_calls = 0
+        aborts = []
+    
+        def upstream(request):
+            nonlocal message_calls
+            if request.url.path.endswith("/abort"):
+                aborts.append(request.url.path)
+            if request.url.path.endswith("/message"):
+                message_calls += 1
+                return httpx.Response(200, json=[] if message_calls == 1 else [{}])
+            return httpx.Response(204 if request.url.path.endswith("prompt_async") else 200, json={})
+    
+>       result = asyncio.run(_run(upstream, time.monotonic() + 0.1))
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_phm_session_critic_transport.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/e2e/test_phm_session_critic_transport.py:17: in _run
+    return await run_prompt(
+scripts/phm_system_eval/session.py:137: in run_prompt
+    current = [
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7721d4661270>
+
+    current = [
+        m
+        for m in messages
+>       if m["info"].get("parentID") == user_id
+           ^^^^^^^^^
+        and m["info"].get("role") == "assistant"
+        and not m["info"].get("summary")
+    ]
+E   KeyError: 'info'
+
+scripts/phm_system_eval/session.py:140: KeyError
+_______________ test_expired_round_never_dispatches_a_new_prompt _______________
+
+    def test_expired_round_never_dispatches_a_new_prompt():
+        dispatched = []
+    
+        def upstream(request):
+            if request.url.path.endswith("prompt_async"):
+                dispatched.append(request.url.path)
+            if request.url.path.endswith("/message"):
+                return httpx.Response(200, json=[])
+            return httpx.Response(200, json={})
+    
+        result = asyncio.run(_run(upstream, time.monotonic() - 1))
+        assert result["status"] == "timeout"
+>       assert dispatched == []
+E       AssertionError: assert ['/opencode/s...prompt_async'] == []
+E         
+E         Left contains one more item: '/opencode/session/ses_owned/prompt_async'
+E         Use -v to get more diff
+
+tests/e2e/test_phm_session_critic_transport.py:108: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_session_critic_transport.py::test_external_cancellation_aborts_only_the_owned_session
+FAILED tests/e2e/test_phm_session_critic_transport.py::test_malformed_poll_response_returns_unknown_transport_result
+FAILED tests/e2e/test_phm_session_critic_transport.py::test_expired_round_never_dispatches_a_new_prompt
+3 failed, 1 passed in 1.60s

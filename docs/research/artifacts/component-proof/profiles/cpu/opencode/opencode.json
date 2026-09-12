@@ -1,0 +1,46 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "phm-local/phm-qwen3-5-9b:ctx65536",
+  "small_model": "phm-local/phm-qwen3-5-9b:ctx65536",
+  "enabled_providers": [
+    "phm-local"
+  ],
+  "autoupdate": false,
+  "share": "disabled",
+  "provider": {
+    "phm-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "PHM local Ollama",
+      "options": {
+        "baseURL": "http://127.0.0.1:11434/v1"
+      },
+      "models": {
+        "phm-qwen3-5-9b:ctx65536": {
+          "name": "phm-qwen3-5-9b:ctx65536",
+          "tool_call": true,
+          "options": {
+            "reasoningEffort": "none"
+          },
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "permission": {
+    "*": "deny",
+    "read": {
+      "*": "allow",
+      "*.env*": "deny",
+      "**/.env*": "deny"
+    },
+    "glob": "allow",
+    "grep": "deny",
+    "list": "allow",
+    "edit": "ask",
+    "rag_search": "allow",
+    "external_directory": "deny"
+  }
+}

@@ -1,0 +1,286 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_recorder_closes_upstream_when_client_disconnects_during_body_send[True-client_cancelled] _
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-50/test_recorder_closes_upstream_0')
+disconnect = True, expected_status = 'client_cancelled'
+
+    @pytest.mark.parametrize(
+        ("disconnect", "expected_status"),
+        [(True, "client_cancelled"), (False, "recorder_stream_timeout")],
+    )
+    def test_recorder_closes_upstream_when_client_disconnects_during_body_send(
+        tmp_path, disconnect, expected_status
+    ):
+        closed = []
+        partial = b'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n'
+    
+        class StalledStream(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield partial
+                await asyncio.Event().wait()
+    
+            async def aclose(self):
+                closed.append(True)
+    
+        async def upstream(request):
+            return httpx.Response(
+                200, stream=StalledStream(), headers={"content-type": "text/event-stream"}
+            )
+    
+        output = tmp_path / "records"
+        app = create_recorder(
+            output,
+            "http://127.0.0.1:11434",
+            "fixture:9b",
+            transport=httpx.MockTransport(upstream),
+            timeout_s=0.05,
+        )
+    
+        async def exercise():
+            uploaded = False
+            body_send_started = asyncio.Event()
+    
+            async def receive():
+                nonlocal uploaded
+                if not uploaded:
+                    uploaded = True
+                    return {
+                        "type": "http.request",
+                        "body": json.dumps(PAYLOAD).encode(),
+                        "more_body": False,
+                    }
+                await body_send_started.wait()
+                if not disconnect:
+                    await asyncio.Event().wait()
+                return {"type": "http.disconnect"}
+    
+            async def send(message):
+                if message["type"] == "http.response.body" and message.get("body"):
+                    body_send_started.set()
+                    await asyncio.Event().wait()
+    
+            with anyio.fail_after(2):
+                await app(_scope(), receive, send)
+            assert closed == [True]
+            rows = _records(output)
+            assert len(rows) == 1
+            assert rows[0]["status"] == expected_status
+            assert rows[0]["input_tokens"] is None and rows[0]["output_tokens"] is None
+            assert next(output.glob("*/response.body")).read_bytes() == partial
+    
+>       asyncio.run(exercise())
+
+tests/e2e/test_phm_recorder_boundaries.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise():
+        uploaded = False
+        body_send_started = asyncio.Event()
+    
+        async def receive():
+            nonlocal uploaded
+            if not uploaded:
+                uploaded = True
+                return {
+                    "type": "http.request",
+                    "body": json.dumps(PAYLOAD).encode(),
+                    "more_body": False,
+                }
+            await body_send_started.wait()
+            if not disconnect:
+                await asyncio.Event().wait()
+            return {"type": "http.disconnect"}
+    
+        async def send(message):
+            if message["type"] == "http.response.body" and message.get("body"):
+                body_send_started.set()
+                await asyncio.Event().wait()
+    
+        with anyio.fail_after(2):
+            await app(_scope(), receive, send)
+>       assert closed == [True]
+E       assert [] == [True]
+E         
+E         Right contains one more item: True
+E         Use -v to get more diff
+
+tests/e2e/test_phm_recorder_boundaries.py:198: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1785 an error occurred during closing of asynchronous generator <async_generator object create_recorder.<locals>.completion.<locals>.stream at 0x779eca97a640>
+asyncgen: <async_generator object create_recorder.<locals>.completion.<locals>.stream at 0x779eca97a640>
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_core/_tasks.py", line 124, in fail_after
+    yield cancel_scope
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/recorder.py", line 245, in stream
+    yield chunk
+GeneratorExit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/recorder.py", line 237, in stream
+    with anyio.fail_after(max(0.001, deadline - asyncio.get_running_loop().time())):
+  File "/home/outsiderzz/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_core/_tasks.py", line 121, in fail_after
+    with get_async_backend().create_cancel_scope(
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_backends/_asyncio.py", line 455, in __exit__
+    raise RuntimeError(
+RuntimeError: Attempted to exit cancel scope in a different task than it was entered in
+--------------------------- Captured stdout teardown ---------------------------
+20260912 19:45:18 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+_ test_recorder_closes_upstream_when_client_disconnects_during_body_send[False-recorder_stream_timeout] _
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-50/test_recorder_closes_upstream_1')
+disconnect = False, expected_status = 'recorder_stream_timeout'
+
+    @pytest.mark.parametrize(
+        ("disconnect", "expected_status"),
+        [(True, "client_cancelled"), (False, "recorder_stream_timeout")],
+    )
+    def test_recorder_closes_upstream_when_client_disconnects_during_body_send(
+        tmp_path, disconnect, expected_status
+    ):
+        closed = []
+        partial = b'data: {"choices":[{"delta":{"content":"partial"}}]}\n\n'
+    
+        class StalledStream(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield partial
+                await asyncio.Event().wait()
+    
+            async def aclose(self):
+                closed.append(True)
+    
+        async def upstream(request):
+            return httpx.Response(
+                200, stream=StalledStream(), headers={"content-type": "text/event-stream"}
+            )
+    
+        output = tmp_path / "records"
+        app = create_recorder(
+            output,
+            "http://127.0.0.1:11434",
+            "fixture:9b",
+            transport=httpx.MockTransport(upstream),
+            timeout_s=0.05,
+        )
+    
+        async def exercise():
+            uploaded = False
+            body_send_started = asyncio.Event()
+    
+            async def receive():
+                nonlocal uploaded
+                if not uploaded:
+                    uploaded = True
+                    return {
+                        "type": "http.request",
+                        "body": json.dumps(PAYLOAD).encode(),
+                        "more_body": False,
+                    }
+                await body_send_started.wait()
+                if not disconnect:
+                    await asyncio.Event().wait()
+                return {"type": "http.disconnect"}
+    
+            async def send(message):
+                if message["type"] == "http.response.body" and message.get("body"):
+                    body_send_started.set()
+                    await asyncio.Event().wait()
+    
+            with anyio.fail_after(2):
+                await app(_scope(), receive, send)
+            assert closed == [True]
+            rows = _records(output)
+            assert len(rows) == 1
+            assert rows[0]["status"] == expected_status
+            assert rows[0]["input_tokens"] is None and rows[0]["output_tokens"] is None
+            assert next(output.glob("*/response.body")).read_bytes() == partial
+    
+>       asyncio.run(exercise())
+
+tests/e2e/test_phm_recorder_boundaries.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def exercise():
+        uploaded = False
+        body_send_started = asyncio.Event()
+    
+        async def receive():
+            nonlocal uploaded
+            if not uploaded:
+                uploaded = True
+                return {
+                    "type": "http.request",
+                    "body": json.dumps(PAYLOAD).encode(),
+                    "more_body": False,
+                }
+            await body_send_started.wait()
+            if not disconnect:
+                await asyncio.Event().wait()
+            return {"type": "http.disconnect"}
+    
+        async def send(message):
+            if message["type"] == "http.response.body" and message.get("body"):
+                body_send_started.set()
+                await asyncio.Event().wait()
+    
+        with anyio.fail_after(2):
+            await app(_scope(), receive, send)
+>       assert closed == [True]
+E       assert [] == [True]
+E         
+E         Right contains one more item: True
+E         Use -v to get more diff
+
+tests/e2e/test_phm_recorder_boundaries.py:198: AssertionError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1785 an error occurred during closing of asynchronous generator <async_generator object create_recorder.<locals>.completion.<locals>.stream at 0x779bbb1e8af0>
+asyncgen: <async_generator object create_recorder.<locals>.completion.<locals>.stream at 0x779bbb1e8af0>
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_core/_tasks.py", line 124, in fail_after
+    yield cancel_scope
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/recorder.py", line 245, in stream
+    while True:
+            ^^^^
+GeneratorExit
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/recorder.py", line 237, in stream
+    return await reject("upstream_connect_failed", 502)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/outsiderzz/.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_core/_tasks.py", line 121, in fail_after
+    with get_async_backend().create_cancel_scope(
+  File "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/lib/python3.11/site-packages/anyio/_backends/_asyncio.py", line 455, in __exit__
+    raise RuntimeError(
+RuntimeError: Attempted to exit cancel scope in a different task than it was entered in
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_recorder_boundaries.py::test_recorder_closes_upstream_when_client_disconnects_during_body_send[True-client_cancelled]
+FAILED tests/e2e/test_phm_recorder_boundaries.py::test_recorder_closes_upstream_when_client_disconnects_during_body_send[False-recorder_stream_timeout]
+2 failed in 2.70s

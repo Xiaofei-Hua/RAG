@@ -1,0 +1,16 @@
+
+==================================== ERRORS ====================================
+____________ ERROR collecting tests/unit/test_phm_system_corpus.py _____________
+ImportError while importing test module '/home/outsiderzz/Projects/PHM-integration/RAG/tests/unit/test_phm_system_corpus.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../../.local/share/uv/python/cpython-3.11.15-linux-x86_64-gnu/lib/python3.11/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_phm_system_corpus.py:7: in <module>
+    from scripts.phm_system_eval.corpus import create_case
+E   ModuleNotFoundError: No module named 'scripts.phm_system_eval.corpus'
+=========================== short test summary info ============================
+ERROR tests/unit/test_phm_system_corpus.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 0.06s

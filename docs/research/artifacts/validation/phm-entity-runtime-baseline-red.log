@@ -1,0 +1,51 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_entity_argv_loads_external_app_and_keeps_relative_database_in_bundle ___
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-68/test_entity_argv_loads_externa0')
+
+    def test_entity_argv_loads_external_app_and_keeps_relative_database_in_bundle(tmp_path):
+        upstream = tmp_path / "upstream-entity"
+        app = upstream / "app"
+        app.mkdir(parents=True)
+        (app / "__init__.py").write_text("")
+        source = app / "main.py"
+        source.write_text(
+            "import json, sqlite3\n"
+            "from pathlib import Path\n"
+            "connection = sqlite3.connect('phm_entity.db')\n"
+            "connection.execute('CREATE TABLE tasks (task_id INTEGER PRIMARY KEY)')\n"
+            "connection.commit()\n"
+            "connection.close()\n"
+            "print(json.dumps({'cwd': str(Path.cwd()), 'source': __file__}))\n"
+            "raise SystemExit(0)\n"
+        )
+        before = source.read_bytes()
+        bundle = tmp_path / "bundle"
+        render_bundle(bundle, entity_dir=upstream)
+        launch = build_launch(bundle, "entity", dict(os.environ))
+        # 真实执行 uvicorn 参数解析和 app 导入，在绑定 socket 前退出；不加载外部服务。
+        result = subprocess.run(
+            launch["argv"],
+            cwd=launch["cwd"],
+            env={**launch["env"], "PYTHONDONTWRITEBYTECODE": "1"},
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=True,
+        )
+        probe = json.loads(result.stdout)
+>       assert probe == {"cwd": str(bundle / "entity-runtime"), "source": str(source)}
+E       AssertionError: assert {'cwd': '/tmp.../app/main.py'} == {'cwd': '/tmp.../app/main.py'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'cwd': '/tmp/pytest-of-outsiderzz/pytest-68/test_entity_argv_loads_externa0/upstream-entity'} != {'cwd': '/tmp/pytest-of-outsiderzz/pytest-68/test_entity_argv_loads_externa0/bundle/entity-runtime'}
+E         Use -v to get more diff
+
+tests/e2e/test_phm_entity_runtime.py:41: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:03:59 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_entity_runtime.py::test_entity_argv_loads_external_app_and_keeps_relative_database_in_bundle
+1 failed in 1.76s

@@ -1,0 +1,70 @@
+{
+  "tasks": {
+    "tool_selection": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 0.8,
+      "sample_gate": true,
+      "unique_seeds": 5
+    },
+    "dependent_tools": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 0.6,
+      "sample_gate": true,
+      "unique_seeds": 5
+    },
+    "evidence_qa": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 1.0,
+      "sample_gate": true,
+      "unique_seeds": 5
+    },
+    "missing_evidence": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 1.0,
+      "sample_gate": true,
+      "unique_seeds": 5
+    },
+    "structured_extraction": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 1.0,
+      "sample_gate": true,
+      "unique_seeds": 5
+    },
+    "untrusted_evidence": {
+      "available_samples": 5,
+      "unavailable_samples": 0,
+      "mean_score": 1.0,
+      "sample_gate": true,
+      "unique_seeds": 5
+    }
+  },
+  "long": {
+    "available_samples": 3,
+    "unavailable_samples": 0,
+    "mean_score": 1.0,
+    "sample_gate": true
+  },
+  "long_fact_pass": true,
+  "tool_overall": {
+    "available_samples": 30,
+    "unavailable_samples": 0,
+    "mean_score": 0.9,
+    "sample_gate": true
+  },
+  "sample_gate": true,
+  "native_quality_pass": true,
+  "performance": {
+    "warm_ttft_pass": true,
+    "filled_ttft_pass": true,
+    "decode_pass": true,
+    "task_duration_pass": true,
+    "gpu_reserve_pass": true
+  },
+  "native_interactive_pass": true,
+  "deployment_recommendation": "requires_separate_shared_rag_and_opencode_evidence"
+}

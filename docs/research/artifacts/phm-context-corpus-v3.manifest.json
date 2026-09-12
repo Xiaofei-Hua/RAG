@@ -1,0 +1,1207 @@
+{
+  "schema_version": 1,
+  "archive": "phm-context-corpus-v3.tar.gz",
+  "archive_sha256": "8c6f9642d4e5f7d62bb9fe87be9df38e8e878d2f2b50f07bfeacf3db8f5a88e9",
+  "records": [
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/manifest.json",
+      "sha256": "e14a9e1398ca1da4b3c27d77c0b9934c6a7b3f867596da332260b3dace79b502",
+      "bytes": 1443
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/history-1.txt",
+      "sha256": "48f97822ac62a6ace6c92c64e698b287b128143a35aef223713765cd158eaaa2",
+      "bytes": 99606
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/history-2.txt",
+      "sha256": "66d7b91af84c9f1c5277961c6bf543bcd7fd4f68428e65cc574105f8a5ec9f89",
+      "bytes": 99594
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/history-3.txt",
+      "sha256": "65c67ffe10b162f1537294d086dbcfc8f104e3aba123dbf5f34f19f56d859055",
+      "bytes": 99485
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-131072/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/manifest.json",
+      "sha256": "a9de55a7028112a0f6212c39eed7b9226c3155d32b3158c94a800192218c8c22",
+      "bytes": 1438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/history-1.txt",
+      "sha256": "705bc94e7b0db5de61c6593c52807c9b9ee2572ae9da14c7114bc29ac3b87f6c",
+      "bytes": 12285
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/history-2.txt",
+      "sha256": "3ac1a36b507705504c9f4192de5349c68a6d6215fe1e4d6f11f82a5e730199ff",
+      "bytes": 12435
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/history-3.txt",
+      "sha256": "037f52ea16e48686f7eefd563afd0c4e0e53ed0b294ce8c845f69f566a151cf3",
+      "bytes": 12423
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-16384/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/manifest.json",
+      "sha256": "f44b17ba018d053606bf94a0f17bdd6c6d85fa902b148a1c537abee99ebb5610",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/history-1.txt",
+      "sha256": "f4154a469654b103791afafd1bbdd3f5e67332f7b758942f2bc82237e26ff5d8",
+      "bytes": 24705
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/history-2.txt",
+      "sha256": "95d034cc38cbb52be4092f99d54f545e7e0dddb3ec0181232abbaaccd5adfa64",
+      "bytes": 24901
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/history-3.txt",
+      "sha256": "dabe6a15c862019c0aa3888eaf54f024f47c52e5dcbb4a42817a783bcff44c07",
+      "bytes": 24885
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-32768/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/manifest.json",
+      "sha256": "8b4a8e99d921d977c45be9d3a7c1da43e1340b47118c47e22fc923b933051654",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/history-1.txt",
+      "sha256": "ee2e621470434bcf0e73b2591b3b289d8d869fa5599f90fac77feaf1b96f9403",
+      "bytes": 37161
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/history-2.txt",
+      "sha256": "a030fab074037e37f68497992cbe1cd1068c0aa4f896f3bd27cf86dc62595863",
+      "bytes": 37362
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/history-3.txt",
+      "sha256": "8ff7cbdaba3d59225a713654f087d748c6bccafafbbf06650ae1c292029b6363",
+      "bytes": 37330
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-49152/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/manifest.json",
+      "sha256": "ebb71f2f2b4e7d38b7f13232a41a866e6acc0252cf898ca1ce859f68349a94fa",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/history-1.txt",
+      "sha256": "ac2dd00ea04d50c57a50f648705353701c52b9a0cf6f072aa9ef52c78e863bf5",
+      "bytes": 43490
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/history-2.txt",
+      "sha256": "06c61b26d9c3ba134eb1273ecf4154d99cf4bf1e6a315e0f5b6ce1c8236ba297",
+      "bytes": 43462
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/history-3.txt",
+      "sha256": "cfd51b954e8c86615e155ad9c3a20c45da6c3c75c4c7d2429e7050dbe861d14f",
+      "bytes": 43497
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-57344/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/manifest.json",
+      "sha256": "8991ca79203078d757d3dc3b02f8403f73f9533d2e39196e63cb34f85c443d70",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/history-1.txt",
+      "sha256": "9ec58317b6ef73bda3dd2881e09ff02c579f91faa022681b6fb6ed2ff2ff2c9a",
+      "bytes": 49793
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/history-2.txt",
+      "sha256": "83a132eaa1e760a08992b879c43a45402199f3e6390062fd84118ff7107cf137",
+      "bytes": 49623
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/history-3.txt",
+      "sha256": "f1c23446e0ba11b6bd9cf1502d6487f221b1173252256865998b35015e3ec068",
+      "bytes": 49785
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-65536/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/manifest.json",
+      "sha256": "348788e045f133e782764de58a5ebedd479c71b7fdd643e2073eee57dee46d4c",
+      "bytes": 1436
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/history-1.txt",
+      "sha256": "02380c83915dc25d3efc16b4771a1dc206a96e8cb6f3b9f55fa3f68b83d644be",
+      "bytes": 6172
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/history-2.txt",
+      "sha256": "6802d6df53ec4bf17e3fbe67ea9916cf7a0b9a3590da3fbf598c0b51484cb7c0",
+      "bytes": 6132
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/history-3.txt",
+      "sha256": "e0c816c7389fa0e5e4f9cd76dab5a30a3d7327123be63375a97ed52e752554c6",
+      "bytes": 6073
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-8192/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/manifest.json",
+      "sha256": "eb32b4864c5f8c1a162fa8fef23087330d4e5e93fcab2f2fe6b4d784c79f30a4",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/oracle/truth.json",
+      "sha256": "e21227717a0d30354f6ee1e9f0c8a1f04ab2a76facdf9c6c1628749c7133cd2f",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/scenario.json",
+      "sha256": "0ca4feb973dbb22c06c5c12f46f4e3de8203bd70ce7e7c7bf4a90791afb91f9e",
+      "bytes": 16438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/history-1.txt",
+      "sha256": "aafc37a01297be7ec8e92c258741cb0b90aab34f179cc2cbb84e3919ede5d274",
+      "bytes": 74507
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/history-2.txt",
+      "sha256": "5e60cb55e42c351d516ce215735803714c9945912f8b56d421e69bfad0f34193",
+      "bytes": 74729
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/history-3.txt",
+      "sha256": "d77e5f0e24f88928f15ac0c5ad7f62239a979d8750a344ce558039b2abfbd0cb",
+      "bytes": 74584
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/manual-current.md",
+      "sha256": "55e3738f7e2cdd81327683b70d84d619234c81c472f6b1f6014703afe5f40102",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/manual-superseded.md",
+      "sha256": "a13180b6683863a93b43fb76f07fbea31315348aee35ef932d584fc1de55c090",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-01-history-98304/workspace/telemetry.csv",
+      "sha256": "92d7204ae90b0bfdad0c8ec76bae6de5b35f3450efe03f7faefd98c7bbef1327",
+      "bytes": 5111
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/manifest.json",
+      "sha256": "c7c8ed546e7b2093fec14fdb7acd21a97f78d882b52bf018b494cb6ff8048127",
+      "bytes": 1443
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/history-1.txt",
+      "sha256": "bc46fa93520075e130b8ca10adf9c7cbaf9e4a8e9361c1d92c693f5645169461",
+      "bytes": 99386
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/history-2.txt",
+      "sha256": "0cc4537f9c5c010fba65a7b0361b877fa73573899c951bb25252f93cb30b9da2",
+      "bytes": 99507
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/history-3.txt",
+      "sha256": "5252c1a9dffd431adbe2b72112a60756cc3fa78818a9a48f553d5ac3b45b07e1",
+      "bytes": 99435
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-131072/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/manifest.json",
+      "sha256": "728cbb7dbc9dc9bec1ea4780e1ca105be4b645b6a9da35f505251cb29fb7264b",
+      "bytes": 1438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/history-1.txt",
+      "sha256": "8b8c67a6a9a4e243dc05eb5aa7525f8d5d71eaea4c68726e8a741620edb7ed47",
+      "bytes": 12318
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/history-2.txt",
+      "sha256": "d7cf3635ff46b402eecd82b34cdc7106423289bf8adbbf0a9453d4bce68c4403",
+      "bytes": 12446
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/history-3.txt",
+      "sha256": "0b2aa7168474f24a5e291731de143a1bd6625da50e66da60ddd6cee7b0f6be2f",
+      "bytes": 12409
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-16384/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/manifest.json",
+      "sha256": "01237ad7d7ceb7c069cd9a470e4d1c02a9ec2a917d5a2800d1e61a9d175be8bf",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/history-1.txt",
+      "sha256": "e99134f66f582043efa973f4eea8168c22e446d5b3b5893f4623ae2af97067a8",
+      "bytes": 24746
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/history-2.txt",
+      "sha256": "fd5d9e24e827a8427575eec41f086a4730d0299b9a05d543365a81a6564124d9",
+      "bytes": 24884
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/history-3.txt",
+      "sha256": "d0deaaad149b2e5388fd00953a4f3fcafa5a30dbf3f58d76945a3f18d7e01e51",
+      "bytes": 24879
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-32768/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/manifest.json",
+      "sha256": "b8b9c940f623c306dc49fc62e08971f3b7e93d328a5565e857d2bc275300a481",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/history-1.txt",
+      "sha256": "ed167ccb9c031bbb451d2299b4ee3b0e9aa549984bd622d63a220eb3d243c19c",
+      "bytes": 37188
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/history-2.txt",
+      "sha256": "7720df5f2d9c4ca3c542097cd01daf65282e17041ce76af8d419a9431d3a1058",
+      "bytes": 37351
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/history-3.txt",
+      "sha256": "c2199e063b121cae8802113f682b86881362d908bd7ea9fee31421f760c792df",
+      "bytes": 37241
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-49152/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/manifest.json",
+      "sha256": "9e28dcabe5960d0a1e02b67b0c88d4946c8813a6f9eb61f996b76b515a4be6a4",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/history-1.txt",
+      "sha256": "9b46c563b999439a073fac8d822340bcbd28c2bcd044f387813343cb9e44e2a3",
+      "bytes": 43502
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/history-2.txt",
+      "sha256": "0743a417dd4eb87d2b696fea93e1bb32ad0522d22f36742234a4da1ca677517a",
+      "bytes": 43483
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/history-3.txt",
+      "sha256": "8f1556781daaaea327ec7e381f9941a2ca6dc6311e69c5f4ab6c8c1baa6247fd",
+      "bytes": 43358
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-57344/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/manifest.json",
+      "sha256": "e657adb58ef205a6f6f13dc14985b087e87185366195e088784af7a7553ce6b8",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/history-1.txt",
+      "sha256": "84c9dd5bcbe95cc1777892cdeef5c7ae4ab6678944060bacc0e2a6caeaa609b3",
+      "bytes": 49614
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/history-2.txt",
+      "sha256": "762c56943ea70bb906a8a22de95d46cd7b959a96c22e6e40ccac709c750fc18b",
+      "bytes": 49589
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/history-3.txt",
+      "sha256": "58f41ae1ccdb073ad01ec603419e450e4cf3b1253f50732ef390649b507a7de3",
+      "bytes": 49709
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-65536/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/manifest.json",
+      "sha256": "0f40dcf230cc2ea8c2ab21a82be6fde528c43ae30d677c7e88cbe42cca3844f6",
+      "bytes": 1436
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/history-1.txt",
+      "sha256": "d808c54478f2ab3f71494d26dc744cb2205febe1cb1cd277a8d0d32c9167a136",
+      "bytes": 6196
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/history-2.txt",
+      "sha256": "665eb58bf7fe4785bd94204185e1d3a79df4b85a77ff7db6c99ccd5a01894e01",
+      "bytes": 6134
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/history-3.txt",
+      "sha256": "c8d7d021639e4261202e86dfa508d419f9df7c9eddf3535893cdcafc37c008de",
+      "bytes": 6067
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-8192/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/manifest.json",
+      "sha256": "0d1fe9485d121f39c03fc3848b44ba2959c6a54f0559a294796920c29fc5424c",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/oracle/truth.json",
+      "sha256": "1de42b41735ce7ed2b5846bae8d5134a9867997f464a16fd76b5a568770fab1c",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/scenario.json",
+      "sha256": "d761243f17999a4bf5a1cf606eb564c8c538d5c5c5ee6930166e6acb9bc68694",
+      "bytes": 16449
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/history-1.txt",
+      "sha256": "40fff43dcc776aed01f9d22a0787b9bea343f103edac9eb0a5853d63093eb14e",
+      "bytes": 74523
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/history-2.txt",
+      "sha256": "da2cecc61106f2b02842ebe28b6c1caae9cc706761ec38d350eb5cc6d1a00dbc",
+      "bytes": 74627
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/history-3.txt",
+      "sha256": "e6534774bb37b1d38f1ca92cfc1e17f4af0bf6239393bb253c1a2035b6029061",
+      "bytes": 74377
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/manual-current.md",
+      "sha256": "e0abd95d884aa23c7743a408dcc56d5661be5c8d576a24cfeeb6203be802e9a6",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/manual-superseded.md",
+      "sha256": "d2e0b9a5c5127e8028fb03f37047abda9fd6e87c40daf4b6054d8df19553b54a",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-02-history-98304/workspace/telemetry.csv",
+      "sha256": "d237b0f0e7f11f6e82ce430de523f992a31da594df29a25e516725a9cb22857c",
+      "bytes": 5122
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/manifest.json",
+      "sha256": "960763ceb5388cfddaa467c85aaa865f39ff56a6d0741066afdbac3b0a506255",
+      "bytes": 1443
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/history-1.txt",
+      "sha256": "12c74234a4efd9e5103607ba3f306c0fea38a4f905cb36ec38d10f1006762908",
+      "bytes": 99318
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/history-2.txt",
+      "sha256": "f3c6046d1153a51caf5ace9318f7cc0c5d7a505627227fc0fae5c9ba605fb248",
+      "bytes": 99280
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/history-3.txt",
+      "sha256": "4a3717f26781602c6543d8a69fa69fdcd80ab8bedb81f3751126052d5131505b",
+      "bytes": 99707
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-131072/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/manifest.json",
+      "sha256": "cffcc5f833760d86d5ef0559ec341a1fa15e0307a3efc05db4887bef66b418ff",
+      "bytes": 1438
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/history-1.txt",
+      "sha256": "8d3ab8e1b4f84182b37064b18b95070cc557d4d95196afe9fcb83c293557553b",
+      "bytes": 12285
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/history-2.txt",
+      "sha256": "b74f17018f64e5204733ab164938db4cfda92e487b8e8bd8f5239709e5260ab4",
+      "bytes": 12434
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/history-3.txt",
+      "sha256": "dd61abb54a9a867bb8a8375c403e44b8f67a64b47fe55ec517d8fc3d40946554",
+      "bytes": 12408
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-16384/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/manifest.json",
+      "sha256": "33e5a09474dd8e9974542456189e9fcc974cdfd1c0ffcc95a658bcbb99bd11bb",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/history-1.txt",
+      "sha256": "0e76bb7fd6dd3bddfa97a39b4f3bf2260881d7f50ef349e46d8cade60075895a",
+      "bytes": 24706
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/history-2.txt",
+      "sha256": "08815c1f028ce26a78408f6f129452fd34f9660775e3db12ba84e1e3cc4c2bfd",
+      "bytes": 24893
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/history-3.txt",
+      "sha256": "bf3933e8d2f2ca26c8b751e49703d7f30981d6f91fab28984e67fad70379caf9",
+      "bytes": 24844
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-32768/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/manifest.json",
+      "sha256": "99207530b409d6465708ddb2511ff2615a473bd91bf0f6d6a54ef40a5602257f",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/history-1.txt",
+      "sha256": "b368af49434d25458fa91a6ed7596928d36e8f3ece2053be5951e774495b406a",
+      "bytes": 37148
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/history-2.txt",
+      "sha256": "631c3e5233a223ebdf4582c0adf042a73df5552ddc8780e72b7aa7951c2de6a6",
+      "bytes": 37124
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/history-3.txt",
+      "sha256": "4806c297112428efac788e18d86ff90ae0621c53408313c3a416267e4d142f13",
+      "bytes": 37255
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-49152/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/manifest.json",
+      "sha256": "d76bac0d0b28237308c6e33afe76296208cfb34c84251b7b5e103c8b1e533fe7",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/history-1.txt",
+      "sha256": "057be103e219dde65308a63f2717db1cf0006bca0a3e1612c05c61a36efafa45",
+      "bytes": 43455
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/history-2.txt",
+      "sha256": "8ff3e00a30127270538119846064465407edddf1f71d4a006494a44e076d173b",
+      "bytes": 43465
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/history-3.txt",
+      "sha256": "f9481bf893658865cc56bae3bad596d0fb7538b883d68b1c6d64755dd95ff360",
+      "bytes": 43348
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-57344/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/manifest.json",
+      "sha256": "4c27a62426ab7f10d47232d4da3c021b9e194579ba15c495d0cb9bcbe1031ab0",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/history-1.txt",
+      "sha256": "43de9d7a53735067ec8b5afab75c0bce1b810e30550c0c92a4bb09863af7d543",
+      "bytes": 49584
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/history-2.txt",
+      "sha256": "0975fe1883a0c3113b1c5ecd8b7aeef1ad6968e7706ced0a9924fccbdbdff088",
+      "bytes": 49751
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/history-3.txt",
+      "sha256": "f102876eef989315baf8d347b01b2c73cacaf4a7c27a9c1fbe6295880e41e949",
+      "bytes": 49693
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-65536/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/manifest.json",
+      "sha256": "9d177fb570b57dc345b35d185681783056f7c47f2b66edebbb83ae2b9e539c42",
+      "bytes": 1436
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/history-1.txt",
+      "sha256": "be77e16e0530bd18dc52099df2a6ef5ada62f79f2cab1cd8099f3bbe9cfdf805",
+      "bytes": 6189
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/history-2.txt",
+      "sha256": "bf5c9f8494640e912f593755f870907e66a0cedd477eb2c1179ef5fbe4da7cdd",
+      "bytes": 6114
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/history-3.txt",
+      "sha256": "bd6071a93d6ead95d09e892025dd3c2c5290839c739be57787211243eabd0532",
+      "bytes": 6073
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-8192/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/manifest.json",
+      "sha256": "e744e7156f121eec7f99ade82fddbb197c1b8f6f99b4c289dff421e75ad51f9f",
+      "bytes": 1441
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/oracle/truth.json",
+      "sha256": "c867a8208b9f3549764b97d8042a41bfb2bc2b5a5bbe60c89437feb2e5511219",
+      "bytes": 863
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/scenario.json",
+      "sha256": "ef98e645b0247c35f85a78e1f59601e3f3a653746adca54a1cb492bf6cbec67e",
+      "bytes": 16454
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/history-1.txt",
+      "sha256": "35eea45c637259ab66e010b1851c17be66ff0c2f3054fac326567d1225ee409e",
+      "bytes": 74460
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/history-2.txt",
+      "sha256": "f8eac725b01cbeb76d8fbdbace89ab26b19a902b5e210b2527ff907c9afa2eac",
+      "bytes": 74596
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/history-3.txt",
+      "sha256": "c4c93926e656998aa1807a905444c98efd7b82378f5c59e19082dacc6c0f8f1a",
+      "bytes": 74631
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/manual-current.md",
+      "sha256": "16c52fae245a355d1d86a800196dcf64135973685221cba44794f1d700586121",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/manual-superseded.md",
+      "sha256": "f43a08dd207de06986ec8dd60fe6274b54f017d742525fe8a478322b22311038",
+      "bytes": 223
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/report.json",
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+      "bytes": 3
+    },
+    {
+      "path": "phm_system_eval/corpus-v3/seed-03-history-98304/workspace/telemetry.csv",
+      "sha256": "aab28da2dc7e5f443df54704333518ae8b1ee9c7fbf387990a131bc25316738e",
+      "bytes": 5127
+    }
+  ]
+}

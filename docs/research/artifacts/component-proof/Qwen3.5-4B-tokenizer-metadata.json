@@ -1,0 +1,12 @@
+{
+  "type": "file",
+  "oid": "a73a846725794819aa6e1c9e97d8dc9671c2006d",
+  "size": 12807982,
+  "lfs": {
+    "oid": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+    "size": 12807982,
+    "pointerSize": 133
+  },
+  "xetHash": "8f06040c24d0d6efc263cf398806debbf20d732031ba128349d086f6a7b8bab2",
+  "path": "tokenizer.json"
+}

@@ -1,0 +1,18 @@
+....F                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_duplicate_seed_does_not_fill_missing_independent_fact_slots _______
+
+    def test_duplicate_seed_does_not_fill_missing_independent_fact_slots():
+        first = {"seed": 1, "history_tokens_target": 8192, "score": 1,
+                 "final_probe": {"fact_hits": {"a": True, "b": True, "c": True}}}
+        second = {**first, "seed": 2}
+        row = summarize_gradient([first, dict(first), second], 3)[0]
+        assert row["unique_seeds"] == 2 and row["duplicate_samples"] == 1
+        assert row["missing_samples"] == 1
+>       assert row["final_probe_fact_scored"] == 6
+E       assert 9 == 6
+
+tests/unit/test_phm_analysis_critic_boundaries.py:107: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_analysis_critic_boundaries.py::test_duplicate_seed_does_not_fill_missing_independent_fact_slots
+1 failed, 4 passed in 1.75s

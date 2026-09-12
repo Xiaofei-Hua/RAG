@@ -1,0 +1,88 @@
+...FFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_____ test_wrong_business_arguments_cannot_satisfy_required_tool_evidence ______
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-67/test_wrong_business_arguments_0')
+
+    def test_wrong_business_arguments_cannot_satisfy_required_tool_evidence(tmp_path):
+        result = _summary(tmp_path, {
+            "status": "completed",
+            "output": json.dumps({"status": "invalid_arguments", "available": None, "score": None}),
+        })
+        assert result["report_correct"] is True
+>       assert result["required_tools_completed"] is False
+E       assert True is False
+
+tests/unit/test_phm_session_critic_boundaries.py:62: AssertionError
+_________ test_model_schema_error_is_not_infrastructure_unavailability _________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-67/test_model_schema_error_is_not0')
+
+    def test_model_schema_error_is_not_infrastructure_unavailability(tmp_path):
+        result = _summary(tmp_path, {
+            "status": "error",
+            "error": "The phm_device tool was called with invalid arguments: expected a string.\n"
+            "Please rewrite the input so it satisfies the expected schema.",
+        })
+        assert result["required_tools_completed"] is False
+>       assert "phm_device" not in result["unavailable_tools"]
+E       AssertionError: assert 'phm_device' not in ['phm_device']
+
+tests/unit/test_phm_session_critic_boundaries.py:73: AssertionError
+_ test_malformed_completed_business_output_is_unknown_not_success[malformed business response] _
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-67/test_malformed_completed_busin0')
+output = 'malformed business response'
+
+    @pytest.mark.parametrize("output", ["malformed business response", "[]"])
+    def test_malformed_completed_business_output_is_unknown_not_success(tmp_path, output):
+        result = _summary(tmp_path, {"status": "completed", "output": output})
+>       assert result["required_tools_completed"] is False
+E       assert True is False
+
+tests/unit/test_phm_session_critic_boundaries.py:79: AssertionError
+_____ test_malformed_completed_business_output_is_unknown_not_success[[]] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-67/test_malformed_completed_busin1')
+output = '[]'
+
+    @pytest.mark.parametrize("output", ["malformed business response", "[]"])
+    def test_malformed_completed_business_output_is_unknown_not_success(tmp_path, output):
+>       result = _summary(tmp_path, {"status": "completed", "output": output})
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_phm_session_critic_boundaries.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_phm_session_critic_boundaries.py:53: in _summary
+    return summarize(messages, {"synthetic": True}, report, [], "fixture:9b", 65536)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+messages = [{'info': {'id': 'a', 'modelID': 'fixture:9b', 'providerID': 'phm-local', 'role': 'assistant'}, 'parts': [{'state': {'...: '{"available": true, "status": "evidence_returned"}', 'status': 'completed'}, 'tool': 'read', 'type': 'tool'}, ...]}]
+expected = {'synthetic': True}
+report = PosixPath('/tmp/pytest-of-outsiderzz/pytest-67/test_malformed_completed_busin1/report.json')
+provider_rows = [], model = 'fixture:9b', context = 65536
+
+    def summarize(messages, expected, report, provider_rows, model, context):
+        tools = [p for m in messages for p in m.get("parts", []) if p.get("type") == "tool"]
+        completed = {p["tool"] for p in tools if p.get("state", {}).get("status") == "completed"}
+        unavailable = []
+        for part in tools:
+            if part["tool"] not in {*FIELDS, "rag_search"}:
+                continue
+            try:
+                output = json.loads(part.get("state", {}).get("output", ""))
+>               if output.get("available") is False or output.get("retrieval_status") in (
+                   ^^^^^^^^^^
+                    "unavailable",
+                    "empty_or_unavailable",
+                ):
+E               AttributeError: 'list' object has no attribute 'get'
+
+scripts/phm_system_eval/runner.py:158: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_session_critic_boundaries.py::test_wrong_business_arguments_cannot_satisfy_required_tool_evidence
+FAILED tests/unit/test_phm_session_critic_boundaries.py::test_model_schema_error_is_not_infrastructure_unavailability
+FAILED tests/unit/test_phm_session_critic_boundaries.py::test_malformed_completed_business_output_is_unknown_not_success[malformed business response]
+FAILED tests/unit/test_phm_session_critic_boundaries.py::test_malformed_completed_business_output_is_unknown_not_success[[]]
+4 failed, 3 passed in 1.58s

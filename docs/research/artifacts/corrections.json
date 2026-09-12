@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "raw_immutable": true,
+  "scope": "component_baseline_not_full_PHM",
+  "entries": [
+    {
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/result.json",
+      "score_effective": null,
+      "status_effective": "retrieval_unavailable",
+      "reason": "rag_search missing top_k caused tool_process_failed; fixed repetitions separate"
+    },
+    {
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/result.json",
+      "score_effective": null,
+      "status_effective": "invalid_path_verifier",
+      "reason": "relative expected path did not match observed absolute read; use absolute-2"
+    },
+    {
+      "path": "model_capacity/qwen35-9b-shared-auto-thinking-tools.jsonl",
+      "score_effective": null,
+      "scenario_effective": "partial_rag_pilot",
+      "status_effective": "shared_precondition_invalid",
+      "reason": "empty RAG result from corrupted registry; only embedding loaded, no reranker; native diagnostic21/30 is not valid full shared evaluation"
+    }
+  ]
+}

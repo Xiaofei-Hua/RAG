@@ -1,0 +1,10 @@
+{
+  "before": {
+    "data/embedding_registry.db": "f34cc37f9a9afbf4bcb718faa698381c0ca62c968182bc5dce56b874a50ced2c"
+  },
+  "after": {
+    "data/embedding_registry.db": "f34cc37f9a9afbf4bcb718faa698381c0ca62c968182bc5dce56b874a50ced2c"
+  },
+  "runtime_registries_unchanged": true,
+  "models_after_tests": []
+}

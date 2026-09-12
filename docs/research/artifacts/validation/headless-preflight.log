@@ -1,0 +1,2 @@
+deploy: preflight passed for ubuntu 24.04 x86_64
+deploy: planned dependency command: uv sync --frozen --extra local-models
