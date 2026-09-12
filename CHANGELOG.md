@@ -7,6 +7,23 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — PHM component deployment and capacity evaluation
+
+- Added isolated, loopback component bundles for headless RAG, pinned OpenCode, Ollama and the
+  current PHM Web entry; generated environments are consumed by the actual launch commands.
+- Added a RAG-owned external Vite adapter for unchanged upstream Web sources, with generated
+  declarations/cache/output and Entity runtime assets kept inside RAG.
+- Added reproducible native-model and real OpenCode evaluations, plus 8K–128K synthetic PHM
+  histories with attributed provider usage, tool evidence, isolated truth and independent report
+  validation. Missing live Java/database/algorithm evidence remains explicitly unverified.
+
+### Fixed — Component connection and test isolation
+
+- Isolated each Milvus manager's SDK connection and finalized only owned clients, so short-lived
+  health checks no longer disconnect subsequent retrieval.
+- Kept headless and built-UI OpenAPI schemas consistent, and sealed legacy tests against runtime
+  model endpoints, document registries and persistent stores.
+
 ### Fixed — Frontend contract hardening (`frontend-contract-hardening`)
 
 - `[breaking]` Public chat contract v2 removes raw `reasoning`, `intent_reasoning` and exception text,

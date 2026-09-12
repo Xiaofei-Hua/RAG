@@ -917,6 +917,8 @@ proxy 模板。三者的完整契约见 [API-only Docker deployment](docs/deploy
 - [MCP 工具契约](docs/MCP.md)
 - [系统技术报告](docs/technical_report.md)
 - [部署总览](docs/deployment/README.md)
+- [PHM 组件部署（外置 Web、OpenCode、共享 GPU）](docs/deployment/PHM_COMPONENT_DEPLOYMENT.md)
+- [PHM 长上下文复测](docs/deployment/PHM_SYSTEM_EVALUATION.md) · [16GB 模型选型](docs/research/phm-16gb-model-selection.md) · [系统边界实测](docs/research/phm-system-context-limits.md)
 - [WSL 完整部署（本地模型、systemd、localhost）](docs/deployment/WSL_DEPLOYMENT.md)
 - [开发部署](docs/deployment/development.md)
 - [裸机生产部署](docs/deployment/bare-metal.md)
