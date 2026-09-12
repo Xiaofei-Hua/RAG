@@ -38,7 +38,7 @@ def render_bundle(
     entity_dir: Path | None = None,
     models_dir: Path | None = None,
     opencode_bin: str = "opencode",
-    reranker_device: str = "auto",
+    reranker_device: str = "cpu",
 ) -> dict:
     """Create a new bundle without reading or overwriting existing configuration."""
     ports = [ollama_port, rag_port, web_port, entity_port, opencode_port]
@@ -54,6 +54,7 @@ def render_bundle(
         raise ValueError("model must be an explicit Ollama tag")
     target = target.absolute()
     target.mkdir(mode=0o700, parents=True)
+    (target / "entity-runtime").mkdir(mode=0o700)
     alias = "phm-" + re.sub(r"[^a-zA-Z0-9-]", "-", model) + f":ctx{context}"
     models = str((models_dir or ROOT / "models" / "local_models").resolve())
     manifest = {
@@ -69,6 +70,11 @@ def render_bundle(
         "opencode_version": "1.18.30",
         "ports": dict(zip(("ollama", "rag", "web", "entity", "opencode"), ports)),
     }
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.phm_system_eval.web_adapter import render_web_adapter
+
+    manifest["web_adapter"] = str(render_web_adapter(target, manifest["frontend_dir"]))
     _write(target / "manifest.json", manifest)
     _write(
         target / "rag.env.json",
@@ -224,6 +230,8 @@ def build_launch(bundle: Path, service: str, inherited: dict[str, str]) -> dict:
             "run",
             "dev",
             "--",
+            "--config",
+            manifest["web_adapter"],
             "--host",
             "127.0.0.1",
             "--port",
@@ -231,12 +239,14 @@ def build_launch(bundle: Path, service: str, inherited: dict[str, str]) -> dict:
             "--strictPort",
         ]
     elif service == "entity":
-        cwd = manifest["entity_dir"]
+        cwd = str(bundle / "entity-runtime")
         argv = [
             python,
             "-m",
             "uvicorn",
             "app.main:app",
+            "--app-dir",
+            manifest["entity_dir"],
             "--host",
             "127.0.0.1",
             "--port",
@@ -349,7 +359,7 @@ def main() -> None:
     for name in ("frontend", "entity", "models"):
         render.add_argument(f"--{name}-dir", type=Path)
     render.add_argument("--opencode-bin", default="opencode")
-    render.add_argument("--reranker-device", choices=["auto", "cpu", "cuda"], default="auto")
+    render.add_argument("--reranker-device", choices=["auto", "cpu", "cuda"], default="cpu")
     run = commands.add_parser("run")
     run.add_argument("service", choices=["rag", "web", "entity", "opencode", "ollama"])
     run.add_argument("--bundle", type=Path, required=True)
