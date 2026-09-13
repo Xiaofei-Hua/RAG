@@ -48,6 +48,17 @@ runtime archive 的 `recovery-20260913/temporary-log-loss-ledger.json` 及 adden
 
 部署凭据、物理数据库卷、模型权重、下载镜像、构建缓存和case的.git均不归档。关联原码按固定SHA重新clone；source-snapshot保存逐文件hash。新包解压根为 `phm_system_eval/`，9B包另含 `phm_component/phm-live-9b-64k/` 配置。解压到新目录审计，重新生成适合新绝对路径的bundle后按 [live guide](../../deployment/PHM_LIVE_EVALUATION.md) 复测。
 
+## Focused Qwen3.5 9B / 64K
+
+2026-09-13新增[中文结果报告](../qwen35-9b-64k-focused.md)，75案=15基础场景×5长度、100次正式生成，原生Ollama协议与仿真PHM工具，共享预热RAG。严格22/75，单工具13/15、三步链4/15；长问答事实44/45、完整答案5/45。与此前实际PHM业务链分开统计。
+
+- [Evidence archive](qwen35-9b-focused-evidence.tar.gz)：873文件、3,138,169 bytes；SHA256 `2e84a7543dd6e033d7fc1cf020c9f20d0e3f574c0bb88f2a43d7e0cbb49bf967`。
+- [File manifest](qwen35-9b-focused-manifest.json)：逐文件大小/SHA，已解包读回核对全部873文件。
+
+解压根为`qwen35-9b-focused-v1/`：`corpus/`正式冻结语料，`corpus-preflight/`仅模型运行前校准；`run/`含原始请求/流/响应/逐步预算和采样；`shared-rag/`为本次实际检索与进程证明；`summary.json`、`shared-boundary-audit.json`和`complete-sampling-audit.json`分别为统计、相邻个案资源审计及完整显存采样复核。全部53失败保留，没有不可用案或未执行案。
+
+`validation/`保留全部新红绿日志及完整回归。首轮1459通过/1失败源于报告编辑触发工作树保护；冻结后1460通过/8跳过/3项既有warning，七个运行库SHA不变。测量后共享后置检查的43行差异单独保存，复现历史测量使用`run/code-snapshot/`，不将新HTTP检查计入旧elapsed。其他11个已有tar归档SHA保持一致。
+
 ## Interpretation
 
 `score=null`表示缺失/不可用/不适用；0仅表示已经得到可评的错误答案。allocation本身没有任务质量分数。`gpu_peak_mib`是整卡0.5秒采样峰值，包含桌面；`placement`由实际Ollama驻留信息推导。`fully_exercised`同时要求填充输入和保留输出预算，输入量匹配只能称none_observed truncation。

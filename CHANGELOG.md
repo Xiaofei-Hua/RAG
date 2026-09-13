@@ -7,6 +7,11 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Focused Qwen3.5 9B evaluation
+
+- Added paired long-context PHM question and native tool-call cases, with frozen input budgets,
+  independent fact/citation/protocol scoring, raw streaming evidence and shared RAG residency checks.
+
 ### Added — PHM component deployment and capacity evaluation
 
 - Added isolated, loopback component bundles for headless RAG, pinned OpenCode, Ollama and the
