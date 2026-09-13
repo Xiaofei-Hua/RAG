@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -26,12 +27,17 @@ def fixture(tmp_path):
             "evidence_id": f"{index:032x}",
             "workspace": workspace,
             "evidence_kind": kind,
+            "context": {"source_id": "fixture-source"},
+            "arguments": {},
             "proof": {
                 "binding_verified": True,
                 "fresh_execution_verified": True,
                 "input_rows_sha256": "a" * 64,
             },
         }
+        raw = trace / (data["evidence_id"] + ".raw.json")
+        raw.write_text(json.dumps({"tool_record": data, "http_evidence": [{"http_status": 200}]}))
+        data["raw_evidence_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
         (trace / (data["evidence_id"] + ".json")).write_text(json.dumps(data))
         parts.append(
             {
@@ -77,6 +83,29 @@ def test_full_chain_is_separate_from_model_business_correctness(tmp_path):
     result = evaluate_live_chain(row, messages, trace, workspace, "MANUAL-CURRENT")
     assert result["verified"] is True
     assert len(result["tool_evidence_ids"]) == 4
+
+
+@pytest.mark.parametrize(
+    "mutation", ["missing_raw", "changed_raw", "forged_context", "forged_proof"]
+)
+def test_public_tool_record_cannot_replace_private_raw_proof(tmp_path, mutation):
+    row, messages, trace, workspace = fixture(tmp_path)
+    part = messages[0]["parts"][3]
+    data = json.loads(part["state"]["output"])
+    raw = trace / (data["evidence_id"] + ".raw.json")
+    if mutation == "missing_raw":
+        raw.unlink()
+    elif mutation == "changed_raw":
+        raw.write_text(raw.read_text() + " ")
+    elif mutation == "forged_context":
+        data["context"]["source_id"] = "forged"
+    else:
+        data["proof"]["fabricated_field"] = True
+    part["state"]["output"] = json.dumps(data)
+    (trace / (data["evidence_id"] + ".json")).write_text(json.dumps(data))
+    result = evaluate_live_chain(row, messages, trace, workspace, "MANUAL-CURRENT")
+    assert result["verified"] is False
+    assert result["unverified_tool_evidence"] == ["phm_algorithm"]
 
 
 @pytest.mark.parametrize(

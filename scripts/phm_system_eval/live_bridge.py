@@ -16,11 +16,14 @@ from fastapi import FastAPI, Request
 from scripts.phm_system_eval.bridge import FIELDS, _save, loopback_origin, validate_business
 from scripts.phm_system_eval.live_contracts import fetch_bound_series, fresh_inference
 from scripts.phm_system_eval.live_ownership import verify_owned_instance
+from scripts.phm_system_eval.live_view import public_evidence
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "data/phm_system_eval/live-bridge"
 
 
-def create_live_bridge(registry, output, web_origin, *, transport=None):
+def create_live_bridge(registry, output, web_origin, *, transport=None, view="raw"):
+    if view not in ("raw", "compact"):
+        raise ValueError("unknown tool view")
     web_origin = loopback_origin(web_origin)
     registry, output = Path(registry), Path(output)
     output.mkdir(parents=True, exist_ok=False, mode=0o700)
@@ -42,6 +45,7 @@ def create_live_bridge(registry, output, web_origin, *, transport=None):
     async def tool_call(name: str, request: Request):
         started = time.perf_counter()
         http_evidence = []
+        entry = {}
 
         async def record_response(response):
             await response.aread()
@@ -182,21 +186,19 @@ def create_live_bridge(registry, output, web_origin, *, transport=None):
         finally:
             row["elapsed_s"] = time.perf_counter() - started
             raw_path = output / (row["evidence_id"] + ".raw.json")
-            _save(raw_path, {"tool_record": row, "http_evidence": http_evidence})
-            row["raw_evidence_sha256"] = hashlib.sha256(raw_path.read_bytes()).hexdigest()
-            if "proof" in row:
-                row["proof"] = {
-                    k: v
-                    for k, v in row["proof"].items()
-                    if k not in ("rows", "http_evidence", "result", "before", "after")
-                }
-            for key in ("identity_before", "identity_after"):
-                if key in row:
-                    row[key] = {
-                        k: v
-                        for k, v in row[key].items()
-                        if k in ("source_sha", "effective_files_sha256")
-                    }
+            binding = {"task_id": entry.get("task_id")} if isinstance(entry, dict) else {}
+            _save(
+                raw_path,
+                {"tool_record": row, "http_evidence": http_evidence, "projection_binding": binding},
+            )
+            digest = hashlib.sha256(raw_path.read_bytes()).hexdigest()
+            try:
+                public = public_evidence(row, binding, view, digest)
+            except (ValueError, TypeError, KeyError, IndexError, OverflowError):
+                row.update(status="unavailable", available=False, score=None)
+                public = public_evidence(row, binding, view, digest)
+            row.clear()
+            row.update(public)
             _save(output / (row["evidence_id"] + ".json"), row)
         return row
 
@@ -209,11 +211,12 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--web-origin", default="http://127.0.0.1:5173")
     parser.add_argument("--port", type=int, default=11437)
+    parser.add_argument("--view", choices=["raw", "compact"], default="raw")
     args = parser.parse_args()
     import uvicorn
 
     uvicorn.run(
-        create_live_bridge(args.registry, args.output, args.web_origin),
+        create_live_bridge(args.registry, args.output, args.web_origin, view=args.view),
         host="127.0.0.1",
         port=args.port,
     )

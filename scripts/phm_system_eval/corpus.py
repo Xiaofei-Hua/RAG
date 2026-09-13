@@ -56,7 +56,7 @@ def _history(rng, budget, facts, position, count_tokens):
 
 def create_case(destination, *, seed, history_tokens, count_tokens, tokenizer):
     """Create one immutable corpus; the returned manifest contains no oracle values."""
-    if history_tokens not in GRADIENT or type(seed) is not int or not 1 <= seed <= 9999:
+    if history_tokens not in (4096, *GRADIENT) or type(seed) is not int or not 1 <= seed <= 9999:
         raise ValueError("unsupported corpus gradient or seed")
     destination = Path(destination)
     destination.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -271,7 +271,9 @@ def create_case(destination, *, seed, history_tokens, count_tokens, tokenizer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--tokens", nargs="+", type=int, choices=GRADIENT, default=list(GRADIENT))
+    parser.add_argument(
+        "--tokens", nargs="+", type=int, choices=(4096, *GRADIENT), default=list(GRADIENT)
+    )
     parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--source-json", type=Path, required=True)

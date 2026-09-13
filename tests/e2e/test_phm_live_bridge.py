@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import httpx
+import pytest
 from fastapi.testclient import TestClient
 
 from scripts.phm_system_eval.corpus import create_case
@@ -11,7 +12,7 @@ from scripts.phm_system_eval.live_bridge import create_live_bridge
 from scripts.phm_system_eval.live_contracts import rows_digest
 
 
-def setup(tmp_path, monkeypatch, *, failure=False):
+def setup(tmp_path, monkeypatch, *, failure=False, view="raw"):
     case = tmp_path / "case"
     create_case(case, seed=1, history_tokens=8192, count_tokens=len, tokenizer={})
     scenario = json.loads((case / "scenario.json").read_text())
@@ -82,7 +83,11 @@ def setup(tmp_path, monkeypatch, *, failure=False):
     output = tmp_path / "trace"
     client = TestClient(
         create_live_bridge(
-            registry, output, "http://127.0.0.1:5173", transport=httpx.MockTransport(upstream)
+            registry,
+            output,
+            "http://127.0.0.1:5173",
+            transport=httpx.MockTransport(upstream),
+            **({"view": view} if view != "raw" else {}),
         )
     )
 
@@ -93,6 +98,44 @@ def setup(tmp_path, monkeypatch, *, failure=False):
         ).json()
 
     return client, call, calls, output, rows
+
+
+def test_compact_bridge_keeps_full_private_data_and_fresh_execution(tmp_path, monkeypatch, client):
+    import hashlib
+
+    assert client.get("/live").status_code == 200
+    bridge, call, calls, output, rows = setup(tmp_path, monkeypatch, view="compact")
+    data = call("phm_timeseries")
+    assert data["available"] is True and data["summary"]["row_count"] == 256
+    assert data["summary"]["max"] == max(r[1] for r in rows)
+    assert "raw_response" not in data and "rows" not in data["proof"]
+    raw = output / (data["evidence_id"] + ".raw.json")
+    assert hashlib.sha256(raw.read_bytes()).hexdigest() == data["raw_evidence_sha256"]
+    private = json.loads(raw.read_text())["tool_record"]
+    assert private["proof"]["rows"] == rows and "raw_response" in private
+    algorithm = call("phm_algorithm")
+    assert algorithm["available"] is True
+    assert algorithm["summary"]["output_row_count"] == 256
+    assert algorithm["summary"]["batches"][0]["loss"] == 0.25
+    assert algorithm["proof"]["fresh_execution_verified"] is True
+
+
+@pytest.mark.parametrize("view", ["raw", "compact"])
+def test_model_visible_value_tamper_is_rejected_even_with_authentic_raw_hash(
+    tmp_path, monkeypatch, view
+):
+    from scripts.phm_system_eval.live_gate import private_tool_record
+
+    _, call, _, output, _ = setup(tmp_path, monkeypatch, view=view)
+    data = call("phm_timeseries")
+    assert private_tool_record(data, output)["available"] is True
+    if view == "compact":
+        data["summary"]["max"] += 100
+    else:
+        data["raw_response"]["data"]["parameters"][0]["values"][0] = 999
+    (output / (data["evidence_id"] + ".json")).write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        private_tool_record(data, output)
 
 
 def test_live_algorithm_requires_this_workspaces_validated_database_rows(tmp_path, monkeypatch):

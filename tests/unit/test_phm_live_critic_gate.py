@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -26,12 +27,19 @@ def _complete_evidence(tmp_path):
             "available": True,
             "status": "evidence_returned",
             "evidence_kind": kind,
+            "context": {},
+            "arguments": {},
             "proof": {
                 "binding_verified": True,
                 "fresh_execution_verified": True,
                 "input_rows_sha256": "a" * 64,
             },
         }
+        raw = trace / (evidence["evidence_id"] + ".raw.json")
+        raw.write_text(
+            json.dumps({"tool_record": evidence, "http_evidence": [{"http_status": 200}]})
+        )
+        evidence["raw_evidence_sha256"] = hashlib.sha256(raw.read_bytes()).hexdigest()
         text = json.dumps(evidence)
         (trace / (evidence["evidence_id"] + ".json")).write_text(text)
         parts.append(
