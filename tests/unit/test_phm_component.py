@@ -8,6 +8,23 @@ import pytest
 from scripts.configure_phm_component import build_launch, normalize_retrieval, render_bundle
 
 
+@pytest.mark.parametrize("enabled", [False, True])
+def test_knowledge_alias_is_opt_in_and_uses_identical_read_only_contract(tmp_path, enabled):
+    bundle = tmp_path / "bundle"
+    manifest = render_bundle(bundle, knowledge_retrieval_alias=enabled)
+    tool = bundle / "opencode/tools/knowledge_retrieval.ts"
+    permissions = json.loads((bundle / "opencode/opencode.json").read_text())["permission"]
+    assert permissions["*"] == "deny" and permissions["rag_search"] == "allow"
+    if enabled:
+        assert tool.read_bytes() == (bundle / "opencode/tools/rag_search.ts").read_bytes()
+        assert permissions["knowledge_retrieval"] == "allow"
+        assert manifest["knowledge_retrieval_alias"] is True
+    else:
+        assert not tool.exists()
+        assert "knowledge_retrieval" not in permissions
+        assert "knowledge_retrieval_alias" not in manifest
+
+
 def test_generated_config_is_consumed_by_launchers(tmp_path):
     bundle = tmp_path / "bundle"
     manifest = render_bundle(
@@ -105,6 +122,36 @@ def test_component_config_never_overwrites_existing_directory(tmp_path):
     with pytest.raises(FileExistsError):
         render_bundle(tmp_path)
     assert marker.read_text() == "untouched"
+
+
+@pytest.mark.parametrize("profile", ["p0", "p1", "p2", "p4"])
+def test_optimization_bundle_uses_distinct_alias_and_explicit_agent_parameters(tmp_path, profile):
+    bundle = tmp_path / profile
+    manifest = render_bundle(bundle, profile=profile)
+    assert manifest["alias"] == f"phm-qwen3-5-9b-{profile}:ctx65536"
+    assert manifest["profile"] == profile
+    config = json.loads((bundle / "opencode/opencode.json").read_text())
+    model = config["provider"]["phm-local"]["models"][manifest["alias"]]
+    output_budget = 8192 if profile == "p4" else 4096
+    assert model["limit"]["output"] == output_budget
+    assert config["agent"]["build"] == {
+        "temperature": 0.7 if profile == "p1" else 1.0,
+        "top_p": 0.8 if profile == "p1" else 0.95,
+    }
+    assert model["options"]["reasoningEffort"] == ("high" if profile in ("p2", "p4") else "none")
+    if profile in ("p2", "p4"):
+        assert model["reasoning"] is True
+        assert model["interleaved"] == {"field": "reasoning"}
+    modelfile = (bundle / "Modelfile").read_text()
+    assert f"PARAMETER num_predict {output_budget}\n" in modelfile
+    assert "PARAMETER top_k 20\n" in modelfile
+    assert "PARAMETER presence_penalty 1.5\n" in modelfile
+
+
+@pytest.mark.parametrize("profile", ["p5", "p6"])
+def test_benchmark_only_policy_is_not_silently_dropped_from_deployment(tmp_path, profile):
+    with pytest.raises(ValueError):
+        render_bundle(tmp_path / "bundle", profile=profile)
 
 
 def test_empty_retrieval_and_absent_scores_remain_unknown():

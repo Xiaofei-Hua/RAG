@@ -298,9 +298,7 @@ class GenerateSkill(BaseSkill):
                 )
 
             except Exception as exc:
-                log.warning(
-                    "Generate attempt {} failed: {}", attempt + 1, type(exc).__name__
-                )
+                log.warning("Generate attempt {} failed: {}", attempt + 1, type(exc).__name__)
                 if attempt < self._skill_config.max_retries:
                     time.sleep(self._skill_config.retry_delay * (attempt + 1))
                 else:
@@ -687,8 +685,10 @@ class GenerateSkill(BaseSkill):
         try:
             from openai import OpenAI
 
+            from models.llm_models import llm_reasoning_kwargs
             from utils.env_utils import (
                 LLM_MODEL,
+                LLM_REASONING_EFFORT,
                 LLM_TEMPERATURE,
                 LLM_TIMEOUT,
                 OPENAI_API_KEY,
@@ -712,6 +712,7 @@ class GenerateSkill(BaseSkill):
                 temperature=LLM_TEMPERATURE,
                 max_tokens=self._skill_config.max_generation_tokens,
                 timeout=LLM_TIMEOUT,
+                **llm_reasoning_kwargs(LLM_REASONING_EFFORT),
             )
 
             msg = resp.choices[0].message
@@ -737,6 +738,7 @@ class GenerateSkill(BaseSkill):
                     temperature=LLM_TEMPERATURE,
                     max_tokens=self._skill_config.max_generation_tokens,
                     timeout=LLM_TIMEOUT,
+                    **llm_reasoning_kwargs(LLM_REASONING_EFFORT),
                 )
                 msg2 = resp2.choices[0].message
                 new_content = (msg2.content or "").strip()

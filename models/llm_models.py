@@ -28,6 +28,7 @@ from utils.env_utils import (
     LLM_MAX_RETRIES,
     LLM_MAX_TOKENS,
     LLM_MODEL,
+    LLM_REASONING_EFFORT,
     LLM_TEMPERATURE,
     LLM_TIMEOUT,
     OPENAI_API_KEY,
@@ -64,6 +65,7 @@ class LLMConfig:
     max_tokens: int = LLM_MAX_TOKENS
     timeout: float = LLM_TIMEOUT
     max_retries: int = LLM_MAX_RETRIES
+    reasoning_effort: str | None = field(default_factory=lambda: LLM_REASONING_EFFORT)
 
     # API settings
     api_key: str | None = None
@@ -99,6 +101,16 @@ _llm_instance: BaseChatModel | None = None
 _web_search_instance = None
 
 
+def llm_reasoning_kwargs(effort: str | None) -> dict[str, str]:
+    """Omit unset or unsupported provider reasoning options."""
+    if effort is None:
+        return {}
+    if effort in ("none", "low", "medium", "high"):
+        return {"reasoning_effort": effort}
+    log.warning("Invalid LLM_REASONING_EFFORT; provider option omitted")
+    return {}
+
+
 def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
     """
     Get or create the LLM instance.
@@ -131,6 +143,7 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
             api_key=cfg.api_key,
             base_url=cfg.base_url,
             cache=_llm_cache,
+            **llm_reasoning_kwargs(cfg.reasoning_effort),
         )
 
         log.debug("LLM instance created successfully")
@@ -217,6 +230,7 @@ def create_custom_llm(
         max_retries=config.max_retries,
         api_key=config.api_key,
         base_url=config.base_url,
+        **llm_reasoning_kwargs(config.reasoning_effort),
     )
 
 

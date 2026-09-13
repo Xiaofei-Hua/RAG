@@ -16,6 +16,7 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "data" / "phm_component"
 ENV_ALLOWLIST = ("PATH", "LANG", "LC_ALL", "TMPDIR", "SYSTEMROOT", "LD_LIBRARY_PATH")
+DEPLOYMENT_PROFILES = ("p0", "p1", "p2", "p3", "p4", "g0", "g1")
 
 
 def _write(path: Path, value: object) -> None:
@@ -39,9 +40,14 @@ def render_bundle(
     models_dir: Path | None = None,
     opencode_bin: str = "opencode",
     reranker_device: str = "cpu",
+    profile: str | None = None,
+    rag_reasoning_effort: str | None = None,
+    knowledge_retrieval_alias: bool = False,
 ) -> dict:
     """Create a new bundle without reading or overwriting existing configuration."""
     ports = [ollama_port, rag_port, web_port, entity_port, opencode_port]
+    if rag_reasoning_effort not in (None, "none", "low", "medium", "high"):
+        raise ValueError("unsupported RAG reasoning effort")
     if reranker_device not in ("auto", "cpu", "cuda"):
         raise ValueError("reranker device must be auto, cpu or cuda")
     if any(type(p) is not int or not 1024 <= p <= 65535 for p in ports):
@@ -52,10 +58,18 @@ def render_bundle(
         raise ValueError("component context must be 65536, 131072 or 262144")
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._/-]*:[a-zA-Z0-9._-]+", model):
         raise ValueError("model must be an explicit Ollama tag")
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from scripts.model_capacity.focused_eval import profile_options
+
+    if profile is not None and (profile not in DEPLOYMENT_PROFILES or context != 65536):
+        raise ValueError("optimization requires a named 64K profile")
+    generation = profile_options(profile) if profile else None
     target = target.absolute()
     target.mkdir(mode=0o700, parents=True)
     (target / "entity-runtime").mkdir(mode=0o700)
-    alias = "phm-" + re.sub(r"[^a-zA-Z0-9-]", "-", model) + f":ctx{context}"
+    alias = "phm-" + re.sub(r"[^a-zA-Z0-9-]", "-", model)
+    alias += (f"-{profile}" if profile else "") + f":ctx{context}"
     models = str((models_dir or ROOT / "models" / "local_models").resolve())
     manifest = {
         "schema_version": 1,
@@ -69,6 +83,9 @@ def render_bundle(
         "opencode_bin": opencode_bin,
         "opencode_version": "1.18.30",
         "ports": dict(zip(("ollama", "rag", "web", "entity", "opencode"), ports)),
+        **({"profile": profile, "generation": generation} if generation else {}),
+        **({"rag_reasoning_effort": rag_reasoning_effort} if rag_reasoning_effort else {}),
+        **({"knowledge_retrieval_alias": True} if knowledge_retrieval_alias else {}),
     }
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
@@ -91,6 +108,7 @@ def render_bundle(
             "EMBEDDING_MODEL_PATH": f"{models}/bge-m3",
             "RERANKER_MODEL_PATH": f"{models}/reranker/bge-reranker-v2-m3",
             "RERANKER_DEVICE": reranker_device,
+            **({"LLM_REASONING_EFFORT": rag_reasoning_effort} if rag_reasoning_effort else {}),
         },
     )
     _write(
@@ -124,6 +142,18 @@ def render_bundle(
             "enabled_providers": ["phm-local"],
             "autoupdate": False,
             "share": "disabled",
+            **(
+                {
+                    "agent": {
+                        "build": {
+                            "temperature": generation["options"]["temperature"],
+                            "top_p": generation["options"]["top_p"],
+                        }
+                    }
+                }
+                if generation
+                else {}
+            ),
             "provider": {
                 "phm-local": {
                     "npm": "@ai-sdk/openai-compatible",
@@ -133,8 +163,27 @@ def render_bundle(
                         alias: {
                             "name": alias,
                             "tool_call": True,
-                            "options": {"reasoningEffort": "none"},
-                            "limit": {"context": context, "output": 8192},
+                            "options": {
+                                "reasoningEffort": "high"
+                                if generation and generation["thinking"]
+                                else "none"
+                            },
+                            "limit": {
+                                "context": context,
+                                "output": generation["options"]["num_predict"]
+                                if generation
+                                else 8192,
+                            },
+                            **(
+                                {"temperature": True, "reasoning": generation["thinking"]}
+                                if generation
+                                else {}
+                            ),
+                            **(
+                                {"interleaved": {"field": "reasoning"}}
+                                if generation and generation["thinking"]
+                                else {}
+                            ),
                         }
                     },
                 }
@@ -147,6 +196,7 @@ def render_bundle(
                 "list": "allow",
                 "edit": "ask",
                 "rag_search": "allow",
+                **({"knowledge_retrieval": "allow"} if knowledge_retrieval_alias else {}),
                 "external_directory": "deny",
             },
         },
@@ -189,8 +239,17 @@ export default tool({
     tool_path = target / "opencode" / "tools" / "rag_search.ts"
     tool_path.parent.mkdir()
     tool_path.write_text(tool, encoding="utf-8")
+    if knowledge_retrieval_alias:
+        (tool_path.parent / "knowledge_retrieval.ts").write_text(tool, encoding="utf-8")
     (target / "Modelfile").write_text(
-        f"FROM {model}\nPARAMETER num_ctx {context}\n", encoding="utf-8"
+        f"FROM {model}\n"
+        + "".join(
+            f"PARAMETER {key} {value}\n"
+            for key, value in (
+                generation["options"] if generation else {"num_ctx": context}
+            ).items()
+        ),
+        encoding="utf-8",
     )
     return manifest
 
@@ -360,6 +419,9 @@ def main() -> None:
         render.add_argument(f"--{name}-dir", type=Path)
     render.add_argument("--opencode-bin", default="opencode")
     render.add_argument("--reranker-device", choices=["auto", "cpu", "cuda"], default="cpu")
+    render.add_argument("--profile", choices=DEPLOYMENT_PROFILES)
+    render.add_argument("--rag-reasoning-effort", choices=["none", "low", "medium", "high"])
+    render.add_argument("--knowledge-retrieval-alias", action="store_true")
     run = commands.add_parser("run")
     run.add_argument("service", choices=["rag", "web", "entity", "opencode", "ollama"])
     run.add_argument("--bundle", type=Path, required=True)

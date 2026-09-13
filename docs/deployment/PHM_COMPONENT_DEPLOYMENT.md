@@ -2,6 +2,20 @@
 
 本指南对应 2026-09-12 的隔离集成工作区，单用户本机开发模式。模型选择与实测边界见 [evaluation report](../research/phm-16gb-model-selection.md)。所有路径均可按实际 clone 位置替换；不要覆盖已有工作区或模型服务配置。
 
+2026-09-13 的 Thinking、输入长度和工具回包对照见 [optimization report](../research/phm-model-optimization.md)。容量通过、严格问答通过与真实工具链通过是三项不同结论。
+
+## Reasoning Configuration
+
+`LLM_REASONING_EFFORT=none|low|medium|high` 仅控制 RAG 发给兼容 OpenAI 的供应端参数。未配置时省略该字段，保持原行为；非法值省略并告警，不打印配置值。供应端如何解释等级须实际验证。界面的 `mode=fast|thinking` 选择工作流，两者都使用模型配置；它不是这个模型开关。
+
+生成新 bundle 时可追加 `--rag-reasoning-effort none`；它独立于 `--profile p0|p1|p2|p3|p4|g0|g1`。例如 `--profile p2 --rag-reasoning-effort none` 会为 OpenCode 开启 Thinking，而 RAG 明确关闭。修改 env 后重启本次 RAG；不要仅修改未被启动器读取的文件。
+
+Profile 是实验配置，不能代替验收：p0/p2 使用 Qwen 通用采样，只切 Thinking；p1 采用 Qwen 非 Thinking 建议采样；p3 为精确推理采样；p4 把输出预算增到 8192。g0/g1 使用 Gemma 的 1/.95/top_k64 采样、实验约束 presence=0/输出4096，只切 Thinking。所有这些 profile 固定 65536 总窗口，创建各自 alias，并在 Modelfile、OpenCode provider 与 agent 参数中记录配置。p5/p6 含原生诊断提示词，只在 `focused_eval` 中使用，部署生成器拒绝它们，以免误称部署了未发送的提示词。
+
+OpenCode Thinking 还需要 `reasoning=true` 和 `interleaved.field=reasoning`；配置生成器一并写入。实际请求和工具续轮必须再核验，不能只读 JSON。本次 Ollama 的字段为 `reasoning`，不同供应端须重新验证。该配置没有增加“思考耗尽自动关闭”的机制；既有重试边界保持原样。
+
+PHM Entity 的 workspace 指引使用工具名 `knowledge_retrieval`。对接时可显式追加 `--knowledge-retrieval-alias`，保留 `rag_search` 并生成同内容别名，权限只增加该名称。两个名字均消费 RAG 的 HTTP `/api/retrieval`，不等同于内部 MCP 工作流。未启用时文件、权限、manifest 均保持原默认。本轮已生成 `data/phm_component/recommended-qwen35-phm/`，采用 p0、RAG none 和此别名；合成评测的业务工具不默认加入部署包，更换业务工具集仍需验收。
+
 ## 1. Prepare Dependencies
 
 RAG 使用独立 Python 环境和已锁定依赖。没有 `local-models` extra 时可能解析为 API embedding，因此本机推理必须显式安装：
