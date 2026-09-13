@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-09-13T06:46:46.108742+00:00",
+  "scope": "51 complete formal live PHM cases, independent pilot, unmerged interrupted 4B series, corpus and runtime evidence",
+  "archives": [
+    {
+      "archive": "phm-live-corpus.tar.gz",
+      "manifest": "phm-live-corpus.manifest.json",
+      "manifest_sha256": "37d44a8f76f3823cff49e0e1f18918d1c15f030025e22c2ae54bd60b9d6631c5",
+      "sha256": "fed9181af1ff2e3d8f812348e8d5c10f8576d3ae38e48058d2f9e5b8051a553c",
+      "bytes": 1119020,
+      "files": 480,
+      "uncompressed_bytes": 6797350,
+      "verified_from_compressed_bytes": true
+    },
+    {
+      "archive": "phm-live-9b-64k.tar.gz",
+      "manifest": "phm-live-9b-64k.manifest.json",
+      "manifest_sha256": "6ac287beac356f202d2ea1def4f7e5ae0b94ca034339634afcef0be38f075757",
+      "sha256": "62237cac31677f692fd08e28f2fdb4647018bf74137af8d5a95dfe9ef64ec723",
+      "bytes": 12714905,
+      "files": 1815,
+      "uncompressed_bytes": 80766441,
+      "verified_from_compressed_bytes": true
+    },
+    {
+      "archive": "phm-live-4b-64k-partial.tar.gz",
+      "manifest": "phm-live-4b-64k-partial.manifest.json",
+      "manifest_sha256": "d3ccb476d963dc611f32479bc3931bfb236f8fd8b9c44d63ad454a424d8aa74c",
+      "sha256": "3dfe1eb050f50530646ec1697601e31c09428bfb207c247b29c74482a074e15a",
+      "bytes": 800385,
+      "files": 227,
+      "uncompressed_bytes": 4973785,
+      "verified_from_compressed_bytes": true
+    },
+    {
+      "archive": "phm-live-4b-64k-recovery.tar.gz",
+      "manifest": "phm-live-4b-64k-recovery.manifest.json",
+      "manifest_sha256": "1e050285b18b5bee2ddc3b789ee7a1a0566248c4b2eb6cc779d67e4420af4e54",
+      "sha256": "bb2cd9cd6fdb48fe935ab9736ed543a254501e819917b1f4aad84fc242b86ab1",
+      "bytes": 4616738,
+      "files": 841,
+      "uncompressed_bytes": 28210086,
+      "verified_from_compressed_bytes": true
+    },
+    {
+      "archive": "phm-live-4b-128k.tar.gz",
+      "manifest": "phm-live-4b-128k.manifest.json",
+      "manifest_sha256": "7854c02af5f538c70cddf57796aa6e1f6f3042ffd5d896b82924f33ee5a1f5ae",
+      "sha256": "24eaa1ee42cf1877de5e0d9b6fc5f2ceb293092c40afdbb7f0541524c06e5359",
+      "bytes": 8003460,
+      "files": 986,
+      "uncompressed_bytes": 53458942,
+      "verified_from_compressed_bytes": true
+    },
+    {
+      "archive": "phm-live-runtime-evidence.tar.gz",
+      "manifest": "phm-live-runtime-evidence.manifest.json",
+      "manifest_sha256": "c096e01688e77ca8f9466494996cd42858e6e8bec58268050c1395d650b1e7e7",
+      "sha256": "4206dc021ef4677a0aaefd5b5ee6f3eed8298a8926194329ff2cfcfd9f6d8e41",
+      "bytes": 212792,
+      "files": 153,
+      "uncompressed_bytes": 1589652,
+      "verified_from_compressed_bytes": true
+    }
+  ],
+  "exports": [
+    {
+      "file": "phm-live-9b-64k-summary.csv",
+      "sha256": "fe7b83b8e983a76040bbe1026b901115c6a06b956ef7d70c749c0e53370cef01",
+      "bytes": 1487,
+      "source": "phm_system_eval/live-v1/run-9b/analysis-final/summary.csv"
+    },
+    {
+      "file": "phm-live-9b-64k-cases.json",
+      "sha256": "213e7a0e69a206222cd65cacbbf17f76455673c72fae56f472c7eaf166332318",
+      "bytes": 109163,
+      "source": "phm_system_eval/live-v1/run-9b/analysis-final/cases.json"
+    },
+    {
+      "file": "phm-live-4b-64k-recovery-summary.csv",
+      "sha256": "32b0f124433d46e1673654ee6179efb4ab68e193c04b6531e5155e3f0d129675",
+      "bytes": 991,
+      "source": "phm_system_eval/live-v1/run-4b-64k-recovery/analysis-final/summary.csv"
+    },
+    {
+      "file": "phm-live-4b-64k-recovery-cases.json",
+      "sha256": "b2ccec05177eb92507d2d694c538e5ea994666f8e0b43938922e72be7ea3f462",
+      "bytes": 54231,
+      "source": "phm_system_eval/live-v1/run-4b-64k-recovery/analysis-final/cases.json"
+    },
+    {
+      "file": "phm-live-4b-128k-summary.csv",
+      "sha256": "304e05cc51a3a8a7d84eb7b04ddb1d28d0445be908c3168975acaf9b7e30b975",
+      "bytes": 1126,
+      "source": "phm_system_eval/live-v1/run-4b-128k/analysis-final/summary.csv"
+    },
+    {
+      "file": "phm-live-4b-128k-cases.json",
+      "sha256": "5bfb3e8754179294d2e513af954162c8410860756312b7231e6e0a67025f8ada",
+      "bytes": 67602,
+      "source": "phm_system_eval/live-v1/run-4b-128k/analysis-final/cases.json"
+    },
+    {
+      "file": "phm-live-diagnostic-common-gradients.json",
+      "sha256": "999e0bec625d96389ea3c5a7551c940e4413796036535c3b816d6e1f29815161",
+      "bytes": 1152,
+      "source": "phm_system_eval/live-v1/supplemental-diagnostics/common-gradients.json"
+    },
+    {
+      "file": "phm-live-diagnostic-run-9b.json",
+      "sha256": "ef7ec37df0576657473e85d9340229daebbb6fa900cd0b892421c8ef208d91c0",
+      "bytes": 40276,
+      "source": "phm_system_eval/live-v1/supplemental-diagnostics/run-9b.json"
+    },
+    {
+      "file": "phm-live-diagnostic-run-4b-64k-recovery.json",
+      "sha256": "6b95252541a96667aa7e8ea567095d1047a5f2b74e337bb016aca0c7da74dfbb",
+      "bytes": 20349,
+      "source": "phm_system_eval/live-v1/supplemental-diagnostics/run-4b-64k-recovery.json"
+    },
+    {
+      "file": "phm-live-diagnostic-run-4b-128k.json",
+      "sha256": "c46b5afeda6b036e390f1b5d7c62fe01b1f02229ad49e6f22f7303fe608baf04",
+      "bytes": 27247,
+      "source": "phm_system_eval/live-v1/supplemental-diagnostics/run-4b-128k.json"
+    }
+  ],
+  "exclusions": [
+    "secrets and credential files",
+    "physical database volumes",
+    "dependency images/model weights/tokenizer blobs/Maven and node caches",
+    "external source runtime directories (upstream commits and file hashes retained)",
+    "case workspace .git",
+    "bytecode",
+    "stale continuation-state.json"
+  ],
+  "credential_scan": {
+    "matched_files": 0,
+    "secret_values_not_exported": true
+  },
+  "missing_historical_logs": "Both recovery-20260913/temporary-log-loss-ledger.json and temporary-log-loss-ledger-addendum.json are retained; original missing stdout not recreated."
+}
