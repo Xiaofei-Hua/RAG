@@ -128,3 +128,25 @@ def test_final_truth_does_not_erase_tool_protocol_failure(tmp_path, rig, mistake
     for event in row["tool_events"]:
         if event["valid"] is False:
             assert set(event["result"]) == {"error"}
+
+
+@pytest.mark.parametrize("profile", ["p2", "p6", "g1"])
+def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_path, rig, profile):
+    case = create_case(rig, 4096, 1101, "tool_chain")
+    messages = [tool_message(p) for p in case["tool_plan"]] + [final_message(case)]
+    for index, message in enumerate(messages):
+        message["thinking"] = f"private reasoning stage {index}"
+    backend = ScriptedBackend(rig, messages)
+    row = focused_eval.execute_case(
+        backend, case, rig, tmp_path / "case", "fixture", "own", profile=profile
+    )
+    assert row["score"] == 1 and row["profile"] == profile
+    for index, request in enumerate(backend.requests):
+        assert request["messages"][0]["content"] == focused_eval.profile_policy(profile)
+        assert case["oracle_canary"] not in json.dumps(request)
+        assert request["think"] is True
+        assert request["options"]["num_predict"] == 4096
+        prior = [m for m in request["messages"] if m["role"] == "assistant"]
+        assert [m["thinking"] for m in prior] == [
+            f"private reasoning stage {i}" for i in range(index)
+        ]

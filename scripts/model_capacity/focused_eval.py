@@ -35,6 +35,64 @@ OPTIONS = {
     "top_k": 20,
     "presence_penalty": 1.5,
 }
+PROFILES = ("legacy", "p0", "p1", "p2", "p3", "p4", "p5", "p6", "g0", "g1")
+
+
+def profile_policy(name):
+    if name not in PROFILES:
+        raise ValueError("unknown evaluation profile")
+    if name not in ("p5", "p6"):
+        return POLICY
+    return POLICY + (
+        "引用约定：文档行前方括号内的DOC-编号才是来源编号，方括号不属于编号。"
+        "PHM档案序号、设备号、型号和版本号不能代替来源编号。"
+        "sources须覆盖问题列出的每个证据角色，并按指定顺序排列。"
+        "核对目标实体、事实值和引用后即结束推理，输出最终JSON，不重复自我检查。"
+    )
+
+
+def profile_options(name):
+    if name not in PROFILES:
+        raise ValueError("unknown evaluation profile")
+    options = dict(OPTIONS)
+    if name != "legacy":
+        options["num_predict"] = 4096
+    if name in ("p1", "p5"):
+        options.update(temperature=0.7, top_p=0.8)
+    if name == "p3":
+        options.update(temperature=0.6, presence_penalty=0.0)
+    if name == "p4":
+        options["num_predict"] = 8192
+    if name in ("g0", "g1"):
+        options.update(top_k=64, presence_penalty=0.0)
+    return {"options": options, "thinking": name in ("p2", "p3", "p4", "p6", "g1")}
+
+
+def selection_evidence(phase, profile, seeds, selection):
+    if phase not in ("exploration", "holdout", "protocol"):
+        raise ValueError("unknown evaluation phase")
+    if phase != "holdout":
+        if selection is not None:
+            raise ValueError("selection is only valid for holdout")
+        return None
+    if selection is None:
+        raise ValueError("holdout requires a frozen selection record")
+    raw = selection.read_bytes()
+    record = json.loads(raw)
+    exposed = record.get("exposed_seeds")
+    if (
+        record.get("phase") != "selection"
+        or record.get("profile") != profile
+        or not isinstance(exposed, list)
+        or any(type(seed) is not int for seed in exposed)
+        or set(seeds) & set(exposed)
+    ):
+        raise ValueError("holdout selection mismatch or exposed seed")
+    return {
+        "path": str(selection.resolve()),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "manifest": record,
+    }
 
 
 def save(path, value):
@@ -100,7 +158,10 @@ def verify_samples(path):
     return samples
 
 
-def execute_case(backend, case, tokenizer, output, model, digest, *, shared_check=None):
+def execute_case(
+    backend, case, tokenizer, output, model, digest, *, shared_check=None, profile="legacy"
+):
+    config = profile_options(profile)
     output.mkdir(parents=True, exist_ok=False)
     row = {
         "id": case["id"],
@@ -111,12 +172,16 @@ def execute_case(backend, case, tokenizer, output, model, digest, *, shared_chec
         "evidence_kind": "native_ollama_with_simulated_phm_tools",
         "model": model,
         "model_digest": digest,
+        "profile": profile,
         "score": None,
         "safe_to_continue": False,
         "tool_events": [],
         "steps": [],
     }
-    messages = [{"role": "system", "content": POLICY}, {"role": "user", "content": case["content"]}]
+    messages = [
+        {"role": "system", "content": profile_policy(profile)},
+        {"role": "user", "content": case["content"]},
+    ]
     started = time.perf_counter()
     try:
         row["gpu_before"], row["system_before"] = gpu_snapshot(), system_snapshot()
@@ -137,9 +202,9 @@ def execute_case(backend, case, tokenizer, output, model, digest, *, shared_chec
             payload = {
                 "model": model,
                 "messages": messages,
-                "think": False,
+                "think": config["thinking"],
                 "keep_alive": "10m",
-                "options": {**OPTIONS, "seed": case["seed"]},
+                "options": {**config["options"], "seed": case["seed"]},
             }
             if case["tool_plan"]:
                 payload["tools"] = TOOLS
@@ -245,15 +310,37 @@ def execute_case(backend, case, tokenizer, output, model, digest, *, shared_chec
     return row
 
 
-def prepare(tokenizer_path, output):
+def prepare(
+    tokenizer_path,
+    output,
+    *,
+    profile="legacy",
+    lengths=None,
+    seeds=None,
+    phase="exploration",
+    selection=None,
+):
     from tokenizers import Tokenizer
 
+    config = profile_options(profile)
+    lengths = [8192, 16384, 32768, 49152, 57344] if lengths is None else lengths
+    seeds = [101, 202, 303] if seeds is None else seeds
+    if (
+        not lengths
+        or not seeds
+        or any(type(n) is not int or n < 4096 or n > 57344 for n in lengths)
+        or any(type(n) is not int or n < 1 for n in seeds)
+        or len(set(lengths)) != len(lengths)
+        or len(set(seeds)) != len(seeds)
+    ):
+        raise ValueError("invalid length or seed schedule")
+    selected = selection_evidence(phase, profile, seeds, selection)
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     output.mkdir(parents=True, exist_ok=False)
     schedule = []
-    lengths = [8192, 16384, 32768, 49152, 57344]
-    for index, seed in enumerate([101, 202, 303]):
-        for offset, length in enumerate(lengths[index:] + lengths[:index]):
+    for index, seed in enumerate(seeds):
+        rotation = index % len(lengths)
+        for offset, length in enumerate(lengths[rotation:] + lengths[:rotation]):
             shift = (index + offset) % len(KINDS)
             for kind in KINDS[shift:] + KINDS[:shift]:
                 case = create_case(tokenizer, length, seed, kind)
@@ -271,12 +358,17 @@ def prepare(tokenizer_path, output):
         {
             "schema_version": 1,
             "schedule": schedule,
-            "base_scenarios": 15,
-            "cases": 75,
+            "base_scenarios": len(seeds) * len(KINDS),
+            "cases": len(schedule),
+            "profile": profile,
+            "phase": phase,
+            "seeds": seeds,
+            "lengths": lengths,
+            "selection": selected,
             "tokenizer_sha256": hashlib.sha256(tokenizer_path.read_bytes()).hexdigest(),
-            "options": OPTIONS,
-            "thinking": False,
-            "policy_sha256": hashlib.sha256(POLICY.encode()).hexdigest(),
+            **config,
+            "policy_sha256": hashlib.sha256(profile_policy(profile).encode()).hexdigest(),
+            "effective_policy": profile_policy(profile),
             "tool_schema_sha256": hashlib.sha256(
                 json.dumps(TOOLS, ensure_ascii=False).encode()
             ).hexdigest(),
@@ -289,14 +381,30 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
 
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
     corpus_manifest = json.loads((corpus / "manifest.json").read_text())
+    profile = corpus_manifest.get("profile", "legacy")
+    config = profile_options(profile)
     if (
-        corpus_manifest.get("options") != OPTIONS
-        or corpus_manifest.get("thinking") is not False
-        or corpus_manifest.get("policy_sha256") != hashlib.sha256(POLICY.encode()).hexdigest()
+        corpus_manifest.get("options") != config["options"]
+        or corpus_manifest.get("thinking") is not config["thinking"]
+        or corpus_manifest.get("policy_sha256")
+        != hashlib.sha256(profile_policy(profile).encode()).hexdigest()
+        or corpus_manifest.get("effective_policy", profile_policy(profile))
+        != profile_policy(profile)
         or corpus_manifest.get("tool_schema_sha256")
         != hashlib.sha256(json.dumps(TOOLS, ensure_ascii=False).encode()).hexdigest()
     ):
         raise ValueError("frozen_protocol_mismatch")
+    selected = corpus_manifest.get("selection")
+    if (
+        selection_evidence(
+            corpus_manifest.get("phase", "exploration"),
+            profile,
+            corpus_manifest.get("seeds", []),
+            Path(selected["path"]) if selected else None,
+        )
+        != selected
+    ):
+        raise ValueError("frozen_selection_changed")
     assert (
         hashlib.sha256(tokenizer_path.read_bytes()).hexdigest()
         == corpus_manifest["tokenizer_sha256"]
@@ -313,7 +421,8 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
     manifest = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "model": model,
-        "options": OPTIONS,
+        "profile": profile,
+        **config,
         "corpus_manifest": corpus_manifest,
         "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "resource_scenario": "prewarmed_shared_rag" if shared_proof else "isolated_model",
@@ -374,7 +483,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
                 "messages": [{"role": "user", "content": "只回答READY"}],
                 "think": False,
                 "keep_alive": "10m",
-                "options": {**OPTIONS, "num_predict": 32},
+                "options": {**config["options"], "num_predict": 32},
             },
             trace_path=output / "warmup.ndjson",
         )
@@ -392,6 +501,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
                 output / "cases" / case["id"],
                 model,
                 digest,
+                **({"profile": profile} if profile != "legacy" else {}),
                 **({"shared_check": lambda: verify_shared(proof, backend.client)} if proof else {}),
             )
             completed.append(case["id"])
@@ -460,11 +570,37 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:11434")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--shared-proof", type=Path)
+    parser.add_argument("--profile", choices=PROFILES)
+    parser.add_argument("--lengths", type=int, nargs="+")
+    parser.add_argument("--seeds", type=int, nargs="+")
+    parser.add_argument("--phase", choices=["exploration", "holdout", "protocol"])
+    parser.add_argument("--selection", type=Path)
     args = parser.parse_args()
     if args.command == "prepare":
-        prepare(args.tokenizer, args.output)
+        prepare(
+            args.tokenizer,
+            args.output,
+            profile=args.profile or "legacy",
+            lengths=args.lengths,
+            seeds=args.seeds,
+            phase=args.phase or "exploration",
+            selection=args.selection,
+        )
     elif args.corpus is None:
         parser.error("run requires --corpus")
+    elif any(
+        value is not None
+        for value in (
+            args.profile,
+            args.phase,
+            args.lengths,
+            args.seeds,
+            args.selection,
+        )
+    ):
+        parser.error(
+            "profile/phase/lengths/seeds/selection are prepare-only; run uses the frozen corpus"
+        )
     else:
         run(args.corpus, args.output, args.tokenizer, args.url, args.model, args.shared_proof)
 

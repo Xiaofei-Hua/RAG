@@ -1,0 +1,131 @@
+from __future__ import annotations
+
+import json
+import sys
+
+import pytest
+
+from scripts.model_capacity import focused_eval
+
+
+def test_profiles_separate_thinking_from_sampling_and_preserve_legacy():
+    legacy = focused_eval.profile_options("legacy")
+    p0 = focused_eval.profile_options("p0")
+    p1 = focused_eval.profile_options("p1")
+    p2 = focused_eval.profile_options("p2")
+    assert legacy == {"options": focused_eval.OPTIONS, "thinking": False}
+    assert p0["options"] == p2["options"]
+    assert p0["thinking"] is False and p2["thinking"] is True
+    assert p1["thinking"] is False
+    assert p1["options"]["temperature"] == 0.7 and p1["options"]["top_p"] == 0.8
+    for profile in (p0, p1, p2):
+        assert profile["options"]["num_ctx"] == 65536
+        assert profile["options"]["num_predict"] == 4096
+    p0["options"]["num_ctx"] = 1
+    assert focused_eval.profile_options("p0")["options"]["num_ctx"] == 65536
+
+
+@pytest.mark.parametrize("profile", ["unknown", "P2", "../p2"])
+def test_unknown_profile_is_rejected(profile):
+    with pytest.raises(ValueError):
+        focused_eval.profile_options(profile)
+
+
+def test_precise_thinking_profile_changes_sampling_without_increasing_output_budget():
+    selected = focused_eval.profile_options("p3")
+    assert selected["thinking"] is True
+    assert selected["options"] == {
+        **focused_eval.profile_options("p2")["options"],
+        "temperature": 0.6,
+        "presence_penalty": 0.0,
+    }
+
+
+def test_larger_thinking_budget_changes_only_output_allowance():
+    selected = focused_eval.profile_options("p4")
+    assert selected["thinking"] is True
+    assert selected["options"] == {
+        **focused_eval.profile_options("p2")["options"],
+        "num_predict": 8192,
+    }
+
+
+def test_gemma_profiles_follow_official_sampling_and_preserve_public_policy():
+    off = focused_eval.profile_options("g0")
+    on = focused_eval.profile_options("g1")
+    assert (
+        off["options"]
+        == on["options"]
+        == {
+            "num_ctx": 65536,
+            "num_predict": 4096,
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 64,
+            "presence_penalty": 0.0,
+        }
+    )
+    assert off["thinking"] is False and on["thinking"] is True
+    assert focused_eval.profile_policy("g0") == focused_eval.POLICY
+    assert focused_eval.profile_policy("g1") == focused_eval.POLICY
+
+
+def test_evidence_guidance_is_frozen_without_changing_sampling_or_old_policy():
+    for base, guided in (("p1", "p5"), ("p2", "p6")):
+        assert focused_eval.profile_options(guided) == focused_eval.profile_options(base)
+        assert focused_eval.profile_policy(base) == focused_eval.POLICY
+        assert focused_eval.profile_policy(guided).startswith(focused_eval.POLICY)
+    assert focused_eval.profile_policy("p5") == focused_eval.profile_policy("p6")
+    assert "DOC-" in focused_eval.profile_policy("p5")
+
+
+def test_holdout_cannot_reuse_exposed_seed_or_change_selected_profile(tmp_path):
+    selected = tmp_path / "selection.json"
+    selected.write_text(json.dumps({"phase": "selection", "profile": "p2", "exposed_seeds": [101]}))
+    for profile, seeds in (("p1", [1101]), ("p2", [101])):
+        with pytest.raises(ValueError):
+            focused_eval.selection_evidence("holdout", profile, seeds, selected)
+    proof = focused_eval.selection_evidence("holdout", "p2", [1101, 2202], selected)
+    assert len(proof["sha256"]) == 64 and proof["manifest"]["exposed_seeds"] == [101]
+
+
+def test_holdout_requires_explicit_selection_record():
+    with pytest.raises(ValueError):
+        focused_eval.selection_evidence("holdout", "p2", [1101], None)
+
+
+def test_run_rejects_profile_override_instead_of_silently_ignoring_it(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "focused_eval",
+            "run",
+            "--output",
+            str(tmp_path / "out"),
+            "--tokenizer",
+            str(tmp_path / "tok"),
+            "--corpus",
+            str(tmp_path / "corpus"),
+            "--profile",
+            "p2",
+        ],
+    )
+    with pytest.raises(SystemExit):
+        focused_eval.main()
+    assert "prepare-only" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("kind", focused_eval.KINDS)
+def test_shorter_input_preserves_question_and_oracle(kind):
+    from tests.unit.test_qwen35_focused_defender import CharacterTokenizer
+
+    small = focused_eval.create_case(CharacterTokenizer(), 4096, 1101, kind)
+    large = focused_eval.create_case(CharacterTokenizer(), 32768, 1101, kind)
+    assert small["base_scenario_sha256"] == large["base_scenario_sha256"]
+    assert small["expected"] == large["expected"]
+    assert small["tool_plan"] == large["tool_plan"]
+    assert small["content_tokens"] < large["content_tokens"]
