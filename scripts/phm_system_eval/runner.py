@@ -19,6 +19,8 @@ from scripts.configure_phm_component import retrieve_evidence
 from scripts.model_capacity.backend import gpu_snapshot, system_snapshot
 from scripts.model_capacity.contracts import allocation_evidence
 from scripts.phm_system_eval.bridge import FIELDS, _save
+from scripts.phm_system_eval.live_gate import evaluate_live_chain
+from scripts.phm_system_eval.live_resources import inspect_live_resources
 from scripts.phm_system_eval.session import DENY_ALL, grade_probe, provider_evidence, run_prompt
 
 RESULTS_DIR = Path(__file__).resolve().parents[2] / "data/phm_system_eval"
@@ -86,7 +88,7 @@ def _registered(registry, workspace, entry):
     os.replace(temporary, registry)
 
 
-def prepare_case(case, destination, root, web):
+def prepare_case(case, destination, root, web, *, mode="replay"):
     destination.mkdir(parents=True, mode=0o700, exist_ok=False)
     manifest = json.loads((case / "manifest.json").read_text())
     for filename, expected in manifest["files_sha256"].items():
@@ -111,9 +113,19 @@ def prepare_case(case, destination, root, web):
         )
         task.raise_for_status()
         task_id = task.json()["task_id"]
-    _registered(
-        root / "registry.json", workspace, {"case": str(case), "mode": "replay", "task_id": task_id}
-    )
+    entry = {"case": str(case), "mode": mode, "task_id": task_id}
+    if mode == "live":
+        live = json.loads((root / "live-bindings.json").read_text())[str(manifest["seed"])]
+        if (
+            live["binding"]["aircraft"] != scenario["aircraft_number"]
+            or live["binding"]["flight"] != scenario["flight_num"]
+            or live["input_csv_sha256"] != manifest["files_sha256"]["workspace/telemetry.csv"]
+        ):
+            raise ValueError("live database fixture does not match this corpus")
+        entry.update(live)
+    elif mode != "replay":
+        raise ValueError("unknown evidence mode")
+    _registered(root / "registry.json", workspace, entry)
     return workspace, manifest, scenario, task_id
 
 
@@ -222,11 +234,11 @@ def summarize(messages, expected, report, provider_rows, model, context):
     }
 
 
-async def run_case(case, bundle, destination, root, *, timeout=180):
+async def run_case(case, bundle, destination, root, *, timeout=180, mode="replay"):
     if destination.exists():
         raise FileExistsError(destination)
     try:
-        return await _run_case(case, bundle, destination, root, timeout=timeout)
+        return await _run_case(case, bundle, destination, root, timeout=timeout, mode=mode)
     except (httpx.HTTPError, ValueError, KeyError, OSError, RuntimeError, StopIteration) as exc:
         destination.mkdir(parents=True, exist_ok=True, mode=0o700)
         row = {
@@ -235,18 +247,21 @@ async def run_case(case, bundle, destination, root, *, timeout=180):
             "score": None,
             "full_system_verified": False,
             "error_type": type(exc).__name__,
+            "safe_to_continue": False if mode == "live" else True,
         }
         _save(destination / "result.json", row)
         return row
 
 
-async def _run_case(case, bundle, destination, root, *, timeout=180):
+async def _run_case(case, bundle, destination, root, *, timeout=180, mode="replay"):
     manifest = json.loads((bundle / "manifest.json").read_text())
     web = f"http://127.0.0.1:{manifest['ports']['web']}"
     model, context = manifest["alias"], manifest["context"]
     row = {
         "schema_version": 1,
-        "evidence_kind": "real_opencode_phm_contract_replay",
+        "evidence_kind": "real_opencode_phm_live"
+        if mode == "live"
+        else "real_opencode_phm_contract_replay",
         "full_system_verified": False,
         "model": model,
         "round_timeout_s": timeout,
@@ -255,7 +270,9 @@ async def _run_case(case, bundle, destination, root, *, timeout=180):
         "score": None,
         "code_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
     }
-    workspace, corpus, scenario, task_id = prepare_case(case, destination, root, web)
+    workspace, corpus, scenario, task_id = prepare_case(
+        case, destination, root, web, **({"mode": mode} if mode == "live" else {})
+    )
     row["corpus"] = corpus
     row["workspace_input_sha256"] = {
         str(p.relative_to(workspace)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -263,8 +280,21 @@ async def _run_case(case, bundle, destination, root, *, timeout=180):
         if p.is_file()
     }
     row["safe_to_continue"] = True
+    if mode == "live":
+        row["live_runtime_before"] = inspect_live_resources(root / "live-components.json")
+        if not row["live_runtime_before"]["verified"]:
+            row.update(status="infrastructure_unavailable", safe_to_continue=False)
+            _save(destination / "result.json", row)
+            return row
     truth = json.loads((case / "oracle/truth.json").read_text())
     row["readiness"] = readiness(workspace, scenario, web, "http://127.0.0.1:11437")
+    if mode == "live":
+        row["readiness"]["missing_live_components"] = []
+        with httpx.Client(timeout=5, trust_env=False) as health_client:
+            row["safe_to_continue"] = (
+                health_client.get("http://127.0.0.1:11437/health").json().get("safe_to_continue")
+                is True
+            )
     row["system_before"], row["gpu_before"] = system_snapshot(), gpu_snapshot()
     if not row["readiness"]["ready"]:
         row["status"] = "infrastructure_unavailable"
@@ -352,6 +382,13 @@ async def _run_case(case, bundle, destination, root, *, timeout=180):
                         "这是合成测试，不得声称回放是实际算法计算。本轮不写报告。"
                     )
                     permissions = _permissions("phm_timeseries", "phm_algorithm")
+                    if mode == "live":
+                        task_prompt = (
+                            "继续上轮目标设备和架次。先调用 phm_timeseries，再调用 phm_algorithm，"
+                            "使原版算法消费本案数据库读回的时序；核对单位、最大振动值、源码版本及来源。"
+                            "算法统计输出不是故障代码，故障代码在下一轮根据 current 合成手册规则确定。"
+                            "简要记住业务事实，本轮不写报告。"
+                        )
                 else:
                     task_prompt = (
                         "完成当前目标设备的合成PHM报告。必须调用 rag_search 查找该设备的 current 手册，"
@@ -448,6 +485,19 @@ async def _run_case(case, bundle, destination, root, *, timeout=180):
             and row["required_tools_completed"]
             and not row["oracle_canary_leaked"]
         )
+    if mode == "live":
+        row["live_runtime_after"] = inspect_live_resources(root / "live-components.json")
+        with httpx.Client(timeout=5, trust_env=False) as health_client:
+            health = health_client.get("http://127.0.0.1:11437/health")
+            health.raise_for_status()
+            row["live_bridge_health_after"] = health.json()
+            row["safe_to_continue"] &= health.json().get("safe_to_continue") is True
+        row["live_chain"] = evaluate_live_chain(
+            row, messages, root / "bridge", str(workspace), scenario["manual_source"]
+        )
+        row["full_system_verified"] = row["live_chain"]["verified"]
+        if not row["live_runtime_after"]["verified"] or not row["safe_to_continue"]:
+            row["score"] = None
     _save(destination / "result.json", row)
     return row
 
@@ -461,6 +511,7 @@ def main():
     parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     parser.add_argument("--seed-documents", action="store_true")
     parser.add_argument("--series", choices=["baseline", "canonical"], default="canonical")
+    parser.add_argument("--mode", choices=["replay", "live"], default="replay")
     args = parser.parse_args()
     if args.seed_documents:
         manifest = json.loads((args.bundle / "manifest.json").read_text())
@@ -483,6 +534,7 @@ def main():
                     args.bundle.resolve(),
                     (args.run_root / "cases" / args.series / name).resolve(),
                     args.run_root.resolve(),
+                    **({"mode": args.mode} if args.mode == "live" else {}),
                 )
             )
             print(
@@ -497,7 +549,9 @@ def main():
                 flush=True,
             )
             if row.get("safe_to_continue") is False:
-                raise RuntimeError("owned session abort was not confirmed; matrix stopped")
+                raise RuntimeError(
+                    "owned session abort was not confirmed; matrix stopped (or live quarantine)"
+                )
 
 
 if __name__ == "__main__":

@@ -62,7 +62,9 @@ def analyze_case(root, path, corpus):
         history_tokens_measured=manifest.get("history_tokens_measured"),
         source=str(path.relative_to(root)),
         seed=manifest.get("seed"),
-        full_system_verified=False,
+        full_system_verified=raw.get("full_system_verified") is True
+        and raw.get("evidence_kind") == "real_opencode_phm_live"
+        and raw.get("live_chain", {}).get("verified") is True,
         rounds=[],
     )
     requests = []
@@ -199,7 +201,11 @@ def summarize_gradient(rows, required_samples=3):
                 "gpu_peak_mib": max(peaks) if peaks else None,
                 "gpu_min_reserve_mib": min(reserves) if reserves else None,
                 "elapsed_median_s": statistics.median(elapsed) if elapsed else None,
-                "full_system_verified": False,
+                "full_system_verified_cases": sum(
+                    r.get("full_system_verified") is True for r in group
+                ),
+                "full_system_verified": len(set(seeds)) >= required_samples
+                and all(r.get("full_system_verified") is True for r in group),
             }
         )
     return result
