@@ -123,11 +123,14 @@ class TestMemoryInjection:
         from agent.memory.store import MemoryStore
         from agent.memory.types import MemoryEntry, MemoryQuery
 
+        def unavailable_embeddings():
+            raise RuntimeError("fixture embeddings unavailable")
+
+        monkeypatch.setattr("models.embedding_models.get_local_embeddings", unavailable_embeddings)
         store = MemoryStore(str(tmp_path / "mem.db"))
         store.store(MemoryEntry(id="m1", content="git 默认分支 main"))
-        # retrieve should work (LIKE fallback if no embeddings).
         results = store.retrieve(MemoryQuery(query="分支"))
-        assert len(results) >= 1
+        assert [entry.id for entry in results] == ["m1"]
         store.close()
 
 
