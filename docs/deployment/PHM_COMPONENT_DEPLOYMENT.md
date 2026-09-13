@@ -10,11 +10,26 @@
 
 生成新 bundle 时可追加 `--rag-reasoning-effort none`；它独立于 `--profile p0|p1|p2|p3|p4|g0|g1`。例如 `--profile p2 --rag-reasoning-effort none` 会为 OpenCode 开启 Thinking，而 RAG 明确关闭。修改 env 后重启本次 RAG；不要仅修改未被启动器读取的文件。
 
-Profile 是实验配置，不能代替验收：p0/p2 使用 Qwen 通用采样，只切 Thinking；p1 采用 Qwen 非 Thinking 建议采样；p3 为精确推理采样；p4 把输出预算增到 8192。g0/g1 使用 Gemma 的 1/.95/top_k64 采样、实验约束 presence=0/输出4096，只切 Thinking。所有这些 profile 固定 65536 总窗口，创建各自 alias，并在 Modelfile、OpenCode provider 与 agent 参数中记录配置。p5/p6 含原生诊断提示词，只在 `focused_eval` 中使用，部署生成器拒绝它们，以免误称部署了未发送的提示词。
+Profile 是实验配置，不能代替验收：p0/p2 使用同一 1/.95/top_k20/presence1.5 采样，只切 Thinking；p1 采用 Qwen 非 Thinking 建议采样；p3 为精确推理采样；p4 把输出预算增到 8192。g0/g1 使用 Gemma 的 1/.95/top_k64 采样、实验约束 presence=0/输出4096，只切 Thinking。所有这些 profile 固定 65536 总窗口，创建各自 alias，并在 Modelfile、OpenCode provider 与 agent 参数中记录配置。p5/p6 含原生诊断提示词，只在 `focused_eval` 中使用，部署生成器拒绝它们，以免误称部署了未发送的提示词。
+
+上述值描述请求配置。本机 Qwen 的 Ollama 0.24 `--ollama-engine` 对应源码未接入 presence/repeat/frequency penalty；本次双请求诊断也未观察到输出变化，详见 optimization report 的 sampler audit。不要把更改这些配置项当作已经改变模型行为；换后端须重新核对参数与工具协议。
 
 OpenCode Thinking 还需要 `reasoning=true` 和 `interleaved.field=reasoning`；配置生成器一并写入。实际请求和工具续轮必须再核验，不能只读 JSON。本次 Ollama 的字段为 `reasoning`，不同供应端须重新验证。该配置没有增加“思考耗尽自动关闭”的机制；既有重试边界保持原样。
 
 PHM Entity 的 workspace 指引使用工具名 `knowledge_retrieval`。对接时可显式追加 `--knowledge-retrieval-alias`，保留 `rag_search` 并生成同内容别名，权限只增加该名称。两个名字均消费 RAG 的 HTTP `/api/retrieval`，不等同于内部 MCP 工作流。未启用时文件、权限、manifest 均保持原默认。本轮已生成 `data/phm_component/recommended-qwen35-phm/`，采用 p0、RAG none 和此别名；合成评测的业务工具不默认加入部署包，更换业务工具集仍需验收。
+
+在相同目录布局下，可用以下命令复现这个配置到新目录，再创建对应模型 alias。这里复现的是配置，12案成绩还依赖报告中明确列出的工作流辅助和真实业务证据适配。
+
+```bash
+uv --directory /home/outsiderzz/Projects/PHM-integration/RAG run --frozen --no-sync python /home/outsiderzz/Projects/PHM-integration/RAG/scripts/configure_phm_component.py render \
+  --output /home/outsiderzz/Projects/PHM-integration/RAG/data/phm_component/local-phm-p0 \
+  --model qwen3.5:9b --context 65536 --ollama-port 11434 --reranker-device cpu \
+  --profile p0 --rag-reasoning-effort none --knowledge-retrieval-alias \
+  --models-dir /home/outsiderzz/Projects/RAG/models/local_models \
+  --opencode-bin /home/outsiderzz/.local/rag-phm-tools/opencode-v1.18.30/opencode
+OLLAMA_HOST=127.0.0.1:11434 ollama create phm-qwen3-5-9b-p0:ctx65536 \
+  -f /home/outsiderzz/Projects/PHM-integration/RAG/data/phm_component/local-phm-p0/Modelfile
+```
 
 ## 1. Prepare Dependencies
 

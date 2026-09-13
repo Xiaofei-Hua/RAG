@@ -130,7 +130,7 @@ def test_final_truth_does_not_erase_tool_protocol_failure(tmp_path, rig, mistake
             assert set(event["result"]) == {"error"}
 
 
-@pytest.mark.parametrize("profile", ["p2", "p6", "g1"])
+@pytest.mark.parametrize("profile", ["p2", "p6", "g1", "g3"])
 def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_path, rig, profile):
     case = create_case(rig, 4096, 1101, "tool_chain")
     messages = [tool_message(p) for p in case["tool_plan"]] + [final_message(case)]

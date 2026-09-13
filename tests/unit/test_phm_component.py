@@ -148,7 +148,7 @@ def test_optimization_bundle_uses_distinct_alias_and_explicit_agent_parameters(t
     assert "PARAMETER presence_penalty 1.5\n" in modelfile
 
 
-@pytest.mark.parametrize("profile", ["p5", "p6"])
+@pytest.mark.parametrize("profile", ["p5", "p6", "g2", "g3"])
 def test_benchmark_only_policy_is_not_silently_dropped_from_deployment(tmp_path, profile):
     with pytest.raises(ValueError):
         render_bundle(tmp_path / "bundle", profile=profile)

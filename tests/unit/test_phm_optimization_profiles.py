@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -77,6 +80,58 @@ def test_evidence_guidance_is_frozen_without_changing_sampling_or_old_policy():
         assert focused_eval.profile_policy(guided).startswith(focused_eval.POLICY)
     assert focused_eval.profile_policy("p5") == focused_eval.profile_policy("p6")
     assert "DOC-" in focused_eval.profile_policy("p5")
+
+
+@pytest.mark.parametrize("base,guided", [("g0", "g2"), ("g1", "g3")])
+def test_gemma_guidance_preserves_sampling_and_old_policy_bytes(base, guided):
+    golden = json.loads(
+        (Path(__file__).parents[1] / "fixtures/phm_citation_guidance.json").read_text()
+    )
+    assert focused_eval.profile_options(guided) == focused_eval.profile_options(base)
+    assert focused_eval.profile_policy(guided) == focused_eval.POLICY + golden["g2_g3_suffix"]
+    for old in ("p5", "p6"):
+        assert focused_eval.profile_policy(old) == focused_eval.POLICY + golden["p5_p6_suffix"]
+
+
+@pytest.mark.parametrize("profile", ["g2", "g3"])
+def test_guided_corpus_freezes_policy_and_rejects_tampering(tmp_path, monkeypatch, profile):
+    import tokenizers
+
+    from tests.unit.test_qwen35_focused import CharacterTokenizer
+
+    monkeypatch.setattr(
+        tokenizers, "Tokenizer", SimpleNamespace(from_file=lambda _: CharacterTokenizer())
+    )
+    tokenizer_path = tmp_path / "tokenizer.json"
+    tokenizer_path.write_text("controlled tokenizer")
+    corpus = tmp_path / "corpus"
+    focused_eval.prepare(tokenizer_path, corpus, profile=profile, lengths=[4096], seeds=[101])
+    manifest_path = corpus / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    policy = focused_eval.profile_policy(profile)
+    assert manifest["effective_policy"] == policy
+    assert manifest["policy_sha256"] == hashlib.sha256(policy.encode()).hexdigest()
+    assert len(manifest["schedule"]) == 5
+    manifest["effective_policy"] += "changed"
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="frozen_protocol_mismatch"):
+        focused_eval.run(corpus, tmp_path / "out", tokenizer_path, "http://127.0.0.1:9", "fixture")
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("profile", ["g2", "g3"])
+def test_guided_profiles_are_rejected_by_deployment_cli(tmp_path, monkeypatch, capsys, profile):
+    from scripts import configure_phm_component
+
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["configure_phm_component", "render", "--output", str(tmp_path), "--profile", profile],
+    )
+    with pytest.raises(SystemExit) as exc:
+        configure_phm_component.main()
+    assert exc.value.code == 2
+    assert f"argument --profile: invalid choice: '{profile}'" in capsys.readouterr().err
 
 
 def test_holdout_cannot_reuse_exposed_seed_or_change_selected_profile(tmp_path):

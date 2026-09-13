@@ -1,0 +1,965 @@
+{
+  "phase": "exploration",
+  "subtype": "capacity_edge",
+  "profile": "p0",
+  "seed": 1,
+  "planned": 2,
+  "completed": 2,
+  "reports": 2,
+  "full_chains": 2,
+  "last_facts": 6,
+  "last_fact_total": 6,
+  "not_part_of_holdout": true,
+  "timing_comparable": false,
+  "scope": "workflow-assisted synthetic statistical business chain; history presence is measured per actual provider request; fact substring presence is not proof of reasoning use or full-text preservation",
+  "cases": [
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 11.139540667001711,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 10.026909659998637
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 13.752841958001227,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 20.382300180997845
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 22.574622084997827,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 37.11134190899975
+        }
+      ],
+      "max_actual_input_tokens": 58821,
+      "minimum_output_room": 6715,
+      "gpu_peak_mib": 13651,
+      "gpu_reserve_mib": 2652,
+      "report_correct": true,
+      "provider_requests": 12,
+      "usage_verified": true,
+      "provider_completed": true,
+      "history_truncated": false,
+      "compaction_parts": [],
+      "summary_messages": [],
+      "pruned_tool_count": 0,
+      "resource_gate": true,
+      "window_applied": true,
+      "placement": "full_gpu",
+      "id": "seed-01-history-49152",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/result.json",
+      "history_target": 49152,
+      "history_measured": 49020,
+      "trace": [
+        {
+          "timestamp": "2026-09-13T13:18:59.283334+00:00",
+          "phase": "round-1-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ff4c5db2c2ee421abb9257db11cff5a7/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ff4c5db2c2ee421abb9257db11cff5a7/request.json",
+          "input_tokens": 18428,
+          "output_tokens": 28,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:06.042487+00:00",
+          "phase": "round-1-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8e4bf5873ba448f4aaf7bee7c54707c0/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8e4bf5873ba448f4aaf7bee7c54707c0/request.json",
+          "input_tokens": 18903,
+          "output_tokens": 76,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:13.339964+00:00",
+          "phase": "round-1-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/490c312ae9ba4d6791dcf03632467e8f/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/490c312ae9ba4d6791dcf03632467e8f/request.json",
+          "input_tokens": 20071,
+          "output_tokens": 92,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:16.062475+00:00",
+          "phase": "round-2-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/929fe73d58554e939352955d42f04af4/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/929fe73d58554e939352955d42f04af4/request.json",
+          "input_tokens": 36227,
+          "output_tokens": 50,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:29.812622+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/192bf2bb92af47c39624609d7e80f940/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/192bf2bb92af47c39624609d7e80f940/request.json",
+          "input_tokens": 36771,
+          "output_tokens": 67,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:44.178114+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8a4d55a4c62941f69ea0ea7898c3298b/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8a4d55a4c62941f69ea0ea7898c3298b/request.json",
+          "input_tokens": 37463,
+          "output_tokens": 63,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:46.510321+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e99877b64aad498285768d7bf9c40c43/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e99877b64aad498285768d7bf9c40c43/request.json",
+          "input_tokens": 38759,
+          "output_tokens": 212,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:19:50.199440+00:00",
+          "phase": "round-3-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ca05091ea4cb491ea19ccdb987216a40/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ca05091ea4cb491ea19ccdb987216a40/request.json",
+          "input_tokens": 54984,
+          "output_tokens": 74,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:20:12.803080+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e3a9e44526604d509dfc0ed27de4fbf7/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e3a9e44526604d509dfc0ed27de4fbf7/request.json",
+          "input_tokens": 57011,
+          "output_tokens": 128,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:20:41.938297+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d904f8320d7448f5ae8946513f293bdc/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d904f8320d7448f5ae8946513f293bdc/request.json",
+          "input_tokens": 58195,
+          "output_tokens": 268,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:20:46.963564+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/6386b33ba227423d9b2604b86a9526b1/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/6386b33ba227423d9b2604b86a9526b1/request.json",
+          "input_tokens": 58480,
+          "output_tokens": 74,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:20:48.674016+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/request.json",
+          "input_tokens": 58821,
+          "output_tokens": 3,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        }
+      ],
+      "final_request": {
+        "timestamp": "2026-09-13T13:20:48.674016+00:00",
+        "phase": "round-3-business",
+        "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/record.json",
+        "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/request.json",
+        "input_tokens": 58821,
+        "output_tokens": 3,
+        "status": "completed",
+        "reasoning_effort": "none",
+        "full_history_parts_present": [
+          true,
+          true,
+          true
+        ],
+        "fact_identifiers_present": {
+          "handover_ticket_1": true,
+          "handover_ticket_2": true,
+          "calibration_batch_1": true,
+          "handover_ticket_3": true,
+          "calibration_batch_2": true,
+          "dispatch_ticket_1": true
+        }
+      },
+      "per_phase": [
+        {
+          "phase": "round-1-probe",
+          "requests": 1,
+          "max_input": 18428
+        },
+        {
+          "phase": "round-1-business",
+          "requests": 2,
+          "max_input": 20071
+        },
+        {
+          "phase": "round-2-probe",
+          "requests": 1,
+          "max_input": 36227
+        },
+        {
+          "phase": "round-2-business",
+          "requests": 3,
+          "max_input": 38759
+        },
+        {
+          "phase": "round-3-probe",
+          "requests": 1,
+          "max_input": 54984
+        },
+        {
+          "phase": "round-3-business",
+          "requests": 4,
+          "max_input": 58821
+        }
+      ]
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 8.110989662996872,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 10.248383661000844
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 16.15289231600036,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 21.376711328000965
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 54.347145896001166,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 20.680583645000297
+        }
+      ],
+      "max_actual_input_tokens": 62959,
+      "minimum_output_room": 2577,
+      "gpu_peak_mib": 13739,
+      "gpu_reserve_mib": 2564,
+      "report_correct": true,
+      "provider_requests": 13,
+      "usage_verified": true,
+      "provider_completed": true,
+      "history_truncated": false,
+      "compaction_parts": [
+        {
+          "id": "prt_09af00005001PBE7NhjqYdSY9Z",
+          "sessionID": "ses_f6511419effeDrbgvmeqBzYBoT",
+          "messageID": "msg_09af00004001MeXItUZWFcEmsM",
+          "type": "compaction",
+          "auto": true,
+          "overflow": false,
+          "tail_start_id": "msg_09aef063a001eRVQwE6Y3xFBim"
+        }
+      ],
+      "summary_messages": [
+        "msg_09af0000c001FsNjjKyLZchJrn"
+      ],
+      "pruned_tool_count": 0,
+      "resource_gate": true,
+      "window_applied": true,
+      "placement": "full_gpu",
+      "id": "seed-01-history-57344",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/result.json",
+      "history_target": 57344,
+      "history_measured": 57165,
+      "trace": [
+        {
+          "timestamp": "2026-09-13T13:22:13.225672+00:00",
+          "phase": "round-1-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/04161b75e8f140b9acd32c0c0a1eb4c1/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/04161b75e8f140b9acd32c0c0a1eb4c1/request.json",
+          "input_tokens": 21190,
+          "output_tokens": 28,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:22:20.881279+00:00",
+          "phase": "round-1-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/710f76f5759b45b8b0ab5175e9da3c52/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/710f76f5759b45b8b0ab5175e9da3c52/request.json",
+          "input_tokens": 21665,
+          "output_tokens": 76,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:22:29.266163+00:00",
+          "phase": "round-1-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/135cb3251a4d4da3b80875bf10e697a3/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/135cb3251a4d4da3b80875bf10e697a3/request.json",
+          "input_tokens": 22826,
+          "output_tokens": 67,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            false,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": false,
+            "handover_ticket_3": true,
+            "calibration_batch_2": false,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:22:31.142667+00:00",
+          "phase": "round-2-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/98acbeedf8d94e2383c3c9636962b57d/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/98acbeedf8d94e2383c3c9636962b57d/request.json",
+          "input_tokens": 41661,
+          "output_tokens": 50,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:22:47.287924+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/556caa086121497ebe8bbde3b6eb9890/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/556caa086121497ebe8bbde3b6eb9890/request.json",
+          "input_tokens": 42205,
+          "output_tokens": 67,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:23:04.020811+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/a603ab95a4224345a3acf9730cdebc08/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/a603ab95a4224345a3acf9730cdebc08/request.json",
+          "input_tokens": 42896,
+          "output_tokens": 63,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:23:06.134732+00:00",
+          "phase": "round-2-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/7d9ad89cef264961b8185cb4b819e7cd/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/7d9ad89cef264961b8185cb4b819e7cd/request.json",
+          "input_tokens": 44196,
+          "output_tokens": 71,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:23:08.672010+00:00",
+          "phase": "round-3-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/request.json",
+          "input_tokens": 62959,
+          "output_tokens": 74,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:23:35.078629+00:00",
+          "phase": "round-3-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/79161cedf20d45b1ae578567a2f9c171/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/79161cedf20d45b1ae578567a2f9c171/request.json",
+          "input_tokens": 40011,
+          "output_tokens": 408,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            true,
+            true,
+            false
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": false
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:23:54.631527+00:00",
+          "phase": "round-3-probe",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/dfa1f849c3f0425782f13f46b7b99d94/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/dfa1f849c3f0425782f13f46b7b99d94/request.json",
+          "input_tokens": 23882,
+          "output_tokens": 8,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            false,
+            false,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:24:03.018150+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/cd2aa7ece28e4affb4cdd6fba1c90a7c/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/cd2aa7ece28e4affb4cdd6fba1c90a7c/request.json",
+          "input_tokens": 25843,
+          "output_tokens": 128,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            false,
+            false,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:24:18.554256+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/16f0491b505b46da82a1260d7682490d/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/16f0491b505b46da82a1260d7682490d/request.json",
+          "input_tokens": 27638,
+          "output_tokens": 268,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            false,
+            false,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        },
+        {
+          "timestamp": "2026-09-13T13:24:22.908968+00:00",
+          "phase": "round-3-business",
+          "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/record.json",
+          "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/request.json",
+          "input_tokens": 27923,
+          "output_tokens": 3,
+          "status": "completed",
+          "reasoning_effort": "none",
+          "full_history_parts_present": [
+            false,
+            false,
+            true
+          ],
+          "fact_identifiers_present": {
+            "handover_ticket_1": true,
+            "handover_ticket_2": true,
+            "calibration_batch_1": true,
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          }
+        }
+      ],
+      "final_request": {
+        "timestamp": "2026-09-13T13:24:22.908968+00:00",
+        "phase": "round-3-business",
+        "path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/record.json",
+        "request_path": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/request.json",
+        "input_tokens": 27923,
+        "output_tokens": 3,
+        "status": "completed",
+        "reasoning_effort": "none",
+        "full_history_parts_present": [
+          false,
+          false,
+          true
+        ],
+        "fact_identifiers_present": {
+          "handover_ticket_1": true,
+          "handover_ticket_2": true,
+          "calibration_batch_1": true,
+          "handover_ticket_3": true,
+          "calibration_batch_2": true,
+          "dispatch_ticket_1": true
+        }
+      },
+      "per_phase": [
+        {
+          "phase": "round-1-probe",
+          "requests": 1,
+          "max_input": 21190
+        },
+        {
+          "phase": "round-1-business",
+          "requests": 2,
+          "max_input": 22826
+        },
+        {
+          "phase": "round-2-probe",
+          "requests": 1,
+          "max_input": 41661
+        },
+        {
+          "phase": "round-2-business",
+          "requests": 3,
+          "max_input": 44196
+        },
+        {
+          "phase": "round-3-probe",
+          "requests": 3,
+          "max_input": 62959
+        },
+        {
+          "phase": "round-3-business",
+          "requests": 3,
+          "max_input": 27923
+        }
+      ],
+      "probe_timing": {
+        "correct_json_generated_before_compaction": true,
+        "first_response_input_tokens": 62959,
+        "first_provider_record": "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/record.json",
+        "summary_request_input_tokens": 40011,
+        "continuation_request_input_tokens": 23882,
+        "new_unseen_fact_probe_after_compaction": false,
+        "interpretation": "round-3 score comes from the pre-compaction answer; later identifier presence is not a fresh recall test"
+      }
+    }
+  ],
+  "source_sha256": {
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-1-probe.json": "5e2cb8ddd103b314882f41d6f6b9340814c31bc3d300ad3e7583a010e9d68c69",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-1-business.json": "90c9b2d5cac78d7a9ce19cbc7bb7b462b69fd037efa1f6ef4f59621dd3d941db",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-2-probe.json": "768e146942fb33d1782c0e670be0beb022c1a1fe3655cec521e9412602884f6e",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-2-business.json": "17bb759742d63a6e2ab390fa27eb20cb604056d83f393407e912ea32109c7201",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-3-probe.json": "ca4b4084784c9d06d34e73e01a52853ee46b425f8190dd3aaf265e525f9528c5",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/round-3-business.json": "b0ae5403bed09bf7bb92d5faeb965c95c3d1adadaf6a2d191e1039e28d3be83a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e99877b64aad498285768d7bf9c40c43/record.json": "988a7906ba028c2bbfa28495c45052ca2e4424cac46818b93be87f57d26263cf",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e99877b64aad498285768d7bf9c40c43/request.json": "b8c584adcf261ee2fcb719ced7b6baad4c20e512aa45da5bda28eeaa286a8a1a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e99877b64aad498285768d7bf9c40c43/response.body": "3f82b87bdf89706fdc2dcd64298eb8bd30234a64a277e089872d80808e7cc345",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d904f8320d7448f5ae8946513f293bdc/record.json": "39aad5cd96e69a79e5ea2ca319b6573e9f1e66fb7f0947b5c7335828f12648da",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d904f8320d7448f5ae8946513f293bdc/request.json": "02e3f627961e3569041a3afd3655a4bae6fc4e0e53a0cb3438903eac0602044a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d904f8320d7448f5ae8946513f293bdc/response.body": "4b3e469782ebd3c950aaf28db81598e7adae76d062884a46b9b2a375db15c8ec",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/record.json": "709dc247999ee24d91f458f5aada856df5fd9ba0cc134bd433536d49be647a1f",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/request.json": "4748487fc1cf479352096faa00c7620d01f857735e69e82007364067c8b7b3c1",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/d90dd4dd6060421d9c4ef93a980f497d/response.body": "87390f7639c1d430aadf978cc81e8df994e23ede5f7a96d621ef85a3788a002c",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/929fe73d58554e939352955d42f04af4/record.json": "15f25bcd4dbc1e6054af39ab5f09bfdecb3b25a6a1916160306b8628a03a59fc",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/929fe73d58554e939352955d42f04af4/request.json": "af5d85b950a7470ce427f672f58a9d17a4de61e1a06f26322aa392ebbb705038",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/929fe73d58554e939352955d42f04af4/response.body": "fe18e56120d3c3a385a60f89f7107304a9aa3213131f266fba9db0b862711928",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/490c312ae9ba4d6791dcf03632467e8f/record.json": "3856779a16b41fb0f3271c4c47dc0bc805087e7f2fe91673a8dce20a495b0112",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/490c312ae9ba4d6791dcf03632467e8f/request.json": "f68bdebe93364aaea2e6af1cb590030902c2697c7a47429234c746bedf0728d7",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/490c312ae9ba4d6791dcf03632467e8f/response.body": "999e5ff16f57bdc199a91633f7e5a5cae70446775372df56904828d6ad8dde2d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8e4bf5873ba448f4aaf7bee7c54707c0/record.json": "12e920f4039178a09bc3cf5e475973efb50e8d2e3e512fc7f0b6518052043969",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8e4bf5873ba448f4aaf7bee7c54707c0/request.json": "a5d880c6dc994dd9f8687585f2a63aa6616cfd5944fdb36bdfac711ae2458d51",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8e4bf5873ba448f4aaf7bee7c54707c0/response.body": "ead3a2892cc5cc94a2a584fc12efdc1be4b0654fe5d8b5ab22af5b5c704d3f53",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8a4d55a4c62941f69ea0ea7898c3298b/record.json": "c80009674285310134fd1a34ebb96f946d15261eaca7cf789837c3cef3aac56f",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8a4d55a4c62941f69ea0ea7898c3298b/request.json": "31de940871dd9839822b644b3e451f5b012662b36b8754e16f23938c6f0cd7c6",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/8a4d55a4c62941f69ea0ea7898c3298b/response.body": "31c405dca09454ca22d75aa597761fea70837843ed3ca70cf0b6612f590cd29c",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ca05091ea4cb491ea19ccdb987216a40/record.json": "5481acbb4d60408d15cf043ef1d98a799ac602d5555b55ed4ad0d49e3007f5ac",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ca05091ea4cb491ea19ccdb987216a40/request.json": "097e09e66eb0efb52318e89c91ab02e3d88d498f8deef840eaffa83317c0a702",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ca05091ea4cb491ea19ccdb987216a40/response.body": "0804f4b40d3642012388eba79a2b6d80fd5738624fe50f32dbe76047775161ea",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ff4c5db2c2ee421abb9257db11cff5a7/record.json": "a33298230028156550eef4ac7f5b4134de0828ab0570009356c0ca43483068b5",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ff4c5db2c2ee421abb9257db11cff5a7/request.json": "d3fa850b18f724ff4b625c1e7f67f612e2103be8946d0c9f20975a3c4bd5a772",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/ff4c5db2c2ee421abb9257db11cff5a7/response.body": "ab28dcb637ec0e555b19f817bd62b0120822b1d819deadb07cfb028e3b8d627e",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/6386b33ba227423d9b2604b86a9526b1/record.json": "6a956600926572db0e0a27f0c05c181f5a070d947dbc61533864182da03b5d60",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/6386b33ba227423d9b2604b86a9526b1/request.json": "ecb0716bd1294c37b805ac05b09d6ee1bcbad54f604ba4124fc0a2cd43e02052",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/6386b33ba227423d9b2604b86a9526b1/response.body": "0bb633b99ae8fd32c60757ad2ca1e5e9c543c36e2587383c0b9f1aba2708c278",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e3a9e44526604d509dfc0ed27de4fbf7/record.json": "77c5a1f4596bf6bd992af236b82332cf991da13e50e79d29e6ab67aa42c8a3db",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e3a9e44526604d509dfc0ed27de4fbf7/request.json": "5014bf69545070e9bbc9cf73b37fffdb8196de1c71565a1b3de3e4aa150fdf6a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/e3a9e44526604d509dfc0ed27de4fbf7/response.body": "9d5a16f98caebb43ce391461980ab218d0414ff54bb49a093cb9aaf9857b47e4",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/192bf2bb92af47c39624609d7e80f940/record.json": "f965a6579bed89fbd1915a5b7e8afccc3a7683e8591293558f5269651ed7a6d9",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/192bf2bb92af47c39624609d7e80f940/request.json": "b1d3dd3f70acc4604e9d2b54a558bb9987ebcff25247f12bd92e65df7d30c215",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/192bf2bb92af47c39624609d7e80f940/response.body": "8e54e46fe304f4d1fdcf45f0b874fa9da10226009354d5b4821552551c4c276e",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/result.json": "eab16a6d1883a48957a47c6429b5d0cdeab5797e349c9b7f8f06a07014824bbd",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/gpu-samples.json": "31286d34a6fca00a9e3bae20150d71e0af950c58ed0d2bfe56c1562696f8354b",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-49152/session-messages.json": "5de61bc7f4b69e97e2f44c87a85af57fc28889b270950f88adfb4dcc14b31482",
+    "data/phm_system_eval/optimization-v2/live-capacity-corpus/seed-01-history-49152/manifest.json": "e3d0e58125181823f06fb2b0d9d0dd59d6f814fe9ddd7e3854ce95f7baad391a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-1-probe.json": "e57e8616119116459c8aa50cdaee1ca9c3d29e33ce4c51f3dfdc17d616d2a7b8",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-1-business.json": "93761efec10be772aceb9552c2f8cd7aabaadfcbc1bf6e493f921f264ad30f3b",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-2-probe.json": "d0ab92a3e0615186f534656d4ccb49047ce9301d9def501491e23d7725a419ef",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-2-business.json": "4524b4cfda77e0e2fe3d76f6d3060198127732abef59268dd72994cb68fa9dd8",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-3-probe.json": "c07535e6a2c39bf8a27bf80898e44a6514529e1c04f25f8012551e12aff1db48",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/round-3-business.json": "d10e88aceca5fbd1ce5b040fdf7b014f155b20edfd24568cc667f28e7919fde3",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/dfa1f849c3f0425782f13f46b7b99d94/record.json": "49823d311ea31540f8f6e2c332c429a2c6c5c9a40cba756d834b760b28eea7c4",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/dfa1f849c3f0425782f13f46b7b99d94/request.json": "74e5b82b95648a11a8e40d2da7657e5dc07d92580a33dbfa4517214a273ea2ee",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/dfa1f849c3f0425782f13f46b7b99d94/response.body": "841037c2eee2fe818348ff23d17718d2cd1ba46e5c0e47aab85673d16ca89b75",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/710f76f5759b45b8b0ab5175e9da3c52/record.json": "7c41fcf1b808af2db3b45d61ae8db6fb3dfafbf323ce912f5649e6e293a1408d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/710f76f5759b45b8b0ab5175e9da3c52/request.json": "de5313029412c73aa9df09e633fb7d8b3292bf6e0e13465c6316950b95db6ab0",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/710f76f5759b45b8b0ab5175e9da3c52/response.body": "97434032f6dadd13fca48490d325d745f353b769037b0d6585d4e087df85a09c",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/record.json": "5cdba1ff36047009b7a1ca80bff381ed1dd87a45434730f97fe1ff89af2fd846",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/request.json": "6e5278ab6026fdde2bba7c738476897f8fed34d048da432c89d9e374117f1b48",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/5762bc14d735444883b4b98c693c76e6/response.body": "48ffe2bc0b1620063a338780209be84e4a94016f85f16e95f4be307d9b0ab10a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/556caa086121497ebe8bbde3b6eb9890/record.json": "16f00e4822ca88f05474016fd76381bdd11042a7e5b1f80adf276f28c509fd0d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/556caa086121497ebe8bbde3b6eb9890/request.json": "5c17d8112a3df75ee67f14bb3acf3214457f6ea84a07fc737d038673b26f9e40",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/556caa086121497ebe8bbde3b6eb9890/response.body": "c5a57b38da99a4c7e525dff933652c5662d9f79368ebfe4b629384c87da7f255",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/record.json": "845dbd7aa61233882d87cae82027c4e3bbc8fbfe9a7eae53a4e5f54083f9a444",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/request.json": "c7a098c149e8acfe59e6ae8fff30dd35c8d95b8c1434be030886a96d64af6c5d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/185061bc06c341d2b75008f50bd71237/response.body": "9998280effad0b5fda96d2a41b067bacc113273e9c3edbe870a8df991207e644",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/98acbeedf8d94e2383c3c9636962b57d/record.json": "e66ba3b5908a19614f38dd1232ea7decd888ff69c41080efaffeb478904fa343",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/98acbeedf8d94e2383c3c9636962b57d/request.json": "3f5de72515fc47fa281db5f45f7b34e5e504291ef37f4334a18076922ba6789a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/98acbeedf8d94e2383c3c9636962b57d/response.body": "fe73d33bef195a09e6d28e5fbdb1406f7d0edd5db069e54fbb8974e119aa0958",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/cd2aa7ece28e4affb4cdd6fba1c90a7c/record.json": "034328636d1917955a79a7939846a57e3c662538851ea75110b3b7678672bd46",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/cd2aa7ece28e4affb4cdd6fba1c90a7c/request.json": "f7583db9fd8a049163aa17af5d519e00130984b5a3b113aac6bc47e0619832d4",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/cd2aa7ece28e4affb4cdd6fba1c90a7c/response.body": "d9a79f76351c693427e6558ad31b6cb917f3ce303c0061066ed92ab25ae49f55",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/16f0491b505b46da82a1260d7682490d/record.json": "29ba6c4a50a6dae400f008c27a80c962482d6dc4ab76f4fbca20e536123c8b13",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/16f0491b505b46da82a1260d7682490d/request.json": "c17a19b9347d02226cd50a5735ac9744088ba0b0396cef486be70d48aba9a44d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/16f0491b505b46da82a1260d7682490d/response.body": "9fd6b0632f6917bbb6492ffe76bf372f09fd1a6af4aed5808743e68b38a2a752",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/a603ab95a4224345a3acf9730cdebc08/record.json": "7b340b6fabbfb89ca3e7d85050366dcdaed07d006c5c04ff19e2b93750738899",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/a603ab95a4224345a3acf9730cdebc08/request.json": "878eac2d1b67b8aa61f839bfa574b319a186ea35975a58543cd9865bc743a176",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/a603ab95a4224345a3acf9730cdebc08/response.body": "e85e383c1d4ad5d82e9e2d65435b1a29cb8de72d4749d46f4153c719853ca5c8",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/7d9ad89cef264961b8185cb4b819e7cd/record.json": "068afce1fec0b5333f82ad16b3d9720c9588009e28ce9289a821c5459e7b3c36",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/7d9ad89cef264961b8185cb4b819e7cd/request.json": "567b164a0c8206667f00073ed53e4ca44784962b50b94373d46f3ab1229ced6d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/7d9ad89cef264961b8185cb4b819e7cd/response.body": "5daddee82a2ec97d5f916d98ac3551e7ea53af4ac1e8a63820c0760b296c5570",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/04161b75e8f140b9acd32c0c0a1eb4c1/record.json": "aa99197af1e5cf537e55fc39536a8cc3095473a52f14c5f60773d86047ebab73",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/04161b75e8f140b9acd32c0c0a1eb4c1/request.json": "2c41dc61996f85df81e01d08e33c305194909ac1f6b0d9f02b0835511f44b902",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/04161b75e8f140b9acd32c0c0a1eb4c1/response.body": "40e4370497b3ee127198792742df27e43a874c179334226d99583c738a2609db",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/79161cedf20d45b1ae578567a2f9c171/record.json": "5bbc3b450d321ffcf6468a073f12878c916a9f75396a30e4287c374b04a2abf5",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/79161cedf20d45b1ae578567a2f9c171/request.json": "669925d996dfbd66e1d929e8d814e982552639cab0007047b38142eea134843d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/79161cedf20d45b1ae578567a2f9c171/response.body": "5181b44c1286fa00c467a8bf74b0fe1b262023fa2f22d908bc082154eba835f8",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/135cb3251a4d4da3b80875bf10e697a3/record.json": "60d4116a66a98d76d73b35a37f6fdb37b6cafc4dc06659123b262087cb128802",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/135cb3251a4d4da3b80875bf10e697a3/request.json": "7883824e1d4c2ca156ff4087cf1504246fad26eba30fa2e4e075b05530c3cc92",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/provider/135cb3251a4d4da3b80875bf10e697a3/response.body": "bc37e721111d86a1f464f6105a4543a2debe2b924df282a75393a4519f403f29",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/result.json": "0cee32930abaa67c388544aab9d10370e59d9f736d1e3c2c2ca5b9819651027a",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/gpu-samples.json": "dcd49bd14255c7ede2fce9f66c1c2014710225b9fba8efae1b002e6a1529d910",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/cases/canonical/seed-01-history-57344/session-messages.json": "e2bab2942a2a8d6a185dbb5c2e7a5083cbc7e77656d52228563b395ebe86a7de",
+    "data/phm_system_eval/optimization-v2/live-capacity-corpus/seed-01-history-57344/manifest.json": "bd41283866dace14ef1fb1e99de5e759dbe7eea3f947991833408230541634f7",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/entity-owner.json": "acb15a23390ef76182d46e3f9f8afbcdf9f3b8993b340424d68275bc02698272",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/model-show.json": "52e00c9300aec17cb7aa5e857dd7e2e67d2ce387bef7e9f9e5f8aced47136dc7",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/preflight-model.json": "94598d44e79828c4a0cf9d2386bef924f00604dfdb8fa03e5e3dbd3d35be23ee",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/preparation-note.json": "9d4b90c0698a7c0eb879df8100476823a192993dfdcb12bde423ba2358e3233e",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/live-components.json": "93fe5ec4ff0778683f3c1bc9bfb7b292261d8b6c9b9cfde65ab769758dab9509",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/opencode-owner.json": "74ad7402a3371fc9dcd1b8f115a6534e9524bbf71b370a7c64c8f7a818f2b01f",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/live-bindings.json": "2284cb8a8dc3767288469efc02bdaefc6631e8f150e0db982d473c1f1ab2a8e9",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/recorder-owner.json": "872a7996b6768f5970dbc0d548a6a5a9f3254b46717a2a2fbeeb6b6387d147db",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/warmup.samples.json": "ecfa65cf1ac2360deaa01365dddabfe2873cdb0be10bfe52c4cb34880858a6a7",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/instance-readiness-after-start.json": "ce4f74012081bb3430a4001d38f6b6bad7f211456d70725ec4068bfc952c9746",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/dispatch-second.json": "9497162678075b74f05dc38e71e257f8d4aaa15a5f722b90e707725b9a9277fa",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/model-cleanup.json": "aa65ade7f1414ac299014a5cc9ce51a44fe027da476210e53577ed133f8bb045",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/live-guards.json": "f98b3ad991fe5d51e29f0576709220d54b6c95dcc343dd1a3fe6aacfaee2efd5",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/startup-health-note.json": "4da822c3c5e988438d3ae3440330476e543fcadaecb174ed900a02c16859a5bb",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/runtime-ready-after-start.json": "8d24c5d446f159e55d6a7b80b37d515ca6f85ca832a42bff290207f7e29a2d6e",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/bridge-owner.json": "51055a6f9174ea61647cfcf738f1cd494116e5f0665a2de4a2638513f5cfa644",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/phase.json": "0ec2d64678a95e13668e798240ac4552d56d2c851a5d5a498ffad489ee8dfabd",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/registry.json": "480adeba522133cd0f5e6f9d1d4bdb6c5fbc1672741950bb7c79fbc74898bd93",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/warmup.json": "172f2fda870e446e150ba09684e33a378486be0abe5a675d8a5cfb204e439748",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/model-owner.json": "192d9ab948ae148d3c993e4da49e8d0864451916a089be004071f4e0f2594f2d",
+    "data/phm_system_eval/optimization-v2/live-p0-capacity-edge/completion.json": "57206726d0586854af7053dc340a0266c44135d0ed11a3570b4ec66135a1df20"
+  }
+}

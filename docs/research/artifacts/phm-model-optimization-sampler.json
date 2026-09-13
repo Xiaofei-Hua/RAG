@@ -1,0 +1,156 @@
+{
+  "scope": "source-level sampler audit and two actual protocol requests; excluded from quality scores",
+  "source_audit": {
+    "runner_records": 15,
+    "journal_sha256": "2b2209c6f465766418d79be81245b18f524e76c5998d492c3b95f480f74b026d",
+    "qwen_modelfile_blob_matches": true,
+    "engine": "ollama-engine",
+    "static_sampler_arguments": [
+      "Temperature",
+      "TopK",
+      "TopP",
+      "MinP",
+      "Seed",
+      "grammar"
+    ],
+    "omitted_penalties": [
+      "PresencePenalty",
+      "RepeatPenalty",
+      "FrequencyPenalty"
+    ],
+    "root_cause_of_quality_failure": "not established"
+  },
+  "protocol": {
+    "phase": "protocol",
+    "model": "phm-qwen3-5-9b:ctx65536",
+    "digest": "b7b9afeaf023a549a9e6fc7960694f3c32fc490d415bbdf1751e2f390cf4ae48",
+    "requests_observed": 2,
+    "same_generated_message": true,
+    "message_sha256": [
+      "8292c87662d23315f0f12e12cb1ff4630721e826e013aedfdef5d58e68e1016f",
+      "8292c87662d23315f0f12e12cb1ff4630721e826e013aedfdef5d58e68e1016f"
+    ],
+    "quality_score": null,
+    "conclusion_scope": "Only this fixed input/seed/order/budget; equality does not establish parameter effectiveness or prior failure root cause."
+  },
+  "backend": {
+    "server": {
+      "version": "0.24.0"
+    },
+    "binary_sha256": "b2e45ade9cb754a079f74645e1183d613f582d98f7354b05f4f9a5bd81f8e0c9"
+  },
+  "evidence": [
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/actual-qwen-runner.log",
+      "sha256": "2b2209c6f465766418d79be81245b18f524e76c5998d492c3b95f480f74b026d"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/api-types.go",
+      "sha256": "beb061872d6976c89f7f20776ed549f1112abdafdbd68bf75d05653f1d6e8394"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/audit.json",
+      "sha256": "48041e71ab85ef9dfa0175e22ba0249633703ce662cc48278e20e2146185043a"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/manifest.json",
+      "sha256": "cbfe95dda32dcaa1440dedb6cf5702cca91812c803c0ffa443b556e987bd9d02"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/runner-ollamarunner-runner.go",
+      "sha256": "ed695001d8f423e54903a8288fd7ef703fb8bcac6cc3b852f1de3e6218695cb4"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/sample-samplers.go",
+      "sha256": "4706c347eb1ed42cd29758fd85e07ae7a2762f76c229beff3adcb6e38d58cf0b"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-sources/sample-transforms.go",
+      "sha256": "5a55c913911dbf9a1f6ffe8a5302c7b474eb271b74aa1033f30d975893b8dd65"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/cleanup.json",
+      "sha256": "1dab07960af860855f557752dea186fa9e35e47fca6c82f11c3b846134e80d31"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/manifest.json",
+      "sha256": "bc9f5782b2de9a5b2291e9ea257caa5e074c462024eddb00ef99a32a8f846733"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/model-owner.json",
+      "sha256": "4ff491adc5843ba4f85b7e60371ef0ca81ebb8e8191756645325962da7f26a31"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/model-show.json",
+      "sha256": "ed5accde58c0080c6561ce5e68212c04d0893b9d1c5b7ea1aa8a9e98b936aec1"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/preflight.json",
+      "sha256": "4a0f9bb29ef0d4312950e4ac9c123dab90bb2e2347527a53be88295c1b60aee2"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/request-a.json",
+      "sha256": "bf497538ffaee73a79d21347954d8c2d76827e58718df87d4e2d81928e194d0b"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/request-b.json",
+      "sha256": "a3ef8176838b08083b487bc98820060215c1aa5d9a584a716a62790e20aa9d14"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/response-a.json",
+      "sha256": "dfedcab3dac13d1b6ef285c618beb8c42fe965f84cc95a35eff16df9d1e18b94"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/response-b.json",
+      "sha256": "3284fe0f730633fad946c45f535ac5eb3c010f79ed4bc9e9988b7112bebc7660"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/shared-a.json",
+      "sha256": "7c40a4f0eb2c2a29ce863171cd802cf6253044d0fd03069bd790bbf1820177bb"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/shared-b.json",
+      "sha256": "7c40a4f0eb2c2a29ce863171cd802cf6253044d0fd03069bd790bbf1820177bb"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/shared-before.json",
+      "sha256": "7c40a4f0eb2c2a29ce863171cd802cf6253044d0fd03069bd790bbf1820177bb"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/stream-a.ndjson",
+      "sha256": "3d3056bc14973faadf19311306fadd9577af1a84405e1040c72701d4cedd9f4b"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/stream-a.samples.json",
+      "sha256": "13e7ce2d591c3ea897d373f7d84b261bcd50b3983a9c1c05da3a316015d98a66"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/stream-b.ndjson",
+      "sha256": "7d3363369d4116cd9f90c663b4e286c4e05e57abf2e6e4a500d52de66a9cf132"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/stream-b.samples.json",
+      "sha256": "c9f219b6783cf458df5fd4741f9620cf171cf8173906534daa198d09c273a105"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/verdict.json",
+      "sha256": "f1499a101abd2c211546d8382c6aab1bfa5a1e01094417ac1e8a36c0ec63d053"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/waiter-resumed.json",
+      "sha256": "9c8204c6a141eb11a6e2acd4a3a68637d32b3c1269d4f8da746e7aa7874b45b3"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/warmup.json",
+      "sha256": "21fa52c8be6d204a4c0f0d9f5ba4f5cd983c7f43c4e89fb1646c8289874a356c"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/warmup.ndjson",
+      "sha256": "0ac7c0aeb5dc543b3d0f34bad6796ba750255aff0d8d60ab7cb0085977b4930f"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/sampler-protocol/warmup.samples.json",
+      "sha256": "31f1cc82eab127504c5cb7f4c1f8c96d634dcabe10eb6bb9c49b461b3624c760"
+    }
+  ]
+}

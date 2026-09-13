@@ -24,6 +24,10 @@ D. 整体入口：除选定实际链，核验原版 Pipeline view/patch/format �
 
 Gemma candidate addendum（REQ-009，2026-09-13）：独立 Ollama 0.34.0、官方 12B IT QAT tag、64K、f16 KV、单并发；新增 g0/g1 明确采样 profile，temperature=1、top_p=.95、top_k=64、presence_penalty=0、output=4096，仅 Thinking false/true 不同。temperature/top_p/top_k 来源为冻结的 Google 12B 模型卡；presence=0 与输出4096 是本轮实验约束；不把 Qwen 的 presence_penalty=1.5 或 top_k=20 默默带入。两个 profile 保持原始 POLICY/工具契约，均可通过新 bundle 显式配置；旧 profile/default 不改变。语料使用 Gemma tokenizer 测实际长度，固定同一探索 seed 的问题/事实，明确不是逐字相同长输入。先验证共享显卡实际装载、usage、完整工具回包；失败保留 null/0 区分。候选比较使用不同 backend，结论归于模型+量化+服务配置，不归于纯权重。新的模型部署不会自动复用已暴露 seed 作为正式留出验收。
 
+Gemma citation addendum（REQ-001/005/009）：g0初步失败集中在把展示标题当来源编号，g1也出现引用错误及输出耗尽。追加g2/g3，仅在g0/g1上添加通用引用与结束指导；保留P5/P6旧字节，针对独立评审发现的旧指导无条件使用复数sources的歧义，新指导明确“用户要求source时保留单个字符串或指定null；要求sources时才用有序字符串数组，不改字段名/类型”。方括号规则只针对文档展示行，工具JSON返回的裸DOC编号仍是合法来源；null仅在题目明确允许时使用。核对完即输出。其余采样、4096输出、64K、180秒/6次生成、原文、工具与严格grader保持。先按旧seed101的4K五题探索，各五案；不读取oracle生成指导，不新增答案或自动修正输出。这是对新候选的新提示实验，不冒称逐字迁移P5/P6。g2/g3与P5/P6一样仅用于原生诊断，部署生成器拒绝，防止将未进入OpenCode的提示当成真实系统配置。代码更改必须等运行中的g1矩阵完成并归档后进行，确保源码快照与实际加载代码一致。若选定新方向，原生新留出seeds4101/4202/4303及PHM新留出seeds41/52/63均须先冻结选择后执行，不能复用本轮已看过的45/12案取得新验收；若探索仍不达条件，如实结束该候选，不反复改旧分母。
+
+Capacity edge addendum（REQ-002/004/007）：已通过的P0 compact配置最多观察到44,468实际输入，追加旧seed1、48K/56K历史两案容量探索，按升序执行；使用相同P0配置、原版业务服务、工具契约和评分，全新Entity/OpenCode状态，不添加引用指导或改输出预算，不重传现有业务表。准备前冻结两案计划，使用现有corpus/live_prepare/runner，不新增执行逻辑。每案后检查实际usage、自动compaction/工具pruning、模型分配和资源完整证据；遇到truncation、未知证据或资源门禁失败停止，后案保持not_executed。若可用但质量失败，保留失败继续下一案。该探索不加入12案holdout，也不能把自动压缩后成功声称为完整长历史保真；明确模型窗口分配与有效可保留历史的差异。Gemma及本轮原生矩阵结束且模型卸载后再运行，避免并发污染。
+
 1. focused_eval 增加可选已校验 profile、长度和 seed 参数，默认旧配置不变。模型总窗口不变；profile 固定 options/think/policy/hash，prepare 与 run 均验证同一冻结协议。原生 Ollama tools 消息保留 thinking；输出 traces、usage、GPU samples、完成/未执行表与独占目录沿用。
 2. configure_phm_component 增加可选 Thinking/采样与输出配置，默认旧值不变。OpenCode 配置 interleaved.field=reasoning，能力与 agent 参数必须通过固定 SDK/recorder 回传核验。对应 Modelfile 记录实际采样；不同方案使用不同 alias/bundle，不能覆写历史模型身份。
 3. bridge 工具说明可选增强；不把 task、机号或答案硬编码进描述。live bridge 在完成原 HTTP/模型身份校验并保存完整 raw 后才摘要。device 保留业务实体；task 精确匹配注册 task_id 与 workspace；timeseries 保留参数名、单位、完整有效行数、min/max/mean/时间范围；algorithm 保留本次输入 hash、输出行数、有限数值统计、loss 与来源。禁止从 oracle/手册答案生成摘要或直接返回诊断结论。
@@ -34,6 +38,8 @@ REQ-008 naming addendum：PHM Entity 的 workspace 指引明确要求 knowledge_
 6. [REQ-011] 为 RAG 增加独立可选 LLM_REASONING_EFFORT（none/low/medium/high；unset 不发字段）。同一 helper 供 ChatOpenAI 工厂和 GenerateSkill 直接 OpenAI 请求使用；非法配置不发送未知参数并记录不含值的告警。配置工具增加可选 --rag-reasoning-effort，独立于 OpenCode profile，manifest 分别记录。未配置的旧请求、流式行为和重试边界保持原样；SDK 错误继续走既有 LangChain/固定文案降级，不增共享状态键。先做真实 RAG baseline，再做单元/进程内 E2E 红绿和同题 HTTP 比较；不因原生诊断失败直接宣称 RAG 已复现。独立评审发现 HTTP thinking 实际走 aexecute/chain.astream，同步 SDK 的空 length 重试不能覆盖它，因此本步采用最小等价方案：只提供并验证独立配置，不承诺或实现自动耗尽恢复；若实际 HTTP 确需该机制，必须另列无公开 token 边界设计，严禁在已发 token 后重试产生第二答案。
 
 ## Measurement Integrity
+
+Sampler audit addendum（REQ-001/005，2026-09-13）：固定 Ollama 0.24 源码显示 `ollamarunner` 的 NewSampler 未接 presence/repeat/frequency penalty；本机 journal 实际 Qwen runner 为 `--ollama-engine`。报告须区分请求参数和该后端的有效参数，不能将 API 默认 RepeatPenalty=1.1 直接当作此引擎实际生效。追加两次仅协议诊断的冻结请求：同一既有短探索输入、固定seed、Thinking=false、输出256；A presence=0/repeat=1，B presence=1.5/repeat=1.1，其余相同。只串行加载自有Qwen、保留请求/原始输出/usage/GPU/模型身份；不改任何profile或grader，不加入质量与留出分母。输出相同仅是有限观察，源码调用链才是参数未接入的静态证据，不能宣称已经证实它造成此前全部质量失败。Gemma使用另一后端，仍按系统配置比较。
 
 每次运行前记录 git/code/profile/corpus/model/tokenizer/backend 版本；现有失败保持原字节。探索、预热、协议控制与留出验收分开，不能把失败样本修后替换进旧分母。中途修复基础设施时保留中断系列，新系列重新冻结；外部超时/资源问题为 null，漏调用/错误答案/达到输出或步骤限制为模型任务失败。
 

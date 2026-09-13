@@ -35,12 +35,22 @@ OPTIONS = {
     "top_k": 20,
     "presence_penalty": 1.5,
 }
-PROFILES = ("legacy", "p0", "p1", "p2", "p3", "p4", "p5", "p6", "g0", "g1")
+PROFILES = ("legacy", "p0", "p1", "p2", "p3", "p4", "p5", "p6", "g0", "g1", "g2", "g3")
 
 
 def profile_policy(name):
     if name not in PROFILES:
         raise ValueError("unknown evaluation profile")
+    if name in ("g2", "g3"):
+        return POLICY + (
+            "引用约定：文档展示行前方括号内的DOC-编号是来源编号，方括号不属于编号；"
+            "工具JSON返回的source或sources中的裸DOC-编号同样是合法来源。"
+            "PHM档案序号、设备号、型号和版本号不能代替来源编号。"
+            "用户要求source时使用单个字符串，仅当题目明确允许时使用null；"
+            "要求sources时才使用字符串数组，覆盖要求的证据角色并遵守指定顺序。"
+            "保留题目要求的字段名和类型。"
+            "核对目标实体、事实值和引用后即结束推理，输出最终JSON，不重复自我检查。"
+        )
     if name not in ("p5", "p6"):
         return POLICY
     return POLICY + (
@@ -63,9 +73,9 @@ def profile_options(name):
         options.update(temperature=0.6, presence_penalty=0.0)
     if name == "p4":
         options["num_predict"] = 8192
-    if name in ("g0", "g1"):
+    if name in ("g0", "g1", "g2", "g3"):
         options.update(top_k=64, presence_penalty=0.0)
-    return {"options": options, "thinking": name in ("p2", "p3", "p4", "p6", "g1")}
+    return {"options": options, "thinking": name in ("p2", "p3", "p4", "p6", "g1", "g3")}
 
 
 def selection_evidence(phase, profile, seeds, selection):

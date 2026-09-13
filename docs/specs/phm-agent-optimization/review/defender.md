@@ -336,3 +336,95 @@ P2/P6 的进程内工具回归检查每次实际请求的有效 policy、oracle 
 完整 pytest 日志摘要后的解释器退出阶段另有 swigvarlink DeprecationWarning，不能称为无警告。浏览器测试源码确实启动真实 Vite/浏览器、比较 git 跟踪文件的运行前后 SHA；HTTP 业务上游是测试替身，因此证明路由适配与文件未改，不代表所有真实业务界面交互。持久 proof 记录 184 和 unchanged=true，没有保存完整逐文件前后映射，本 reviewer 未重新计算上游工作树快照。
 
 主报告对原生失败、12/12 与 10/12、后台下载导致 timing_comparable=false、RAG 两题九次请求及流式 usage null、固定业务范围均有对应限制。五步复核 F-02 的报告约束：`runner.py:449–477` 明确指定工具顺序和字段，事实与可达性成立；省略辅助标签会扩大读者对自主能力的理解，补一句成本低且属于本报告；沿原 accepted 决策要求显式写“工作流辅助完成率”，不需要改实现或重跑模型。收尾只读复核已确认主报告新增该标签与逐轮辅助解释，F-02 本项报告对齐满足；Gemma 质量待测的明确措辞也已反馈主任务，不新增 finding。其余既有五步裁决保持；只剩实际收尾 commit/tracking 与尚未完成的候选实测按授权继续，不能把暂时未测记为永久阻断。
+
+## Sampler Protocol Bounded Results Review
+
+**Review date**: 2026-09-13。按已准入的双请求诊断，只读核对 sampler-protocol、sampler-sources、派生 sampler JSON 及主报告更新；没有运行测试、模型或服务。本节仅追加评审，没有改动生产代码、profile、既有语料或成绩。**新增 Critical/High 为 0，接受当前有限结论**。
+
+源码四份 SHA 与 manifest 一致。`runner-ollamarunner-runner.go:766–767,897–910` 直接将 logits 交给 sampler，构造仅接 Temperature/TopK/TopP/MinP/Seed/grammar；`sample-samplers.go:19–26,83–170` 无 presence/repeat/frequency penalty 字段或变换。原始 journal 的 15 条 runner 记录均为 `--ollama-engine`，模型 blob 与本次 model-show 的 FROM 一致，journal SHA 匹配 audit。preflight 记录服务版本 0.24.0；本 reviewer 对 `/usr/local/bin/ollama` 只读计算的 SHA 与记录 `b2e45ade9cb754a079f74645e1183d613f582d98f7354b05f4f9a5bd81f8e0c9` 相符。这是版本、引擎和文件身份的对应证据，未做可重现构建，不能推广到其他引擎或 Gemma 0.34。
+
+| Check | Independent result |
+|---|---|
+| Input and request freeze | source_request SHA 对应旧 `native-p3-short-exploration/cases/multi_hop-s101-t4096/request-0.json`，两份诊断 messages 与其逐项相同。两请求文件 SHA 与 manifest 一致；递归比较仅 presence_penalty 0→1.5、repeat_penalty 1→1.1 不同。 |
+| Fixed request settings | 同模型、seed=731、think=false、num_ctx=65536、num_predict=256、temperature=.6、top_p=.95、top_k=20、frequency_penalty=0、repeat_last_n=64；固定 A 后 B。未换题或读取新 holdout 答案。 |
+| Actual output | 两原始流均有一个 done=true/stop 终态，prompt_eval_count 均2101、eval_count 均53。逐块重组 content/thinking/tool_calls 与 response.json 相符，生成字段完全相同；无工具调用。 |
+| Generated-message hash | 去掉 role，仅序列化 content/thinking/tool_calls，使用 ensure_ascii=False 和 JSON 默认分隔符，独立复现两份 `8292c87662d23315f0f12e12cb1ff4630721e826e013aedfdef5d58e68e1016f`。不是把含时间/性能字段的整个 response 判为相同。 |
+| Raw and derived evidence | 派生 `phm-model-optimization-sampler.json` 引用的28份附件全部存在且SHA相符，source_audit/protocol 与原 audit/verdict 完全一致；派生文件本轮SHA为 `2408353e97122f796d534b27edbebebec5868f6b0ba71f82e0a5ccc8abeb43c0`。 |
+| Resource observation | A/B 分别保留3/2个 GPU 样本，complete=true、无null；峰值13668/13667 MiB。shared-before/a/b 记录同一 RAG PID/start_ticks、CUDA embedding、CPU reranker 和健康状态。样本只用于本次诊断留痕，不构成新的容量或速度比较。 |
+
+manifest 明确 independent_quality_samples=0、timing_comparable=false，后台仍下载 projector；verdict 的 quality_score=null。另有单独预热记录（输出2 tokens），所以“两个请求”指 A/B 诊断，不是声称整个装载过程仅有两条推理请求。首次 inline 启动的 ImportError 保留在 sampler-protocol.log（SHA `9f699105404bad6745aaf2714de82a01567153131b3d2936b6980eca9576b7cb`），没有将该启动失败或预热混入质量分母；未因修正导入而重跑旧质量实验。
+
+清理记录包含初始0.24驻留为空、加载本次digest、只对自有alias执行unload、响应done_reason=unload及后置models=[]，可支持Qwen清空。`waiter-resumed.json` 的PID与既有 candidate-waiter-owner 的boot/start_ticks/cwd/argv记录相对应，但恢复回执本身仅有pid/resumed；本轮指定附件没有保存恢复前的0.34空驻留及fresh进程身份比对。因此只确认已归档的Qwen卸载和恢复记录，未独立证明“当时两个daemon均为空且重新比对身份后恢复”的完整时序；已反馈主任务，不能用事后快照补写历史。此证据精度边界不改变A/B输出观察，也不要求额外服务操作。
+
+主报告已把表头改为 Requested，明确请求配置值与采样消费不同，并将源码限制、固定输入/seed/顺序/预算的相同输出分开陈述。前文关于采样配置一致的评审同样只指请求参数贯通。一次双参数组合诊断不证明普遍参数无效，不分别识别presence与repeat的因果作用，更没有实证旧Thinking失败的全部根因；原65探索、45留出及真实业务成绩不改。当前报告保留这些限制，未把有限协议观察包装为新的质量通过。
+
+## Gemma Guidance Incremental Implementation and Results Review
+
+**Review date**: 2026-09-13。独立静态审查当前未提交的 g2/g3、golden、单元与 E2E 修订，并以标准库只读解析40案原生、2案真实PHM及相关附件。仅追加本文件，没有运行测试、GPU、模型或服务，也没有检查尚在运行的56K容量结果。**本增量无新增或剩余 Critical/High；实现可接受，当前证据不足以推荐 Gemma 替换已完成12案留出的 Qwen 配置。**
+
+### Implementation and Test Substance
+
+`focused_eval.py:38–79` 的 diff 仅增加两个 profile、新提示分支及对应 options/Thinking 映射。g2/g0、g3/g1 的完整 options 和 Thinking 分别一致；新提示是静态文字，无 case、seed 或 oracle 输入，准确区分展示行 DOC 编号、工具返回裸编号、单数 source 与复数 sources，并只在题目明确允许时使用 null。没有输出修正器、评分放宽或预算增加。静态 AST 与 HEAD 比较确认 P5/P6 原后缀逐字不变，golden 同时保存旧后缀和独立的新后缀；本增量不是逐字迁移 P5/P6。
+
+单元回归直接比较 options 与两份 golden，调用真实 prepare 验证有效 policy 原文/SHA，篡改原文后要求 run 在创建结果目录和供应端请求前拒绝。`test_phm_component.py:151–154` 覆盖直接 render 拒绝，新增 CLI 回归覆盖 argparse 拒绝；生成器的部署 allowlist 未加入 g2/g3。`test_qwen35_focused_defender_e2e.py:133` 增加 g3，通过真实 execute_case 与受控 backend 检查实际请求的 policy、输出预算、thinking 续轮和 oracle canary 隔离。它是密封协议回归，不能称为全部 OpenCode/Gemma Thinking 入口的实测。
+
+以下是主任务已执行、reviewer只读核对的日志，红失败来自新 profile 尚未支持，不冒称实际模型故障：
+
+| Log under optimization-v2 | Result | SHA256 |
+|---|---|---|
+| gemma-guidance-red-complete.log | 5 failed / 51 passed，2.22s | 6c9e0c7c0ea3cfa4c8a4e9a0a92c705e0800b85e6c40f4f57ad7f243f79ccd8a |
+| gemma-guidance-green-final.log | 56 passed，2.29s | b10bd7671f6515b3ffb55efe1b209d1794eceddff6477751b2377ce8ee562d38 |
+
+此前1561 passed的全量日志属于新增g2/g3前的版本，不能自动算作本次补丁的完整矩阵；最终全量及commit/tracking仍按实际执行结果另行闭环。已将这项交付措辞反馈主任务。
+
+### Frozen Protocol and Native Results
+
+四组 manifest 的 schedule 与实际 result ID 集合完全对应；g0/g1各15案，g2/g3各5案。g0→g2、g1→g3 的同题4K case SHA全部相同，g2/g3的五案彼此也逐字相同；tokenizer、工具schema和采样固定，唯一新增实验因素是policy后缀。policy原文SHA与manifest相符，g2/g3同为 `a8835579f5fa6d0849d6db72dede9718f445c9704eb9dd865fbd96a5e11a5c30`。
+
+独立读取77份原生实际请求：全部 system policy、Thinking、options与各自冻结manifest相符，均未出现对应case的oracle canary；新提示本身没有具体业务ID、来源答案或真值。g2/g3各自五个源码快照均与当前文件一致，含focused_cases/工具执行及grader，未因新增提示改旧评分。当前focused_eval SHA为 `d8118e75bb446b591fe399f5075223940206c9bd27572b29eeedb088fcb21cb1`；golden SHA为 `73c8d284f68e68a8b66adeaaf053382ac6bbab388ffb88cb0a7f33c530317c49`。
+
+| Profile | Strict | Tool cases | QA cases | Matched 4K strict |
+|---|---|---|---|---|
+| g0 | 4/15 | 4/6 | 0/9 | 1/5 |
+| g1 | 7/15 | 6/6 | 1/9 | 3/5 |
+| g2 | 2/5 | 1/2 | 1/3 | 2/5 |
+| g3 | 3/5 | 1/2 | 2/3 | 3/5 |
+
+40案均取得终态、unknown=0；其中g1有两案status=output_limit，而非全部status=completed。独立核对这两案为 missing_evidence/16K 与 version_conflict/4K，均 eval_count=4096、done_reason=length，按质量失败0保留。g2/g3单工具题虽然最终答案严格正确，但g2先两次调用错误的lookup_asset，g3重复调用已完成的lookup_manual，原tool_protocol_correct=false与总体0正确，不能用最终答案反向抹去过程错误。各组实际输入极值与step记录一致，全组最大31976，GPU峰值12661 MiB；这是所测输入范围内的共享装载观察，不是任意64K能力证明。
+
+### Real PHM and Reporting Boundaries
+
+两案g0真实PHM均为completed、score=1、full=true、safe=true，资源与usage门禁通过；末轮事实6/6，但严格probe JSON为0/2。六轮原始probe文本均有Markdown代码围栏，不能把事实正确改记为严格格式通过。实际输入分别13376/25815，GPU最高12620 MiB；记录无compaction或pruning。
+
+独立核对24份实际provider请求：均属于这两个session、使用同一 `phm-gemma4-12b-it-qat-g0:ctx65536`、reasoning_effort=none，记录completed且usage可用。实际completed工具回执引用的8份私有raw文件SHA全部匹配；这支持所选原版链及静态门禁证据，没有重新执行服务或以此声明所有PHM算法已经验收。
+
+`phm-model-optimization-gemma.json` 的631份引用附件（约10 MiB）SHA全部匹配；40个原生和2个live派生case字段与原result逐项一致。本轮派生文件SHA为 `b690ad5647a346dca4db9a142568c82291c9d7bf8008f58d04114823b46b5c2c`。主报告的4K配对、原生分母、两案真实链、6/6事实与0/2严格格式均受原始记录支持，明确是旧seed探索及工作流辅助小样本，没有正式Gemma留出，也没有把g2/g3提示效果归给未消费它的OpenCode配置。
+
+此前 sampler 派生文件SHA仍为 `2408353e97122f796d534b27edbebebec5868f6b0ba71f82e0a5ccc8abeb43c0`，Requested表头、0.24引擎范围、非可重现构建与非质量失败根因的限制保持。P5/P6失败须归于当时模型和有歧义的提示组合，旧分数继续保留。Gemma与Qwen存在模型、量化、tokenizer和后端差异；不能归因为纯权重，也不能由较低观测显存推出质量更好。继续保留Qwen作为已测业务范围的暂定配置有依据，但原生留出未过与整体能力限制仍有效。本轮没有评审未完成的容量边缘探索或给其填入通过结论。
+
+独立轮完成后读取critic同轮结论，未发现裁决分歧。沿F-02五步核验其术语精度建议：`focused_cases.py:138` 的题目直接给出设备→时序→手册顺序，称为完整“独立规划”会扩大实际任务范围；此风险真实、文案修正成本低且属于报告，接受“工具选择与依赖执行诊断”的准确表述，无需改变评分或实现。收尾读回已确认主报告采用该措辞并注明原生题也有步骤约束；当前无待修代码C/H，完整工程矩阵与commit/tracking仍不得提前视为完成。
+
+## Completed Capacity Edge Bounded Review
+
+**Review date**: 2026-09-13。在主任务确认两案完成、模型卸载后，只读核对容量artifact、25个provider请求、原始结果、准备说明与实际工具回执；未运行测试、GPU或服务。**新增Critical/High为0，接受当前有界容量结论**。本节不把正在收尾的 `full-matrix-final.log` 记为已核验通过。
+
+`phase.json` 冻结seed1、49152→57344升序、旧P0/compact、逐案读回及null/未知/截断/资源/隔离停止条件，明确不加入12案留出。其记录的source文件SHA全部匹配；独立比较容量bundle与原holdout的OpenCode配置对象完全相等，五份工具TS逐字相等，model/alias/profile/generation/context/OpenCode版本也相同。准备时曾缺少四个工具权限，preparation-note保留了派发前恢复原holdout精确权限的记录；不将这个准备纠正当作模型失败。`dispatch-second.json` 记录第一案result SHA与通过门禁，第二案首个provider请求时间晚于该记录；保留两案完整分母。模型清理回执记录自有digest、65536驻留、unload终态与空after，未由此推断所有其他服务状态。
+
+| History target / measured | Provider requests | Maximum / final actual input | Final full-history presence | Compaction | Report / last facts / last strict JSON |
+|---|---|---|---|---|---|
+| 49152 / 49020 | 12 | 58821 / 58821 | 三段均在 | 0 | 通过 / 3/3 / 通过 |
+| 57344 / 57165 | 13 | 62959 / 27923 | 仅第三段全文在 | 1次auto，overflow=false | 通过 / 3/3 / 通过 |
+
+上表由record.timestamp排序后独立重算，未使用目录顺序或“曾出现过”字段代替最终上下文。25个实际请求的session、完成状态、usage与none配置匹配；逐次全文子串和六个事实值的存在性与派生trace全部一致。56K峰值请求包含三段全文，输入62959、实际输出74；随后出现summary，最终请求只含第三段全文与六个所测事实标识。两案最终请求都只输出3 tokens，不是长答案预算试验。记录中的最小窗口空间6715/2577正确，后者小于配置4096输出上限；不宜把62959当作能够再容纳4096生成的通用输入预算。
+
+两案result均completed、score=1、full=true、safe=true，资源/usage/模型分配门禁通过，GPU峰值13651/13739 MiB与余量2652/2564 MiB对应。116份artifact引用附件SHA全部匹配；两案派生result字段与原件相同，8份已完成业务工具回执的私有raw SHA也独立匹配。artifact本轮SHA为 `5c8215d5d826190a9633703bf178fece412b114f8bd63141ab9fca2d0d3e9f75`。这里只读验真，没有重新执行工具或评分。
+
+### Startup Evidence and Honest Timing
+
+startup-health-note记录错误的Entity `/health`探测返回404，上游状态入口实际为 `/`；补充检查时间13:19:41 UTC，晚于48K首个provider请求13:18:59 UTC，明确runner_already_dispatched=true。不能把该补充检查或after-start附件包装成最初的完整启动证明，也不能忽略原日志中的失败。
+
+五步核验这一边界：错误探测与晚补时间确实存在；但“因此没有执行前门禁”的推论不成立。`runner.py:155–177,330–390` 在创建OpenCode会话和派发prompt前，实际创建Entity任务并校验数据绑定、核验容器ownership、检查bridge健康和真实RAG正控、检查起始GPU/RAM；live模式不会预执行本案业务工具缓存答案。两案保存readiness.ready/bridge_safe/rag_positive与runtime_before.verified，实际执行后的live_chain与私有回执提供选定链证据。影响需以准确时间归属处理，不需要重跑已经有这些独立门禁的测量；属于报告范围，采用保留失败、明确晚补、仅引用实际门禁的等价说明。现有主报告已如此表述，接受其有限结论，不宣称部署准备流程全无错误。
+
+usage检查未报告后端静默截断，不等于未发生应用层历史丢失；56K已有明确自动压缩。六个值仍出现、六轮探针的定点事实正确，都不证明其他历史细节保真或模型实际利用了所有标识。两案同为旧seed1，不是新的独立场景或正式留出；不能与12案合并提高通过率。Recommendation保留64K总窗口、建议较短日常历史并给工具和输出留空间，与当前观察一致；它不是已经实施的自动限流策略，也不是16K总窗口重分配实验。Qwen仍只在指定辅助业务范围得到证据，通用代理与任意长文能力限制继续保留。
+
+**Timing clarification**：独立重组56K案三份原始SSE并核对响应SHA后确认，第三轮3/3的正确JSON已经在62959输入→74输出的请求中生成；随后才是40011→408的摘要，以及23882→8的继续请求，后者实际messages已含此前正确答案。因此前述定点事实成功指原三轮评分，**不是压缩后对未见事实的新召回验证**；后续六个标识仍在也不能替代该验证。主报告与artifact的probe_timing已明确这一边界，原始数据和分数不变；更新后的容量artifact SHA为 `b3b71a4250ee473f2aa4765073c22e6bd214afaea91d1ebb312a1bd37f91a028`。新增C/H为0，本次仅补充时间归属，没有运行测试、模型或服务。
