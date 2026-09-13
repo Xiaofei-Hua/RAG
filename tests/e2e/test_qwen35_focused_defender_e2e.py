@@ -1,0 +1,130 @@
+from __future__ import annotations
+
+import copy
+import json
+from types import SimpleNamespace
+
+import pytest
+
+from scripts.model_capacity import focused_eval
+from scripts.model_capacity.focused_cases import create_case
+
+
+class CharacterTokenizer:
+    def encode(self, text, **kwargs):
+        return SimpleNamespace(ids=list(text))
+
+    def decode(self, ids):
+        return "".join(ids)
+
+
+class ScriptedBackend:
+    def __init__(self, tokenizer, messages):
+        self.tokenizer = tokenizer
+        self.messages = messages
+        self.requests = []
+
+    def get(self, path):
+        assert path == "/api/ps"
+        return {
+            "models": [
+                {
+                    "name": "fixture",
+                    "digest": "own",
+                    "context_length": 65536,
+                    "size": 100,
+                    "size_vram": 100,
+                }
+            ]
+        }
+
+    def chat(self, payload, *, trace_path):
+        message = copy.deepcopy(self.messages[len(self.requests)])
+        self.requests.append(copy.deepcopy(payload))
+        trace_path.write_bytes(json.dumps(message).encode())
+        trace_path.with_suffix(".samples.json").write_text(
+            json.dumps({"samples": [{"total_mib": 16303, "used_mib": 13000}], "complete": True})
+        )
+        return {
+            "model": "fixture",
+            "message": message,
+            "done": True,
+            "done_reason": "stop",
+            "prompt_eval_count": focused_eval.input_budget(self.tokenizer, payload)[
+                "visible_content_lower_bound"
+            ]
+            + 16,
+            "eval_count": 32,
+            "elapsed_s": 0.01,
+            "ttft_s": 0.001,
+            "gpu_peak_mib": 13000,
+        }
+
+
+def tool_message(planned):
+    return {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+            {
+                "function": {
+                    "name": planned["name"],
+                    "arguments": copy.deepcopy(planned["arguments"]),
+                }
+            }
+        ],
+    }
+
+
+def final_message(case):
+    return {"role": "assistant", "content": json.dumps(case["expected"]), "tool_calls": []}
+
+
+@pytest.fixture
+def rig(monkeypatch, client):
+    assert client.get("/live").status_code == 200
+    monkeypatch.setattr(
+        focused_eval, "gpu_snapshot", lambda: {"total_mib": 16303, "used_mib": 13000}
+    )
+    monkeypatch.setattr(focused_eval, "system_snapshot", lambda: {"available_mib": 8000})
+    return CharacterTokenizer()
+
+
+def test_tool_return_sources_enter_only_later_requests_and_oracle_stays_private(tmp_path, rig):
+    case = create_case(rig, 8192, 101, "tool_chain")
+    messages = [tool_message(p) for p in case["tool_plan"]] + [final_message(case)]
+    backend = ScriptedBackend(rig, messages)
+    output = tmp_path / "case"
+    row = focused_eval.execute_case(backend, case, rig, output, "fixture", "own")
+    assert row["score"] == 1.0
+    assert row["tool_protocol_correct"] is True
+    for index, request in enumerate(backend.requests):
+        serialized = json.dumps(request)
+        assert case["oracle_canary"] not in serialized
+        for stage, planned in enumerate(case["tool_plan"]):
+            assert (planned["result"]["source"] in serialized) is (stage < index)
+        saved = json.loads((output / f"request-{index}.json").read_text())
+        assert saved["messages"] == request["messages"]
+
+
+@pytest.mark.parametrize("mistake", ["wrong_first", "duplicate", "omit_all"])
+def test_final_truth_does_not_erase_tool_protocol_failure(tmp_path, rig, mistake):
+    case = create_case(rig, 8192, 202, "tool_chain")
+    correct = [tool_message(p) for p in case["tool_plan"]]
+    if mistake == "wrong_first":
+        messages = [
+            tool_message({"name": "lookup_weather", "arguments": {"airport": "SYNTHETIC"}})
+        ] + correct
+    elif mistake == "duplicate":
+        messages = correct[:1] + correct
+    else:
+        messages = []
+    backend = ScriptedBackend(rig, messages + [final_message(case)])
+    row = focused_eval.execute_case(backend, case, rig, tmp_path / "case", "fixture", "own")
+    assert row["answer_grade"]["strict_correct"] is True
+    assert row["tool_protocol_correct"] is False
+    assert row["score"] == 0.0
+    assert row["safe_to_continue"] is True
+    for event in row["tool_events"]:
+        if event["valid"] is False:
+            assert set(event["result"]) == {"error"}
