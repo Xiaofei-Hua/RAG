@@ -4,7 +4,9 @@
 
 建议以 **Qwen3.5-9B Q4_K_M、64K 总窗口、单用户串行任务**作为受限默认候选；BGE-M3 保留 GPU，reranker 优先放 CPU。4B 是更省显存的备选，原有 Qwen3-8B/14B 在当前 Ollama 模型包中没有兑现 64K 请求。9B 的工具任务仍有可复现失败，涉及文件修改应保留人工审核，不能称为已经通过生产级自主 Agent 验收。
 
-用户随后明确要求只在 RAG 内适配，并新增整体 PHM 长上下文极限评测。因此本文是已完成的组件基线，**不代表整体 PHM 已通过 64K 闭环验收**；扩展结果见 [PHM system context limits](phm-system-context-limits.md)：9B 已完成 24 个真实 Agent/组件与合成业务契约样本，完整业务 12 次通过、9 次完成但错误、3 次超时；显存通过不能替代整体可靠性。
+用户随后明确要求只在 RAG 内适配，并新增整体 PHM 长上下文极限评测。因此本文保留组件阶段的测量，**不代表整体 PHM 已通过 64K 闭环验收**。早期 [合成契约回放](phm-system-context-limits.md) 与后续 [原版业务链实测](phm-live-context-results.md) 分别统计；显存通过不能替代整体可靠性。
+
+后续原版业务链完成 51 案：9B/64K 通过 11/24，4B/64K 恢复系列 7/12，4B/128K 为 8/15，配置间历史档位不同，共同档位对照见该报告。4B/128K 在 96K 附加历史下末轮事实 9/9、业务 2/3，适合作为长历史候选；三种配置均未通过完整自主工具任务验收。这个结果补充本阶段选型，不回写原组件分数。
 
 候选模型的官方成绩、显存公式、实机测量是三类不同证据。原始记录、派生统计与更正说明见 [artifact index](artifacts/README.md)；不能把厂商标称上下文直接当成本机可用窗口。
 
@@ -29,7 +31,7 @@
 
 以上工作区位于 `/home/outsiderzz/Projects/PHM-integration/`。原始 `/home/outsiderzz/Projects/RAG` 与原 Web 工作区保留；原 RAG 的未提交部署/检索变更没有直接复制为本次成果。
 
-查证时 RAG 远端不存在名为 Web 的分支，因此“统一最新 Web”落实为 PHM_frontend 最新 `dev`，不虚构分支。`PHM_entity` 提供任务/分析流水线服务；`openarch_algo` 是算法进程管理框架；当前 `data_module` 的实际代码依赖 Java、达梦和 IoTDB。后两者已 clone 和核查，不声称整套 PHM 主业务网关已经启动。[PHM repositories](https://github.com/PHMgogogo)、[Web baseline](https://github.com/PHMgogogo/PHM_frontend/tree/e9e2ca6c478a00f1104f5d1375abfb741d92fb05)、[OpenCode pinned source](https://github.com/anomalyco/opencode/tree/3104c1428ec91f809e5ab86631300de41eb6952e)
+查证时 RAG 远端不存在名为 Web 的分支，因此“统一最新 Web”落实为 PHM_frontend 最新 `dev`，不虚构分支。`PHM_entity` 提供任务/分析流水线服务；`openarch_algo` 是算法进程管理框架；当前 `data_module` 的实际代码依赖 Java、达梦和 IoTDB。后续 live 阶段已在 RAG 自有环境启动这些原版服务，具体版本、数据库与新推理证据见 [live guide](../deployment/PHM_LIVE_EVALUATION.md)。[PHM repositories](https://github.com/PHMgogogo)、[Web baseline](https://github.com/PHMgogogo/PHM_frontend/tree/e9e2ca6c478a00f1104f5d1375abfb741d92fb05)、[OpenCode pinned source](https://github.com/anomalyco/opencode/tree/3104c1428ec91f809e5ab86631300de41eb6952e)
 
 ## 3. Deployment Changes
 
@@ -188,4 +190,4 @@ strict 是同一个不包含样本答案的中文系统约束，仍用原来的�
 
 这是一张指定显卡、单用户、有限自建任务的实测，不估计通用 BFCL/SWE-bench 得分、不保证任意仓库的自主编码成功率。native 任务以五个 seed 生成合成事实；OpenCode 的五次是相同初始文件和 prompt 的重复，seed 不控制 Ollama 随机数，也不是五个不同仓库。它们只能证明有限场景重复可用，不能形成通用成功率置信区间。没有把 CPU offload 与全 GPU 速度混排，也没有把未下载模型填成 0 分。
 
-尚需外部 PHM gateway 和业务数据库才能验收全部 PHM 功能；本次完成范围是 RAG 组件部署、Web 对接及本地模型选择。离线交付需要在联网准备阶段备齐 Python/npm/OpenCode 依赖、权重与 tokenizer，不能把运行期首次自动下载算成模型推理延迟。
+组件阶段之后补做了真实 gateway、Java/数据库和新算法执行的 PHM 长会话测试，结果见 [live comparison](phm-live-context-results.md)；其选定业务链仍不代表全部 PHM 功能验收。离线交付需要在联网准备阶段备齐 Python/npm/OpenCode 依赖、权重与 tokenizer，不能把运行期首次自动下载算成模型推理延迟。

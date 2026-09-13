@@ -2,7 +2,7 @@
 
 **Date:** 2026-09-12 · **GPU:** RTX 5070 Ti / 16303 MiB · **Workload:** RAG 与 OpenCode 共用显卡，单用户串行。
 
-本报告评测实际 Agent 跨 PHM 组件完成业务的能力。当前证据覆盖真实 Web、OpenCode、Ollama、RAG、Entity 和合成 Java/算法 HTTP 契约；**完整 PHM 实机上限尚未验证**。本机没有 Java 可执行文件，8001 gateway 无监听，未获得专用 DM/IoTDB 与真实算法执行环境。所有结果均保留 `full_system_verified=false`，不将回放分数改称完整系统分数。
+本报告保留早期 replay 阶段的独立结果：真实 Web、OpenCode、Ollama、RAG、Entity，加上合成 Java/算法 HTTP 契约。当时未接通实际数据库及新算法执行，这批记录始终保留 `full_system_verified=false`。后续原版 Java、DM/IoTDB 与算法已在 RAG 自有环境接通；其入口和取证规则见 [live evaluation](../deployment/PHM_LIVE_EVALUATION.md)，结果见 [live comparison](phm-live-context-results.md)。新实机结果单列，不能倒改本报告分数。
 
 组件部署与多参数规模基线见 [model selection](phm-16gb-model-selection.md)，完整复现命令见 [evaluation guide](../deployment/PHM_SYSTEM_EVALUATION.md)。9B 原始记录、实际配置和会话保存在 [9B archive](artifacts/phm-system-9b-canonical.tar.gz)，校验见 [manifest](artifacts/phm-system-9b-canonical.manifest.json)；24 份语料见 [corpus archive](artifacts/phm-context-corpus-v3.tar.gz)。
 

@@ -1,6 +1,6 @@
 # PHM Evaluation Evidence
 
-本目录保存2026-09-12 RTX5070Ti实测附件，包含单模型、共享RAG、短OpenCode组件基线，以及真实 Agent/部分真实组件的 PHM 长历史测试。Java/DM/IoTDB 和算法计算采用显式合成契约回放，完整 PHM 实机仍待验证。
+本目录保存2026-09-12–13 RTX5070Ti实测附件，包含单模型、共享RAG、短OpenCode组件基线、早期 PHM 合成契约回放和后续原版业务链实测。早期 Java/算法回放档案保持原有标记与分数；后续 live 证据独立保存，具体范围见 [live comparison](../phm-live-context-results.md)。
 
 导出 CSV、JSON、日志与历史补丁按原始字节保存；本目录的 `.gitattributes` 禁止其换行归一化，并保留日志/补丁中的空白，不以格式化改写证据。业务代码和文档继续执行常规空白检查。
 
@@ -23,6 +23,30 @@
 | [phm-system-4b-canonical.manifest.json](phm-system-4b-canonical.manifest.json) | 4B 归档逐文件及压缩包SHA256 |
 | [phm-system-4b-summary.csv](phm-system-4b-summary.csv) | 8K/16K/32K/48K 对照汇总；其他PHM档位未测 |
 | [validation/](validation/) | 红绿证据、独立评审、真实浏览器/权限与后端矩阵日志 |
+
+## Original-Component Live Evidence
+
+以下六个新归档共4502文件，全部从压缩包读取后核对逐文件SHA。原始会话、评分、失败、超时及中断文件保留原字节。正式分母是9B/64K的24案、4B/64K恢复系列12案和4B/128K的15案；旧4B部分系列不与恢复系列合并。
+
+| Artifact | Contents |
+|---|---|
+| [phm-live-archive-manifest.json](phm-live-archive-manifest.json) | 六个压缩包及其逐文件manifest的SHA、大小、文件数和直接导出校验；不覆盖旧manifest |
+| [phm-live-delivery-audit.json](phm-live-delivery-audit.json) | 压缩字节再验证、10个直接导出、五个旧包未改、51案原始分数及9个实际代码/规格提交 |
+| [phm-live-corpus.tar.gz](phm-live-corpus.tar.gz) / [manifest](phm-live-corpus.manifest.json) | 480文件；v1 pilot与v2 canonical各24份8K–128K语料，含隔离oracle；可见字节相同，派生manifest版本分别保留 |
+| [phm-live-9b-64k.tar.gz](phm-live-9b-64k.tar.gz) / [manifest](phm-live-9b-64k.manifest.json) | 1815文件；24正式案、独立pilot、provider/HTTP/session、冻结代码、实际配置、完成审计与模型切出 |
+| [phm-live-4b-64k-partial.tar.gz](phm-live-4b-64k-partial.tar.gz) / [manifest](phm-live-4b-64k-partial.manifest.json) | 227文件；重启前两案完成、第三案部分会话、九案未启动；不补写缺失result |
+| [phm-live-4b-64k-recovery.tar.gz](phm-live-4b-64k-recovery.tar.gz) / [manifest](phm-live-4b-64k-recovery.manifest.json) | 841文件；事先冻结的完整12案恢复系列，全部失败保留 |
+| [phm-live-4b-128k.tar.gz](phm-live-4b-128k.tar.gz) / [manifest](phm-live-4b-128k.manifest.json) | 986文件；完整15案、模型创建/实际配置、预热、代码、HTTP与会话、截断、完成审计及模型切出 |
+| [phm-live-runtime-evidence.tar.gz](phm-live-runtime-evidence.tar.gz) / [manifest](phm-live-runtime-evidence.manifest.json) | 153文件；原版源码hash、镜像与资源归属、数据库绑定、实际重启恢复、补充诊断配方、最终清理及后端/浏览器/lint验证 |
+| [9B summary](phm-live-9b-64k-summary.csv) / [cases](phm-live-9b-64k-cases.json) | 9B正式梯度及逐探针归属/事实/输入 |
+| [4B/64K summary](phm-live-4b-64k-recovery-summary.csv) / [cases](phm-live-4b-64k-recovery-cases.json) | 4B完整恢复系列梯度及逐案分析 |
+| [4B/128K summary](phm-live-4b-128k-summary.csv) / [cases](phm-live-4b-128k-cases.json) | 4B大窗口梯度及逐案分析 |
+| [Common gradients](phm-live-diagnostic-common-gradients.json) | 同历史档位对照，保留全部seed；不把不同全系列的百分比直接排序 |
+| [9B diagnostics](phm-live-diagnostic-run-9b.json)、[4B/64K](phm-live-diagnostic-run-4b-64k-recovery.json)、[4B/128K](phm-live-diagnostic-run-4b-128k.json) | 对象/数组、值出现、版本前缀与漏工具的只读补充诊断，含输入及配方SHA；不修改主分数 |
+
+runtime archive 的 `recovery-20260913/temporary-log-loss-ledger.json` 及 addendum 记录11个因重启遗失的具名旧stdout，不伪造历史日志。`validation/backend-full.log` 保留首次断言通过但写入运行库的事实；`backend-full-v2.log` 与配套JSON记录修复后1403 passed及物理/可读SQL逻辑对照。Milvus仅验证物理SHA。`final-cleanup/` 保留Web空argv的拒绝/重新核验和DM最终exit137/OOMKilled=false；不把清理退出解释为模型OOM。
+
+部署凭据、物理数据库卷、模型权重、下载镜像、构建缓存和case的.git均不归档。关联原码按固定SHA重新clone；source-snapshot保存逐文件hash。新包解压根为 `phm_system_eval/`，9B包另含 `phm_component/phm-live-9b-64k/` 配置。解压到新目录审计，重新生成适合新绝对路径的bundle后按 [live guide](../../deployment/PHM_LIVE_EVALUATION.md) 复测。
 
 ## Interpretation
 

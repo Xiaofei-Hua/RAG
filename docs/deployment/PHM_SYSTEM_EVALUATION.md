@@ -1,6 +1,6 @@
 # PHM System Context Evaluation
 
-本流程把真实 Web、OpenCode、Ollama、RAG 和 PHM_entity 串联起来，评测“设备→架次→时序→算法结果→维修依据→报告”。Java/DM/IoTDB 与算法计算缺少现成测试环境，因此本次对应响应采用明确标记的合成 HTTP 契约回放，`full_system_verified=false`。这能验证实际模型会话和跨组件工具链的边界，不能替代完整 PHM 实机验收。
+本流程把真实 Web、OpenCode、Ollama、RAG 和 PHM_entity 串联起来，评测“设备→架次→时序→算法结果→维修依据→报告”。以下第 1–3 节保留早期合成 HTTP 契约回放的复现方式，`full_system_verified=false`。后续已在 RAG 自有目录启动原版 Java、DM/IoTDB 与算法实例，真实链路入口及严格取证规则见 [live evaluation](PHM_LIVE_EVALUATION.md)。两批原始数据和统计分开。
 
 全部新增代码、语料、运行数据及外置 Web 配置位于 RAG。关联仓库保持 [component guide](PHM_COMPONENT_DEPLOYMENT.md) 指定的上游 SHA。以下命令从独立 RAG 工作区执行，使用专用的新 bundle、collection 与结果目录；服务分别在独立终端启动。
 
@@ -110,8 +110,8 @@ uv run --frozen --no-sync python -m scripts.phm_system_eval.analyze \
 
 ## 4. Full Live Acceptance
 
-当前 CLI 是上述固定合成 replay 场景；没有一个可把这批分数改名为 live 的开关。Bridge 提供 live HTTP 观察/来源校验，但仅把 registry 的 mode 改为 live，或读到已有算法结果，都不足以证明完整系统。
+CLI 默认仍是上述固定 replay 场景。新增 `--mode live` 必须与专用 live bridge、真实绑定、原版新推理和实际容器/路由身份同时使用；它不会把旧 replay 分数改名为 live。仅修改 registry 的 mode 或读到已有 state 不能证明完整系统。
 
 完成实机验收还需要专用测试 gateway、DM/IoTDB、可核验的合成设备/架次/时序，以及可以执行的算法实例。需要核验此次输入数据哈希、算法版本和新执行结果的关联，再重跑同一历史梯度；模型读不到真值。真实接口的 code=200 还要检查内部 source 状态、非空数据、时间/单位/身份关联。若缺任一必需服务，保留 `full_system_verified=false` 和 live 分数 null，不自动改成回放后报通过。
 
-服务变更仅通过新 bundle 和 RAG 适配完成，不在关联组件开发新接口或迁移真实数据库。本次已请求真实测试环境信息，尚未获得；因此交付中的 PHM 长会话结果明确属于“真实 Agent + 部分真实组件 + 合成业务契约”，最终完整实机上限待补验。
+服务变更仅通过新 bundle 和 RAG 适配完成，不在关联组件开发新接口或迁移用户数据库。原版组件启动、固定 synthetic CSV 的真实 DM 回读、独立业务关联及本次算法执行，都在 [live evaluation](PHM_LIVE_EVALUATION.md) 单独记录；早期 replay 结果的边界保持原样。

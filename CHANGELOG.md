@@ -15,7 +15,10 @@ starting from 0.1.0.
   declarations/cache/output and Entity runtime assets kept inside RAG.
 - Added reproducible native-model and real OpenCode evaluations, plus 8K–128K synthetic PHM
   histories with attributed provider usage, tool evidence, isolated truth and independent report
-  validation. Missing live Java/database/algorithm evidence remains explicitly unverified.
+  validation. Historical replay observations retain their explicitly unverified live-system status.
+- Added an optional live PHM evaluation path using original Java/DM readback and fresh upstream
+  algorithm execution, with process/source/route ownership, input attribution, persistent failure
+  quarantine and an independent full-chain evidence gate. All runtime adapters stay in RAG.
 
 ### Fixed — Component connection and test isolation
 
@@ -23,6 +26,8 @@ starting from 0.1.0.
   health checks no longer disconnect subsequent retrieval.
 - Kept headless and built-UI OpenAPI schemas consistent, and sealed legacy tests against runtime
   model endpoints, document registries and persistent stores.
+- Resolved memory/escalation default paths at construction and isolated the small Markdown parser
+  test, with unchanged runtime database fingerprints across the final regression matrix.
 
 ### Fixed — Frontend contract hardening (`frontend-contract-hardening`)
 
