@@ -1,0 +1,128 @@
+{
+  "llm-node-responses-True-think-True": {
+    "http_status": 200,
+    "source": "data/phm_system_eval/optimization-v2/pipeline/llm-node-responses-True-think-True.json",
+    "sha256": "a31fca76391bbf5a5dd732931f817f3f1ba3404b80bbf312dbd1b303d0fada6d",
+    "cron": null,
+    "answer": "{'maintenance_days': 17}",
+    "reasoning_present": true
+  },
+  "cron": {
+    "http_status": 200,
+    "source": "data/phm_system_eval/optimization-v2/pipeline/cron.json",
+    "sha256": "b7789e957cd12f88bdab5b8fad5abc71536c9a9f71b5ff0f6a826b8f8392f745",
+    "cron": "30 8 * * *",
+    "answer": null,
+    "reasoning_present": false
+  },
+  "llm-node-responses-True-think-False": {
+    "http_status": 200,
+    "source": "data/phm_system_eval/optimization-v2/pipeline/llm-node-responses-True-think-False.json",
+    "sha256": "63f2448e6356cd366effae9a7271f9587ce9badf13085303d357669ac35fdf85",
+    "cron": null,
+    "answer": "{'maintenance_days': 17}",
+    "reasoning_present": false
+  },
+  "agent": {
+    "http_status": 200,
+    "source": "data/phm_system_eval/optimization-v2/pipeline/agent.json",
+    "sha256": "9efd7af8d98b8236b85939e4dc237bf851fc6d9cde2b8b03324c133c80b9181a",
+    "tool_events": [
+      {
+        "type": "tool_called",
+        "value": {
+          "arguments": "{}",
+          "call_id": "call_wddjeldf",
+          "name": "view",
+          "type": "function_call",
+          "id": "fc_873188_0",
+          "status": "completed"
+        }
+      },
+      {
+        "type": "tool_output",
+        "value": {
+          "call_id": "call_wddjeldf",
+          "output": "{\n    \"name\": \"initial\",\n    \"cron_expr\": \"\",\n    \"cron_enable\": false,\n    \"id\": \"phm-local-protocol\",\n    \"nodes\": {},\n    \"return_data\": [],\n    \"return_state\": []\n}",
+          "type": "function_call_output"
+        }
+      },
+      {
+        "type": "tool_called",
+        "value": {
+          "arguments": "{\"patches\":[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"PHM-VALIDATED\"}]}",
+          "call_id": "call_b4mqkw20",
+          "name": "patch",
+          "type": "function_call",
+          "id": "fc_285113_0",
+          "status": "completed"
+        }
+      },
+      {
+        "type": "tool_output",
+        "value": {
+          "call_id": "call_b4mqkw20",
+          "output": "ok",
+          "type": "function_call_output"
+        }
+      },
+      {
+        "type": "tool_called",
+        "value": {
+          "arguments": "{}",
+          "call_id": "call_eqpk03jd",
+          "name": "format",
+          "type": "function_call",
+          "id": "fc_306065_0",
+          "status": "completed"
+        }
+      },
+      {
+        "type": "tool_output",
+        "value": {
+          "call_id": "call_eqpk03jd",
+          "output": "True",
+          "type": "function_call_output"
+        }
+      },
+      {
+        "type": "tool_called",
+        "value": {
+          "arguments": "{}",
+          "call_id": "call_g9haq2ml",
+          "name": "view",
+          "type": "function_call",
+          "id": "fc_14639_0",
+          "status": "completed"
+        }
+      },
+      {
+        "type": "tool_output",
+        "value": {
+          "call_id": "call_g9haq2ml",
+          "output": "{\n    \"name\": \"PHM-VALIDATED\",\n    \"cron_expr\": \"\",\n    \"cron_enable\": false,\n    \"id\": \"phm-local-protocol\",\n    \"nodes\": {},\n    \"return_data\": [],\n    \"return_state\": []\n}",
+          "type": "function_call_output"
+        }
+      }
+    ],
+    "contexts": [
+      {
+        "name": "PHM-VALIDATED",
+        "nodes": []
+      },
+      {
+        "name": "PHM-VALIDATED",
+        "nodes": []
+      }
+    ],
+    "history_done": true
+  },
+  "llm-node-responses-False-think-True": {
+    "http_status": 200,
+    "source": "data/phm_system_eval/optimization-v2/pipeline/llm-node-responses-False-think-True.json",
+    "sha256": "de2cb3542aa2ec65a1243e8e351d76c650326812b23e2386c98ad0065bd0e26b",
+    "cron": null,
+    "answer": "{'maintenance_days': 17}",
+    "reasoning_present": false
+  }
+}

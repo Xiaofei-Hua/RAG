@@ -1,0 +1,42 @@
+{
+  "verdict": {
+    "status": "completed",
+    "completed_alias_calls": 1,
+    "positive_retrieval": true,
+    "answer_matches": true,
+    "permissions": [
+      {
+        "permission": "*",
+        "pattern": "*",
+        "action": "deny"
+      },
+      {
+        "permission": "knowledge_retrieval",
+        "pattern": "*",
+        "action": "allow"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "data/phm_system_eval/optimization-v2/alias-live/verdict.json",
+      "sha256": "69624e6822d9a0c593123a3dbdb0f4c0ebab9893f2d6c4370efd90719b68d673"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/alias-live/result.json",
+      "sha256": "92dafe9fb4fcebd41d38e436257a1520af37a3a2ff6a5513ea55e6efbe12b426"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/alias-live/session.json",
+      "sha256": "c2db39491d487a76b56614af5158f45f8785dcdab97b8aa3c451284bc024bc61"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/alias-live/before-resident.json",
+      "sha256": "96bf1f74db13c5f18f70b523611510113af8d0bfba815584dc6aef505eb0ff06"
+    },
+    {
+      "path": "data/phm_system_eval/optimization-v2/alias-live/model-cleanup.json",
+      "sha256": "cdf9be30bb2992bac999e560aa9d5d6d6ec0c6c2cc94a3850699ba6317529fe4"
+    }
+  ]
+}

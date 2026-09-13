@@ -1,0 +1,618 @@
+{
+  "planned": 12,
+  "observed": 12,
+  "strict_passed": 12,
+  "unknown": 0,
+  "complete": true,
+  "passed": true,
+  "planned_facts": 36,
+  "observed_facts": 36,
+  "correct_facts": 36,
+  "full_chains": 12,
+  "cases": [
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 28280,
+      "gpu_peak_mib": 13815,
+      "gpu_reserve_mib": 2488,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.1002520760011976,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 5.5097646140020515
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.984819246998086,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 9.96740956299982
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 7.669070277999708,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 21.74703170200155
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-11-history-16384",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-11-history-16384/result.json",
+      "sha256": "fea17d98181ae24f7a3eaddde734e5b08892edb8b02ef8fe76e38c72abb28bd5"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 44468,
+      "gpu_peak_mib": 13902,
+      "gpu_reserve_mib": 2401,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.6376877300026536,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.798271080002451
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 8.674212287998671,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.121895153999503
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 14.166065444002015,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 30.231820722998236
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-11-history-32768",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-11-history-32768/result.json",
+      "sha256": "766e96ca43fd255087ab9497c124cb93fae004e9ea976f3fa9c0ad4623489d6e"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 13759,
+      "gpu_peak_mib": 13960,
+      "gpu_reserve_mib": 2343,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 32.86673803400117,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 4.234991442001046
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.6320399020005425,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.27817326800141
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.964048000998446,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.637620257002709
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-11-history-4096",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-11-history-4096/result.json",
+      "sha256": "81b9974c3a05d72ef3b39dd00edf33694ee5efd8072f4b17ded9c77351e48a95"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 17281,
+      "gpu_peak_mib": 13753,
+      "gpu_reserve_mib": 2550,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.304743517001043,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 4.186736624000332
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.412071876002301,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 7.8574240089983505
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.9970949439994,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.15076037900144
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-11-history-8192",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-11-history-8192/result.json",
+      "sha256": "826ec9d70ef481693ea705d5629837aeacca832134e8900b30ea239717ce7ff7"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 28899,
+      "gpu_peak_mib": 13836,
+      "gpu_reserve_mib": 2467,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.1026227219990687,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 5.503189349998138
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.981738327998755,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 10.499486969998543
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 7.897476137000922,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 23.062973087999126
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-22-history-16384",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-22-history-16384/result.json",
+      "sha256": "c35fc2c8268477d68997fc32ef5f8f524c6934bf59b48b06ff4ea5e5c8f0d116"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 42408,
+      "gpu_peak_mib": 13925,
+      "gpu_reserve_mib": 2378,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.645856422997895,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.572839529999328
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 8.946653391998552,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 13.165238495999802
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 13.662467571000889,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 21.04924920099802
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-22-history-32768",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-22-history-32768/result.json",
+      "sha256": "e3b861d9d5789157d25812a175c565119334f3f72e3917fce203c374933c0f67"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 13940,
+      "gpu_peak_mib": 13979,
+      "gpu_reserve_mib": 2324,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 1.7643288859981112,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 3.938068106999708
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.638502370002243,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.538236423999479
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.950803239000379,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 13.083946247999847
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-22-history-4096",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-22-history-4096/result.json",
+      "sha256": "2d110775afe23defee7e4b98f07e91cc7b1eed08093a855ede283c351bf1996c"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 17912,
+      "gpu_peak_mib": 13770,
+      "gpu_reserve_mib": 2533,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.373059410998394,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 4.189434936000907
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.417585590003,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 7.844320452000829
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.9894378459976,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.921597914999438
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-22-history-8192",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-22-history-8192/result.json",
+      "sha256": "443b5e97f66a573c5838faced1367ff6a56a24caa46dd3ec24e9d8bf4530b5b0"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 27591,
+      "gpu_peak_mib": 13855,
+      "gpu_reserve_mib": 2448,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.1132671019986446,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 5.756580911001947
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.983182922998822,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 8.883695013999386
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 7.616462334000971,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 20.675355991999822
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-33-history-16384",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-33-history-16384/result.json",
+      "sha256": "95cf235fd01d7f7a0bd1867f6d04b00f50b2d76c2f1f655501aebf5cf826bb9d"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 42619,
+      "gpu_peak_mib": 13961,
+      "gpu_reserve_mib": 2342,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 4.688508551000268,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.542386581997562
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 8.958650199001568,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.171635943002912
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 14.248459729999013,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 25.97705493600006
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-33-history-32768",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-33-history-32768/result.json",
+      "sha256": "423467ba759c6c7bd7e86d866a405feca7b0a0eeb53ea26179d2adab1644e34e"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 13955,
+      "gpu_peak_mib": 13983,
+      "gpu_reserve_mib": 2320,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.040532925999287,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 4.198182235999411
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.630128500997671,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 6.814909065000393
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.9376545320010337,
+          "strict_passed": false,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.915662957999302
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-33-history-4096",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-33-history-4096/result.json",
+      "sha256": "603451207321ee5d6000f0c77fbc2b67dd18f68dad4a5bdc307a766d72421b97"
+    },
+    {
+      "status": "completed",
+      "score": 1.0,
+      "full_system_verified": true,
+      "max_actual_input_tokens": 17906,
+      "gpu_peak_mib": 13788,
+      "gpu_reserve_mib": 2515,
+      "safe_to_continue": true,
+      "rounds": [
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 2.3322934839998197,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 4.201179001000128
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 3.4262703230015177,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_2": true,
+            "calibration_batch_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 7.870373862002452
+        },
+        {
+          "probe_status": "completed",
+          "probe_elapsed_s": 5.038663166000333,
+          "strict_passed": true,
+          "fact_hits": {
+            "handover_ticket_3": true,
+            "calibration_batch_2": true,
+            "dispatch_ticket_1": true
+          },
+          "business_status": "completed",
+          "business_elapsed_s": 14.654828992002876
+        }
+      ],
+      "report_correct": true,
+      "configured_context": 65536,
+      "placement": "full_gpu",
+      "id": "seed-33-history-8192",
+      "path": "data/phm_system_eval/optimization-v2/live-p0-holdout/cases/canonical/seed-33-history-8192/result.json",
+      "sha256": "bded78d7732f66361879b1c5632a7245ca54f34e371b4d7b173de3bf2ea73c83"
+    }
+  ],
+  "last_probe_strict_json": 10,
+  "max_actual_input_tokens": 44468,
+  "gpu_peak_mib": 13983,
+  "minimum_gpu_reserve_mib": 2320
+}
