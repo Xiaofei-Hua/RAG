@@ -40,7 +40,13 @@ async def seed_documents(corpus, web, output, seeds):
                 else:
                     uploaded = await client.post(
                         "/api/documents/upload",
-                        files={"file": (f"phm-synthetic-{seed}-{name}", body, "text/markdown")},
+                        files={
+                            "file": (
+                                f"phm-synthetic-{seed}-{digest[:12]}-{name}",
+                                body,
+                                "text/markdown",
+                            )
+                        },
                     )
                     uploaded.raise_for_status()
                     record = uploaded.json()
