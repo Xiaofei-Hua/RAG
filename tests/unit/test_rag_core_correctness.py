@@ -34,7 +34,9 @@ class TestMarkdownHeadingStack:
         assert titles["D"]["parent_id"] == titles["A"]["element_id"]
         assert titles["E"]["parent_id"] is None
 
-    def test_small_document_does_not_initialize_embeddings(self, tmp_path, monkeypatch):
+    def test_small_document_does_not_initialize_embeddings(
+        self, tmp_path, monkeypatch, tmp_data_dir
+    ):
         import documents.markdown_parser as markdown_parser
 
         path = tmp_path / "small.md"
@@ -48,6 +50,10 @@ class TestMarkdownHeadingStack:
         documents = markdown_parser.MarkdownParser().parse_markdown_to_documents(path)
 
         assert [document.page_content for document in documents] == ["Heading\n\nSmall body."]
+
+        from documents.parent_store import get_parent_store
+
+        assert Path(get_parent_store()._db_path).resolve().is_relative_to(tmp_path)
 
 
 class TestStructuredEvidence:

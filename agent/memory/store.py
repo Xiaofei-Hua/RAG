@@ -16,7 +16,9 @@ DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
 class MemoryStore:
-    def __init__(self, db_path: str = DEFAULT_DB_PATH):
+    def __init__(self, db_path: str | None = None):
+        if db_path is None:
+            db_path = DEFAULT_DB_PATH
         self._db_path = db_path
         os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
         self._conn = sqlite3.connect(db_path, check_same_thread=False)
