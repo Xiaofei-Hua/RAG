@@ -1,0 +1,138 @@
+# PHM Thinking and Context Evaluation
+
+## Status and Scope
+
+本报告对应新的 4K、8K、16K 对照实验，目前处于执行阶段，尚未形成最终模型配置建议。此前报告的探索分数是历史证据，不计入本轮新实验分母。环境为 RTX 5070 Ti 16GB、Qwen3.5 9B Q4_K_M，原生诊断与真实 PHM 业务链分别报告。
+
+4K、8K、16K 表示合成输入或业务历史目标；模型总窗口固定65536。系统提示、工具 schema、实际回包和生成也占窗口，必须另列实际 prompt usage。减少输入与缩小服务配置窗口是两种操作，本轮首先验证前者。
+
+本报告的Thinking指模型是否生成推理内容，原生实验以Ollama请求的`think`字段控制。RAG界面的fast/thinking选择的是检索编排流程；本仓库已有`LLM_REASONING_EFFORT`独立控制模型推理，两者不能混为一个开关。真实PHM阶段将核对实际供应端请求，不能仅凭界面或配置名称声称开关已经生效。
+
+## Official Protocol Findings
+
+Qwen3.5 默认启用 Thinking。官方为一般 Thinking 任务建议 temperature=1、top_p=.95、top_k=20，为一般非 Thinking 任务建议 temperature=.7、top_p=.8、top_k=20。两套官方推荐同时改变开关和采样，不能用于单因素因果比较。本轮 P5/P7 固定采样后只切开关，官方 Thinking 采样作为另一条件解释。官方建议多数问题输出上限32768，复杂竞赛问题81920；本地4096预算下的失败不能代表充足生成预算下的能力上限。[^1]
+
+官方还建议复杂 Thinking 任务保留至少128K配置窗口，允许内存不足时减小。这是部署建议，不能推导“8K输入必然不能推理”，也不能证明64K配置导致了目前的漏调用。输入仅占7K左右且直接停止的工具失败，需要从请求/输出定位，不能仅凭窗口建议解释。[^1]
+
+模型卡建议历史只保留最终输出，但其正式模板提供了更精确的边界：先定位最后一个真实 user 消息，再对它之后的 assistant 渲染 reasoning_content；更早 assistant 的推理不渲染。同一用户任务内的多步工具调用与已经结束的旧用户任务不能一概处理。Ollama 流式工具调用文档要求收集并回传 thinking、content、tool_calls，这与保留当前工具链的推理一致。当前原生诊断每案只有一个用户任务，保留该链推理是协议基线。[^2][^3]
+
+Qwen3 的函数调用指南说明推理模型可能在思考中出现停止词，基于停止词的 ReAct 模板可能造成提前停止；其适用型号为Qwen3，不能直接当作Qwen3.5的本地故障证明。本轮原生接口使用正式 tools 与模型解析器，仍需检查原始流中是否存在未解析工具标记。[^4]
+
+## Backend Findings
+
+此前已对本地 Ollama 0.24.0 做过源码与请求审计：Qwen 的 Go runner 没有将 presence/repeat/frequency penalty 接入采样。请求记录中的 presence_penalty=1.5 是请求值，不能声称它生效。官方推荐参数和真实生效参数需分别列出。这一缺口可能影响反复生成，但尚不能单独解释四个8K漏调用。[^5]
+
+已查阅的 Ollama 0.34.0 源码将 GGML 模型统一交由 upstream llama-server 子进程，旧 Go runner 文件路径已移除。因此“所有后续Ollama都忽略惩罚参数”的推论不成立。更换后端可能同时改变采样、模板、解析器和计算实现，需要同权重、同请求的独立后端对照才能判定收益；目前仅是有源码依据的候选优化。[^6]
+
+进一步核对发现，0.34.0 的 `llm/llama_server.go` 请求体确实传送 repeat_penalty、repeat_last_n、frequency_penalty、presence_penalty。公开registry中的当前9B Q4_K_M权重层SHA与旧runner实际加载层一致，具备不改系统服务、隔离对照后端的条件。参数传送是源码事实，尚不是准确率改善的实测证据；相同请求参数也未必排除两个引擎默认值的差别。[^7]
+
+## Model and Benchmark Boundaries
+
+访问时官方 Qwen3.8 模型索引列出27B、Flash-Next、2.4T-A95B及相应FP8版本，没有列出9B。27B模型卡明确支持推理深度与历史推理保留控制，不能把新型号的这些功能直接套到当前Qwen3.5 9B。例如本地0.24.0的Qwen3.5 renderer主要使用`think.Bool()`切换模板，不足以证明传入low就能获得独立、受控的短推理预算。[^8]
+
+27B以理想4bit存储计算，仅权重理论下界约12.6GiB，还未包含量化元数据、KV、执行缓冲、桌面和RAG。对当前16GB共享显卡，它属于需单独验证量化或CPU卸载的候选，不能凭榜单就替换9B。本轮先检查相同9B权重的后端与提示因素，保留此前Gemma12B的实际记录作参考；未对新27B做本机性能承诺。
+
+RULER强调长上下文测试应超出简单定位回忆，覆盖不同任务类别；BFCL多轮测试则检查调用过程与状态变化。本轮分别记录工具流程、核心事实和严格输出契约，避免将最终答案碰巧正确当作工具执行成功，也避免只凭单次长文找值就称达到标称窗口。当前合成五题型仍不是RULER或BFCL全套成绩，其通过率不能与公开榜单直接相减。[^9][^10]
+
+## Experiment Register
+
+| Phase | Comparison | Planned cases | Interpretation |
+| --- | --- | ---: | --- |
+| A | P5 off vs P7 on；同题、同采样、每次4096输出 | 45 + 45 | 仅切 Thinking 的新探索 |
+| B | 引用、调用阶段、输出预算、背景干扰分别消融 | 预注册后逐条件执行 | 不混算为单因素收益 |
+| C | 冻结选择后新原生种子留出 | 45 | 严格≥41/45且工具18/18才满足门槛 |
+| D | 实际 PHM P0/P2 同采样 off/on | 3 + 3 | 真实工作流辅助迁移验证 |
+| E | 真实 PHM 新种子留出 | 9 | 报告≥8/9、链9/9、末轮事实≥25/27 |
+
+Phase A 暴露种子为1101、2202、3303，题型包含多跳、版本冲突、缺证据、单工具和依赖工具链。每次生成使用同 case.seed，但 GPU 位级可重现性未证明。完整语料在推理前冻结，不因中途观察修改分母。具体约束见 [design](../specs/phm-thinking-context/design.md)。
+
+## Results
+
+Phase A 的90案已完成，未执行0、unknown0，两组均确认卸载。45对初始请求逐项对比后，仅`think`不同；配置为T=.7、top_p=.8、top_k20、每次4096输出、最多六次生成共用180秒。两组采用完全相同的45份case文件。原始请求、响应、流、评分、采样与代码快照共826个文件SHA列于 [Phase A artifact](artifacts/phm-thinking-context-phase-a.json)。
+
+| Input target | Tool strict off | Tool strict on | QA strict off | QA strict on | QA output exhausted on |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4K | 6/6 | 6/6 | 3/9 | 0/9 | 9/9 |
+| 8K | 2/6 | 6/6 | 4/9 | 0/9 | 9/9 |
+| 16K | 1/6 | 6/6 | 1/9 | 1/9 | 8/9 |
+| Total | 9/18 | 18/18 | 8/27 | 1/27 | 26/27 |
+
+总体严格通过为关闭17/45、开启19/45。两分的总体差异掩盖了明显的任务差异：工具调用提高，问答可交付率下降。不能称为整体质量达标，也不能据此全局关闭Thinking。此组使用已暴露的三个合成种子，是探索而非独立留出。
+
+统计上，每个长度只有6个工具任务、9个问答，且三个种子共享题型模板。按长度分别做工具/问答共六项双侧配对精确检验，并在这六项中用Holm校正，最小校正p值为.375；8K工具为.625，16K工具为.375。当前样本不支持逐长度的统计显著性结论。检验本身也依赖尚未确立的样本独立性，因此只作探索描述；实际改善幅度、失败机制和新留出将共同决定推荐。完整改善/退化配对计数与算法口径见 [paired statistics](artifacts/phm-thinking-context-phase-a-statistics.json)。
+
+四个旧8K工具失败在关闭组再次复现，均为首轮直接回答、没有调用工具；开启组全部完成所需调用并通过最终严格评分：三个工具链分别完成3个有效依赖调用，单工具题完成1个有效调用。改善不是把模型文字里的调用意图算成工具执行，也没有用已知答案自动补调用。新4K与16K结果说明该失败没有形成不可跨越的8K容量界限；Thinking对执行要求的遵循有实际收益。
+
+关闭组的问答核心事实正确为26/27，而严格通过仅8/27，引用与字段契约是重要差距。开启组26例耗尽4096输出且没有有效最终答案，其中查看的4K多跳原文已在推理中构造正确JSON，随后继续核对来源，直到预算结束。推理文本中的正确候选没有算成最终答案成功。此观测支持测试停止行为/输出预算与后端参数，尚未证明惩罚参数缺失是唯一原因。
+
+| Input target | Initial prompt off | Initial prompt on | Tool median seconds off/on | QA median seconds off/on |
+| --- | --- | --- | --- | --- |
+| 4K | 2171–2922 | 2169–2920 | 3.15 / 8.55 | 1.37 / 41.58 |
+| 8K | 6267–7018 | 6265–7016 | 3.15 / 8.53 | 2.69 / 43.56 |
+| 16K | 14459–15210 | 14457–15208 | 5.44 / 12.39 | 5.40 / 47.80 |
+
+各长度输入范围含有无tools的不同题型；开关导致模板前缀变化，实际usage相差少量tokens是正常的。开启组最大续轮输入15896，未接近65536总窗口。8K/16K关闭工具组包含快速漏调用失败，所以不能把其低耗时当成同等成功质量下的优势；4K两组工具都成功，中位耗时仍从3.15秒升至8.55秒。
+
+关闭组全卡峰值12482MiB，开启组12491MiB。这是模型独占实验、桌面仍在场的全卡观测；当前未预热RAG，不能将余量直接移用到共享部署。开启Thinking没有在这一固定64K配置中造成权重显存翻倍，主要观察到的代价是生成量和耗时：两组累计生成3076与121691 tokens，案耗时合计约155与1372秒。此处不包含模型预热，并且任务成功率不同，不能解释为同质吞吐比较。
+
+提示、背景和输出预算对照现已完成；同权重新后端、独立留出与真实PHM迁移仍待执行，最终推荐保留待定。
+
+## Phase B Results
+
+提示与背景语料已冻结，转换源码原字节已归档。两位独立评审核对四组背景共72份文件：全文token数、三处证据整数前缀位置、问题、真值、工具计划均符合配对要求。P8–P12共75份文件也保持原seed1101病例字节不变；这只证明实验控制，不能当作模型通过率。
+
+九条件共147个新实测全部完成，unknown0、未执行0，各条件均确认卸载。完整分母、各长度usage/耗时、显存采样及2025个文件SHA见 [Phase B artifact](artifacts/phm-thinking-context-phase-b.json)。这是旧0.24后端、隔离模型场景；全卡最高观测12613MiB，未预热RAG，不能拿该余量直接承诺共享部署。
+
+| Profile | Thinking | Change | Strict | Tools | QA | QA output exhausted |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| P8 | off | 明确引用规则 | 7/15 | 3/6 | 4/9 | 0/9 |
+| P9 | on | P8仅开启Thinking | 8/15 | 6/6 | 2/9 | 7/9 |
+| P10 | off | P8增加通用阶段说明 | 6/15 | 4/6 | 2/9 | 0/9 |
+| P11 | on | P10仅开启Thinking | 8/15 | 6/6 | 2/9 | 7/9 |
+| P12 | on | P11输出4096→8192 | 9/15 | 6/6 | 3/9 | 3/9 |
+
+引用说明对照的P8/P9各完成15案。关闭组P8严格7/15，同seed1101的原P5也是7/15；三长度P8为3/5、2/5、2/5，P5为3/5、3/5、1/5，工具均为2/2、1/2、0/2。开启组P9严格8/15，同seed的P7为7/15；P9三长度为2/5、3/5、3/5，工具均2/2，问答总计2/9，仍有7/9问答输出耗尽。P9的8K多跳由P7耗尽预算变为36.61秒内完成；16K多跳两者都完成。单独消除引用歧义没有消除关闭组长输入漏调用，开启组的问答收益也有限。
+
+在P8上只增加通用阶段说明的P10也已完成15案：严格6/15，工具4/6、问答2/9。相比P8，工具多通过一案，但严格问答少通过两案，整体没有改善。该失败原样保留，不把“加提示”预设为优化成功。前三条件的早期 [checkpoint](artifacts/phm-thinking-context-phase-b-checkpoint.json) 保留，完整结果使用上方Phase B artifact。
+
+阶段说明的开启组P11随后完成15案：严格8/15、工具6/6、问答2/9，仍有7个问答输出耗尽。其4K多跳完成、8K多跳耗尽，和P9逐案有变化但总体相同。
+
+P12按条件触发，仅将P11每次输出额度从4096改为8192，完整15案严格9/15、工具6/6、问答3/9，unknown0；各长度都是3/5，其中工具2/2、问答1/3。问答输出耗尽从7/9降为3/9，但三个版本冲突题仍用完8192；三个缺证据题能够停止，却因来源契约未通过。4K缺证据题生成7209 tokens后，在单一source字段拼接两个DOC编号；原始推理已识别关键的缺失说明来源，随后又附加设备来源。最终三个多跳题全过，净增的严格成功只有8K多跳。
+
+P11/P12累计案耗时约441.64/696.82秒，增加约58%；不含预热，且正确率不同，不是同质吞吐比较。QA中位耗时在4K、8K、16K分别从41.75/43.43/47.56秒升至73.11/74.96/88.25秒。加预算改善了部分结束行为，但收益不足以证明可统一采用长Thinking；新后端仍待对照。
+
+关闭Thinking的背景对照两组各18案已完成。原背景严格9/18，与Phase A相同18案逐案评分一致；中性背景18/18。4K、8K、16K分别从6/6、2/6、1/6变为6/6、6/6、6/6。18对首请求除用户正文外完全相同，工具计划、问题和真值未改，中性组都实际执行了正确调用；九个原失败均恢复。
+
+冻结的官方HF tokenizer下，全文token数和三个证据前缀位置全部精确一致。供应端实际usage在P5、P7两组中各有15/18对相等，差异均为seed2202的三个单工具题中性组各少1 token；P5九个恢复中有八个的实际usage完全相等。保留这些实际差异，不在观察结果后修语料。这说明输入长度本身不足以解释全部漏调用，背景内容构成是重要影响因素；重复ASCII同时改变语义、词汇和重复性，加上条件顺序执行、每条件单次生成的噪声，尚不能细分为某一种注意力机制、排除所有长度效应，或承诺任意真实PHM背景都可靠。完整配对、真实调用和501文件SHA见 [background P5 evidence](artifacts/phm-thinking-context-background-p5.json)。Thinking开启的原/中性组均18/18，已在本组准确率上限，不能声称中性背景进一步提高了开启组成功率。
+
+| Input target | Original off | Neutral off | Original on | Neutral on |
+| --- | ---: | ---: | ---: | ---: |
+| 4K | 6/6 | 6/6 | 6/6 | 6/6 |
+| 8K | 2/6 | 6/6 | 6/6 | 6/6 |
+| 16K | 1/6 | 6/6 | 6/6 | 6/6 |
+
+评测基础设施完整矩阵为1655 passed、9 skipped、3 warnings，exit0；新增未知后端版本、daemon或load替换、缺加载证据、不可精确校准背景均有拒绝回归。该工程结果与模型质量分开记录。新0.34同权重下载因速度较慢被显式停止并保留分片，正式推理期间没有并行下载；新后端的实际加载和效果仍待验证。
+
+下载网络诊断发现终端存在有效的小写https_proxy，首个自有daemon的白名单未继承它。只读代理预检已取得相同manifest及权重层；按官方FAQ可将其设置为自有下载进程的HTTPS_PROXY，并避免HTTP_PROXY影响本地客户端。Phase B完成后已恢复权重下载，尚不作提速承诺。第一次代理启动的1秒就绪观察早于GPU发现完成，控制器随后显式清理并确认exit0；第二次保留该证据，在同一启动PID上重试短暂就绪超时，服务就绪后才开始拉取。下载结束后将用原推理白名单重启自有daemon，使网络恢复不混入模型对照。[^11]
+
+Phase B独立结果评审已完成，新增Critical/High为0，见 [critic](../specs/phm-thinking-context/review/phase-b-critic.md) 与 [defender](../specs/phm-thinking-context/review/phase-b-defender.md)。两位评审逐项核对147案、317次生成、170个工具事件及2025项SHA；工程通过和证据一致不等于模型已通过部署验收。
+
+## Pending Transfer
+
+同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致，正式运行还需完整权重校验和当前加载证明。真实PHM阶段已生成12份独立案例：seed1三长度供P0/P2各跑一次，新seed41/52/63三长度共9案留出。历史正文实际为3919–4017、8036–8042、16269–16304 tokens；这些不是最终供应端输入长度。派生语料已去掉固定工具响应，算法要求原版POST /infer；尚未入库或执行模型，不计作任何质量成绩。案例、生成器和派生器SHA分别冻结于 `backend-registration.json`、`live-corpus-registration.json`。候选配置必须在留出执行前冻结，9案报告/工具链/事实的联合门槛保持不变。
+
+## Sources
+
+资料访问日期为2026-09-14，原文及SHA保存于 `data/phm_system_eval/thinking-context-v1/research/`。动态main链接表示访问时版本；正式报告以保存的字节校验为准。
+
+[^1]: Qwen Team. [Qwen3.5-9B model card, Quickstart and Best Practices](https://huggingface.co/Qwen/Qwen3.5-9B). 文件 `qwen35-card.md`。
+[^2]: Qwen Team. [Qwen3.5-9B chat_template.jinja](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/chat_template.jinja). 文件 `qwen35-template.jinja`，SHA `a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715`。
+[^3]: Ollama. [Tool calling, streaming](https://docs.ollama.com/capabilities/tool-calling). 文件 `ollama-tool-calling.md`。
+[^4]: Qwen Team. [Qwen3 Function Calling](https://github.com/QwenLM/Qwen3/blob/main/docs/source/framework/function_call.md). 文件 `qwen3-function-call.md`。
+[^5]: Ollama. [v0.24.0 runner](https://github.com/ollama/ollama/blob/v0.24.0/runner/ollamarunner/runner.go) and [sampler](https://github.com/ollama/ollama/blob/v0.24.0/sample/samplers.go). 本地交叉核验见 [sampler artifact](artifacts/phm-model-optimization-sampler.json)。
+[^6]: Ollama. [v0.34.0 llm/server.go](https://github.com/ollama/ollama/blob/v0.34.0/llm/server.go). 文件 `v0.34.0-llm-server.go`，源码树 `d8ab4b4f0ca24b51d3a46b3bf4f462e58ce66b1f`。
+[^7]: Ollama. [v0.34.0 llm/llama_server.go](https://github.com/ollama/ollama/blob/v0.34.0/llm/llama_server.go). 文件 `v0.34.0-llm-llama_server.go`；权重清单 `qwen35-9b-registry-manifest.json`，模型层SHA `dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c`。
+[^8]: Qwen Team. [Qwen3.8-27B model card](https://huggingface.co/Qwen/Qwen3.8-27B). 文件 `qwen38-27b-card.md`；官方公开索引缓存 `qwen38-model-index.json`。Qwen3.5接口核对来自 [Ollama v0.24.0 renderer](https://github.com/ollama/ollama/blob/v0.24.0/model/renderers/qwen35.go)。
+[^9]: NVIDIA. [RULER](https://github.com/NVIDIA/RULER). 文件 `ruler-readme.md`。
+[^10]: Gorilla Project. [BFCL V3 Multi-Turn and Multi-Step Function Calling](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html) and [dataset documentation](https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/bfcl_eval/data/README.md). 文件 `bfcl-data-readme.md`。
+[^11]: Ollama. [FAQ: model downloads behind a proxy](https://docs.ollama.com/faq#how-do-i-use-ollama-behind-a-proxy). 文件 `ollama-faq.md` 与 `ollama-faq-source.json`；只读网络预检见 `backend-v034/proxy-preflight.json`，不含代理地址。

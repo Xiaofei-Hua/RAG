@@ -1,0 +1,67 @@
+{
+  "method": "two-sided exact McNemar/binomial discordant-pair test; Holm family of six tool/QA by length comparisons",
+  "caveat": "Exploratory only: three exposed seeds share templates and lengths; independent sampling assumption not established; not a generalization significance claim.",
+  "source_artifact_sha256": "f3a75b04da5f4b025a7d4699558b0a84217d69542e166a8717a9c10ce31eb26b",
+  "comparisons": [
+    {
+      "group": "tool",
+      "target_tokens": 4096,
+      "pairs": 6,
+      "improved": 0,
+      "worsened": 0,
+      "unchanged": 6,
+      "paired_exact_p_unadjusted": 1,
+      "holm_p_six_comparisons": 1
+    },
+    {
+      "group": "tool",
+      "target_tokens": 8192,
+      "pairs": 6,
+      "improved": 4,
+      "worsened": 0,
+      "unchanged": 2,
+      "paired_exact_p_unadjusted": 0.125,
+      "holm_p_six_comparisons": 0.625
+    },
+    {
+      "group": "tool",
+      "target_tokens": 16384,
+      "pairs": 6,
+      "improved": 5,
+      "worsened": 0,
+      "unchanged": 1,
+      "paired_exact_p_unadjusted": 0.0625,
+      "holm_p_six_comparisons": 0.375
+    },
+    {
+      "group": "qa",
+      "target_tokens": 4096,
+      "pairs": 9,
+      "improved": 0,
+      "worsened": 3,
+      "unchanged": 6,
+      "paired_exact_p_unadjusted": 0.25,
+      "holm_p_six_comparisons": 0.75
+    },
+    {
+      "group": "qa",
+      "target_tokens": 8192,
+      "pairs": 9,
+      "improved": 0,
+      "worsened": 4,
+      "unchanged": 5,
+      "paired_exact_p_unadjusted": 0.125,
+      "holm_p_six_comparisons": 0.625
+    },
+    {
+      "group": "qa",
+      "target_tokens": 16384,
+      "pairs": 9,
+      "improved": 0,
+      "worsened": 0,
+      "unchanged": 9,
+      "paired_exact_p_unadjusted": 1,
+      "holm_p_six_comparisons": 1
+    }
+  ]
+}

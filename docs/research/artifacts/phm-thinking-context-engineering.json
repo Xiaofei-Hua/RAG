@@ -1,0 +1,55 @@
+{
+  "created_utc": "2026-09-14T13:53:49.466607+00:00",
+  "evidence_kind": "engineering_and_frozen_exploration_registration_not_model_acceptance",
+  "full_matrix": {
+    "command": "uv run --frozen --no-sync pytest tests/unit/ tests/e2e/ tests/perf/ -q",
+    "passed": 1655,
+    "skipped": 9,
+    "warnings": 3,
+    "elapsed_s": 124.03,
+    "exit_code": 0
+  },
+  "latest_focused_matrix": {
+    "passed": 135,
+    "log": "backend-gate-review-green-final.log"
+  },
+  "limitations": [
+    "Model download explicitly stopped with identity checks; partial chunks retained.",
+    "No genuine new Ollama 0.34 Qwen load proof yet.",
+    "No fresh holdout or PHM transfer acceptance yet.",
+    "Full matrix followed by formatting-only line wrap in a test function signature."
+  ],
+  "sha256": {
+    "data/phm_system_eval/thinking-context-v1/p7-red.log": "848e6ba97ecf861d8e094e29d6d87c0562845b7f4cddae583484bd00a970843e",
+    "data/phm_system_eval/thinking-context-v1/p7-green.log": "07d4b0fe16ed7405ff5a66e1ddea53062881e5baf29fe63343ca1dfcbb69cca2",
+    "data/phm_system_eval/thinking-context-v1/padding-red.log": "f38940e32fc2d0adb8bb7d4bc056ae887477dc32114afa74e2e25fd8b8d728ac",
+    "data/phm_system_eval/thinking-context-v1/padding-dimensions-red.log": "845ca5b5b2241d039e56e6e0b80a2a044f0af4f510fa616d5cccb937faab0143",
+    "data/phm_system_eval/thinking-context-v1/padding-green-final.log": "b77e2a705f23b168a26afdd7e19f8bc8de7192b024a479e90d5592a679ee728c",
+    "data/phm_system_eval/thinking-context-v1/guidance-red.log": "18cc0b4c0144aa4cdb036040ca1135b6910fe7af98184745e843d494a6a9ef6d",
+    "data/phm_system_eval/thinking-context-v1/guidance-green-final.log": "cdf53eaf65ba1ed124913589ee6e4012298d355b6c848d13daf57a53c81554e6",
+    "data/phm_system_eval/thinking-context-v1/backend-gate-red.log": "5b72bb468375aa5de4f8825492bee8b1942846ceaa928f7eba129264e12436e1",
+    "data/phm_system_eval/thinking-context-v1/backend-gate-e2e-red.log": "7569c8e64eb93aaf95b08ca02dc125ff026327ba7f0e91760b978594ba4343a6",
+    "data/phm_system_eval/thinking-context-v1/backend-gate-review-red.log": "6b29ee7ca4b2bb579f7a8bd2eef1c7f7f5e4ef427da2895c7e20e13911b5496a",
+    "data/phm_system_eval/thinking-context-v1/backend-cleanup-load-red.log": "e6ea9b2faba71094c7683f2aecd544287a9675f8b13879c528508ee66769ef18",
+    "data/phm_system_eval/thinking-context-v1/backend-gate-review-green-final.log": "3998b23c3616acaaf0c128d2fec185af8161e8d2a134a5547e9de8cff5fc1f8f",
+    "data/phm_system_eval/thinking-context-v1/acceptance-red.log": "7fc94685ef9874027142719b57402284b33f986b266a284d6e03ea8447a0ca16",
+    "data/phm_system_eval/thinking-context-v1/acceptance-green.log": "de183a8634a576687993756c3d7294438d7f942734ece90ddbe750f6aa80669b",
+    "data/phm_system_eval/thinking-context-v1/full-matrix.log": "b89cbc1694ed3051a9a3f54418175805fcc1a001e6b57682e6e61337f8b35201",
+    "data/phm_system_eval/thinking-context-v1/phase-b-registration.json": "9b25247a1b45da8aca885de1880637b9b721e4397a75f0c02d8ae3949419d5d5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/stopped-for-phase-b.json": "5c3507d4f515a7ac28af1a4867a735b575dfe940b701a53eba10e0c8b4816dd7",
+    "docs/specs/phm-thinking-context/review/phase-a-critic.md": "f6498f37b3b6226380a9c9f4ddfc43bf56e8e8fa44a0b32a144461f41bd2edcd",
+    "docs/specs/phm-thinking-context/review/padding-defender.md": "0212561931ceca3d3394a61046540b300959096455ab0d081b6332cba584babb",
+    "docs/specs/phm-thinking-context/review/critic.md": "cea3fe4ea67b5774bb5574686aab2a85f12603197774d45ec1281ad74fb82cb6",
+    "docs/specs/phm-thinking-context/review/backend-defender.md": "c5812de32310c2cf480352f1640b3c6668218cfe9acf88424ce539249d21d2a6",
+    "docs/specs/phm-thinking-context/review/backend-implementation-critic.md": "6c8f4f68f443413cb4b8f511b6c28b1f73b92959df8399012c3a5848517ab302",
+    "docs/specs/phm-thinking-context/review/backend-implementation-defender.md": "6b2ccc1c01b79b72718b48c8823308294449ba70adda3c5df9c9c741280431f8",
+    "docs/specs/phm-thinking-context/review/ablation-implementation-defender.md": "e1c03ee61d09926333dc5a35335dac547f9042fe3145a3989b7a543b463ec272",
+    "docs/specs/phm-thinking-context/review/defender.md": "ecb573b88cc74438613173b18cbb38d03a4aba6d63fa1e686b7ef8b2352be177",
+    "docs/specs/phm-thinking-context/review/padding-critic.md": "7db6e1acedc5a6d5fb64987f52068be88659f03d54b21be373756aee170cbe22",
+    "docs/specs/phm-thinking-context/review/acceptance-defender.md": "15abd764520f6fb1f590f2d1f6b666526243b2f507d5ec641c38bc0dbca322d2",
+    "docs/specs/phm-thinking-context/review/backend-critic.md": "8fbef41aa838eef70d02813c3310e01b471cf5ac1dfc4834c2f05622840d1838",
+    "docs/specs/phm-thinking-context/review/phase-a-defender.md": "ffeb38763d0dc4d3351a0816f954690dfa35d0b27d3a0868b732f76e152af917",
+    "docs/specs/phm-thinking-context/review/acceptance-implementation-critic.md": "6fb00ada4499e95243e6888bb945af53e0b55ad6df591eeb1c8a4a7cab496177",
+    "docs/specs/phm-thinking-context/review/ablation-implementation-critic.md": "4ef3096c0a13bc61e20500e8f7bff227e199de265f17d35a27b291726d85d217"
+  }
+}
