@@ -130,6 +130,23 @@ def test_final_truth_does_not_erase_tool_protocol_failure(tmp_path, rig, mistake
             assert set(event["result"]) == {"error"}
 
 
+@pytest.mark.parametrize("omit_tools", [False, True])
+def test_neutral_background_still_requires_actual_tool_chain(tmp_path, rig, omit_tools):
+    from scripts.model_capacity.context_ablation import neutralize
+    from tests.unit.test_phm_context_ablation import SpaceTokenizer
+
+    tokenizer = SpaceTokenizer()
+    case = neutralize(create_case(tokenizer, 8192, 1101, "tool_chain"), tokenizer)
+    messages = [] if omit_tools else [tool_message(p) for p in case["tool_plan"]]
+    backend = ScriptedBackend(tokenizer, messages + [final_message(case)])
+    row = focused_eval.execute_case(
+        backend, case, tokenizer, tmp_path / "case", "fixture", "own", profile="p7"
+    )
+    assert row["score"] == (0.0 if omit_tools else 1.0)
+    assert row["tool_protocol_correct"] is not omit_tools
+    assert all(case["oracle_canary"] not in json.dumps(p) for p in backend.requests)
+
+
 @pytest.mark.parametrize("profile", ["p2", "p6", "g1", "g3", "p7", "p9", "p11", "p12"])
 def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_path, rig, profile):
     case = create_case(rig, 4096, 1101, "tool_chain")
