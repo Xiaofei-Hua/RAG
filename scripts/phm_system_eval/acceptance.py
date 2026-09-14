@@ -34,9 +34,34 @@ def strict_acceptance(rows, expected_ids, minimum_success):
 
 
 def live_acceptance(rows, expected_ids):
-    if len(expected_ids) != 12:
-        raise ValueError("live holdout requires twelve frozen cases")
-    strict = strict_acceptance(rows, expected_ids, 11)
+    return _live_acceptance(rows, expected_ids, 12, 11, 33)
+
+
+def thinking_live_acceptance(rows, expected_ids):
+    return _live_acceptance(rows, expected_ids, 9, 8, 25)
+
+
+def thinking_native_acceptance(rows, expected_ids, expected_tool_ids):
+    if (
+        len(expected_ids) != 45
+        or len(expected_tool_ids) != 18
+        or len(set(expected_tool_ids)) != 18
+        or not set(expected_tool_ids) <= set(expected_ids)
+    ):
+        raise ValueError("thinking holdout requires 45 cases including 18 frozen tool cases")
+    strict = strict_acceptance(rows, expected_ids, 41)
+    tool_rows = [r for r in rows if r.get("id") in expected_tool_ids]
+    tools = strict_acceptance(tool_rows, expected_tool_ids, 18)
+    tools["passed"] = tools["passed"] and all(
+        r.get("tool_protocol_correct") is True for r in tool_rows
+    )
+    return {**strict, "tools": tools, "passed": strict["passed"] and tools["passed"]}
+
+
+def _live_acceptance(rows, expected_ids, planned_cases, minimum_reports, minimum_facts):
+    if len(expected_ids) != planned_cases:
+        raise ValueError("live holdout does not match the frozen case count")
+    strict = strict_acceptance(rows, expected_ids, minimum_reports)
     keys = {"handover_ticket_3", "calibration_batch_2", "dispatch_ticket_1"}
     observed, hits = 0, 0
     for row in rows:
@@ -51,9 +76,12 @@ def live_acceptance(rows, expected_ids):
     chains = sum(row.get("full_system_verified") is True for row in rows)
     return {
         **strict,
-        "planned_facts": 36,
+        "planned_facts": planned_cases * 3,
         "observed_facts": observed,
         "correct_facts": hits,
         "full_chains": chains,
-        "passed": strict["passed"] and chains == 12 and observed == 36 and hits >= 33,
+        "passed": strict["passed"]
+        and chains == planned_cases
+        and observed == planned_cases * 3
+        and hits >= minimum_facts,
     }
