@@ -36,14 +36,33 @@ OPTIONS = {
     "top_k": 20,
     "presence_penalty": 1.5,
 }
-PROFILES = ("legacy", "p0", "p1", "p2", "p3", "p4", "p5", "p6", "g0", "g1", "g2", "g3")
+PROFILES = (
+    "legacy",
+    "p0",
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5",
+    "p6",
+    "p7",
+    "p8",
+    "p9",
+    "p10",
+    "p11",
+    "p12",
+    "g0",
+    "g1",
+    "g2",
+    "g3",
+)
 
 
 def profile_policy(name):
     if name not in PROFILES:
         raise ValueError("unknown evaluation profile")
-    if name in ("g2", "g3"):
-        return POLICY + (
+    if name in ("g2", "g3", "p8", "p9", "p10", "p11", "p12"):
+        policy = POLICY + (
             "引用约定：文档展示行前方括号内的DOC-编号是来源编号，方括号不属于编号；"
             "工具JSON返回的source或sources中的裸DOC-编号同样是合法来源。"
             "PHM档案序号、设备号、型号和版本号不能代替来源编号。"
@@ -52,7 +71,14 @@ def profile_policy(name):
             "保留题目要求的字段名和类型。"
             "核对目标实体、事实值和引用后即结束推理，输出最终JSON，不重复自我检查。"
         )
-    if name not in ("p5", "p6"):
+        if name in ("p10", "p11", "p12"):
+            policy += (
+                "工具阶段约定：需要实际查询的任务，在拿到所需工具回包前，应发起工具调用并等待结果。"
+                "最终JSON字段要求仅约束证据齐全后的最终回答，不约束工具调用本身；"
+                "不得用历史档案或假设值代替当前工具结果。证据足够后直接输出最终JSON。"
+            )
+        return policy
+    if name not in ("p5", "p6", "p7"):
         return POLICY
     return POLICY + (
         "引用约定：文档行前方括号内的DOC-编号才是来源编号，方括号不属于编号。"
@@ -68,15 +94,18 @@ def profile_options(name):
     options = dict(OPTIONS)
     if name != "legacy":
         options["num_predict"] = 4096
-    if name in ("p1", "p5"):
+    if name in ("p1", "p5", "p7", "p8", "p9", "p10", "p11", "p12"):
         options.update(temperature=0.7, top_p=0.8)
     if name == "p3":
         options.update(temperature=0.6, presence_penalty=0.0)
-    if name == "p4":
+    if name in ("p4", "p12"):
         options["num_predict"] = 8192
     if name in ("g0", "g1", "g2", "g3"):
         options.update(top_k=64, presence_penalty=0.0)
-    return {"options": options, "thinking": name in ("p2", "p3", "p4", "p6", "g1", "g3")}
+    return {
+        "options": options,
+        "thinking": name in ("p2", "p3", "p4", "p6", "p7", "p9", "p11", "p12", "g1", "g3"),
+    }
 
 
 def selection_evidence(phase, profile, seeds, selection):

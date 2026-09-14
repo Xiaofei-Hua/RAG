@@ -130,7 +130,7 @@ def test_final_truth_does_not_erase_tool_protocol_failure(tmp_path, rig, mistake
             assert set(event["result"]) == {"error"}
 
 
-@pytest.mark.parametrize("profile", ["p2", "p6", "g1", "g3"])
+@pytest.mark.parametrize("profile", ["p2", "p6", "g1", "g3", "p7", "p9", "p11", "p12"])
 def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_path, rig, profile):
     case = create_case(rig, 4096, 1101, "tool_chain")
     messages = [tool_message(p) for p in case["tool_plan"]] + [final_message(case)]
@@ -145,11 +145,12 @@ def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_p
         assert request["messages"][0]["content"] == focused_eval.profile_policy(profile)
         assert case["oracle_canary"] not in json.dumps(request)
         assert request["think"] is True
-        assert request["options"]["num_predict"] == 4096
+        assert request["options"]["num_predict"] == (8192 if profile == "p12" else 4096)
         prior = [m for m in request["messages"] if m["role"] == "assistant"]
         assert [m["thinking"] for m in prior] == [
             f"private reasoning stage {i}" for i in range(index)
         ]
+
 
 @pytest.mark.parametrize("fail_at", [1, 2, 3])
 def test_backend_load_failure_cannot_be_scored_as_model_failure(tmp_path, rig, fail_at):
