@@ -15,6 +15,7 @@ from pathlib import Path
 import httpx
 
 from scripts.model_capacity.backend import OllamaBackend, gpu_snapshot, system_snapshot
+from scripts.model_capacity.focused_backend import LoadGate, requires_load_gate
 from scripts.model_capacity.focused_cases import (
     KINDS,
     POLICY,
@@ -169,7 +170,16 @@ def verify_samples(path):
 
 
 def execute_case(
-    backend, case, tokenizer, output, model, digest, *, shared_check=None, profile="legacy"
+    backend,
+    case,
+    tokenizer,
+    output,
+    model,
+    digest,
+    *,
+    shared_check=None,
+    profile="legacy",
+    load_check=None,
 ):
     config = profile_options(profile)
     output.mkdir(parents=True, exist_ok=False)
@@ -203,6 +213,8 @@ def execute_case(
         ):
             raise ValueError("resource_budget_exceeded")
         for step in range(6):
+            if load_check is not None:
+                save(output / f"load-before-{step}.json", load_check())
             resident = backend.get("/api/ps")["models"]
             if not resident_verified(resident, model, digest):
                 raise ValueError("model_identity_or_window_unverified")
@@ -231,6 +243,8 @@ def execute_case(
                 {**payload, "_timeout_s": remaining}, trace_path=output / f"stream-{step}.ndjson"
             )
             save(output / f"response-{step}.json", response)
+            if load_check is not None:
+                save(output / f"load-after-{step}.json", load_check())
             if time.perf_counter() - started >= 180:
                 raise TimeoutError("case_deadline")
             if not isinstance(response, dict) or not isinstance(response.get("message"), dict):
@@ -386,7 +400,7 @@ def prepare(
     )
 
 
-def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
+def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None, backend_proof=None):
     from tokenizers import Tokenizer
 
     tokenizer = Tokenizer.from_file(str(tokenizer_path))
@@ -427,7 +441,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
     output.mkdir(parents=True, exist_ok=False)
     backend = OllamaBackend(base_url, 180)
     backend.client.timeout = httpx.Timeout(5)
-    digest, owned, completed = None, False, []
+    digest, owned, completed, load_gate = None, False, [], None
     manifest = {
         "started_at": datetime.now(timezone.utc).isoformat(),
         "model": model,
@@ -439,6 +453,9 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
         "shared_proof_sha256": hashlib.sha256(shared_proof.read_bytes()).hexdigest()
         if shared_proof
         else None,
+        "backend_proof_sha256": hashlib.sha256(backend_proof.read_bytes()).hexdigest()
+        if backend_proof
+        else None,
     }
     save(output / "manifest.json", manifest)
     snapshot = output / "code-snapshot"
@@ -448,6 +465,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
         "focused_cases.py",
         "focused_eval.py",
         "focused_shared.py",
+        "focused_backend.py",
         "contracts.py",
     ]:
         shutil.copyfile(Path(__file__).with_name(name), snapshot / name)
@@ -469,6 +487,13 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
         save(output / "preflight.json", preflight)
         if model_inventory(preflight["initial_residents"]):
             raise ValueError("preexisting_model_must_not_be_adopted")
+        version = preflight["server"].get("version", "")
+        if requires_load_gate(version) and backend_proof is None:
+            raise ValueError("backend_load_proof_required")
+        load_gate = LoadGate(backend_proof, base_url, version) if backend_proof else None
+        if load_gate:
+            save(output / "backend-proof.json", json.loads(backend_proof.read_text()))
+            save(output / "backend-owner.json", load_gate.owner)
         tags = model_inventory(backend.get("/api/tags"))
         matched = [r for r in tags if r["name"] == model]
         if len(matched) != 1:
@@ -501,6 +526,9 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
         if not resident_verified(model_inventory(backend.get("/api/ps")), model, digest):
             raise ValueError("warmup_identity_unverified")
         verify_samples(output / "warmup.samples.json")
+        if load_gate:
+            save(output / "warmup-load.json", load_gate.check())
+            shutil.copyfile(load_gate.log, output / "warmup-server.log")
         for case in cases:
             if proof:
                 save(output / f"shared-{len(completed)}.json", verify_shared(proof, backend.client))
@@ -513,6 +541,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
                 digest,
                 **({"profile": profile} if profile != "legacy" else {}),
                 **({"shared_check": lambda: verify_shared(proof, backend.client)} if proof else {}),
+                **({"load_check": load_gate.check} if load_gate else {}),
             )
             completed.append(case["id"])
             print(
@@ -537,6 +566,8 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
     finally:
         cleanup = {"owned": owned, "model": model, "digest": digest, "unload_confirmed": False}
         try:
+            if load_gate:
+                load_gate.verify_owner()
             residents = model_inventory(backend.get("/api/ps"))
             tags = model_inventory(backend.get("/api/tags"))
             cleanup["before"] = residents
@@ -546,6 +577,8 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
                 and all(r["name"] == model and r["digest"] == digest for r in residents)
                 and any(r["name"] == model and r["digest"] == digest for r in tags)
             ):
+                if load_gate:
+                    cleanup["load_before"] = load_gate.check()
                 cleanup["response"] = backend.post(
                     "/api/generate", {"model": model, "keep_alive": 0}
                 )
@@ -558,7 +591,7 @@ def run(corpus, output, tokenizer_path, base_url, model, shared_proof=None):
                 cleanup["after"] = after
             elif not residents:
                 cleanup["unload_confirmed"] = True
-        except (httpx.HTTPError, ValueError, KeyError) as exc:
+        except (httpx.HTTPError, ValueError, KeyError, OSError) as exc:
             cleanup["error_type"] = type(exc).__name__
         save(output / "cleanup.json", cleanup)
         save(
@@ -580,6 +613,7 @@ def main():
     parser.add_argument("--url", default="http://127.0.0.1:11434")
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--shared-proof", type=Path)
+    parser.add_argument("--backend-proof", type=Path)
     parser.add_argument("--profile", choices=PROFILES)
     parser.add_argument("--lengths", type=int, nargs="+")
     parser.add_argument("--seeds", type=int, nargs="+")
@@ -612,7 +646,15 @@ def main():
             "profile/phase/lengths/seeds/selection are prepare-only; run uses the frozen corpus"
         )
     else:
-        run(args.corpus, args.output, args.tokenizer, args.url, args.model, args.shared_proof)
+        run(
+            args.corpus,
+            args.output,
+            args.tokenizer,
+            args.url,
+            args.model,
+            args.shared_proof,
+            args.backend_proof,
+        )
 
 
 if __name__ == "__main__":

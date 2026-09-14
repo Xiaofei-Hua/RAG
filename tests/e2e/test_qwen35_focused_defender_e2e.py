@@ -150,3 +150,25 @@ def test_thinking_profile_preserves_reasoning_across_dependent_tool_rounds(tmp_p
         assert [m["thinking"] for m in prior] == [
             f"private reasoning stage {i}" for i in range(index)
         ]
+
+@pytest.mark.parametrize("fail_at", [1, 2, 3])
+def test_backend_load_failure_cannot_be_scored_as_model_failure(tmp_path, rig, fail_at):
+    case = create_case(rig, 8192, 101, "tool_chain")
+    backend = ScriptedBackend(
+        rig, [tool_message(p) for p in case["tool_plan"]] + [final_message(case)]
+    )
+    calls = []
+
+    def check():
+        calls.append(len(calls) + 1)
+        if len(calls) == fail_at:
+            raise ValueError("controlled_stale_load")
+        return {"all_layers_offloaded": True, "physical_gpu_fraction": None}
+
+    row = focused_eval.execute_case(
+        backend, case, rig, tmp_path / "case", "fixture", "own", load_check=check
+    )
+    assert row["score"] is None
+    assert row["safe_to_continue"] is False
+    assert row["status"] == "unavailable"
+    assert len(backend.requests) == fail_at // 2

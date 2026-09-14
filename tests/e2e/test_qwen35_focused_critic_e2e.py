@@ -168,7 +168,7 @@ def test_run_does_not_unload_a_preexisting_or_replaced_owner(
 
         def get(self, path):
             if path == "/api/version":
-                return {"version": "controlled"}
+                return {"version": "0.24.0"}
             if path == "/api/tags":
                 return {"models": [resident("replacement" if self.warmed else "owned")]}
             assert path == "/api/ps"
@@ -222,7 +222,7 @@ def test_unknown_model_inventory_is_not_an_empty_owned_model_list(
 
         def get(self, path):
             if path == "/api/version":
-                return {"version": "controlled"}
+                return {"version": "0.24.0"}
             if path == "/api/tags":
                 return {"models": [resident()]}
             assert path == "/api/ps"
@@ -270,7 +270,7 @@ def test_frozen_request_protocol_cannot_change_before_warmup(
 
         def get(self, path):
             if path == "/api/version":
-                return {"version": "controlled"}
+                return {"version": "0.24.0"}
             return {"models": [resident()] if path == "/api/tags" else []}
 
         def post(self, path, payload):
@@ -308,7 +308,7 @@ def test_shared_process_loss_during_case_cannot_leave_a_verified_score(
 
         def get(self, path):
             if path == "/api/version":
-                return {"version": "controlled"}
+                return {"version": "0.24.0"}
             if path == "/api/tags":
                 return {"models": [resident()]}
             assert path == "/api/ps"
@@ -348,3 +348,97 @@ def test_shared_process_loss_during_case_cannot_leave_a_verified_score(
     result = json.loads((output / "cases" / case["id"] / "result.json").read_text())
     assert len(backend.calls) == 1
     assert result["score"] is None and result["safe_to_continue"] is False
+
+
+def test_new_backend_cannot_warm_up_without_load_proof(tmp_path, monkeypatch, sealed):
+    tokenizer, case = sealed
+    corpus, tokenizer_path = frozen_corpus(tmp_path, monkeypatch, tokenizer, case)
+
+    class NewBackend:
+        client = SimpleNamespace(timeout=None)
+
+        def get(self, path):
+            if path == "/api/version":
+                return {"version": "0.34.0"}
+            return {"models": []}
+
+        def chat(self, *args, **kwargs):
+            pytest.fail("unproved backend must not start inference")
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(focused_eval, "OllamaBackend", lambda *args: NewBackend())
+    output = tmp_path / "run"
+    focused_eval.run(corpus, output, tokenizer_path, "http://127.0.0.1:9", "fixture")
+    assert json.loads((output / "fatal.json").read_text())["score"] is None
+    assert json.loads((output / "completion.json").read_text())["not_executed"] == [case["id"]]
+    assert json.loads((output / "cleanup.json").read_text())["owned"] is False
+
+
+@pytest.mark.parametrize("replacement", ["daemon", "load"])
+def test_restarted_backend_same_model_must_not_be_unloaded(
+    tmp_path, monkeypatch, sealed, replacement
+):
+    tokenizer, case = sealed
+    corpus, tokenizer_path = frozen_corpus(tmp_path, monkeypatch, tokenizer, case)
+    state = {"warmed": False, "replaced": False, "unloads": []}
+    proof = tmp_path / "backend-proof.json"
+    proof.write_text("{}")
+    log = tmp_path / "server.log"
+    log.write_text("sealed load log")
+
+    class Gate:
+        owner = {"fixture": True}
+
+        def __init__(self, *args):
+            self.log = log
+
+        def verify_owner(self):
+            if state["replaced"] and replacement == "daemon":
+                raise ValueError("backend owner changed")
+
+        def check(self):
+            self.verify_owner()
+            if state["replaced"]:
+                raise ValueError("load owner changed")
+            return {"all_layers_offloaded": True}
+
+    class Backend:
+        client = SimpleNamespace(timeout=None)
+
+        def get(self, path):
+            if path == "/api/version":
+                return {"version": "0.34.0"}
+            return {"models": [resident()] if path == "/api/tags" or state["warmed"] else []}
+
+        def chat(self, *args, **kwargs):
+            state["warmed"] = True
+            return {"done": True}
+
+        def post(self, path, payload):
+            if path == "/api/show":
+                return {}
+            state["unloads"].append(payload)
+            state["warmed"] = False
+            return {"done": True}
+
+        def close(self):
+            pass
+
+    def replaced_case(*args, **kwargs):
+        state["replaced"] = True
+        return {"status": "unavailable", "score": None, "safe_to_continue": False, "elapsed_s": 0}
+
+    monkeypatch.setattr(focused_eval, "LoadGate", Gate)
+    monkeypatch.setattr(focused_eval, "OllamaBackend", lambda *args: Backend())
+    monkeypatch.setattr(focused_eval, "verify_samples", lambda *args: {})
+    monkeypatch.setattr(focused_eval, "execute_case", replaced_case)
+    output = tmp_path / "run"
+    focused_eval.run(
+        corpus, output, tokenizer_path, "http://127.0.0.1:9", "fixture", backend_proof=proof
+    )
+    assert state["unloads"] == []
+    cleanup = json.loads((output / "cleanup.json").read_text())
+    assert cleanup["unload_confirmed"] is False
+    assert cleanup["error_type"] == "ValueError"
