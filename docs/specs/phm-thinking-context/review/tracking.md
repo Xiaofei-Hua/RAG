@@ -44,4 +44,11 @@
 - `phm-thinking-context-live-controls.json`归档六案、71份供应端请求及554项SHA。P2的21个工具调用首次后续请求全部逐字节保留原推理；活动服务日志另做冻结副本，后续日志增长不破坏证据SHA。
 - 六案评审查出采样描述与实际请求不符：71条请求的temperature=1、top_p=0.95、max_tokens=4096相同，两别名采样参数也相同，reasoning_effort为none/high。已更正报告和派生artifact，保留原登记及勘误；不改原始证据或评分。独立会话、真实工具回包、固定顺序仍限制因果比较。
 - `live-controls-{critic,defender}.md`独立结果审查均新增C/H为0；F-04 Medium采样描述已接受勘误并复核，原分及全部554项SHA保持一致。严格问答指标同时要求裸JSON和正确字段/类型/值。
-- 新0.34加载、45案原生及9案PHM留出、RAG生成HTTP检查和最终清理仍未完成；不关闭F-01/F-03或声明最终模型验收。
+- 该阶段交付时新0.34加载、45案原生及9案PHM留出、RAG生成HTTP检查和最终清理未完成；不关闭F-01/F-03或声明最终模型验收。六案结果与F-04勘误已提交2243e0c。
+
+## RAG HTTP and Cache Reuse
+
+- 新九案真实RAG HTTP完成，18实发请求/响应、155项SHA、509个GPU样本由`rag-http-{critic,defender}.md`独立核验，新增C/H为0。none三个最终答案/五个重复事实出现项，high/default各两个/四项；两个4096 length空content导致RAG502，不掩盖为成功。三条流式usage缺失保持null。
+- 通过正常copy/push到literal loopback临时registry，27.18秒复用原模型；完整四层SHA和原manifest通过，权重互联网下载0字节，首次registry工具镜像下载单列。临时alias删除且原模型digest不变，registry停止，不修改原目录权限或系统daemon。
+- 首个新后端预热READY，但parse_load误拒CUDA_Host model545.62MiB，正式0案；原null/cleanup失败保留，独立重新核验daemon/load身份后清理。修复三段式为`docs/specs/phm-load-gate-host-buffer/`，须红绿/补充冻结后重开正式30案，F-03仍open。
+- 45案原生与9案PHM新留出、RAG温度/预算优化及最终审计仍未完成。

@@ -1,0 +1,77 @@
+{
+  "created_utc": "2026-09-15T03:49:29.851574+00:00",
+  "kind": "local_cached_weight_migration",
+  "source_model": "qwen3.5:9b",
+  "method": "Official Ollama copy and push APIs to literal 127.0.0.1:15000 temporary CNCF Distribution registry; verified local blobs hard-linked into owned isolated store.",
+  "push_elapsed_s": 27.17572950800013,
+  "model_bytes_downloaded_from_internet": 0,
+  "tool_image_downloaded_from_internet": "registry:2.8.3",
+  "original_model_preserved": true,
+  "protected_filesystem_permissions_changed": false,
+  "system_ollama_restarted": false,
+  "temporary_alias_removed": true,
+  "temporary_registry_stopped": true,
+  "verified_model": {
+    "completed": true,
+    "files": [
+      {
+        "digest": "dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+        "size": 6594462816,
+        "source": "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-storage/docker/registry/v2/blobs/sha256/de/dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c/data",
+        "destination": "data/phm_system_eval/optimization-v2/models-v034/blobs/sha256-dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+        "same_inode": true
+      },
+      {
+        "digest": "7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+        "size": 11355,
+        "source": "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-storage/docker/registry/v2/blobs/sha256/73/7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2/data",
+        "destination": "data/phm_system_eval/optimization-v2/models-v034/blobs/sha256-7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+        "same_inode": true
+      },
+      {
+        "digest": "9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+        "size": 65,
+        "source": "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-storage/docker/registry/v2/blobs/sha256/93/9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff/data",
+        "destination": "data/phm_system_eval/optimization-v2/models-v034/blobs/sha256-9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+        "same_inode": true
+      },
+      {
+        "digest": "be595b49fe22012bd1f5605ec14c7ffa58331783a88a4fd8c22e5fc8ec42cf9f",
+        "size": 475,
+        "source": "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-storage/docker/registry/v2/blobs/sha256/be/be595b49fe22012bd1f5605ec14c7ffa58331783a88a4fd8c22e5fc8ec42cf9f/data",
+        "destination": "data/phm_system_eval/optimization-v2/models-v034/blobs/sha256-be595b49fe22012bd1f5605ec14c7ffa58331783a88a4fd8c22e5fc8ec42cf9f",
+        "same_inode": true
+      }
+    ],
+    "manifest_sha256": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "model_weight_sha256": "dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+    "model_download_bytes_from_internet": 0,
+    "source_permissions_changed": false,
+    "system_ollama_restarted": false
+  },
+  "sha256": {
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/push.ndjson": "e71ba00511056355c5da5fec13f124ce4de1cac90d503faacfc61769d91ff619",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/source-preserved-after-cleanup.json": "e4db569c40ddfde1dcb030d691549ca1428ac00b93a119d6da81f7a3fdd41940",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/copy-result.json": "9d824362350397ff9c7d5b1bd26ee59c43a6c05ef2ab232dc15f480fea6ca2f2",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/source-model.json": "b4240f23ddec34b3faef298d67fae8b017917552de45f00904b945b06f510bd4",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/exported-manifest.json": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-image-pull-result.json": "ea00c04303ef25e720234c81f5007495b26d062f0a4e65da12136af41a546b58",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/migration-owner.json": "07c29a4b260810249d41a16481a30cc4cae2a84af686f182e49d6268c3167bd7",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-owner.json": "42c52eb122a39318ef98dc687f4079929e87a72da4859690545cf22e080976b4",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/weight-reuse-verified.json": "acf65e59c502f902cc2e30ea77567ad90fb43c8b23c47739922bab401da786f3",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-image-pull.log": "48038da310864c2cd9e777b9976d3666bbf9defd704ed32281571011fd275250",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-image.json": "9765c3279aa1e6257f17088f9691fcd59dea0b83501c0bff5c4a76d8c584ded8",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry.log": "8c6fa7f449328fa652328148eb56ab773f6a9cca23fdaf8d6abe5d7a24ffcc4b",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/registry-cleanup.json": "1dacb031fe2f9a17110fa8a10f9849707b0f6043d4968dcdc67ac796ccc164c9",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/push-result.json": "6f81b0ae924fe19a8a49a51bafeb530596e6313ec6ea5052a3f0924989a1ffd1",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/temporary-alias-cleanup.json": "c4f6ceeed36a25ef3f7d7a5d1a65df42fcc49141bdce9a2a218e1c359431d812",
+    "data/phm_system_eval/thinking-context-v1/local-model-migration/completion.json": "9efa2b8ac60d79a0d53b7a7a1d8220e8738b72335db7eab279135b634f2ec276",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/distribution-deploying.html": "e4b334ba3a748383ce26f399d0ecb9e6e2677cdbab1941d3c8133d4420d513ac",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/sources.json": "d0d5f13f2609fb2cb71a45b2f51b89f0413ee9738376d9a33250e144c457ca95",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/ollama-v024-images.go": "517e83b75fa014fc3a3a9d23c316f71e10228e8d2f0c92323c627eb45e8d3887",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/ollama-v024-upload.go": "f859b1a686a7989883f974ac2c62900ab153793837dfda0d1a9efd0d270d44d3",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/ollama-server-index.json": "dea5723f3b77dc6472a0284212ddfe641754a10adc29e65e69672ddd46fea461",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/ollama-copy.html": "5b6866aa3a46fe4ca4ee30c962ae10a9423d9fccba0215f185bdc043671ac9e1",
+    "data/phm_system_eval/thinking-context-v1/research/local-model-migration/ollama-push.html": "2c0522e739c3ac1c2a0b37fe857e8c3449f9f954246c04583884fef03418fbed"
+  }
+}

@@ -119,7 +119,7 @@ Phase B独立结果评审已完成，新增Critical/High为0，见 [critic](../s
 
 ## Pending Transfer
 
-同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致，正式运行还需完整权重校验和当前加载证明。官方源后续因重试耗尽、unexpected EOF终止；同SHA的DaoCloud镜像尝试续传也发生停滞。环境于2026-09-15重启，旧下载进程已不存在，约5.09GB分片保留；新后端尚未执行。原系统缓存受ollama用户目录权限保护，当前用户实际读取返回PermissionError，独立下载用于取得相同权重，并非另一个模型版本。
+同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致。官方源后续因重试耗尽、unexpected EOF终止；同SHA的DaoCloud镜像尝试续传也发生停滞。环境于2026-09-15重启，旧下载进程已不存在，约5.09GB分片保留。原系统缓存受ollama用户目录权限保护，当前用户实际读取返回PermissionError；后续已通过正常模型迁移接口复用缓存，完整权重已取得。新后端已完成一次READY预热，因门禁未识别CUDA_Host主机模型缓冲区而停止，正式案0/30；原始失败保留，标签识别修复另列三段式与回归验证。
 
 真实PHM阶段已生成12份独立案例：seed1三长度的P0/P2六次控制执行已完成，新seed41/52/63三长度共9案留出尚未入库或执行模型。历史正文实际为3919–4017、8036–8042、16269–16304 tokens；这些不是最终供应端输入长度。派生语料已去掉固定工具响应，算法要求原版POST /infer。案例、生成器和派生器SHA分别冻结于 `backend-registration.json`、`live-corpus-registration.json`。候选配置必须在新原生45案与PHM9案留出执行前冻结，联合门槛保持不变。
 
@@ -146,7 +146,31 @@ P2总耗时较P0约增加35%，但报告与问答质量不同，不能称为同�
 
 六案独立结果评审新增Critical/High为0，见 [critic](../specs/phm-thinking-context/review/live-controls-critic.md) 与 [defender](../specs/phm-thinking-context/review/live-controls-defender.md)。两位评审独立重算全部554项SHA、71份供应端记录、42个工具事件、21次推理续传及863次GPU采样，并接受采样描述勘误。
 
-此结果表明，本组PHM工作流能在两种配置下完成真实工具链，但严格报告、历史回忆和延迟存在不同取舍。它不能证明任意自主规划或64K满窗口可靠；后端对照、新留出及真实RAG生成HTTP检查仍未完成，暂不据此更换生产默认配置。
+此结果表明，本组PHM工作流能在两种配置下完成真实工具链，但严格报告、历史回忆和延迟存在不同取舍。它不能证明任意自主规划或64K满窗口可靠；后端对照及新留出仍未完成，暂不据此更换生产默认配置。
+
+## RAG HTTP Controls
+
+2026-09-15复用已有9B权重，在共享GPU环境新执行none/high/default各三案，共九次真实POST `/api/chat`。两道已暴露问题分别为维护周期正控、当前生效手册问答；第二题同时走fast与thinking图。三组均temperature=0、每次生成最多4096 tokens、单案180秒，模型窗口65536；default不发reasoning_effort，另两组实际发送none/high。期间没有下载、构建或其他正式推理。完整原始HTTP、18次供应端请求/响应、155项SHA见 [RAG HTTP artifact](artifacts/phm-thinking-context-rag-http.json)。
+
+| Case / graph | None HTTP / seconds | High HTTP / seconds | Default HTTP / seconds |
+| --- | ---: | ---: | ---: |
+| Maintenance positive / fast | 200 / 2.93 | 502 / 41.83 | 502 / 41.64 |
+| Current manual / fast | 200 / 4.51 | 200 / 31.79 | 200 / 31.54 |
+| Current manual / thinking | 200 / 8.52 | 200 / 54.70 | 200 / 54.34 |
+
+none的三案都有最终答案，包含全部五个预期事实出现项；high/default各有两案最终答案、四个事实出现项。返回答案引用了正确来源编号或当前手册文件名；artifact分别记录两种字面引用，不将它们混成新严格验收分。五个事实出现项包含重复问题，不是五个独立事实样本。
+
+high/default的首案都在实际供应端返回HTTP200，但finish_reason=length、输出4096 tokens、最终content为空，RAG因此返回502及“模型未返回可展示内容”。这是本次真实生成路径中的输出耗尽，不是仅依据原生测试推断，也不是记录器断流。剩余问题能够完成，故不能概括为Thinking不可用。当前结果尚不能区分温度0与预算的贡献，需要分别改变温度和输出上限后验证。18份请求实际预算键均为max_completion_tokens，artifact的max_tokens为归一化预算，另保存actual_budget_key。
+
+每组thinking图有一条流式供应端响应缺usage，共三条，仍记录null，不能给出完整总输出或把非流式首字节时间当token TTFT。所有509个GPU采样完整，峰值14396MiB、最低余量1907MiB；各案前后RAG进程身份、CUDA embedding配置、CPU reranker实际加载和模型驻留重新核验。可观测最大输入1470 tokens，流式缺usage的输入未知；本节验证真实接口的参数传播与失败表现，不代替4K/8K/16K长上下文实验。各服务完成后按原身份停止，系统Ollama保留。
+
+两位独立评审已核对九案、18请求、155项SHA及509样本，新增C/H为0，见 [critic](../specs/phm-thinking-context/review/rag-http-critic.md) 与 [defender](../specs/phm-thinking-context/review/rag-http-defender.md)。供应端session_id为空，归属依据是独立记录器、串行请求时间窗和原始请求/答案对应，不冒称会话ID直接绑定。
+
+## Local Model Cache Reuse
+
+2026-09-15通过官方`/api/copy`和`/api/push`，将原系统已有`qwen3.5:9b`推送到仅绑定127.0.0.1:15000的临时CNCF Distribution registry。复制只新增自有临时模型标签，推送数据全程在本机；27.18秒完成，模型权重没有重新从互联网下载。临时registry工具镜像2.8.3首次单独下载，镜像digest保留。上述接口与本地registry部署有官方文档支持。[^12]
+
+完整校验6594462816字节权重SHA `dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c`，另外三层也逐一校验；迁移manifest与原登记语义一致，隔离存储保留原manifest字节。以硬链接复用当前用户可读的迁移副本，原受保护目录权限未修改，系统Ollama未重启。临时模型标签已删除、原模型digest未变，registry已停止；旧下载失败和分片保留。证据见 [cache reuse artifact](artifacts/phm-thinking-context-cache-reuse.json)。
 
 ## Sources
 
@@ -163,3 +187,4 @@ P2总耗时较P0约增加35%，但报告与问答质量不同，不能称为同�
 [^9]: NVIDIA. [RULER](https://github.com/NVIDIA/RULER). 文件 `ruler-readme.md`。
 [^10]: Gorilla Project. [BFCL V3 Multi-Turn and Multi-Step Function Calling](https://gorilla.cs.berkeley.edu/blogs/13_bfcl_v3_multi_turn.html) and [dataset documentation](https://github.com/ShishirPatil/gorilla/blob/main/berkeley-function-call-leaderboard/bfcl_eval/data/README.md). 文件 `bfcl-data-readme.md`。
 [^11]: Ollama. [FAQ: model downloads behind a proxy](https://docs.ollama.com/faq#how-do-i-use-ollama-behind-a-proxy). 文件 `ollama-faq.md` 与 `ollama-faq-source.json`；只读网络预检见 `backend-v034/proxy-preflight.json`，不含代理地址。
+[^12]: Ollama. [Copy a model](https://docs.ollama.com/api/copy), [Push a model](https://docs.ollama.com/api/push), [v0.24.0 model copy/push implementation](https://github.com/ollama/ollama/blob/v0.24.0/server/images.go). CNCF Distribution. [Deploy a local registry](https://distribution.github.io/distribution/about/deploying/). 访问日期2026-09-15，原文及SHA保存于`research/local-model-migration/`。
