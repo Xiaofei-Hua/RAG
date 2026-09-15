@@ -99,7 +99,7 @@ Phase A 的90案已完成，未执行0、unknown0，两组均确认卸载。45�
 
 P12按条件触发，仅将P11每次输出额度从4096改为8192，完整15案严格9/15、工具6/6、问答3/9，unknown0；各长度都是3/5，其中工具2/2、问答1/3。问答输出耗尽从7/9降为3/9，但三个版本冲突题仍用完8192；三个缺证据题能够停止，却因来源契约未通过。4K缺证据题生成7209 tokens后，在单一source字段拼接两个DOC编号；原始推理已识别关键的缺失说明来源，随后又附加设备来源。最终三个多跳题全过，净增的严格成功只有8K多跳。
 
-P11/P12累计案耗时约441.64/696.82秒，增加约58%；不含预热，且正确率不同，不是同质吞吐比较。QA中位耗时在4K、8K、16K分别从41.75/43.43/47.56秒升至73.11/74.96/88.25秒。加预算改善了部分结束行为，但收益不足以证明可统一采用长Thinking；新后端仍待对照。
+P11/P12累计案耗时约441.64/696.82秒，增加约58%；不含预热，且正确率不同，不是同质吞吐比较。QA中位耗时在4K、8K、16K分别从41.75/43.43/47.56秒升至73.11/74.96/88.25秒。加预算改善了部分结束行为，但收益不足以证明可统一采用长Thinking；该阶段尚未完成新后端对照，后续结果见Backend Comparison Results。
 
 关闭Thinking的背景对照两组各18案已完成。原背景严格9/18，与Phase A相同18案逐案评分一致；中性背景18/18。4K、8K、16K分别从6/6、2/6、1/6变为6/6、6/6、6/6。18对首请求除用户正文外完全相同，工具计划、问题和真值未改，中性组都实际执行了正确调用；九个原失败均恢复。
 
@@ -212,7 +212,52 @@ CUDA_Host标签门禁修复的永久回归先红1 failed/25 passed，再定向43
 
 两组均27次生成，累计输出39604→62037 tokens，整案耗时431.55→663.09秒（约+54%）；这包含增加的有效/无效输出，不是同质量吞吐比较。P13实际输入2169–15892 tokens，54份逐调用加载检查有效，1207份正式GPU采样完整，整卡峰10838MiB、最低余量5465MiB。所有层offload的实证与CUDA_Host模型缓冲仍分别保留，物理比例null；RAG未驻留，工具仍是模拟，不能替代共享PHM验收。
 
-新增profile实现只有评测冷路径分支，永久回归红3 failed/58 passed；第一次实现检查保留旧E2E预算断言遗漏造成的1 failed/86 passed，修正显式预期后87 passed；完整矩阵1661 passed、9 skipped、3 warnings，exit0。P13实际运行的代码/题目/后端已事前冻结于722e964，结束后模型卸载确认、自有daemon空驻留并停止。下一步真实RAG接口的温度/预算九案另行登记；新的45案原生及9案PHM留出尚未执行。
+新增profile实现只有评测冷路径分支，永久回归红3 failed/58 passed；第一次实现检查保留旧E2E预算断言遗漏造成的1 failed/86 passed，修正显式预期后87 passed；完整矩阵1661 passed、9 skipped、3 warnings，exit0。P13实际运行的代码/题目/后端已事前冻结于722e964，结束后模型卸载确认、自有daemon空驻留并停止。随后真实RAG接口的温度/预算九案已另行登记并完成尝试，结果见后文；新的45案原生及9案PHM留出尚未执行。
+
+## RAG Temperature and Budget Interim
+
+以下保留第一条件结束时的历史检查点；九案最终状态见下一节。
+
+真实接口九案已事前登记，依次为high/T1/4096、high/T0/8192、high/T1/8192，各三案。第一条件已尝试三案：两个fast问答在26.02秒、6.37秒返回200且覆盖预登记目标事实/来源；第一题原high/T0/4096为41.83秒后502。这里是应用配置只改温度的探索，检索片段及实际prompt必须独立比较，不因相同问题便宣称完整请求只差一个参数。
+
+同题的thinking图却在180.09秒触发外层截止，客户端未取得HTTP响应/body，成绩和答案事实保持null。原RAG日志后来记录该handler在199.05秒返回200，但晚到body没有被捕获，不能用日志200重算成功。该案发生多次grade→rewrite和未调用工具后的nudge；仅提高温度并全局保留Thinking没有保证实际图流程可交付。截止时已派发14次provider请求（两fast各一次，图12次）；截止后还派发两次图请求，最终16次（两fast加图14次）的终态记录均已保存，超出截止后的记录与原180秒采样窗口分别解释。
+
+控制器按协议停止后续派发。确认所有provider终态和该唯一未完成handler的晚到日志后，按当前boot/PID/start/cwd/argv/进程组核验并停止自有RAG及记录器；重查端口关闭、原0.24服务保持且模型已不驻留。首次手动收尾控制器中断及复核过程保留，不声称执行过成功的显式模型卸载。原超时、未知body及六个未执行案不改写。原始记录与92份SHA见 [RAG interim](artifacts/phm-thinking-context-rag-budget-interim.json)。
+
+剩余六案应在这次终态和清理证据基础上按原条件继续，不能重跑或删除第一条件的超时案。当前结果仅支持“温度可能改善特定fast回答，但全局高温Thinking会有流程与时延风险”的有限观察，不能提前选择新默认配置或替代PHM留出。
+
+## RAG Temperature and Requested Budget Results
+
+原九案现已全部尝试，业务实现与原登记保持一致。下表均开启high Thinking；B是应用请求预算，其是否生效另由字段探针判定，不能当作实际后端预算。基线T0/B4096来自此前独立三案，未重跑。
+
+| Temperature / Requested Budget | WARMUP Fast | Current Manual Fast | Current Manual Thinking Graph |
+|---|---|---|---|
+| T0 / B4096 baseline | 502，41.83s | 200，31.79s | 200，54.70s |
+| T1 / B4096 | 200，26.02s | 200，6.37s | 客户端超时，180.09s |
+| T0 / B8192 | 502，41.91s | 200，31.48s | 200，61.37s |
+| T1 / B8192 | 200，32.11s | 200，25.56s | 客户端超时，180.10s |
+
+新九案为6次200、1次502和2次客户端截止。六个可见答案覆盖各自预登记目标事实，均含来源编号或实际来源文件名；两者单独记录，不放宽为新的严格评分。只检查目标字段不代表全文没有其他错误，例如T1/B4096第二案把设备编号标为“设备型号”。两个超时body与事实值仍为null，后台分别在199.05s和221.54s记录200，不能据此补算成功。T0/B8192原始502完整保留，未知状态没有记作0分。
+
+全程38次provider调用均取得终态：T1/B4096截止已知14、最终16；T0/B8192为6；T1/B8192截止已知15、最终16。最后一个T1/B8192调用是显式temperature=0的事实核查，不能说该条件每一调用都为T1。全部38次请求均发max_completion_tokens，B8192未形成实际8192对照。两份流式usage缺失保留null；已知输入44–3975 tokens，是短输入流程诊断，不是4K/8K/16K长文容量测试。
+
+原九案1089份GPU采样完整，整卡峰值14436MiB、最小余量1867MiB；截止之后的后台活动不纳入原180秒样本窗口。每条件独立RAG/记录器按身份停止，模型最终空驻留；T0卸载后首次立即查询仍见过渡驻留，原控制器错误及后续空态复核都保留。未重跑已尝试案例。证据、来源/事实布尔值、预算探针和258份SHA见 [RAG budget results](artifacts/phm-thinking-context-rag-budget.json)。
+
+结论是温度变化对短问答有个别改善，但当前全局Thinking的完整图仍有期限风险；应用层把预算改成8192并没有被这个后端采用。先修复已复现的协议问题，再进行真正生效的预算对照，不能把这些失败直接归结为9B模型本身的能力上限。新的原生45案和整体PHM九案留出尚未执行。
+
+## Observed Output Budget Transport Mismatch
+
+T0-B8192第一案捕获的请求为`max_completion_tokens=8192`，没有`max_tokens`；响应finish_reason=length、completion_tokens=4096、最终content为空，模型别名参数仍为num_predict=4096。固定版本Ollama 0.24.0和0.34.0的ChatCompletionRequest均仅声明max_tokens，并从该字段映射到num_predict；本机锁定LangChain的ChatOpenAI会把max_tokens重命名为max_completion_tokens。原始源码、访问时间与SHA保存在`thinking-context-v1/research/rag-budget-wire/`，请求/响应及别名参数记录在`rag-budget-v1/budget-wire-observation.json`。[Ollama 0.24源码](https://raw.githubusercontent.com/ollama/ollama/v0.24.0/openai/openai.go)、[0.34源码](https://raw.githubusercontent.com/ollama/ollama/v0.34.0/openai/openai.go)。
+
+因此，本次RAG所谓B8192是应用请求值，不能当成后端已经采用8192的有效对照；仍记录其端到端结果，但不据此否定增加Thinking预算的作用。此前P12/P13原生实验使用num_predict，其8192实际生成记录不受这条兼容接口问题影响。后续须先做独立传输字段正负控，验证实际预算生效，再评估RAG中4096与8192的质量与时延；仅升级到已核查的0.34接口不能自动修复这个字段不匹配。
+
+四案直接HTTP正负控已事前冻结并绕过LangChain发送原JSON，模型、问题、temperature=0及reasoning_effort=none均相同。Ollama 0.24实测：max_tokens=8/32分别生成8/32 tokens并以length结束（0.23/0.42s）；max_completion_tokens=8/32均生成292 tokens并正常stop（2.93/2.94s）。这直接证明在已测后端两种字段的预算约束不同；不把0.24运行结论冒充0.34实测，也不把292-token计数题算作任务能力。四案结束后模型已卸载并核验空态。
+
+## Observed Grade Output Contract Defect
+
+T1-B4096第三案的真实请求暴露出RAG相关性判断的协议不一致：system要求“只返回 'yes' 或 'no'”，实际response_format却为json_object；结构化Grade只接收binary_score或answer。供应端先后返回`{"relevance":"yes"}`和`{"result":"yes"}`，Pydantic忽略未知字段后两字段均为null，is_relevant回落False，实际图进入rewrite。第三次空对象同样False，应保留保守处理。原始请求、响应和只读解析重放见`data/phm_system_eval/thinking-context-v1/rag-budget-v1/grade-contract-replay.json`；标准`{"binary_score":"yes"}`正控为True，no与空对象负控为False。
+
+这解释了该真实RAG图中两次语义“相关”仍触发重写的具体路径，不解释全部原生8K工具失败，也不证明修正后整体任务一定通过。原超时不重算成功。后续最小修复方向是让提示明确匹配既有JSON字段契约，保留未知字段和空对象的既有保守处理，不在本步调整异常降级；原九案均保持原实现，尚未修改业务代码。另需区分：_grade/_agrade在内部调用或解析异常重试耗尽后现有行为是return True；这不是本次未知字段对象解析为False的路径，不能统称为所有异常均保守rewrite。
 
 ## Sources
 
