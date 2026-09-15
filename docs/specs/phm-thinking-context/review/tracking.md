@@ -6,11 +6,11 @@
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Medium | REQ-005 | accepted | v1 原生41/45且工具18/18；PHM独立9案/27事实 | 00e64ec | 新入口24项回归通过；独立critic/defender补审通过；实际留出待执行 | test_native_thinking_holdout_requires_joint_45_and_18；test_thinking_phm_holdout_keeps_nine_cases_and_27_facts | open |
 | F-02 | Low | REQ-001 | accepted | v1 同 case.seed，未证 GPU 位级确定 | 0560d02 | Phase A的45对初始实发请求仅think不同，种子逐对一致；原文及826文件SHA已归档，报告保留非位级确定性限制 | test_p7_changes_only_thinking_from_p5；Phase A实际请求核验 | closed |
-| F-03 | High | REQ-003, REQ-006 | accepted | backend-design §Frozen Protocol 4 增当前加载实证门禁 | e62dbcc / a99b30b | 门禁及未知版本/daemon与load替换清理修复完成，135项组合回归通过；实际0.34 Qwen加载待执行 | test_phm_backend_load_gate.py；test_backend_load_failure_cannot_be_scored_as_model_failure；test_restarted_backend_same_model_must_not_be_unloaded | open |
+| F-03 | High | REQ-003, REQ-006 | accepted | backend-design §Frozen Protocol 4 增当前加载实证门禁 | e62dbcc / a99b30b / 0dee41f | 真实新加载及30案已完成，100次调用前后检查；永久门禁回归、1657项完整矩阵通过；backend-results双独立审查C/H为0 | test_phm_backend_load_gate.py；test_backend_load_failure_cannot_be_scored_as_model_failure；test_restarted_backend_same_model_must_not_be_unloaded；test_real_cuda_host_model_is_host_memory | closed |
 
 两位独立评审确认剩余 Critical/High 设计阻断为0。此处不预先关闭实现或模型验收项。
 
-背景和后端设计补审分别归档为 `padding-{critic,defender}.md`、`backend-{critic,defender}.md`。实现审查见 `ablation-implementation-{critic,defender}.md`、`backend-implementation-{critic,defender}.md`。F-03实现审查剩余C/H为0，修复已提交，但实际新加载证明尚未完成，保持open；不以密封验证替代真实准入。
+背景和后端设计补审分别归档为 `padding-{critic,defender}.md`、`backend-{critic,defender}.md`。实现审查见 `ablation-implementation-{critic,defender}.md`、`backend-implementation-{critic,defender}.md`。F-03实现审查剩余C/H为0，修复与当前新加载证明均已完成；真实30案及双独立结果审查见后文，F-03 closed。不以密封验证替代真实准入。
 
 ## Phase A Engineering Evidence
 
@@ -52,3 +52,11 @@
 - 通过正常copy/push到literal loopback临时registry，27.18秒复用原模型；完整四层SHA和原manifest通过，权重互联网下载0字节，首次registry工具镜像下载单列。临时alias删除且原模型digest不变，registry停止，不修改原目录权限或系统daemon。
 - 首个新后端预热READY，但parse_load误拒CUDA_Host model545.62MiB，正式0案；原null/cleanup失败保留，独立重新核验daemon/load身份后清理。修复三段式为`docs/specs/phm-load-gate-host-buffer/`，须红绿/补充冻结后重开正式30案，F-03仍open。
 - 45案原生与9案PHM新留出、RAG温度/预算优化及最终审计仍未完成。
+
+## Backend Comparison Closure
+
+- 独立0.34执行目录`backend-v034/execution-host-buffer-v2`已完成P5/P7各15案；原先误拒CUDA_Host的零案尝试保留。30对初始请求和case字节相同，60答案重评分一致；P5/P7新旧均严格7/15，P7均8/9问答耗尽。
+- 当前加载取得34/34层、65536单序列、f16；100次调用前后证明、876完整GPU样本、两次profile卸载与daemon空驻留后停止已核验。物理GPU比例保持null，不把CUDA_Host模型字节说成全在GPU。
+- F-03的修复commit、永久正负回归、完整矩阵和真实加载证据链已齐；双独立审查见`backend-results-critic.md`与`backend-results-defender.md`，新增C/H为0。关闭仅指测量准入，不代表模型达到质量门槛。
+- 原补充登记引用的25份源码/规范/测试/日志已在`backend-v034/host-buffer-amendment-snapshot/`按原SHA归档；后续P13改动不篡改旧登记或旧源码快照。新P13协议独立于原30案。
+- 新45案原生与9案PHM留出、RAG温度/预算优化及最终审计仍待完成。

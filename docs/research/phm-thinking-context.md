@@ -22,7 +22,7 @@ Qwen3 的函数调用指南说明推理模型可能在思考中出现停止词�
 
 此前已对本地 Ollama 0.24.0 做过源码与请求审计：Qwen 的 Go runner 没有将 presence/repeat/frequency penalty 接入采样。请求记录中的 presence_penalty=1.5 是请求值，不能声称它生效。官方推荐参数和真实生效参数需分别列出。这一缺口可能影响反复生成，但尚不能单独解释四个8K漏调用。[^5]
 
-已查阅的 Ollama 0.34.0 源码将 GGML 模型统一交由 upstream llama-server 子进程，旧 Go runner 文件路径已移除。因此“所有后续Ollama都忽略惩罚参数”的推论不成立。更换后端可能同时改变采样、模板、解析器和计算实现，需要同权重、同请求的独立后端对照才能判定收益；目前仅是有源码依据的候选优化。[^6]
+已查阅的 Ollama 0.34.0 源码将 GGML 模型统一交由 upstream llama-server 子进程，旧 Go runner 文件路径已移除。因此“所有后续Ollama都忽略惩罚参数”的推论不成立。更换后端可能同时改变采样、模板、解析器和计算实现，需要同权重、同请求的独立后端对照判定收益；本轮现已完成对照，见 Backend Comparison Results。[^6]
 
 进一步核对发现，0.34.0 的 `llm/llama_server.go` 请求体确实传送 repeat_penalty、repeat_last_n、frequency_penalty、presence_penalty。公开registry中的当前9B Q4_K_M权重层SHA与旧runner实际加载层一致，具备不改系统服务、隔离对照后端的条件。参数传送是源码事实，尚不是准确率改善的实测证据；相同请求参数也未必排除两个引擎默认值的差别。[^7]
 
@@ -75,7 +75,7 @@ Phase A 的90案已完成，未执行0、unknown0，两组均确认卸载。45�
 
 关闭组全卡峰值12482MiB，开启组12491MiB。这是模型独占实验、桌面仍在场的全卡观测；当前未预热RAG，不能将余量直接移用到共享部署。开启Thinking没有在这一固定64K配置中造成权重显存翻倍，主要观察到的代价是生成量和耗时：两组累计生成3076与121691 tokens，案耗时合计约155与1372秒。此处不包含模型预热，并且任务成功率不同，不能解释为同质吞吐比较。
 
-提示、背景和输出预算对照现已完成；同权重新后端、独立留出与真实PHM迁移仍待执行，最终推荐保留待定。
+提示、背景和输出预算对照现已完成；同权重新后端和六案真实PHM控制已完成，独立留出仍待执行，最终推荐保留待定。
 
 ## Phase B Results
 
@@ -111,15 +111,15 @@ P11/P12累计案耗时约441.64/696.82秒，增加约58%；不含预热，且正
 | 8K | 2/6 | 6/6 | 6/6 | 6/6 |
 | 16K | 1/6 | 6/6 | 6/6 | 6/6 |
 
-评测基础设施完整矩阵为1655 passed、9 skipped、3 warnings，exit0；新增未知后端版本、daemon或load替换、缺加载证据、不可精确校准背景均有拒绝回归。该工程结果与模型质量分开记录。新0.34同权重下载因速度较慢被显式停止并保留分片，正式推理期间没有并行下载；新后端的实际加载和效果仍待验证。
+评测基础设施完整矩阵为1655 passed、9 skipped、3 warnings，exit0；新增未知后端版本、daemon或load替换、缺加载证据、不可精确校准背景均有拒绝回归。该工程结果与模型质量分开记录。新0.34同权重下载因速度较慢被显式停止并保留分片，正式推理期间没有并行下载；新后端的实际加载和效果后来已完成，见 Backend Comparison Results。
 
 下载网络诊断发现终端存在有效的小写https_proxy，首个自有daemon的白名单未继承它。只读代理预检已取得相同manifest及权重层；按官方FAQ可将其设置为自有下载进程的HTTPS_PROXY，并避免HTTP_PROXY影响本地客户端。Phase B完成后已恢复权重下载，尚不作提速承诺。第一次代理启动的1秒就绪观察早于GPU发现完成，控制器随后显式清理并确认exit0；第二次保留该证据，在同一启动PID上重试短暂就绪超时，服务就绪后才开始拉取。下载结束后将用原推理白名单重启自有daemon，使网络恢复不混入模型对照。[^11]
 
 Phase B独立结果评审已完成，新增Critical/High为0，见 [critic](../specs/phm-thinking-context/review/phase-b-critic.md) 与 [defender](../specs/phm-thinking-context/review/phase-b-defender.md)。两位评审逐项核对147案、317次生成、170个工具事件及2025项SHA；工程通过和证据一致不等于模型已通过部署验收。
 
-## Pending Transfer
+## Backend and Holdout Status
 
-同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致。官方源后续因重试耗尽、unexpected EOF终止；同SHA的DaoCloud镜像尝试续传也发生停滞。环境于2026-09-15重启，旧下载进程已不存在，约5.09GB分片保留。原系统缓存受ollama用户目录权限保护，当前用户实际读取返回PermissionError；后续已通过正常模型迁移接口复用缓存，完整权重已取得。新后端已完成一次READY预热，因门禁未识别CUDA_Host主机模型缓冲区而停止，正式案0/30；原始失败保留，标签识别修复另列三段式与回归验证。
+同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致。官方源后续因重试耗尽、unexpected EOF终止；同SHA的DaoCloud镜像尝试续传也发生停滞。环境于2026-09-15重启，旧下载进程已不存在，约5.09GB分片保留。原系统缓存受ollama用户目录权限保护，当前用户实际读取返回PermissionError；后续已通过正常模型迁移接口复用缓存，完整权重已取得。首个READY预热因门禁未识别CUDA_Host主机模型缓冲区而停止，该次正式案保持0/30；标签识别修复提交0dee41f并完成补充事前登记后，独立新目录已完成正式30/30案。原始失败保留，不覆盖或计为模型质量失败。
 
 真实PHM阶段已生成12份独立案例：seed1三长度的P0/P2六次控制执行已完成，新seed41/52/63三长度共9案留出尚未入库或执行模型。历史正文实际为3919–4017、8036–8042、16269–16304 tokens；这些不是最终供应端输入长度。派生语料已去掉固定工具响应，算法要求原版POST /infer。案例、生成器和派生器SHA分别冻结于 `backend-registration.json`、`live-corpus-registration.json`。候选配置必须在新原生45案与PHM9案留出执行前冻结，联合门槛保持不变。
 
@@ -146,7 +146,7 @@ P2总耗时较P0约增加35%，但报告与问答质量不同，不能称为同�
 
 六案独立结果评审新增Critical/High为0，见 [critic](../specs/phm-thinking-context/review/live-controls-critic.md) 与 [defender](../specs/phm-thinking-context/review/live-controls-defender.md)。两位评审独立重算全部554项SHA、71份供应端记录、42个工具事件、21次推理续传及863次GPU采样，并接受采样描述勘误。
 
-此结果表明，本组PHM工作流能在两种配置下完成真实工具链，但严格报告、历史回忆和延迟存在不同取舍。它不能证明任意自主规划或64K满窗口可靠；后端对照及新留出仍未完成，暂不据此更换生产默认配置。
+此结果表明，本组PHM工作流能在两种配置下完成真实工具链，但严格报告、历史回忆和延迟存在不同取舍。它不能证明任意自主规划或64K满窗口可靠；后端对照已完成，新留出仍未完成，暂不据此更换生产默认配置。
 
 ## RAG HTTP Controls
 
@@ -171,6 +171,29 @@ high/default的首案都在实际供应端返回HTTP200，但finish_reason=lengt
 2026-09-15通过官方`/api/copy`和`/api/push`，将原系统已有`qwen3.5:9b`推送到仅绑定127.0.0.1:15000的临时CNCF Distribution registry。复制只新增自有临时模型标签，推送数据全程在本机；27.18秒完成，模型权重没有重新从互联网下载。临时registry工具镜像2.8.3首次单独下载，镜像digest保留。上述接口与本地registry部署有官方文档支持。[^12]
 
 完整校验6594462816字节权重SHA `dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c`，另外三层也逐一校验；迁移manifest与原登记语义一致，隔离存储保留原manifest字节。以硬链接复用当前用户可读的迁移副本，原受保护目录权限未修改，系统Ollama未重启。临时模型标签已删除、原模型digest未变，registry已停止；旧下载失败和分片保留。证据见 [cache reuse artifact](artifacts/phm-thinking-context-cache-reuse.json)。
+
+## Backend Comparison Results
+
+2026-09-15，同一 Qwen3.5 9B Q4_K_M 权重在隔离 Ollama 0.34.0 上完成30案。只与旧0.24.0的seed1101同题30案配对，不拿旧完整90案作不同分母比较。30对初始请求JSON逐字段完全相同；T=.7、top_p=.8、top_k=20、presence_penalty请求值1.5、总窗口65536、每次输出4096、每案180秒不变。工具是原生模拟PHM工具，未运行真实PHM链路。结果与原始文件SHA见 [backend comparison](artifacts/phm-thinking-context-backend-comparison.json)。
+
+| Body target | Thinking | Old strict | New strict | Old tools | New tools | Old QA | New QA |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4K | off / P5 | 3/5 | 3/5 | 2/2 | 2/2 | 1/3 | 1/3 |
+| 8K | off / P5 | 3/5 | 3/5 | 1/2 | 2/2 | 2/3 | 1/3 |
+| 16K | off / P5 | 1/5 | 1/5 | 0/2 | 0/2 | 1/3 | 1/3 |
+| 4K | on / P7 | 2/5 | 3/5 | 2/2 | 2/2 | 0/3 | 1/3 |
+| 8K | on / P7 | 2/5 | 2/5 | 2/2 | 2/2 | 0/3 | 0/3 |
+| 16K | on / P7 | 3/5 | 2/5 | 2/2 | 2/2 | 1/3 | 0/3 |
+
+两后端P5与P7均严格7/15；没有总体净改善。P5工具3/6→4/6，问答4/9→3/9，事实字段正确均9/9，严格失败仍涉及引用/类型契约。P7工具均6/6、问答均1/9，8/9问答均实际生成4096 tokens、done_reason=length、有thinking但无最终content。成功的问答案例位置改变，不能解释为16K能力固有优于4K或相反。新后端P5的16K两工具案均零工具调用，仍不能可靠地从长档案切换到查询阶段。
+
+新后端50次生成、100份逐调用前后加载检查均取得34/34层offload、单序列65536和f16 KV。实际缓冲区含CUDA0 model4717.38MiB、CUDA_Host model545.62MiB、CUDA0 KV2048MiB及计算缓冲；physical_gpu_fraction保持null。全部层offload不等于所有物理模型字节均在GPU。876份正式GPU样本均完整，整卡峰值10836MiB、最小余量5467MiB。此处RAG未驻留，不能据此宣称共享PHM占用。
+
+P5全15案累计52.52→41.40秒，P7为466.82→431.55秒；包含改变的生成长度和调用次数，是整案观察耗时，不是同输出长度的内核速度结论。两后端的模板、解析器、默认值与计算实现可能同时变化；初始请求相同不代表渲染token数相同。新后端所有轮次实际输入范围2169–15892 tokens。单个已暴露种子、共享模板、顺序执行只支持探索性结论，不声称统计显著或达到新留出门槛。
+
+CUDA_Host标签门禁修复的永久回归先红1 failed/25 passed，再定向43 passed；完整矩阵1657 passed、9 skipped、3 warnings，exit0。原始失败预热与修复后新加载分别保留，正式30案均非null，两个profile均身份核验后卸载，独立daemon空驻留后停止。系统Ollama和原权重保留。
+
+下一步按既有backend-design条件分支，使用仅增加输出预算的P13检验8192是否解决P7问答耗尽。该结果目前不能支持全局开启或关闭Thinking，也不能支持仅升级后端即能解决问题。
 
 ## Sources
 
