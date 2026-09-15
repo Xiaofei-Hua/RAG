@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 
@@ -92,6 +93,26 @@ def test_complete_current_load_keeps_cpu_buffers_honest(gate_rig):
     assert proof["physical_gpu_fraction"] is None
     assert any(b["device"] == "CPU_Mapped" for b in proof["buffers"])
     assert gate.check()["process"] == proof["process"]
+
+
+@pytest.mark.parametrize("keep_host_model", [True, False])
+def test_real_cuda_host_model_is_host_memory(gate_rig, keep_host_model):
+    gate, _, log, start = gate_rig
+    fixture = Path(__file__).parents[1] / "fixtures/model_capacity/qwen35-v034-load.log"
+    text = fixture.read_text()
+    if not keep_host_model:
+        text = "".join(
+            line for line in text.splitlines(keepends=True) if "CUDA_Host model buffer" not in line
+        )
+    log.write_text("old irrelevant log\n" + start + text)
+    if not keep_host_model:
+        with pytest.raises(ValueError, match="cpu_model_buffer_evidence_missing"):
+            gate.check()
+        return
+    proof = gate.check()
+    assert proof["offloaded_layers"] == proof["total_layers"] == 34
+    assert proof["physical_gpu_fraction"] is None
+    assert {"device": "CUDA_Host", "kind": "model", "mib": 545.62} in proof["buffers"]
 
 
 @pytest.mark.parametrize(

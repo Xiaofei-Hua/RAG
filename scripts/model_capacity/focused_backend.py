@@ -62,7 +62,10 @@ def parse_load(text):
         if not any(b["kind"] == kind and b["device"] == "CUDA0" and b["mib"] > 0 for b in buffers):
             raise ValueError("gpu_buffer_evidence_missing")
     if not all(
-        any(b["kind"] == kind and b["device"].startswith("CPU") for b in buffers)
+        any(
+            b["kind"] == kind and (b["device"].startswith("CPU") or b["device"] == "CUDA_Host")
+            for b in buffers
+        )
         for kind in ("model",)
     ):
         raise ValueError("cpu_model_buffer_evidence_missing")

@@ -1,0 +1,23 @@
+{
+  "source": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-local-cache-v1/server.log",
+  "source_sha256": "1f4793d2059d4e0f5320263679453eba84e03fef8d0ee0a5fe49fd3729946398",
+  "original_line_numbers": [
+    226,
+    227,
+    228,
+    235,
+    236,
+    237,
+    241,
+    249,
+    250,
+    251,
+    254,
+    261,
+    262,
+    362,
+    363
+  ],
+  "fixture_sha256": "16c10eaa41566447d02238289c871677cb2ff90f8b1153d3ad22ac8fa2b678c3",
+  "description": "Unmodified whole metric lines selected from the failed real warmup; runtime-specific commands and unrelated log lines omitted."
+}
