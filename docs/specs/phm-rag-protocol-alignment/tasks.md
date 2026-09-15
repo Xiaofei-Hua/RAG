@@ -1,0 +1,9 @@
+# Tasks
+
+- [x] [REQ-001, REQ-002] 用实际wire与解析重放定位两条独立协议缺陷，保留原实验。
+- [x] [REQ-004] 完成原九案与四案传输正负控及终态清理；max_tokens实际限8/32，另一字段均292。
+- [x] [REQ-001, REQ-002, REQ-003, REQ-005] critic/defender独立设计审查C/H=0，真实子类wire、profile继承及Chat Completions边界已明确。
+- [ ] [REQ-001, REQ-003, REQ-004] 永久单元、golden、HTTP E2E先红，再最小实现转绿。
+- [ ] [REQ-002, REQ-005] 同步PHM bundle、环境说明、CHANGELOG和prompt签名。
+- [ ] [REQ-004] 完整矩阵及独立实现审查；记录命令、结果、剩余风险。
+- [ ] [REQ-004, REQ-005] 新登记真实已暴露对照、报告实际预算与整体结果；随后原生/PHM留出保持原门槛。
