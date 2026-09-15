@@ -115,6 +115,14 @@ def test_p12_changes_only_per_generation_budget():
     assert focused_eval.profile_policy("p12") == focused_eval.profile_policy("p11")
 
 
+def test_p13_changes_only_p7_output_budget():
+    base = focused_eval.profile_options("p7")
+    larger = focused_eval.profile_options("p13")
+    assert larger == {**base, "options": {**base["options"], "num_predict": 8192}}
+    assert larger["thinking"] is True
+    assert focused_eval.profile_policy("p13") == focused_eval.profile_policy("p7")
+
+
 @pytest.mark.parametrize("base,guided", [("g0", "g2"), ("g1", "g3")])
 def test_gemma_guidance_preserves_sampling_and_old_policy_bytes(base, guided):
     golden = json.loads(
@@ -126,7 +134,7 @@ def test_gemma_guidance_preserves_sampling_and_old_policy_bytes(base, guided):
         assert focused_eval.profile_policy(old) == focused_eval.POLICY + golden["p5_p6_suffix"]
 
 
-@pytest.mark.parametrize("profile", ["g2", "g3", "p7", "p8", "p9", "p10", "p11", "p12"])
+@pytest.mark.parametrize("profile", ["g2", "g3", "p7", "p8", "p9", "p10", "p11", "p12", "p13"])
 def test_guided_corpus_freezes_policy_and_rejects_tampering(tmp_path, monkeypatch, profile):
     import tokenizers
 
@@ -152,7 +160,7 @@ def test_guided_corpus_freezes_policy_and_rejects_tampering(tmp_path, monkeypatc
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize("profile", ["g2", "g3", "p7", "p8", "p9", "p10", "p11", "p12"])
+@pytest.mark.parametrize("profile", ["g2", "g3", "p7", "p8", "p9", "p10", "p11", "p12", "p13"])
 def test_guided_profiles_are_rejected_by_deployment_cli(tmp_path, monkeypatch, capsys, profile):
     from scripts import configure_phm_component
 

@@ -51,6 +51,7 @@ PROFILES = (
     "p10",
     "p11",
     "p12",
+    "p13",
     "g0",
     "g1",
     "g2",
@@ -78,7 +79,7 @@ def profile_policy(name):
                 "不得用历史档案或假设值代替当前工具结果。证据足够后直接输出最终JSON。"
             )
         return policy
-    if name not in ("p5", "p6", "p7"):
+    if name not in ("p5", "p6", "p7", "p13"):
         return POLICY
     return POLICY + (
         "引用约定：文档行前方括号内的DOC-编号才是来源编号，方括号不属于编号。"
@@ -94,17 +95,17 @@ def profile_options(name):
     options = dict(OPTIONS)
     if name != "legacy":
         options["num_predict"] = 4096
-    if name in ("p1", "p5", "p7", "p8", "p9", "p10", "p11", "p12"):
+    if name in ("p1", "p5", "p7", "p8", "p9", "p10", "p11", "p12", "p13"):
         options.update(temperature=0.7, top_p=0.8)
     if name == "p3":
         options.update(temperature=0.6, presence_penalty=0.0)
-    if name in ("p4", "p12"):
+    if name in ("p4", "p12", "p13"):
         options["num_predict"] = 8192
     if name in ("g0", "g1", "g2", "g3"):
         options.update(top_k=64, presence_penalty=0.0)
     return {
         "options": options,
-        "thinking": name in ("p2", "p3", "p4", "p6", "p7", "p9", "p11", "p12", "g1", "g3"),
+        "thinking": name in ("p2", "p3", "p4", "p6", "p7", "p9", "p11", "p12", "p13", "g1", "g3"),
     }
 
 
