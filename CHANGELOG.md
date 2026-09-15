@@ -7,6 +7,13 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — RAG provider contracts
+
+- Aligned the general relevance prompt with the existing `binary_score` JSON contract.
+- Added explicit `LLM_API_DIALECT=ollama` serialization so configured and per-call output budgets
+  reach Ollama as `max_tokens`; new PHM bundles opt in. The default `openai` dialect is unchanged.
+- Included whole-context grading prompts in startup and prompt-status signatures.
+
 ### Added — Focused Qwen3.5 9B evaluation
 
 - Added paired long-context PHM question and native tool-call cases, with frozen input budgets,

@@ -22,6 +22,8 @@ from pydantic import BaseModel, Field
 from core.prompts.profile_prompts import (
     GENERAL_CHAT_SYSTEM_PROMPT,
     GENERATE_SYSTEM_PROMPT,
+    GRADE_HUMAN_PROMPT,
+    GRADE_SYSTEM_PROMPT,
     INTENT_CLASSIFICATION_PROMPT,
     PER_DOC_GRADE_HUMAN_PROMPT,
     PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -619,6 +621,8 @@ async def get_prompt_status():
             + INTENT_CLASSIFICATION_PROMPT
             + PER_DOC_GRADE_SYSTEM_PROMPT
             + PER_DOC_GRADE_HUMAN_PROMPT
+            + GRADE_SYSTEM_PROMPT
+            + GRADE_HUMAN_PROMPT
         ).encode("utf-8")
     ).hexdigest()[:12]
     return {

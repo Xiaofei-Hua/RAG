@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "判断检索文档是否与问题相关。只返回JSON对象，必须包含binary_score字段：相关时返回{\"binary_score\":\"yes\"}，不相关时返回{\"binary_score\":\"no\"}。不要添加解释。"
+  },
+  {
+    "role": "human",
+    "content": "检索文档:\n维护周期为17天。\n\n问题:\n维护周期是多少？\n\n相关? 'yes'/'no'"
+  }
+]

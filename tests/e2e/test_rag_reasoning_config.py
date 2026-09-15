@@ -1,5 +1,6 @@
 """Exercise the real HTTP fast route and async provider serialization in process."""
 
+import asyncio
 import json
 
 import httpx
@@ -11,8 +12,11 @@ from core.fast_mode import fast_generate_async as real_fast_generate_async
 from models.llm_models import get_llm as real_get_llm
 
 
+@pytest.mark.parametrize("dialect", ["openai", "ollama"])
 @pytest.mark.parametrize("effort", [None, "none", "high"])
-def test_http_fast_route_sends_effort_and_returns_grounded_answer(client, monkeypatch, effort):
+def test_http_fast_route_sends_effort_and_returns_grounded_answer(
+    client, monkeypatch, effort, dialect
+):
     import core.fast_mode as fast
     import models.llm_models as models
 
@@ -48,18 +52,28 @@ def test_http_fast_route_sends_effort_and_returns_grounded_answer(client, monkey
     transport = httpx.MockTransport(upstream)
     async_client = httpx.AsyncClient(transport=transport)
 
-    def build(**kwargs):
-        kwargs["cache"] = False
-        return ChatOpenAI(**kwargs, http_async_client=async_client)
+    actual_ollama = getattr(models, "_OllamaChatOpenAI", ChatOpenAI)
 
-    monkeypatch.setattr(models, "ChatOpenAI", build)
+    def build(cls):
+        def configured(**kwargs):
+            kwargs["cache"] = False
+            return cls(**kwargs, http_async_client=async_client)
+
+        return configured
+
+    monkeypatch.setattr(models, "ChatOpenAI", build(ChatOpenAI))
+    monkeypatch.setattr(models, "_OllamaChatOpenAI", build(actual_ollama), raising=False)
+    monkeypatch.setattr(models, "LLM_API_DIALECT", dialect, raising=False)
     monkeypatch.setattr(models, "LLM_REASONING_EFFORT", effort, raising=False)
     monkeypatch.setattr(models, "_llm_instance", None)
-    monkeypatch.setattr(models, "get_llm", real_get_llm)
+    monkeypatch.setattr(models, "get_llm", lambda: real_get_llm(models.LLMConfig(max_tokens=8192)))
     monkeypatch.setattr(fast, "_chain", None)
     monkeypatch.setattr(fast, "_retrieve_async", retrieve)
     monkeypatch.setattr(fast, "fast_generate_async", real_fast_generate_async)
-    response = client.post("/api/chat", json={"message": "DOC-17 维护周期", "mode": "fast"})
+    try:
+        response = client.post("/api/chat", json={"message": "DOC-17 维护周期", "mode": "fast"})
+    finally:
+        asyncio.run(async_client.aclose())
     assert response.status_code == 200
     assert response.json()["response"] == "维护周期为 17 天，来源 DOC-17。"
     assert response.json()["sources"][0]["source"] == "DOC-17"
@@ -68,3 +82,8 @@ def test_http_fast_route_sends_effort_and_returns_grounded_answer(client, monkey
         assert "reasoning_effort" not in requests[0]
     else:
         assert requests[0]["reasoning_effort"] == effort
+
+    key = "max_tokens" if dialect == "ollama" else "max_completion_tokens"
+    other = "max_completion_tokens" if dialect == "ollama" else "max_tokens"
+    assert requests[0][key] == 8192
+    assert other not in requests[0]

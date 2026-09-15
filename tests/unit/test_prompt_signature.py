@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import hashlib
 import sys
+from unittest.mock import Mock
 
 import pytest
 
@@ -39,6 +40,8 @@ class TestPromptSignatureCoversIntent:
         prompts, so changing either is detectable."""
         from core.prompts.profile_prompts import (
             GENERATE_SYSTEM_PROMPT,
+            GRADE_HUMAN_PROMPT,
+            GRADE_SYSTEM_PROMPT,
             INTENT_CLASSIFICATION_PROMPT,
             PER_DOC_GRADE_HUMAN_PROMPT,
             PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -61,6 +64,8 @@ class TestPromptSignatureCoversIntent:
                 + INTENT_CLASSIFICATION_PROMPT
                 + PER_DOC_GRADE_SYSTEM_PROMPT
                 + PER_DOC_GRADE_HUMAN_PROMPT
+                + GRADE_SYSTEM_PROMPT
+                + GRADE_HUMAN_PROMPT
             ).encode("utf-8")
         ).hexdigest()[:12]
         assert actual_sig == expected, (
@@ -68,11 +73,22 @@ class TestPromptSignatureCoversIntent:
             f"got {actual_sig}, expected {expected}"
         )
 
-    def test_intent_prompt_change_detected_by_signature(self, monkeypatch):
+    @pytest.mark.parametrize(
+        "field",
+        [
+            "GENERATE_SYSTEM_PROMPT",
+            "INTENT_CLASSIFICATION_PROMPT",
+            "PER_DOC_GRADE_SYSTEM_PROMPT",
+            "PER_DOC_GRADE_HUMAN_PROMPT",
+            "GRADE_SYSTEM_PROMPT",
+            "GRADE_HUMAN_PROMPT",
+        ],
+    )
+    def test_prompt_change_detected_by_signature(self, monkeypatch, field):
         """If the intent prompt text changes, the signature must change."""
         import api.routers.chat as chat_mod
 
-        original = chat_mod.INTENT_CLASSIFICATION_PROMPT
+        original = getattr(chat_mod, field, "")
         client = pytest.importorskip("fastapi.testclient").TestClient
         from api.main import app
 
@@ -83,10 +99,35 @@ class TestPromptSignatureCoversIntent:
         # constant at import, so patch chat_mod's binding, not profile_prompts).
         monkeypatch.setattr(
             chat_mod,
-            "INTENT_CLASSIFICATION_PROMPT",
+            field,
             original + "\n# additional rule",
+            raising=False,
         )
         with client(app) as c:
             mutated_sig = c.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
 
         assert base_sig != mutated_sig, "intent prompt change must alter the signature (F-05)"
+
+    @pytest.mark.parametrize("field", ["GRADE_SYSTEM_PROMPT", "GRADE_HUMAN_PROMPT"])
+    def test_startup_and_endpoint_observe_grade_changes(self, monkeypatch, field):
+        from fastapi.testclient import TestClient
+
+        import api.main as main
+        import api.routers.chat as chat
+
+        with TestClient(main.app) as client:
+            before = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        info = Mock()
+        monkeypatch.setattr(main.log, "info", info)
+        for module in (main, chat):
+            monkeypatch.setattr(module, field, getattr(module, field) + "\n新增规则")
+        with TestClient(main.app) as client:
+            after = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        assert after != before
+        profile_logs = [
+            str(call.args[0])
+            for call in info.call_args_list
+            if call.args and str(call.args[0]).startswith("Domain Profile:")
+        ]
+        assert len(profile_logs) == 1
+        assert f"sig={after}" in profile_logs[0]

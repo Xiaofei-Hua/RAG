@@ -102,6 +102,7 @@ def render_bundle(
             "ALLOWED_ORIGINS": f"http://127.0.0.1:{web_port},http://localhost:{web_port}",
             "OPENAI_BASE_URL": f"http://127.0.0.1:{ollama_port}/v1",
             "LLM_MODEL": alias,
+            "LLM_API_DIALECT": "ollama",
             "LLM_MAX_TOKENS": "4096",
             "LLM_TIMEOUT": "180",
             "EMBEDDING_PROVIDER": "local",

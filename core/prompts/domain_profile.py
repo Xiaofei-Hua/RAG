@@ -58,7 +58,11 @@ def _general_defaults() -> dict[str, Any]:
                 "补全可检索的关键词。只输出一条改写后的查询句。\n\n"
                 "原始问题:\n{original_question}"
             ),
-            "grade_system": ("判断检索文档是否与问题相关。只返回 'yes' 或 'no'。"),
+            "grade_system": (
+                "判断检索文档是否与问题相关。只返回JSON对象，必须包含binary_score字段："
+                '相关时返回{{"binary_score":"yes"}}，不相关时返回{{"binary_score":"no"}}。'
+                "不要添加解释。"
+            ),
             "grade_human": "检索文档:\n{context}\n\n问题:\n{question}\n\n相关? 'yes'/'no'",
             "per_doc_grade_system": (
                 "你是一个文档相关性评估器。判断以下单个文档片段是否与用户问题相关。"

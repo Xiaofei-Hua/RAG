@@ -6,6 +6,14 @@
 
 ## Reasoning Configuration
 
+`LLM_API_DIALECT=ollama` 让RAG的LangChain Chat Completions请求使用Ollama支持的
+`max_tokens`预算字段；默认`openai`继续使用`max_completion_tokens`。新PHM bundle显式设置
+`ollama`。已有运行配置需在实际读取的`rag.env.json`加入该键并重启RAG，随后捕获请求核验，
+不要改写已冻结的实验bundle。非法值在模型配置构造时明确报错，不根据URL或模型名猜测。
+此配置不改变上下文窗口、Thinking开关或HTTP期限，也不改变GenerateSkill直接SDK路径的
+独立`max_generation_tokens`。Ollama 0.24的四字段实测及旧预算失效证据见
+[protocol diagnostics](../research/phm-thinking-context.md#observed-output-budget-transport-mismatch)。
+
 `LLM_REASONING_EFFORT=none|low|medium|high` 仅控制 RAG 发给兼容 OpenAI 的供应端参数。未配置时省略该字段，保持原行为；非法值省略并告警，不打印配置值。供应端如何解释等级须实际验证。界面的 `mode=fast|thinking` 选择工作流，两者都使用模型配置；它不是这个模型开关。
 
 生成新 bundle 时可追加 `--rag-reasoning-effort none`；它独立于 `--profile p0|p1|p2|p3|p4|g0|g1`。例如 `--profile p2 --rag-reasoning-effort none` 会为 OpenCode 开启 Thinking，而 RAG 明确关闭。修改 env 后重启本次 RAG；不要仅修改未被启动器读取的文件。
@@ -76,15 +84,21 @@ uv --directory /home/outsiderzz/Projects/PHM-integration/RAG run --frozen --no-s
 
 本机权重目录只读取 BGE-M3 与 reranker，不迁移原业务数据。新工作区的 `data/`、Milvus Lite 数据库和会话库均独立。若修改 `rag.env.json` 的 `RERANKER_DEVICE` 等资源选项，须重启本次 RAG 进程并重新预热后测量；不能把不同设备配置的结果混在一组。
 
-创建 alias，并确认模型 tag/digest。下面 `OLLAMA_HOST` 只作用于单条客户端命令，不修改系统服务：
+先检查已有模型，再创建alias并确认tag/digest；已有权重不需要重新下载。只有检查确认模型
+缺失时才单独执行`ollama pull`。下面`OLLAMA_HOST`只作用于单条命令，不修改系统服务：
 
 ```bash
-OLLAMA_HOST=127.0.0.1:11434 ollama pull qwen3.5:9b
+OLLAMA_HOST=127.0.0.1:11434 ollama show qwen3.5:9b
 OLLAMA_HOST=127.0.0.1:11434 ollama create phm-qwen3-5-9b:ctx65536 \
   -f /home/outsiderzz/Projects/PHM-integration/RAG/data/phm_component/local-64k/Modelfile
 ```
 
-若需要受控的新 Ollama daemon，另生成默认端口 11435 的 bundle，在独立终端运行 `run ollama --bundle ...`，然后对 11435 下载模型。该进程实际读取 `ollama.env.json`：单并发、最多一个已加载模型、f16 KV、Flash Attention、独立 cache、loopback bind。不要让空 cache 冒充已安装系统权重，不要为复用 cache 放宽系统目录权限。
+若需要受控的新Ollama daemon，另生成默认端口11435的bundle，在独立终端运行
+`run ollama --bundle ...`。独立cache需先检查是否能复用已有模型；本机已通过正常模型迁移
+接口完成相同SHA权重复用，见[cache reuse](../research/phm-thinking-context.md#local-model-cache-reuse)。
+只有本地没有所需权重时才下载。该进程实际读取`ollama.env.json`：单并发、最多一个已加载
+模型、f16 KV、Flash Attention和loopback bind。空cache不代表系统没有权重，也不应通过
+放宽原系统目录权限复用模型。
 
 ## 3. Start Components
 

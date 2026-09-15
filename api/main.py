@@ -39,6 +39,8 @@ from api.middleware.tracing import TracingMiddleware
 from api.routers import admin, chat, documents, feedback, retrieval, sessions
 from core.prompts.profile_prompts import (
     GENERATE_SYSTEM_PROMPT,
+    GRADE_HUMAN_PROMPT,
+    GRADE_SYSTEM_PROMPT,
     INTENT_CLASSIFICATION_PROMPT,
     PER_DOC_GRADE_HUMAN_PROMPT,
     PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -192,6 +194,8 @@ async def lifespan(app: FastAPI):
             + INTENT_CLASSIFICATION_PROMPT
             + PER_DOC_GRADE_SYSTEM_PROMPT
             + PER_DOC_GRADE_HUMAN_PROMPT
+            + GRADE_SYSTEM_PROMPT
+            + GRADE_HUMAN_PROMPT
         ).encode("utf-8")
     ).hexdigest()[:12]
     from core.prompts.domain_profile import get_active_profile

@@ -1,0 +1,48 @@
+{
+  "baseline_commit": "e71d06eb0ee2d8e0530b0efd8598316030cb9549",
+  "note": "Aggregate coverage expands from four to six fields. Startup and HTTP endpoint use identical order; aviation prompt text is unchanged.",
+  "profiles": [
+    {
+      "profile": "general",
+      "previous_aggregate_fields": [
+        "generate_system",
+        "intent",
+        "per_doc_grade_system",
+        "per_doc_grade_human"
+      ],
+      "new_aggregate_fields": [
+        "generate_system",
+        "intent",
+        "per_doc_grade_system",
+        "per_doc_grade_human",
+        "grade_system",
+        "grade_human"
+      ],
+      "previous_signature": "b5fc0bfa4d63",
+      "new_signature": "e09be439d61b",
+      "grade_system_sha1": "d9d66906a59c1f7da3cc121247c6b743ecab9e84",
+      "grade_human_sha1": "e0371aa3df4b4b756521e23d6e835b1b193b551b"
+    },
+    {
+      "profile": "aviation_phm",
+      "previous_aggregate_fields": [
+        "generate_system",
+        "intent",
+        "per_doc_grade_system",
+        "per_doc_grade_human"
+      ],
+      "new_aggregate_fields": [
+        "generate_system",
+        "intent",
+        "per_doc_grade_system",
+        "per_doc_grade_human",
+        "grade_system",
+        "grade_human"
+      ],
+      "previous_signature": "8c6005f24656",
+      "new_signature": "07e89bc8be19",
+      "grade_system_sha1": "414b2d1e2b0421e90228044236703fe4b3647142",
+      "grade_human_sha1": "1b07dd898481d724b4199ffb778204867de12ae6"
+    }
+  ]
+}

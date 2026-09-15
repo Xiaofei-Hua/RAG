@@ -25,6 +25,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
 from utils.env_utils import (
+    LLM_API_DIALECT,
     LLM_MAX_RETRIES,
     LLM_MAX_TOKENS,
     LLM_MODEL,
@@ -70,8 +71,11 @@ class LLMConfig:
     # API settings
     api_key: str | None = None
     base_url: str | None = None
+    api_dialect: str = field(default_factory=lambda: LLM_API_DIALECT)
 
     def __post_init__(self):
+        if self.api_dialect not in ("openai", "ollama"):
+            raise ValueError("LLM_API_DIALECT must be openai or ollama")
         if self.api_key is None:
             self.api_key = OPENAI_API_KEY or "ollama"
         if self.base_url is None:
@@ -99,6 +103,22 @@ class WebSearchConfig:
 # Global instances (lazy loaded)
 _llm_instance: BaseChatModel | None = None
 _web_search_instance = None
+
+
+class _OllamaChatOpenAI(ChatOpenAI):
+    """Preserve Ollama's Chat Completions output budget field."""
+
+    def _get_request_payload(self, *args, **kwargs) -> dict:
+        payload = super()._get_request_payload(*args, **kwargs)
+        # 父类已合并调用覆盖值；Ollama接口只识别max_tokens。
+        if "max_completion_tokens" in payload:
+            payload["max_tokens"] = payload.pop("max_completion_tokens")
+        return payload
+
+
+def _chat_model_class(config: LLMConfig):
+    """Select the explicitly configured serialization dialect."""
+    return _OllamaChatOpenAI if config.api_dialect == "ollama" else ChatOpenAI
 
 
 def llm_reasoning_kwargs(effort: str | None) -> dict[str, str]:
@@ -134,7 +154,7 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
         log.info(f"Creating LLM instance: model={cfg.model_name}")
 
-        _llm_instance = ChatOpenAI(
+        _llm_instance = _chat_model_class(cfg)(
             model=cfg.model_name,
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
@@ -222,7 +242,7 @@ def create_custom_llm(
     """
     config = LLMConfig(model_name=model_name, temperature=temperature, **kwargs)
 
-    return ChatOpenAI(
+    return _chat_model_class(config)(
         model=config.model_name,
         temperature=config.temperature,
         max_tokens=config.max_tokens,
