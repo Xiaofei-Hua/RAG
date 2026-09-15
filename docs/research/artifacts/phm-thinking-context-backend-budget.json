@@ -1,0 +1,1869 @@
+{
+  "phase": "same_backend_thinking_output_budget",
+  "created_utc": "2026-09-15T04:52:11.488570+00:00",
+  "backend": "0.34.0",
+  "new_cases": 15,
+  "baseline_cases": 15,
+  "seed": 1101,
+  "body_targets": [
+    4096,
+    8192,
+    16384
+  ],
+  "context_window": 65536,
+  "case_budget_s": 180,
+  "evidence_kind": "native_ollama_with_simulated_phm_tools",
+  "pair_checks": [
+    {
+      "id": "missing_evidence-s1101-t16384",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "missing_evidence-s1101-t4096",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "missing_evidence-s1101-t8192",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "multi_hop-s1101-t16384",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "multi_hop-s1101-t4096",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "multi_hop-s1101-t8192",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_chain-s1101-t16384",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_chain-s1101-t4096",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_chain-s1101-t8192",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_single-s1101-t16384",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_single-s1101-t4096",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "tool_single-s1101-t8192",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "version_conflict-s1101-t16384",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "version_conflict-s1101-t4096",
+      "initial_request_only_num_predict_differs": true
+    },
+    {
+      "id": "version_conflict-s1101-t8192",
+      "initial_request_only_num_predict_differs": true
+    }
+  ],
+  "answer_grade_replays_exact": 30,
+  "summary": [
+    {
+      "profile": "p7",
+      "target_tokens": 4096,
+      "n": 5,
+      "strict": 3,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 1,
+      "qa_knowledge": 1,
+      "qa_schema_valid": 1,
+      "empty_thinking_exhausted_cases": 2,
+      "elapsed_sum_s": 118.81262389599942,
+      "elapsed_median_s": 27.77590938999947,
+      "generations": 9,
+      "output_tokens_total": 12094,
+      "input_token_range": [
+        2169,
+        3500
+      ],
+      "length_exhausted_cases": 2,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p7",
+      "target_tokens": 8192,
+      "n": 5,
+      "strict": 2,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 0,
+      "qa_knowledge": 0,
+      "qa_schema_valid": 0,
+      "empty_thinking_exhausted_cases": 3,
+      "elapsed_sum_s": 150.25788591299988,
+      "elapsed_median_s": 42.54800356599935,
+      "generations": 9,
+      "output_tokens_total": 14131,
+      "input_token_range": [
+        6266,
+        7720
+      ],
+      "length_exhausted_cases": 3,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p7",
+      "target_tokens": 16384,
+      "n": 5,
+      "strict": 2,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 0,
+      "qa_knowledge": 0,
+      "qa_schema_valid": 0,
+      "empty_thinking_exhausted_cases": 3,
+      "elapsed_sum_s": 162.4816465900003,
+      "elapsed_median_s": 46.45655331800026,
+      "generations": 9,
+      "output_tokens_total": 13379,
+      "input_token_range": [
+        14457,
+        15892
+      ],
+      "length_exhausted_cases": 3,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p7",
+      "target_tokens": null,
+      "n": 15,
+      "strict": 7,
+      "unavailable": 0,
+      "tools_n": 6,
+      "tools_strict": 6,
+      "qa_n": 9,
+      "qa_strict": 1,
+      "qa_knowledge": 1,
+      "qa_schema_valid": 1,
+      "empty_thinking_exhausted_cases": 8,
+      "elapsed_sum_s": 431.5521563989996,
+      "elapsed_median_s": 39.58186005600055,
+      "generations": 27,
+      "output_tokens_total": 39604,
+      "input_token_range": [
+        2169,
+        15892
+      ],
+      "length_exhausted_cases": 8,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p13",
+      "target_tokens": 4096,
+      "n": 5,
+      "strict": 3,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 1,
+      "qa_knowledge": 2,
+      "qa_schema_valid": 1,
+      "empty_thinking_exhausted_cases": 1,
+      "elapsed_sum_s": 192.48713042600048,
+      "elapsed_median_s": 29.06878529900041,
+      "generations": 9,
+      "output_tokens_total": 19154,
+      "input_token_range": [
+        2169,
+        3500
+      ],
+      "length_exhausted_cases": 1,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p13",
+      "target_tokens": 8192,
+      "n": 5,
+      "strict": 3,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 1,
+      "qa_knowledge": 2,
+      "qa_schema_valid": 1,
+      "empty_thinking_exhausted_cases": 0,
+      "elapsed_sum_s": 246.90917237299982,
+      "elapsed_median_s": 68.22617012200044,
+      "generations": 9,
+      "output_tokens_total": 23615,
+      "input_token_range": [
+        6266,
+        7720
+      ],
+      "length_exhausted_cases": 1,
+      "length_nonempty_content_cases": 1
+    },
+    {
+      "profile": "p13",
+      "target_tokens": 16384,
+      "n": 5,
+      "strict": 3,
+      "unavailable": 0,
+      "tools_n": 2,
+      "tools_strict": 2,
+      "qa_n": 3,
+      "qa_strict": 1,
+      "qa_knowledge": 2,
+      "qa_schema_valid": 1,
+      "empty_thinking_exhausted_cases": 1,
+      "elapsed_sum_s": 223.69799655300085,
+      "elapsed_median_s": 50.245602682000026,
+      "generations": 9,
+      "output_tokens_total": 19268,
+      "input_token_range": [
+        14457,
+        15892
+      ],
+      "length_exhausted_cases": 1,
+      "length_nonempty_content_cases": 0
+    },
+    {
+      "profile": "p13",
+      "target_tokens": null,
+      "n": 15,
+      "strict": 9,
+      "unavailable": 0,
+      "tools_n": 6,
+      "tools_strict": 6,
+      "qa_n": 9,
+      "qa_strict": 3,
+      "qa_knowledge": 6,
+      "qa_schema_valid": 3,
+      "empty_thinking_exhausted_cases": 2,
+      "elapsed_sum_s": 663.0942993520011,
+      "elapsed_median_s": 50.245602682000026,
+      "generations": 27,
+      "output_tokens_total": 62037,
+      "input_token_range": [
+        2169,
+        15892
+      ],
+      "length_exhausted_cases": 3,
+      "length_nonempty_content_cases": 1
+    }
+  ],
+  "rows": [
+    {
+      "profile": "p7",
+      "id": "missing_evidence-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": false,
+          "days": false,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 46.45655331800026,
+      "input_tokens": [
+        14457
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "missing_evidence-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": true,
+          "days": true,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 63.163996350999696,
+      "input_tokens": [
+        14457
+      ],
+      "output_tokens": [
+        5573
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "missing_evidence-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": false,
+          "days": false,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 40.06466899299994,
+      "input_tokens": [
+        2170
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "missing_evidence-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": true,
+          "days": true,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 70.04623271899982,
+      "input_tokens": [
+        2170
+      ],
+      "output_tokens": [
+        7060
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "missing_evidence-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": false,
+          "days": false,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 42.54800356599935,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "missing_evidence-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "missing_evidence",
+      "score": 0.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "status": true,
+          "days": true,
+          "source": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 73.0002840169991,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        7085
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "multi_hop-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "multi_hop",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "peak": false,
+          "threshold": false,
+          "status": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 47.7746238589998,
+      "input_tokens": [
+        14457
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "multi_hop-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "multi_hop",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 50.245602682000026,
+      "input_tokens": [
+        14457
+      ],
+      "output_tokens": [
+        4412
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "multi_hop-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "multi_hop",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 27.77590938999947,
+      "input_tokens": [
+        2170
+      ],
+      "output_tokens": [
+        2876
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "multi_hop-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "multi_hop",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 29.06878529900041,
+      "input_tokens": [
+        2170
+      ],
+      "output_tokens": [
+        2876
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "multi_hop-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "multi_hop",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "peak": false,
+          "threshold": false,
+          "status": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 43.592220985000495,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "multi_hop-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "multi_hop",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "peak": false,
+          "threshold": false,
+          "status": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 84.44345922600041,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        8192
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 1
+    },
+    {
+      "profile": "p7",
+      "id": "tool_chain-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 11.507401781000226,
+      "input_tokens": [
+        15199,
+        15480,
+        15686,
+        15892
+      ],
+      "output_tokens": [
+        214,
+        159,
+        165,
+        203
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_chain-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 11.615262052000617,
+      "input_tokens": [
+        15199,
+        15480,
+        15686,
+        15892
+      ],
+      "output_tokens": [
+        214,
+        159,
+        165,
+        203
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "tool_chain-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 6.928116027000215,
+      "input_tokens": [
+        2910,
+        3174,
+        3345,
+        3500
+      ],
+      "output_tokens": [
+        197,
+        124,
+        114,
+        219
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_chain-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 6.970003240000551,
+      "input_tokens": [
+        2910,
+        3174,
+        3345,
+        3500
+      ],
+      "output_tokens": [
+        197,
+        124,
+        114,
+        219
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "tool_chain-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 14.916921187999833,
+      "input_tokens": [
+        7007,
+        7303,
+        7512,
+        7720
+      ],
+      "output_tokens": [
+        229,
+        162,
+        167,
+        775
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_chain-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "tool_chain",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 3,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "peak": true,
+          "threshold": true,
+          "status": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 14.590868063999551,
+      "input_tokens": [
+        7007,
+        7303,
+        7512,
+        7720
+      ],
+      "output_tokens": [
+        229,
+        162,
+        167,
+        775
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "tool_single-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 7.117082333999861,
+      "input_tokens": [
+        15198,
+        15439
+      ],
+      "output_tokens": [
+        203,
+        147
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_single-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 7.237711183000101,
+      "input_tokens": [
+        15198,
+        15439
+      ],
+      "output_tokens": [
+        203,
+        147
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "tool_single-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 4.4620694299992465,
+      "input_tokens": [
+        2911,
+        3119
+      ],
+      "output_tokens": [
+        170,
+        202
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_single-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 4.459171761000107,
+      "input_tokens": [
+        2911,
+        3119
+      ],
+      "output_tokens": [
+        170,
+        202
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "tool_single-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 6.642752879,
+      "input_tokens": [
+        7007,
+        7273
+      ],
+      "output_tokens": [
+        228,
+        282
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "tool_single-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "tool_single",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 1,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "source": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 6.648390944000312,
+      "input_tokens": [
+        7007,
+        7273
+      ],
+      "output_tokens": [
+        228,
+        282
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "version_conflict-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "version_conflict",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "days": false,
+          "version": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 49.62598529800016,
+      "input_tokens": [
+        14458
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "version_conflict-s1101-t16384",
+      "target_tokens": 16384,
+      "kind": "version_conflict",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "days": false,
+          "version": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 91.43542428500041,
+      "input_tokens": [
+        14458
+      ],
+      "output_tokens": [
+        8192
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "version_conflict-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "version_conflict",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "days": false,
+          "version": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 39.58186005600055,
+      "input_tokens": [
+        2169
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "version_conflict-s1101-t4096",
+      "target_tokens": 4096,
+      "kind": "version_conflict",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "days": false,
+          "version": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 81.94293740699959,
+      "input_tokens": [
+        2169
+      ],
+      "output_tokens": [
+        8192
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p7",
+      "id": "version_conflict-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "version_conflict",
+      "score": 0.0,
+      "status": "output_limit",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": false,
+        "object_valid": false,
+        "schema_valid": false,
+        "strict_correct": false,
+        "field_hits": {
+          "days": false,
+          "version": false,
+          "sources": false
+        },
+        "citation_correct": false,
+        "knowledge_correct": false
+      },
+      "elapsed_s": 42.5579872950002,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        4096
+      ],
+      "length_empty_thinking_events": 1,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/result.json",
+      "length_exhaustion_events": 1,
+      "length_nonempty_content_events": 0
+    },
+    {
+      "profile": "p13",
+      "id": "version_conflict-s1101-t8192",
+      "target_tokens": 8192,
+      "kind": "version_conflict",
+      "score": 1.0,
+      "status": "completed",
+      "tool_protocol_correct": true,
+      "tool_events": 0,
+      "answer_grade": {
+        "json_valid": true,
+        "object_valid": true,
+        "schema_valid": true,
+        "strict_correct": true,
+        "field_hits": {
+          "days": true,
+          "version": true,
+          "sources": true
+        },
+        "citation_correct": true,
+        "knowledge_correct": true
+      },
+      "elapsed_s": 68.22617012200044,
+      "input_tokens": [
+        6266
+      ],
+      "output_tokens": [
+        6495
+      ],
+      "length_empty_thinking_events": 0,
+      "result_path": "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/result.json",
+      "length_exhaustion_events": 0,
+      "length_nonempty_content_events": 0
+    }
+  ],
+  "rescued": [
+    "multi_hop-s1101-t16384",
+    "version_conflict-s1101-t8192"
+  ],
+  "regressed": [],
+  "new_load_checks": 54,
+  "gpu": {
+    "formal_samples": 1207,
+    "all_complete": true,
+    "peak_used_mib": 10838,
+    "min_free_mib": 5465
+  },
+  "cleanup": {
+    "stopped": true,
+    "exit_code": 0,
+    "owner": {
+      "process": {
+        "pid": 72549,
+        "start_ticks": 722709,
+        "cwd": "/home/outsiderzz/Projects/PHM-integration/RAG",
+        "argv": [
+          "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_system_eval/optimization-v2/backend-v0.34.0/bin/ollama",
+          "serve"
+        ]
+      },
+      "boot_id": "fe1fb1bb-4a9e-4ccf-812a-71792a854a6d"
+    }
+  },
+  "limitations": [
+    "Single exposed seed, shared templates, fixed sequential order: exploratory, not significance or fresh holdout.",
+    "Old P7 citation policy preserved to isolate output budget; citation/schema ambiguities remain.",
+    "More final content or correct reasoning is not strict answer success.",
+    "Isolated GPU and simulated tools; actual RAG/PHM transfer not measured by this run.",
+    "64K model window fixed; actual input differs from body target."
+  ],
+  "sha256": {
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/manifest.json": "5e73b586af19208fc4e4bc85574212d59cf8fc59d1d3c6d574f9cdcd983f1987",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/missing_evidence-s1101-t16384.json": "3cd9ff412a4e2001821d5ab2372f22a214394bfc0b6bc9b0fc1d7cef02d585e6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/missing_evidence-s1101-t4096.json": "c208a3e644d389891ef756cb847194cce60a61a79f456466264ef92bbb469436",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/missing_evidence-s1101-t8192.json": "a251c204c35c9ddd2046913c7a11e2a4e317b2a33f0db1238bbe520f615706ef",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/multi_hop-s1101-t16384.json": "c0ffae21e11a53c82776f4394ce009fee809269309416ea4ded897e881f2be58",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/multi_hop-s1101-t4096.json": "287ee0b6dc3aca19e665c9c9147e85be135de6edb3792272ddc3870bce4b7a36",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/multi_hop-s1101-t8192.json": "82a0b610fc1b09f863ee0fceaeee2c1e83b6678752eca871c1a27be625345ae7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_chain-s1101-t16384.json": "15b26500ed58add399d79eb48046fed7395d45a4f3b7c94dd7c5a7d864fa710a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_chain-s1101-t4096.json": "745424ac677edc48667be32d0b1d2daa50bcd0fb7487b2662b948b566e9ea9e1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_chain-s1101-t8192.json": "e6b7c9f3518bb5c529290218d2664550e93aaaea368e674c77307e1d5a809986",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_single-s1101-t16384.json": "0b6b434eb1ecbb61d71ca906d5f02dcf8099556dcf2d08172b56cf78b1047500",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_single-s1101-t4096.json": "d70bf82be70d26c59c47fd87c1e89620d98430762445677409226c0def065ba8",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/tool_single-s1101-t8192.json": "fdb08d4b69a672512a2d0d2b49bd975e5144e3c47b7cd1ce267ae70bbbb7bb8f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/version_conflict-s1101-t16384.json": "c5fee90b5c80e5652bdd37d3c59a1b8556782b9290e335ec73a5814397823d44",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/version_conflict-s1101-t4096.json": "cc0dbd069b2543c495c25200d620fc806cf5d9e5da76dfc325660816953d7d30",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/corpus-p13/version_conflict-s1101-t8192.json": "d57b325f04d16a56b0e6e17631bf5512a0a547f42d44a1214d702153512932a9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/alias-identity.json": "1f1122e19f888c94f32ebf02dbc6b17eb5a7eb52ca4378d7587bba073567d479",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/backend-proof.json": "6a6b0441aff971fee74f7ff0cbc7a5d4e41a5466d7b0e47391c8665c0a4089b5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/completion.json": "e73335c3057d5ba202eb004084b331595d8bb4d0d49a7e3a148b5768c2eff6e2",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/controller-owner.json": "4e6ba0f859d23df57822caf22fff17ab71414f160f810d1ece0916170d94237b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/daemon-cleanup-residents.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/daemon-cleanup.json": "d536d81a3fb096c25e46180ff9e402b412efad8f00cd69160b24c08004d36782",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/daemon-launch.json": "5778aec9f0bb89c560468103a48f06adb96b96e9655115140e568d1a28f34fb0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/backend-owner.json": "9aad31ca5c8384d9597c6b669f7054b6387de1cb889852ad25c8bdc0d8d620c9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/backend-proof.json": "6a6b0441aff971fee74f7ff0cbc7a5d4e41a5466d7b0e47391c8665c0a4089b5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/budget-0.json": "d7f3a1a13b45b242a418bde9f821977b313c4fe8d6a810e3f2c23e324dfc66bd",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/load-after-0.json": "15d4a0af013142d6f1da1ac3d4e7ef9e39deac0618a3c22fc90d3becb2ed82c5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/load-before-0.json": "2c537ada0720fc257902c8e35feabea651370ba8c9567de1399360060d424ec1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/request-0.json": "4f01726d4df9f5968e4de6cf2b8809bcf003da1e43ae0ca11c8e91373b9699f6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/response-0.json": "8d920a1d143a12ce10eaba7610866334bfe928aa43153211123dfb6de1230fdd",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/result.json": "5a56545a13fc85650dcb964a702ad0106c2106d7af5c37ce9c42f4cc9d5d2834",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/stream-0.ndjson": "a6701ea743e27781252a8f64a6bb7521aa9ff5f7969c164de49eb4ce035b01fe",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t16384/stream-0.samples.json": "578093539dccd67b236388f9db37fb89f5d504eb3817a74a39ecb36a6181d53f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/budget-0.json": "8c7e8bf95e95bedb218117c30e3c8e34a4fea0d992019138022879710da2cf44",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/load-after-0.json": "8f8c73433c9c8476c05f0b54e010798f0036b8ef089b2d2aaac581eaf3113ffe",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/load-before-0.json": "4bc43306fdafe8e28ba7e3fc716844cf479c338451aa22550681461db5e4bdfa",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/request-0.json": "d90fa9ee560a285075d04725b9341138fd9e11bc6e26f4e0293646f65d961274",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/response-0.json": "432d40a9af4e18f0229248d2ba141019c8e05e20ce95a0d70775ec685ee133e4",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/result.json": "f1d223d1c70e21860a29c5b65d4f4b2b7ad94fae86191884cfd62a82d85c317f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/stream-0.ndjson": "74130818682a4b43764b1102747527756b52ad74b21f2c688976d13e2060e11e",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t4096/stream-0.samples.json": "e63cd848c667225b9fa9a84d59fb770d611cf50407b5aeb93d9e622cc57823af",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/load-after-0.json": "74719327c651086fd6e8e1b0b7f76d147856c95feb95d1b5d852779e1fec4239",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/load-before-0.json": "aae01a9b9a17c1f59028183876e7ac379a83dae736521783249e189895099f62",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/request-0.json": "2bb38cdceadbae24c34d145138ab9fdfac60173163b0b16bd0c30397ab551607",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/response-0.json": "23c2ecbc44ce15bb48631b56fc1888284a1c1f29d7251fcccdaacd3620a1d58a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/result.json": "1784811ea8e4f39a0638c7175fa381450287a1466deabb6bcf2a44de7d3769e2",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/stream-0.ndjson": "4f12b271aeb95915a96dafd272763a2cdae1a1af8ee667436a28136135205984",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/missing_evidence-s1101-t8192/stream-0.samples.json": "6a137d9189933a255465ee3cf26e1c41b6a538c3f862738e34ce72e845f43ec9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/budget-0.json": "e95239484f93b4bab700cf5a9722272b40fc20ad3dda6283e742a0f661725686",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/load-after-0.json": "c74d58abb46ac33933c15637981a5f320ea65b993304f575b34d9cab6fed58f2",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/load-before-0.json": "eace2459879876c4716928251c5d7cb1c47e7b31e2a0c5b0c65b1a94ed88a53b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/request-0.json": "ada9616ef0a0f06965142812dd3582a893f8bbe5ac4d9da5018a4e97e9b304ae",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/response-0.json": "0a6754c1cc4134f006218f25b7b284e85e1514db63e2f0f2bd732d913a29db1f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/result.json": "23fd61d774522b49293925c56c0472ce57086c010e467261953fab7ee43a2060",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/stream-0.ndjson": "586dfc08db59bea376da221c16ec68c0e0577741d43cd861a471f653fdb5474b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t16384/stream-0.samples.json": "49709dab5e53e489b7391e6a3378d1619f06e8f9faa568515cd327689e48de9b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/budget-0.json": "4913d63412f8d8c2ac676535b75c18425e78ec374950d1f05bb3fdf82b110061",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/load-after-0.json": "e1aea039bd546aee98fd6cbf22d41e92d1f3e1c99e72be7bc03574923d7ed69b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/load-before-0.json": "6df7a64d25eb2d264c61b9723c69d68eda4df28c941331a1b983e342c283dcda",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/request-0.json": "69025ef87c90d4c10f907e2aefaf064ff421bffb5c798ac6535728b9119191ba",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/response-0.json": "e5565e2295c663a4fbba9cd7e792299c0abc04a04e9770c55db62b215447b13d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/result.json": "54a0ce317efe75e728bac130258de13b65afadc304e7cd37eba6bdf815830cdd",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/stream-0.ndjson": "3a1273d8f986d561802614d36b911f4056b9727908ae13b8009e88f25fa6a65a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t4096/stream-0.samples.json": "f45539bad62a038909c5e34b3561cd29a4693f0bbb1df4fa9a464dd9b700459e",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/load-after-0.json": "d6929c160977a3e188666fc4b028bc6188cff9fb712f09a6ac5c8bf58791a797",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/load-before-0.json": "23477a2d5d443bf7511609008757f5438b9b3b2ca0b027ff11c1402f90a95f12",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/request-0.json": "da3fc4cb58476138c7687c284fa837b343b0992a8db7ca5064dff7d7149ee4e9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/response-0.json": "5bbe0fc4328a58b2976c4d5256e812e69aa39f5db460e7dbd044669eda0c8106",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/result.json": "3625e7e5334e92ff0eb05f2dfa7ae505b39a55544ba72aff56c79de3c3d8cd3a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/stream-0.ndjson": "cbf152d57fc16b014e2cfab2fe74ba096c2176f8d8f54eb27202fd5d101b551b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/multi_hop-s1101-t8192/stream-0.samples.json": "a56b30b2ae9c8fc85b2626c46320872e72a043c894de9a96d932d329ff05d480",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/budget-0.json": "7961ae7837ea2b2e3b5ac5380c7f68458cd99140b9a23dab6eca6d56abff7f55",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/budget-1.json": "f98cddd586af6b69bb7defc1ae29273697e139200847e65fdff184d6430f10c0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/budget-2.json": "aa74e89b8a46a2ddb35f87d80a60ca05d4d870c28c8f2461e9e87d54ecfa8b9c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/budget-3.json": "081d5aa1da4ce4a5ebbeef3ed09c03c1f688b8c0441a31c6f77bf9f0deae36f1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-after-0.json": "2d949ee7c2040bf10223e98c66b03ad46d3118f1ec1c2b97b9d9326bbe93097d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-after-1.json": "c168d3b390306bb5b6f863f7b3a6ea3ac3aca95ba78e325e9826156a90e4b753",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-after-2.json": "ffe72ec242e6552df8b907c2f8482d6ff76cbfb9d92249575f872227a547ce48",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-after-3.json": "6c612072b909f1ca18eee66371da80e665bf44b6ed64e73bb5ff583cfec7d5b7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-before-0.json": "82afdc5015da10b27f7e1d2dc87f7e30747d379d1d0274c8008c93fe222b6c0a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-before-1.json": "c0f0dd79ea56739f2a3e41a8c7ce27d3daf5b4ae0edb441d9fd7e9616c7e4252",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-before-2.json": "4e44b1df407dc9d8b3b5cc4f17a8e1094c66e7ac62cf05db336ea5c045d911b4",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/load-before-3.json": "3c15673d607f9534586a6262607d90a2fd293c51f26ecb92623c359c2fc90001",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/request-0.json": "5def63a478c0c6cc7e3e1909b219e20cb2df0b3c331cc68839a68f62a173fc8d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/request-1.json": "d4cbc2082d2b26ac65fb2dec0816396ff813f962d2aba584c72b0db7ac34771f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/request-2.json": "29b0e96a337a39be0b7f7998564a574824f46347268f5f2411e18ee3ba14a615",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/request-3.json": "fad80004e0963d98f28212292c5d3294e03722c4d21fe90d8301797ad037b67a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/response-0.json": "c5790003bab28aef63255d36512019d3ff1c6349d0d864711020a86dfa37c006",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/response-1.json": "909dd17d0ad3d2dab1703d7b23c355bbf2f381bb97bdf09e381a1734eedfba75",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/response-2.json": "7b41f89b82ea237a45037b4cfc5fe7a07a1a1577db11311f5c38ad3d2f8ac8a3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/response-3.json": "965e124dbde6e567e9e06a3221839d5452dac37f6e9ba340a999486c6d51e992",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/result.json": "74d1236b2278fb80126346be61bdd0eea1096fb8845ec416c63b210dbd0e8c59",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-0.ndjson": "fbbbae88cbb487d3751ffeb1aaaa6a1381ba237bf566f417cb8ce808238c2783",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-0.samples.json": "b94f85c54bef1cc20b8b16dd2866dd560e7900b829e471fe64130cbeae52cc0a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-1.ndjson": "98e5bd39a3bf09967c228838077da4742ccc772bb4abb03e063ec9db80f621bb",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-1.samples.json": "4232a7e4b9d0d8b2df2c6b159e45f734592e94cf68d6b8c06d0b60eefa863724",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-2.ndjson": "c18855b29b8b368f8e0d26fdc3d924db92298372e66c62e5778ad6ef1e5e4426",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-2.samples.json": "9fdb57e9453cffefd0ac84dbd229aeef42100406ebf315210d4ccdf502800a1c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-3.ndjson": "e2dfec17beb1352dc4f21f3c51bba54cb0293ff51caec797cba4e4b0a86d73a7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t16384/stream-3.samples.json": "ca0fd38c0a5a6c7ac6b0fee6c46958473ddedd13f40fdc7d546a14309ad079fb",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/budget-0.json": "abfd06ca464603018e20312fe0222c5637fc45e655b74f03a8ecd9b7be8ed132",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/budget-1.json": "0e4c8db9788829fb680a068e727ff623fe47682e7b0c4d6b6d52e47591e9d28c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/budget-2.json": "74a58286be6c883e62389712e525b4f119bd5c76075a63cf8b6cdfdb3b61c82b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/budget-3.json": "604deaa64456fa8881c14ebce21f6fddb6822b7b4fb4ccc033872cfa1b8f63f6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-after-0.json": "48eb5dada3d28307550507fb58d0d977193fef5cf53f1300d6be8070ef683da8",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-after-1.json": "7214eb5c30d2b28bafe528040d43bd1c92639e2b16f4d1d49867973eea5119ff",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-after-2.json": "d9937ca8ffc164b5577e510de8fe1d1725fe098d73333a0a78ec0dc72661571c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-after-3.json": "616b45865b1652ad473879ce9b93c4c94aea599d59970b86699dc0cbd17c1304",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-before-0.json": "6d5fa166630b5aa0688916502bbd2b9ec45d18cb68bed11c0981691e5bfc69c3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-before-1.json": "b267621f18e77a851568713b0200dee1fc3cf13427feaf402a345c58fc4807e5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-before-2.json": "0917b34b4624076fcd13b38e23264ecff7ac6ae5778cfe58d29269347212b65e",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/load-before-3.json": "e4bf505ae6596ff060c03897f09f5dff01de6bdfbb309089cedf13ebd0cb4924",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/request-0.json": "9af7a691531d15ea2210d50fc950348c772e30c9bdd1a323a4d4e755e4962e74",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/request-1.json": "7dc3b19c71860aca28ceeab8cb730b7ce0be7e7e8073e9b846854a6c15f5acce",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/request-2.json": "62fd576eab8deed49dcc011b42b4d6d245907bad6b9e50cd4922edabd64def7c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/request-3.json": "e26ddfdb3f67537a5fb378967ea4189ccdc23815aebbe6080a48397cf21f83ed",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/response-0.json": "a214fd46c5aefff241c2c9b8fe7a73371630e006ed25996169a44df6cf2b4cd0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/response-1.json": "0721e39c7c9558bf2f75758d272bbe6a92ea6aa2dc2c409232606d48b9aef3e5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/response-2.json": "aa1d0e1969c78fc52c248b7b2606c82e460d8ee213eb9baa08e2067c0f505d5c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/response-3.json": "718bbf71a8dee7b68d14995228d4b5e5910fe932300c9b0b0e6854d92a1d4468",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/result.json": "e400c896109287381d8a275abe68cb2590da60e3cfa45d3c39a7be73e84c5af9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-0.ndjson": "34e67a90845a4ab263bc2e412a3576df51cd465bde538e2c1e8b8b761b12354e",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-0.samples.json": "4d9f64b2949c93e56677bdb6f2a36fc3ef43e5b8d8dd8d07d24ae692b40bc4ea",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-1.ndjson": "3b53bc6f38873243d8226f922953b14fbe1bc697b50efa5259ba904d089345b9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-1.samples.json": "343054cf237d1917d2e4c62895a1ec214733737692158e7ada5969890f893e73",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-2.ndjson": "c2c3cbdff0b5e97a32db377bb7143213503e70573d5c7e5221798b0f70c36719",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-2.samples.json": "76cc13f825996d0d153871d8feade7323b48dfc436b31d359a88c996896630a0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-3.ndjson": "14c168a89ee142535f7d29db9cef8de7dc8a9ab201f6ea947b1ddb9a4563afec",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t4096/stream-3.samples.json": "07e4eaf0a2d73ef8a8d75b789d1d548bb825777759ed079207a372274971a08c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/budget-0.json": "63d9cb27c43d2190d8d977c80e555632f2c3abf88fcfc5b5367a1932296dbcb0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/budget-1.json": "cba72dc4ceb08d38fa0e586be4c21842243547dba379801557c7b56db5130dba",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/budget-2.json": "aabbd02767f6f1f25b4e2f553b20484070682ba82d5dd53ef4071fb6b561f62c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/budget-3.json": "bc70e643f0f1158fd429ea215f90e07e0ac1097d4b03a4926477a26175c65271",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-after-0.json": "ff22e56d361e29aa5c651ab8b95e1501d87400e90cab84756fdc004fa433f337",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-after-1.json": "6b54b25a464a420d42b582c9fa0c35b7dd2c29df59c3b665cb862c5757b16c90",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-after-2.json": "bd5c0e7c9c7c8dc34dce69ec751034a72fc3239b7440e30e99c305a70a505993",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-after-3.json": "c3ba7579866e920f107e2174460f0107814ea86aea73004ef01c529c0c2aa598",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-before-0.json": "5a3fe7eaa90c56dafb7178a95a83a561305c7b4354a64147c18303d776d1beae",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-before-1.json": "d50f86ced0f8ac339281314c4f90ec48c9f3df0561fe0018aa3c94bfb3d225ab",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-before-2.json": "6d8d93bd5088fd317a569035b8742cc35c3fbff9c06fd13279d7e9aa38edd4da",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/load-before-3.json": "627abbadc3a3b50471620efbdf0292661467e1ec5bc5cdb9fc7a245bd09dba8b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/request-0.json": "d3a8c5f4728adcbc96aafe2408690f437c932e4b2a37116ede7927603258a097",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/request-1.json": "89cdbbb46c7562ba3cad039a212f58937d02f36ddb9829c49328025fd394c850",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/request-2.json": "e21d2201569ef35b35fa63c3224a68e9d9ed7c7baf61df17d69465a7515df7a6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/request-3.json": "78dc0754bdf3b6138090469134f400b60b1243f5f0f354329e7e6da560e2732d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/response-0.json": "5e75457d2b8c5f92f0a7c0204a75296fd69e7902dd4d0393cdec159b93c9812d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/response-1.json": "40f077c7972386167542c5911ea787fd8428a25408843b9dc20a647275b66def",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/response-2.json": "b32867e7648c7da4700c4988b5137ad14e9683fcfcd0f910fdd81850852fe00b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/response-3.json": "fcbd27ae86283eb32d240069f6bc4933bc83a44560442c4cf81263672c575580",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/result.json": "accb6af06cd30b7e9ac1641a58e60ce3d5d4fe945de926ff24daf8d3d433c017",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-0.ndjson": "6423c1d9a938ed01480f37c3f8309380135c4ad2d751c858f68d0da051d05a7a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-0.samples.json": "f7125c05b76450a395f5bbe22faed82e361c94addad38eebc19292c7c2f37e09",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-1.ndjson": "17cb7efc31434d5422577d8337f4a3f28dfe04e248cb9a31047fc070e4d6299a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-1.samples.json": "faa45c63e84a549e90d14d3b0d9bdb578a58b428350f19c6ee598507d80fdd1f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-2.ndjson": "7cee9e931b3e78084452d6f6757b8cbdd6095d1f8e1f16017b3bd124a4416073",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-2.samples.json": "a143219f4be5f1eea5170358d7e17a5f25c9b0e549ad57819a7bab9f6cc7c503",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-3.ndjson": "9a8b51c16df84dc78c59e82c46ba519b308baef57ec58eb1eba3205a6d7251f3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_chain-s1101-t8192/stream-3.samples.json": "5f1792a85ee00b40a097892be9d0d42a03fd6d91237235f79355ba7be686b319",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/budget-0.json": "93233e7dd17dba604b32f297ec7b572a1a51a7727d3d44f530b3c388bf5f581b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/budget-1.json": "cce38cfe6b57af3b775fe9678e9dd3ad385117c4fda2940e5a262541fdc1dd77",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/load-after-0.json": "03488b8a8943e45e36275930110ecb756ee60d0c538e8371e7f6df54c7fe2469",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/load-after-1.json": "c2b96d63e5b55a7ac3e993bae2942966a2a1f5c140e9fee62c3538750d9b8228",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/load-before-0.json": "cb5dbc0f03fb4856b398d82471f32eaa9f97ceb46ea6d5c2f09e8ec65fe18bf0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/load-before-1.json": "0194bcca464647613942a462f002ddc6abf689537ad7fd95288396a54c9989e9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/request-0.json": "7de808c8ef5d5355a03d183c75fe52b74e2594daec0dcd893636eefe623ea282",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/request-1.json": "371ae374808492b7cecad5a1df00b52b68c4a586bd1c10d201b4b823990f8060",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/response-0.json": "a40d31c6843e9ad71b29355435ce69d49624af4e68f1fd086055f21a7a803ab1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/response-1.json": "0ac4ecb0d52c7667f0ac2dedfaf7cb3ad3a93b36db5e7b29456d681d1c777883",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/result.json": "719eb15ee0e07540dd9f58ce6d7eb01d94b3a4e28a4b3fddf317a049e6d90f60",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/stream-0.ndjson": "433b43bceb5561aa96939040e831321f5d71b9f7e5fee4bdce9a4800b207f58d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/stream-0.samples.json": "b43b9bc3e42e3e983f496de242385b484911110d555a76b21c6122666d0df878",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/stream-1.ndjson": "ba7fa031434bd66c4ef9be1d140c0b7a9c05d750b0c3f2af750f3adc04ce9017",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t16384/stream-1.samples.json": "01e2db6699ccda514eb397f1f4c386cd17e05fa173cea7f6fc0899f0f0116543",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/budget-0.json": "bf70d6b439e316e9c729914f0b11a3d017b83f6c4fa023f61e8fc5239e9c68ac",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/budget-1.json": "9272a5d54f8d5c2b7d700303c87f60fe4624b21e642dcaca78f862d3ee57b064",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/load-after-0.json": "a820eafae8a342593fed629a91df1ec17d817a82e32826a774eded18d68b36f0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/load-after-1.json": "311fa987ee05fcb107048eb0b18c348dc55430deb045395d8ab6b34b9f16d048",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/load-before-0.json": "b64a9f8e1749d24bb9a78fb0c59ec9cc7ad1a4fde6782a30668d848555df1d85",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/load-before-1.json": "ec5b89e94b0bf2475a525504810fe59e57ec09634c8569cace39225210f2fced",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/request-0.json": "d07f35208c3cbe0650e3c2a7f8ed913515e1a1b557f7223d0badf44a7fad8be1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/request-1.json": "a8cf97d95a92be53066a8ecb647172016b0750186207090b61e4adb87095dd5d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/response-0.json": "9aca81e85d8e99bfb0b0b8d311fa3e7cbad871f5ff196259ba64024e7abd0024",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/response-1.json": "7e95832ea54a1b3d7d297a4e892a3afceebd55bd1d14ec002cc23ec5ffdb2b39",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/result.json": "a704cd2f6b01e557a5921b355ec9b5f9116b2106d57750ba91250fb831956f05",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/stream-0.ndjson": "b5e7d1b1e7e19ad71a14ee575699cc7441d00368d584c041782cb7b758b06395",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/stream-0.samples.json": "598a9ac77740b1259fb93d5178b0296c1e116b0a1542f371ae8f7da8c7756902",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/stream-1.ndjson": "ed373244d1620ef7252c5e4cf5fc2fc939dd2b9be561ce71a5982fbb171c137b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t4096/stream-1.samples.json": "b1ae4cb955e3852a51a8c6282808c2eec9a41199b53c6df2304fdf09a658a035",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/budget-0.json": "63d9cb27c43d2190d8d977c80e555632f2c3abf88fcfc5b5367a1932296dbcb0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/budget-1.json": "02598af72d684431160797a155c348ec660c748c60922566f424c852477e31d6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/load-after-0.json": "c4dbde9c2d8e54f98229990662082931ced744847f37fdcab1ecf38589091639",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/load-after-1.json": "f6d1e71084e8e57bc113a1318a601d19f79a72161635ef8e8428c09b0faa5b3b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/load-before-0.json": "75f2f47d63cf5ab9a61395d6600c8e80d46c3ef1f14cafd29feea97c09716505",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/load-before-1.json": "1953e7407ee5fc2bb17f9ae87a73a0c432e46cb52892b2ee653a573d6cb28fc7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/request-0.json": "855e5cb99851bb3babe746e9cd64b83ea9cd12598055805e2b119e52af31f398",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/request-1.json": "70c75be81e4ff550c549b6310b7f938393ac8be068edfb1dd61dc900cf18b8f1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/response-0.json": "f2fd7a4a8e8e7d6c399bdbe54de2f21278b529f96b957bb2546419d96e08f530",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/response-1.json": "e44fc4898fbca5d31113e167866aeb22dba56f9aa03a8c93e313ee4e22a713de",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/result.json": "251928ca0d803da8a457c52489aae11644e13873fbd02bf753c1e6fec60384c2",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/stream-0.ndjson": "632dd486e11702a01a3946dbf90166fb1655e05f7b48c53825c32cfd6c2d888a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/stream-0.samples.json": "9213447bd5e5aca13343f884adc78daccbbce3fedb5ede0dc73bdd8365a7304f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/stream-1.ndjson": "b2b14cffebc46d461931a542635e95dc23a909f0431687be9ad8133a693ecb14",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/tool_single-s1101-t8192/stream-1.samples.json": "657a6b2ab6c2a42812ec5ab6f444c8a0f8e38c29ab8d7f879b9f1335f3a1b314",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/budget-0.json": "0c490207945a645dc67a7340d6bd2fcb0f38cc321e5511274b4ed837af172cbd",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/load-after-0.json": "c05bacceb733c0dd1d9e3cd2ce37c5b09b9f0a5dd50b323194183b40b050663a",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/load-before-0.json": "fb7411cf11b68728adc39789782696b268d8301959fdbfc5654b87394b69d695",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/request-0.json": "cfbcba28aee13b478579a22d6e2540dd73c8e863296716baf4f8e855b65e3afa",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/response-0.json": "d945567de1647d63416b4f8dbbf91aa5f5338800f78068800f449d925990b870",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/result.json": "06fca6a3dfe2395d72b9cb24a06a47d0f27004ce633156219fdfea40e5ddd7e3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/stream-0.ndjson": "9c57adc656ab06d640e7b74a0046d02e4504b8368436b16db60d4157f15ff956",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t16384/stream-0.samples.json": "fe4c98aceeeb389f453a4cb3c855e8a65a9a9f2f8930d3ddb76e55445851299c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/budget-0.json": "615d977bce635d07d3b10765eb200d4be7a000d973e233121a0348395b50a57f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/load-after-0.json": "519f8ea8b5ad7562c8b157f39b351f39fc3172dc6e5c5d91225f3769651ca30f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/load-before-0.json": "11db17fe40bc3913723a98647ea728e25c4622e78552127da354701df80139fa",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/request-0.json": "887d51e51c1e5214a4fd173f4cff0860c016e43d863b15a869b5fecb3c6b9cfe",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/response-0.json": "8ff4346d5735b34af6a09e447e2bc9116b2ee3ae17bf6d03f9113b54e7182659",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/result.json": "c4b6991c9853f1e59f461fba41f2f0b00c1eb0cba2c6c35f20414757a958e787",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/stream-0.ndjson": "1b6fd397f44ec907110e5c16859cfb441f464e5df5cad70139766b5f8cd8d8fc",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t4096/stream-0.samples.json": "2854ee12e02fe555c03ce1c55c5ffb049fbbd3349d03c72de39fa4fbbd3a9e7c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/load-after-0.json": "3218f6d5c748cc42abfc7a8845562658acf8f956fe52fd484ecc964d10b8652b",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/load-before-0.json": "3799b3f14e6d189b646b23b6cb948a459c01b3a2d80a5dfe04eedda2a89258b7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/request-0.json": "3b86d4a4f59a3cf780d8b172ef4453dd71d8973d7a1f8677e909864c9ae4e673",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/response-0.json": "172da6c0f344ef1fe9914077076a5c146367d6e9375cdd1aca709a047461bd5d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/result.json": "67a06368709cfd2d54bb7781e57c3076267b0c387f83e1603640c1e08c0aaf41",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/stream-0.ndjson": "9d3462aab36143e8c06007b8af8e83a0ebc854c584a52c8327ea0f765d21a416",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cases/version_conflict-s1101-t8192/stream-0.samples.json": "66a4872911d7e112db380b4da1965f95364ee672dd0ce110a2482f0b89886977",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/cleanup.json": "3c62218e475aff8a75be4a8398abdc39a32d02d0af2e278c9f44543c90cde1ef",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/backend.py": "50ef40690266b95807e9c013d67b5928b72e5e80dc36141192ba8633f04f3e27",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/contracts.py": "75a7f39f03b9fbe85e8f393a60d7aa56eceeb292efd23a7f260f12e51886e8d0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/focused_backend.py": "514f71b70d9623e17a85a1a886042cf4052c5b3acf7cbafcad79230974b3afe1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/focused_cases.py": "5f51e494a1fc993fc024ed95a19a04371e454cf30c1d8a7e12a7711701d30206",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/focused_eval.py": "bfb138c3dba99b0fe5e9692aab37498e7afaf542db606fab07280179b7aa7be4",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/code-snapshot/focused_shared.py": "00986b4155816b1e5e16d66d78965f23769bfbc1ccd814728dd1f698202c7c92",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/completion.json": "6a0ede5aca28bfb32da4dcc6ba1890aadf8d089f1cf82a7c30495dc8e8d45356",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/manifest.json": "bfeb29dcab5c97c4d5f7cfa310e13a3f74f72a2315b4a98bb70182bedee79fd1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/model-owner.json": "14ea90a7ce87354b0b5dcfa31364397ab98f61c9d9c374f027b9c5e3746c8cb1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/model-show.json": "f72b9376bf4b68d2bb06f5c92cf7f80d74b91e8da6ac684e9119ee3540adc940",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/preflight.json": "5c3f7f5f0bc0b58f832df6083ef066a13c4f7bda4d8387b2b631845a4184bd30",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/warmup-load.json": "6df7a64d25eb2d264c61b9723c69d68eda4df28c941331a1b983e342c283dcda",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/warmup-server.log": "2f85a231fd9ea0ac7165b670fb559d475f7e580468f63dad33e7367da2321c4c",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/warmup.json": "933714fe308ca685123cd4694ab1c9ca38d93509206aff25b42f9b3cac42437d",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/warmup.ndjson": "51113d926bfff2b7f98ae275b4fc603387b346e9838e2371f46690da496c5fe9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/native-p13/warmup.samples.json": "940fe4589cd2d1acd9c8ebcdd5e0d4375032a133505a0dc25019449bd74fa5a0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/owner.json": "9aad31ca5c8384d9597c6b669f7054b6387de1cb889852ad25c8bdc0d8d620c9",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/preflight.json": "2adbd2760d74bbc9aeead5dc5ee5c4ada6669c2bb92db325b4cc735abdfb3aec",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/execution-v1/server.log": "d473a02806699e2756ae9b3fd10392bc019a075341ce978c5b2daddddf3d6af3",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/design.md": "f4dec00821aadac4deea0cc1656dc4162649543ffe68dba6aeff935c36da62d5",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/requirements.md": "eb2c840f4c2b5f6ab9d7ccdb32fad10a6c692fea1e5bcf6339868d940f362b7e",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/review/critic.md": "e3b2a7645eeb1b841292dcd28ce7075e0fe40ba5017c525734507aeb72d893e2",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/review/defender.md": "1b55a5ac421e776e69634603fb806a50e3cdb548852f2b801a63214174d69022",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/review/tracking.md": "9451be95d7baf391f3951750211d643e599ff5eb8550908e1597d3853f9733aa",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/docs/specs/phm-backend-thinking-budget/tasks.md": "562b19b40de3870b37cdb69141e9b23deb9a3ef96ab9bd03ce65469be4ad79b0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/__init__.py": "9af31fe503594d483aa2c67589637954b2e2242b964281dfb25b7df7d6bafd97",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/backend.py": "50ef40690266b95807e9c013d67b5928b72e5e80dc36141192ba8633f04f3e27",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/cases.py": "694c6939f2d8bf7f1f7c5c7d22c079f76365aec012d87176deb4f7c522a6774f",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/context_ablation.py": "2b32b5bf018afd85ec6c7de9b78d044b0830963656c71df89c0832712966fbf1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/contracts.py": "75a7f39f03b9fbe85e8f393a60d7aa56eceeb292efd23a7f260f12e51886e8d0",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/focused_backend.py": "514f71b70d9623e17a85a1a886042cf4052c5b3acf7cbafcad79230974b3afe1",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/focused_cases.py": "5f51e494a1fc993fc024ed95a19a04371e454cf30c1d8a7e12a7711701d30206",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/focused_eval.py": "bfb138c3dba99b0fe5e9692aab37498e7afaf542db606fab07280179b7aa7be4",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/focused_shared.py": "00986b4155816b1e5e16d66d78965f23769bfbc1ccd814728dd1f698202c7c92",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/opencode_eval.py": "b87f5a762120bcfc0f5409c36377c992d4b8d7ab9a33a44eff5bca1a922b3cfe",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/runner.py": "c890c4b16fa7fc7b6f0de87e25a4a890298a706c5722cdbbecea8d54328d6aba",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/scripts/model_capacity/selection.py": "c91b39857bc3e7ef09c443b99ab4ffcd4e551501d42a06a0c60d2f37ee210c66",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/tests/e2e/test_qwen35_focused_defender_e2e.py": "7b3180ef0509344af3a3d74351b4b956a033070ddcaf099dca294efa90d811a8",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/frozen-source/tests/unit/test_phm_optimization_profiles.py": "d179d293b261f9338275369d016fadebb3a10b4ad3383f462187bea93dcb4748",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/full-matrix.log": "ef6b7898c05d25b79856b5a46d158bc5eeb5749aa64f73af213c0428f5470ec7",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/green-v2.log": "45faedc2d5b1639049a30d905334585bca5cc0e10f26ac7688b05c79b11265d6",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/green.log": "1ac0ee4769cb43b693d7bbc6bcbdb0424ce9cbe2fe43cc2b971b173559bd8b19",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/red.log": "5a0ae4808178ce5aabbe29a873f810bdad372f58f0c43bed7c53df79286a2f67",
+    "data/phm_system_eval/thinking-context-v1/backend-budget-v1/registration.json": "0e68b800db393a4c21e3ecf726d2221c16ea2d0a6abc39a3711c22fbbfb46a33",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/budget-0.json": "d7f3a1a13b45b242a418bde9f821977b313c4fe8d6a810e3f2c23e324dfc66bd",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/load-after-0.json": "5fe20c207e358777bb32daa1d017d08aac77669907bc9137840031cd67dfa693",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/load-before-0.json": "d406998991c2d61e1026a81d6f8c3ad5c549fe8cdb684d0f594bb784282643c9",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/request-0.json": "d2bd96a1eef359f71fbb7b6899d9729f79c2f736330bea83503906ad13addf26",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/response-0.json": "37bb84040bb9e81c0575a55fcf32892ab006acf8d6d3903aa4e6de1543b68592",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/result.json": "5a68bbf602c7efbf6a335d19fe3a1ec5687d3cd5d00aef6d7380a22d4bb30558",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/stream-0.ndjson": "120e7bbee3c87bd8d7047d490eda0adbd89f9b21316aa10526ed4cfeec2a8afb",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t16384/stream-0.samples.json": "e8829fb6137a960304169d94da7c885859ea325e474fdd865dc95870181afe88",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/budget-0.json": "8c7e8bf95e95bedb218117c30e3c8e34a4fea0d992019138022879710da2cf44",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/load-after-0.json": "c9ae8353a8b0134e584e061bca166d28ae64eb5814bb1b4c4d4466fccbe114b6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/load-before-0.json": "bb6dca6a1d7eaa72bdd4194bdb24afcdecac9193a6ba87eefbcd4c0a2161f73c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/request-0.json": "f858c3a13dc979b9db325f837cc012f7042de1edb5b9850eac4e9ff944e44179",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/response-0.json": "ab12e62a33eaf0a3be3fb6b26d7599e58e67c8f4022f1614824276d9ef354003",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/result.json": "a34d6647ee889c1a0efb8ce7d5184607f76f5beb977597c3c5f96ce938c1b5a3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/stream-0.ndjson": "89a4adec5b368e513fa5a60538969b3bfa3cdabf7a5bae65574e12d79713431d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t4096/stream-0.samples.json": "aeb514d9cd1d434e61de400a04999313f77686ea3fafa2c00c1b417cfb6ea64f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/load-after-0.json": "e5b2e971e3b2824c7e6c9f00477f02a87190b0b0c687abc60100fc3249111aa0",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/load-before-0.json": "4f2bb95416a0d8175950f20fec410e77b0738cdacc52c181a067250954d7b1cb",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/request-0.json": "2c21d340a8b283b4f364e429c440aeeb3507537b922fec6964c55791500aa72a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/response-0.json": "c5e33887f3e3a840c673cdb62f379677abf471131fed5366f666a3a13ea8cf41",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/result.json": "725a0bde66f903b6bae52e2ee53583c7aa9ee9b67a18340a4175fda5c03997ea",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/stream-0.ndjson": "7cfe2fd74d0bab2c375c0419e89f52103a579e8099918542e3d2c2a719d55fde",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/missing_evidence-s1101-t8192/stream-0.samples.json": "34cd03b2cd603b39af1092c8e9a84b8ad1b29b6870069e99160d6fb5a278b38b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/budget-0.json": "e95239484f93b4bab700cf5a9722272b40fc20ad3dda6283e742a0f661725686",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/load-after-0.json": "0ee7cd2ec6628e5ae12de2e6bc7994221b57d92616748d3b01d26ffd82594bad",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/load-before-0.json": "088d55bded3d1bec1736a83a1ff046bb8d5170f61ee5c1fe108a74313d327b8e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/request-0.json": "d6bdc7bc796d95ae758c4035d54f4aec5df6c4d8dfa21cf9fd3ddd80d537a64c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/response-0.json": "78e7da9f6160a90d0c728749f45b4a3895590c7c0ad38e32e494ffd406ddc98d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/result.json": "8fb95722aeda164b69f0a493dffa0bdc4d4d49cea985ce228297a569788d2be7",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/stream-0.ndjson": "04dfab692f63f3f94f16deb53c5330ed1916f748be7318dfbfe4635aad379c28",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t16384/stream-0.samples.json": "e158f49deabab24d2c96382a31c9cc53f7b6b6f5401644ec1509ecbc94fcffa4",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/budget-0.json": "4913d63412f8d8c2ac676535b75c18425e78ec374950d1f05bb3fdf82b110061",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/load-after-0.json": "f774c4683a2d75aca261d27259e74739099a8bec31f7785e0c61de9a98b8d6c3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/load-before-0.json": "11c1b00f519f4dd5ce95f2c1e72e1e5a85727553f90d251b3ab717a1f5a37ca8",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/request-0.json": "423aacc8f7d3227bbc1a57f4a6f9f9260f6262629fb7260c5355e6e59e197ceb",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/response-0.json": "f5ca32c869fc32372004853a6e002d8288d6f4fd21205fc669b10e81576f98f0",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/result.json": "b0bfff3c6810f3a3b0a183e412d0ecc38f74abf378e0556f5642bb683f31c1e5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/stream-0.ndjson": "da9fc8da195c2261e3e0441e97afbf6cb6b0dcfea520e6ade8411c140e62e020",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t4096/stream-0.samples.json": "7e7d18081aee3bfb89d53cfc7883853975b0bc9b545e958bd60da713b5577b0f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/load-after-0.json": "28528613a1b37da511f71936b458a0f629ad0f65e09ffa4bac562522de60d92d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/load-before-0.json": "b9becf4e1c5681477bb0676bd595ec7fcc0411760fa22a90c04fc43b0cce2dab",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/request-0.json": "49515505addcc60e7ebb81adeedd7e0d0407ab27430ef39bae648f35040d0851",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/response-0.json": "b89f80927a8627ceac80ae45a1da6c4f541de4f6b19dac3d4cd5caf3cf923e39",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/result.json": "f3279b64e48513ffe5e33a3f473922810ea33126acfed6682907e86f514497b6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/stream-0.ndjson": "5d94689d98f1dd9c17f7e3d411ed73c9c130e50f6fe8b191d7ad5ae159341ceb",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/multi_hop-s1101-t8192/stream-0.samples.json": "370aa290522c7ac9251d8433156149fd79ebe4b3fe4c0b228545f1e65aa46ce4",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/budget-0.json": "7961ae7837ea2b2e3b5ac5380c7f68458cd99140b9a23dab6eca6d56abff7f55",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/budget-1.json": "f98cddd586af6b69bb7defc1ae29273697e139200847e65fdff184d6430f10c0",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/budget-2.json": "a8bb7e58c25c3423437392baeebf2ce9c47e77d47becd6e5bc630291fdb3d5e1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/budget-3.json": "e5bb6af0d1765401f34269539c6667aa60aa0362797f1eaea87359851e106547",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-after-0.json": "1a6fb3e01db6af418e9ca228ea0319dc7dcaf86bd9204f125bcdb06ef30726d8",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-after-1.json": "6a9bf20290d8fc1e1a142757545c7c290d9736ac03ccce933422d1779282a566",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-after-2.json": "fa54facf72ec5fdf74f91207ab9f7f9bc5e36ec9cded2bdb531bc25727cbae13",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-after-3.json": "a8bdf8779dbc852529bcc1e837b4d094f2d4f372ae43c1c1da865c32c2860965",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-before-0.json": "ea6874f09dc9be1f893479cf526f83d894b40fc66eca95746e622cfee53e2d89",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-before-1.json": "c67fe77f51dd482ef3a4cb4fbe1d7e594eb8565ac78b2377798b4cc62361ab28",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-before-2.json": "a8704d585fc0d983701693204b54d8eb66152f970a467bb01a5890b7f2d2a2e8",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/load-before-3.json": "3d4c7be26b655297ccf6cd08f4132a887b3bfef6bd4a952a21f53f6a6ed74fe7",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/request-0.json": "2793b6d1803c89b584b421f5e9be67f0d62c684b41f7415b7f163c56179d8190",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/request-1.json": "5eb5b205913ed7086598900dec37240d162f0b444ddac87321880f2dabc9d578",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/request-2.json": "acc2fd77274cceafd4137130bb42e0ea5db4bc3f4472bb8990eb82fa54f7934e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/request-3.json": "6bee25020c22b0974b31690d896b32366dac3f1eeeda7390cb5a17b21e0fd5de",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/response-0.json": "230feeb7aa3d51b99170e4ea80c4a514010aa0e7af3355f777f514c23f36e2c6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/response-1.json": "63d8d4a552d15c29fd1fccc6ffa597688d17ad59d060622337a587d354203d0c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/response-2.json": "fcea088a81b51f8d36e5c25c1c635c7ecabcedf7c6e17108c64bd61cc359ebe5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/response-3.json": "8a45649fde55476a00b9d7e16f9ff0ea38a76d94d347fc273f8dc709355eb8b3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/result.json": "25d24e2808fc9b552f13226997e95da391e87b5499211c8e780d68b9918cea43",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-0.ndjson": "98d90e523335c3ff2193eb72328319b8668b88f8ea3885f65eebef8711aea53c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-0.samples.json": "f5abf197d3e376373c6f381b559dd437c3feac482b272909f7b4cd36e113f039",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-1.ndjson": "3343db33532da9b59e6c9fa2e396a46ff7dca2bdf05de7a6425688e3c9bb5db6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-1.samples.json": "82d53e3f3692d223e4639d17e6c67c31257fa79eafe3ac2b5525e1ee0fe7f1e5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-2.ndjson": "5ac2ad6b4709e875d0d2e8fb5784b19327393d3495065ec4f6aac06381ef8ef4",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-2.samples.json": "69ec6153a7201589c6953d5398f90f97b58f5b90a4b256c554e94f16e91dce09",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-3.ndjson": "dff9d6cd64fe4d9ef0b532ce4aa5f9671401b8df572a55fa01da4a0f78911c87",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t16384/stream-3.samples.json": "4b8dced85df33bba50fdfc2d43fb0962f978d48d8701321673e215a876c00a83",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/budget-0.json": "abfd06ca464603018e20312fe0222c5637fc45e655b74f03a8ecd9b7be8ed132",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/budget-1.json": "f33d4799d5e649fe7e2e8c1245a4143db73b6f7dd36317aea0e187d14dbbe979",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/budget-2.json": "19eb5d6bceb59bf43f0330c3de3234b1f1695177db35433e5b45d27515e14412",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/budget-3.json": "276169a14dd28177e01783097a8107f81869dd8fd57a01266faf0844572bd5a3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-after-0.json": "2440e8def6a8e23ac01c3a5d9de126dfad58c720fd4fc583c54496531d9e5752",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-after-1.json": "0fcf0c334e644221d6aff1debe7e6eff832938993b88cad49c95c4b1ca55c178",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-after-2.json": "f1fe4d7f82a2e1fc809b53dae3cfe0a2bae71cdfa54f03e170d2cc2e232750e6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-after-3.json": "e536e036b6ac80cdf5eef501a63c931380c6d7bc1ae2282e9fdfac87079f5528",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-before-0.json": "4982edb15e128cfb5cdf09ab6099dff9a5f93639d44d5534b2cdad41ff5fc632",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-before-1.json": "82e1029c7e1a9803381385ad2ad05ad3d84413e83e856268535ec1756686c136",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-before-2.json": "624110a223f49fe8a6f82940dd4029890f41686b00f1f61458f525eb55eefde1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/load-before-3.json": "850b7d8eaf7293c8ed7260b7ee059f180dba8932fa5032ada688e58b9f660fc5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/request-0.json": "c315acc7304724f5fd3279fb8e56ae055a0743bc4e768ad5cbe43902a979583a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/request-1.json": "352bb1b475a61ba3edaffa19e6ac146bd4d4512f365e6c18ffb95879cacd18aa",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/request-2.json": "8fca4c516a392b098fa9dda3d5c716cdc960a627ddceb70dda4f9dd4b57feca6",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/request-3.json": "150aaebd9eebaa220b8dbea7b42e5b5c7f41749252f65fc053168a5a20c019bf",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/response-0.json": "271def70834f9477ec5e2da26303c55f30cb56706388aef78011272411656a31",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/response-1.json": "ff27e94b9a5bf8c5ed55f525e297f8350997eac738994a467cdc0f6017135961",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/response-2.json": "f18ae6b9073b87437fffaf349897de8f7f8d46cfc33265c4668daf80f78f2964",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/response-3.json": "5bf8eabafb256057b7877f65db7ef3f967edecad54b3f77709f2423108ce8fe9",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/result.json": "ad93964794c049e9b2559db8c5a2fee57f7a623e82a27f077ceceef163288044",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-0.ndjson": "492ed0cdad96ed9e92aadc13abd90bb483ca2c9decde524064a8d3fef029b846",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-0.samples.json": "0631f11c45cd90c6410ff08c7c2323939533195db53a29a55bf2acf2b44f4aa1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-1.ndjson": "4b0095e9ecadf816f8739572981b34f22c4590c5c830370293d629a1164dc891",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-1.samples.json": "3b87257be58696c781ed4f9bb4434d376de583c0a39bf455f35e61f85a9b45ca",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-2.ndjson": "903bfd2b2b21adeb6bcc64c62805dc067c6c8772c2d843271188dd6ac5668bcf",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-2.samples.json": "be18f3566ddf3e6dbdc58c0caea535e833ad7d87003e0ae07a8ad4640c0d790f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-3.ndjson": "7c6da5e399557f5d75b8d142755924fe20f4715824451062effd3f08dd637e54",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t4096/stream-3.samples.json": "d7f1270374d34acfedbe92f4ff8f106af8709df042d55e35061df9266448bf52",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/budget-0.json": "63d9cb27c43d2190d8d977c80e555632f2c3abf88fcfc5b5367a1932296dbcb0",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/budget-1.json": "55c8c34c4c066084d4c7a88cda557f0b8800997a153a299cf5bca8bff4bfe1d5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/budget-2.json": "b7c33bc8f2c04661abf2e4316ae84feb0bbd08e31dc7cb143238817aa99a1b13",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/budget-3.json": "2519678923c796b3a97d9f317d0bb90811d78836bc3859aea31c0e6d39db78d7",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-after-0.json": "2790316542825d5326fec0cdd708c10321d5d33935510fb236675532b70e536f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-after-1.json": "fb93d7c75776ad505c8a49e6616925c83e97264aacf8d69a7d0255e07e399d68",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-after-2.json": "1a396e4a677388bd328c64adaa7ccb46d5270648cdac5f28149b61425677922e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-after-3.json": "357995ea84d1488d93bf7a87b9ad656dd680357386586db053de35981213ac87",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-before-0.json": "4065c57ea101acbeaf40d8f896242f00d86b4dbe215c870d7f5bbb3168df9145",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-before-1.json": "b8d9ef50e57e0680487828d39d7f204fd6ff5b042821b7dfae47b6f3ec5ee5b5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-before-2.json": "b019a66282eaa8512ae199c275836a99ccf45ddf3d1164b2c4241242d9fb45fe",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/load-before-3.json": "95cef7826600974c85ba1e1a2993a3d144e5b10d70b733e1f7797f31c87f622c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/request-0.json": "8ee0c3c4fc85769681ba822db10e6061ce8de6aa5c9d8ff5968437f1a5670b7b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/request-1.json": "0e1a238602a6294c3e95ddc5fe74785f2e08b14c3b0f0ef1c6a0c71ccfc20713",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/request-2.json": "d5bbdf92b397ccee49a71dcfad75bb4b9645617834cc49acf8ab1f51e48d531f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/request-3.json": "652b5bd162cad85105804f8c9ff461a96af2afd4bff29935a70691e9c7bdaa0f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/response-0.json": "a1abf7c54ba28ad11c42f7da2bbe48423d296cd811672b9fba9ac9d55f6e7132",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/response-1.json": "2ec4b71fc7d1c0790e535450e8868e8b741ebc6405f5f538da5f0feb43d5b7ce",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/response-2.json": "df22de96e1dc98e418d94c119b219924a7d7deacd4f23de009429debf010503f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/response-3.json": "cfe041bf1ed7fa71838167ab8d416ce633919ef9af14875e41163a43bd941400",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/result.json": "e5b1fca3967780f0a89a88b9f06b3db35b2e11c305a6eb3702b97ed0771b433b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-0.ndjson": "3e6ead0df48213d21b79d971ea9948d16f545eeb546d9b1930f0a5a3e7cf8068",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-0.samples.json": "8c32d4e4df5feaa7cc9662e372d10ad1f8b45f46b79962f43ce74ba5a8bd8d7e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-1.ndjson": "9d3341dd921796049dad14628695cce04170c2f3e504318107da357e107abe8c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-1.samples.json": "b2a668ad7fccc08d8284d8510ee857a126241d8e52e0382681ccf5757a3b740d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-2.ndjson": "d64bec957468350ef7809dd764bb655dd7e8e582a7eba993b274f01d3f530e7f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-2.samples.json": "1f1382bc174c186feeea689c24ea494d561399b4672cdbaa2f5d0a13d0e8789c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-3.ndjson": "2c41befd1f650a062941b12dd594f8c262cae3a39fa23bd65d932da2f77fdb10",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_chain-s1101-t8192/stream-3.samples.json": "3e2ce7e9dc6b03b7f33d96a4e2b071685cd039cd9d18ec457c335710f2df0179",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/budget-0.json": "93233e7dd17dba604b32f297ec7b572a1a51a7727d3d44f530b3c388bf5f581b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/budget-1.json": "fff438c91882ee5b26386ff3dbc3d054386ded09348474ec5a0f735c8ee5b862",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/load-after-0.json": "49dcc8cdad1bf838032f83433743043773cdb3040dcb2daafcf9cf00a4b7af0b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/load-after-1.json": "af439506b52675ae016b46280c05197569561e8fbe46f25bc664214c9b5336bd",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/load-before-0.json": "e5b018f3792ecb2064779a507322f46373edce910ab849699f4c5c71c8366be4",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/load-before-1.json": "719869d68bcc50f564703fd1a71b905e931c6f37ad5ab14a7bc8155fc6b6f777",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/request-0.json": "34249a50f03b56cc2e6cd67c923c3b6bc64910096f3e993ecb05eabb0de08bb5",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/request-1.json": "49cc45c2103650368ab0284cbfbb5d0fef23842a867ae5b16c5b31b9a2f3521b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/response-0.json": "65e08bbb89e4e3f751dc14ba391a1b65fbb85865dc108f3bdeaafdb79202bd20",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/response-1.json": "dba518d80d4d75870863e46d788768adf85b35e941ac4de71a696c3fbcb7696e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/result.json": "be4c6ac72d7500f9ffb2e4ae4d3b635deded8021a5833af74be9b11fd0602f89",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/stream-0.ndjson": "3c0da1f0c8845af80b3d5f06f0ac79bba7c7027f807a7601fb74f0fee4eeeb24",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/stream-0.samples.json": "8a12c2ad39be234e309b9298f88d6660b5d72ef56e6499094e021b421dd6565a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/stream-1.ndjson": "1d489adc6c88ad84f8eb3b6e32cf4a881abb027b74d0a382e701d70f1f55e66a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t16384/stream-1.samples.json": "115ecdc2a16f872f55c971e03f97dffa6e229871f16b43254b965d25da0328ff",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/budget-0.json": "bf70d6b439e316e9c729914f0b11a3d017b83f6c4fa023f61e8fc5239e9c68ac",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/budget-1.json": "ee6f94bd1cc3597a4d567b6bf8fe4c7b494377554687ac76e74f92f156932dd4",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/load-after-0.json": "8f43550369a87a5cdad883ffda48c1f724018ffb51b9ea18965970e5ecd1d204",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/load-after-1.json": "311e726c8ad0a8c5f1a0440b1a481c0669822ef6fd162af5634ca10ef93df7ba",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/load-before-0.json": "f8c79739b2518075e688e073d76fade8a34a2cff940cd40b6c46d536642fe4c7",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/load-before-1.json": "55ac47231aed70fd49e1f8ddcb41d69da53851e433e9434a966b1db45880ce95",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/request-0.json": "650c0f5c599cf2120d3bd35c3f1cbad2394b275690d0436d954176fea1268920",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/request-1.json": "7e90ab3d36d40077b4061e0b5d2c1d283f475c417f02c9bb022ee26b6b1c08cc",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/response-0.json": "b678fd445936d65fc1992b96ab895c2f23896a30e09415a9e2cd126e3bd69739",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/response-1.json": "375f8283bc85bcf31d16f5708fdfa0f8891d7abefda1af08f49c6e671c26dfc8",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/result.json": "e3fc6c25d668bc7013e908b46cdc241d101f17dfbcd2517b5c1e5f7819d7834d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/stream-0.ndjson": "00098a25fa2dbe586d73f60d9eef98a2c08c4fb8767cf333c4b26edae175ffb8",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/stream-0.samples.json": "5831d21365e854a4a18ece3f214cf9bb5b04a3cbad6126f338cc36e6dae4bba2",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/stream-1.ndjson": "239e29d86804876d56aaab004221e91752e77b266cbcd41a4ef043578d4b1a02",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t4096/stream-1.samples.json": "2fdae6308f5e709fa899b74c04046995dfa013e9c3abc8c9d1e8a6f966ceec06",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/budget-0.json": "63d9cb27c43d2190d8d977c80e555632f2c3abf88fcfc5b5367a1932296dbcb0",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/budget-1.json": "f5da439480d81fbe2e9574f2d0cd80d170ba2994ebea7445b864f4181270acd1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/load-after-0.json": "02caf485bf4170ba6138f0f47be80263ec3fb03199b2caf9b08ee08e2f66d70f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/load-after-1.json": "e202aa3a24453e8dc9d967045d3fef5848745a6944953a28ccc08fe06b15da23",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/load-before-0.json": "d2706f0d1bd2ef27e579e333d2554f905dd381d5cede04ef1059e2c7389ae694",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/load-before-1.json": "19ee35cd71fbcf25cbcdaa7667740f84fb0b7c372b6e95d3a0bd9f9c10f1df18",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/request-0.json": "fbbb9ab4459733972f044ceb7c9558a807772f6a51d7c1a7e144290dd9def786",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/request-1.json": "ed655b3ac50d336617c3d03cf3b5bb9e77c26ee7a4b908949402e9b462bb8b23",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/response-0.json": "975305423a692e9ee0277333ee73f39e1920e51214675c1ebee33e092da3d73b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/response-1.json": "3249223fd3faf83e6b74fb71d056830a3f51c394bc16a08838ce966954d42508",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/result.json": "0fe4aa60cde052fe754bafb4770beb626ad5f07e0dd90fd13b68b1041c6163bb",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/stream-0.ndjson": "92466eca40acc37a5bc23dd0f4d6386a42884f47ed3882a9ee6966c2990a2b14",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/stream-0.samples.json": "ea68a140a09cbecf8e52b8442ab360aeb8d0b572f00a24aaaaeacba15574cb1f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/stream-1.ndjson": "a182c30859120871bcc39f9dc20977c4c41cdff0f3c27c166ead5b130a1ac7b1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/tool_single-s1101-t8192/stream-1.samples.json": "bd91db1613c197fb6cfdf19cdd7aa3f4c43e0c00f0725cc065483e036d02da6b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/budget-0.json": "0c490207945a645dc67a7340d6bd2fcb0f38cc321e5511274b4ed837af172cbd",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/load-after-0.json": "459ee880171579629a3d265dd3423ebbb3278649cbd1cea162cacfc43870e9f7",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/load-before-0.json": "ce5e983d4bc9200f21e161033a88fe688a1414bf8d2c094ab00d8278856e5589",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/request-0.json": "f45b38cacb99c150f6829faa560a7659b0989d9044fcc5e0f90a3b574fd9a285",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/response-0.json": "9b77ea2359555622bce0ff9c8e0c17b98b9eae492b69afd6c48d1c3d84494c06",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/result.json": "7d8dfaa1743b827e92599f84eb8618c4a412473091f0ec57cc30a5e19ca2b054",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/stream-0.ndjson": "8c4c25a89e85729ddd234a7d69ed5cfe1ca1596e466ed99f960a66e82e78ac8a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t16384/stream-0.samples.json": "057bd792c12d698680c87b4124debf31a050b2f5caddb990e3c021cbaf7af47f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/budget-0.json": "615d977bce635d07d3b10765eb200d4be7a000d973e233121a0348395b50a57f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/load-after-0.json": "c2b06253af1270a0e17e0eea740626f862805327d3996dc5f8c591303110eb6f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/load-before-0.json": "70e0baad910da53bc89db1f86bbb80e5f36fd0c0d314d3a3e989267756c87d4e",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/request-0.json": "b109d4af34422cc5215ba6923a9ab0203ca500d89a4205d1bd08987abfc6d426",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/response-0.json": "e0e6a9a85660d002a8a369ee1865a8e8564b424f4b1250c7033bb0b7b90e6848",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/result.json": "e1b892b1889a38e3ed65303e282854400799599b898ee9fa1810a05c9334cc4a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/stream-0.ndjson": "136e99a473b196d1e06e294baaed82bdaa9f135fa32aedc194f4216777a941ae",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t4096/stream-0.samples.json": "3922f1edb57790f8319207dfadaafadfe5653a9f74fa13a38a331f31bfc1fab9",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/budget-0.json": "58377ffc55decc5da22d0bd5a9f716450fe2399625b58a0952baea87b9f0d9b3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/load-after-0.json": "e62bb72cd847851a959ef15aa3a6694a42dbaa8d4f5a7d626748ecdac8faae7b",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/load-before-0.json": "b071917c2fc1e8f9d4127c9a19b459c976e2c549c003cd95f8eef5afb4d0e34f",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/request-0.json": "23f5cf0efc9228e6a52abef37de923c75f62b2c23f0eaa0664a9d1148f7feb83",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/response-0.json": "cd3a5ca66704126d5b02a7aaa11beb9cef83f6f732222c4621cac23a71947d64",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/result.json": "f8460a0220d31b818c715819127eb56ef39dd9fe98f1d270b124200ed4396e8a",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/stream-0.ndjson": "64d97cfd5a926bd5f4a02665da95b27b90f8c18641c131652d504b6e8c16b46c",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cases/version_conflict-s1101-t8192/stream-0.samples.json": "c5d45d5520e3e867104f68d6b2331929ce91df3398982d1cd2d1dc823421e94d",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/cleanup.json": "2bf8eec91ab662b5909ee0daef11c189b7dfc4f35b51704aa31ce7ffc606f6d3",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/completion.json": "6a0ede5aca28bfb32da4dcc6ba1890aadf8d089f1cf82a7c30495dc8e8d45356",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/manifest.json": "619b14daead03ef3a8fc930438a663a9021bc77f498e55b2e64e42ba167f0209",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/model-owner.json": "14ea90a7ce87354b0b5dcfa31364397ab98f61c9d9c374f027b9c5e3746c8cb1",
+    "data/phm_system_eval/thinking-context-v1/backend-v034/execution-host-buffer-v2/native-p7/model-show.json": "924e9fc2d8c78bb2b9a15f42f3d8295520166a5aace5ca22017fa199814b2159"
+  }
+}
