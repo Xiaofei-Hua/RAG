@@ -8,7 +8,8 @@
     "80f96b9ccde67c6e14fd097e024d00d742ecd1e7",
     "00e64ec963382c5aae310a7ee16022b276606ac6",
     "0dee41f55a2ac2e3ac984fc16a994716810a1bb8",
-    "722e9649046c13387fa7b67167a904004da1bacb"
+    "722e9649046c13387fa7b67167a904004da1bacb",
+    "f78feaded62b272d48ec3878198bc66e69e285a9"
   ],
   "phase_b_new_critical": 0,
   "phase_b_new_high": 0,
@@ -330,7 +331,8 @@
     "docs/specs/phm-rag-thinking-budget/review/results-critic.md": "364f87f01bf16a4400f977ac8e8781e3f86b062b92008c9ea243b1e42b78b01c",
     "docs/specs/phm-rag-thinking-budget/review/diagnostics-critic.md": "5a6820169a4acedebfc69ccb1ece07c9d7a5be854f94527f0b46996a3f5869af",
     "docs/specs/phm-rag-thinking-budget/review/results-defender.md": "5c5a016097f91d70fbba0d9fb4306f09f4ad04e74f0154a7dab14d5fcafc3532",
-    "docs/specs/phm-rag-thinking-budget/review/diagnostics-defender.md": "b1e31becc2c34efbe02d380b7cb6c848ad7e463f8868214d23f1cb97f08128fa"
+    "docs/specs/phm-rag-thinking-budget/review/diagnostics-defender.md": "b1e31becc2c34efbe02d380b7cb6c848ad7e463f8868214d23f1cb97f08128fa",
+    "docs/research/artifacts/phm-thinking-context-protocol-alignment.json": "83b3c13e746bbcda0ed7b1e0d66afbc82c87f6c39a231fdf5717c605470b3f05"
   },
   "updated_utc": "2026-09-15T05:41:59.365782+00:00",
   "previous_registration_sha256": "f9c4786c83d9447710fccf2ee345d4edf56eccb03e58aca54466288eb2d9d879",
@@ -359,5 +361,8 @@
   "rag_budget_results_new_high": 0,
   "rag_budget_effective_8192_comparison": false,
   "rag_budget_transport_probe_completed_cases": 4,
-  "rag_budget_protocol_fixes_implemented": false
+  "rag_budget_protocol_fixes_implemented": true,
+  "rag_protocol_implementation_full_matrix_passed": 1724,
+  "rag_protocol_implementation_full_matrix_skipped": 9,
+  "rag_protocol_postfix_real_controls_completed": false
 }

@@ -259,6 +259,14 @@ T1-B4096第三案的真实请求暴露出RAG相关性判断的协议不一致：
 
 这解释了该真实RAG图中两次语义“相关”仍触发重写的具体路径，不解释全部原生8K工具失败，也不证明修正后整体任务一定通过。原超时不重算成功。后续最小修复方向是让提示明确匹配既有JSON字段契约，保留未知字段和空对象的既有保守处理，不在本步调整异常降级；原九案均保持原实现，尚未修改业务代码。另需区分：_grade/_agrade在内部调用或解析异常重试耗尽后现有行为是return True；这不是本次未知字段对象解析为False的路径，不能统称为所有异常均保守rewrite。
 
+## RAG Protocol Implementation Validation
+
+提交`f78feaded62b272d48ec3878198bc66e69e285a9`完成两处已复现契约修正：显式LLM_API_DIALECT=ollama的LangChain工厂将最终输出预算发送为max_tokens；general相关性提示明确binary_score的yes/no JSON。默认openai行为、Grade解析/异常分支和其他PHM组件不变。新bundle启用方言，旧实验bundle及失败原件保留。启动与状态API现在同时纳入整体Grade提示签名。
+
+修正后的实际wire、结构化Grade链、golden与HTTP E2E取得有效红51 failed/18 passed→绿69 passed→补充137 passed；离线完整矩阵1724 passed、9 skipped、3 warnings，exit0。首次完整矩阵缺少离线设置，意外触发模型I/O后按身份终止（exit143），原部分日志不计通过。两位独立实施评审新增C/H为0。完整命令、签名、基线格式差异及原中断见[validation](../specs/phm-rag-protocol-alignment/validation.md)，原始日志与代码快照SHA见[implementation artifact](artifacts/phm-thinking-context-protocol-alignment.json)。
+
+这些结果证明应用协议与回归契约已修正，尚不证明9B质量提升、有效8192长生成或整体180秒内完成。修复后的实机对照须另行登记；原生45案及实际PHM九案留出仍待执行，严格门槛保持不变。
+
 ## Sources
 
 资料访问日期为2026-09-14，原文及SHA保存于 `data/phm_system_eval/thinking-context-v1/research/`。动态main链接表示访问时版本；正式报告以保存的字节校验为准。
