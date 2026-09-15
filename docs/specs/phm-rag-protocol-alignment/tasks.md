@@ -6,4 +6,5 @@
 - [x] [REQ-001, REQ-003, REQ-004] 永久单元、golden、HTTP E2E先红，再最小实现转绿；有效红51 failed/18 passed，定向最终137 passed。
 - [x] [REQ-002, REQ-005] 同步PHM bundle、环境说明、CHANGELOG和prompt签名。
 - [x] [REQ-004] 离线完整矩阵1724 passed、9 skipped；独立实现critic/defender均C/H=0，原中断记录保留。
-- [ ] [REQ-004, REQ-005] 新登记真实已暴露对照、报告实际预算与整体结果；随后原生/PHM留出保持原门槛。
+- [x] [REQ-004, REQ-005] 新登记并完成真实已暴露18案对照，17次200（含1次截断）、1次502，实际预算8192生成5031的证据保留。
+- [ ] [REQ-004, REQ-005] 冻结候选后完成原生45案/PHM9案留出，保持原门槛。

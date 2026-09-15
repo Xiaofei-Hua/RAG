@@ -267,6 +267,31 @@ T1-B4096第三案的真实请求暴露出RAG相关性判断的协议不一致：
 
 这些结果证明应用协议与回归契约已修正，尚不证明9B质量提升、有效8192长生成或整体180秒内完成。修复后的实机对照须另行登记；原生45案及实际PHM九案留出仍待执行，严格门槛保持不变。
 
+## RAG Post-fix Runtime Controls
+
+修复后18案全部完成，保持原三道已暴露短问题与65536模型窗口，每条件独立RAG进程，BGE-M3驻留GPU、reranker使用CPU。这里4096/8192均指输出预算；原件已冻结，没有重跑后改写旧失败。统计及475份原始来源SHA见[post-fix controls](artifacts/phm-thinking-context-rag-protocol-controls.json)。
+
+| Thinking / Temperature / Output Budget | WARMUP Fast | Current Manual Fast | Current Manual Thinking Graph |
+| --- | --- | --- | --- |
+| none / T0 / 4096 | 200，2.98s | 200，4.47s | 200，5.51s |
+| high / T0 / 4096 | 502，41.70s | 200，31.60s | 200，50.73s |
+| high / T1 / 4096 | 200但截断，42.27s | 200，22.89s | 200，42.50s |
+| high / T1 / 8192 | 200，31.64s | 200，18.95s | 200，61.90s |
+| high / T0 / 8192 | 200，50.86s | 200，31.48s | 200，50.53s |
+| none / T0 / 8192 | 200，2.71s | 200，4.39s | 200，5.35s |
+
+18案为17次200、1次502、零客户端截止。17个可见答案均提及预登记目标事实，来源编号/文件名仍分开记录；不能把它们称为17个完整成功。high/T1/4096第一题虽在正文出现完整编号，末尾来源字段仍被截成WARMUP-OPT，实际finish=length。502无可展示答案，事实/来源值保持null。人工检查其余可见回答未发现目标事实矛盾；没有据此另造复合验收评分。
+
+有效预算已有直接实证：high/T0第一题的两个实际请求只差max_tokens，输入均699 tokens；4096时输出达到4096、finish=length且content空，8192时供应端报告5031输出tokens、finish=stop并正确回答17天及WARMUP-OPT-V2。前者12485字符推理是后者14954字符推理的完整前缀。该单案支持增大Thinking输出预算可以救回答案，不能推断所有长文任务。T1/8192第一题只用3037输出tokens，其改善不能单独归因于新增预算。
+
+全部36次provider请求实际发送正确max_tokens且没有max_completion_tokens，每条件两次fast各一次、thinking图四次。六个Grade均返回binary_score=yes，工具选择均以tool_calls结束，最终生成SSE均stop并有DONE；本轮没有重复Grade→rewrite循环。它说明修复后的这些短题可在期限内走完实际RAG图，不等于证明独立的整套PHM自主工具能力，也不把两处同时修复与旧组的差异全部归因于Grade。
+
+六份SSE usage仍未知。已知供应端输入范围186–1714 tokens；结构化Grade的供应端completion_tokens可能很小却同时含长推理文本，原usage与可见/推理字符数分别保留，不将其当成完整推理token开销分解。1189份GPU样本完整，整卡峰14519MiB、最小余量1784MiB；六条件均验证同一daemon及各自runner身份，停止自有RAG/记录器并确认模型空驻留。本轮没有客户端超时，900秒晚到观察分支未实机触发；HTTP截止/晚归由密封模拟验证，正常trace/provider终态已由18案证据核验。
+
+high/T0/4096、high/T0/8192、none/T0/8192三组预热日志另有Sparse M3检索降级为空的警告（list无keys），不能由健康接口推断全部检索分支无降级，也不能将该警告当成仅502组的独有根因；实际证据返回及Grade输出仍按原记录报告，本轮未扩展修改该分支。
+
+短检索题关闭模型Thinking约3–6秒即覆盖目标事实；开启约19–62秒，并出现预算耗尽，8192只解决了其中可复现的一案。结合此前工具调用开启Thinking的收益，下一候选应评估按任务分配Thinking和输出预算。此处尚未实施业务路由，也未完成最终选型；条件顺序固定、题目重复、T1随机性限制因果与显著性判断。新的原生45案及真实PHM九案留出仍未执行，门槛保持原值。
+
 ## Sources
 
 资料访问日期为2026-09-14，原文及SHA保存于 `data/phm_system_eval/thinking-context-v1/research/`。动态main链接表示访问时版本；正式报告以保存的字节校验为准。
