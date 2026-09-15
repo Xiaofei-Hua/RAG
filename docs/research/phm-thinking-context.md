@@ -6,7 +6,7 @@
 
 4K、8K、16K 表示合成输入或业务历史目标；模型总窗口固定65536。系统提示、工具 schema、实际回包和生成也占窗口，必须另列实际 prompt usage。减少输入与缩小服务配置窗口是两种操作，本轮首先验证前者。
 
-本报告的Thinking指模型是否生成推理内容，原生实验以Ollama请求的`think`字段控制。RAG界面的fast/thinking选择的是检索编排流程；本仓库已有`LLM_REASONING_EFFORT`独立控制模型推理，两者不能混为一个开关。真实PHM阶段将核对实际供应端请求，不能仅凭界面或配置名称声称开关已经生效。
+本报告的Thinking指模型是否生成推理内容，原生实验以Ollama请求的`think`字段控制。RAG界面的fast/thinking选择的是检索编排流程；本仓库已有`LLM_REASONING_EFFORT`独立控制模型推理，两者不能混为一个开关。真实PHM控制组已核对实际供应端请求、非空推理流及工具续轮，不仅依据配置名称判断开关。
 
 ## Official Protocol Findings
 
@@ -119,7 +119,34 @@ Phase B独立结果评审已完成，新增Critical/High为0，见 [critic](../s
 
 ## Pending Transfer
 
-同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致，正式运行还需完整权重校验和当前加载证明。真实PHM阶段已生成12份独立案例：seed1三长度供P0/P2各跑一次，新seed41/52/63三长度共9案留出。历史正文实际为3919–4017、8036–8042、16269–16304 tokens；这些不是最终供应端输入长度。派生语料已去掉固定工具响应，算法要求原版POST /infer；尚未入库或执行模型，不计作任何质量成绩。案例、生成器和派生器SHA分别冻结于 `backend-registration.json`、`live-corpus-registration.json`。候选配置必须在留出执行前冻结，9案报告/工具链/事实的联合门槛保持不变。
+同权重0.34后端的P5/P7各15案已事前登记，逐份case SHA与旧后端相同题目一致，正式运行还需完整权重校验和当前加载证明。官方源后续因重试耗尽、unexpected EOF终止；同SHA的DaoCloud镜像尝试续传也发生停滞。环境于2026-09-15重启，旧下载进程已不存在，约5.09GB分片保留；新后端尚未执行。原系统缓存受ollama用户目录权限保护，当前用户实际读取返回PermissionError，独立下载用于取得相同权重，并非另一个模型版本。
+
+真实PHM阶段已生成12份独立案例：seed1三长度的P0/P2六次控制执行已完成，新seed41/52/63三长度共9案留出尚未入库或执行模型。历史正文实际为3919–4017、8036–8042、16269–16304 tokens；这些不是最终供应端输入长度。派生语料已去掉固定工具响应，算法要求原版POST /infer。案例、生成器和派生器SHA分别冻结于 `backend-registration.json`、`live-corpus-registration.json`。候选配置必须在新原生45案与PHM9案留出执行前冻结，联合门槛保持不变。
+
+## Live Control Results
+
+2026-09-15恢复自有DM、IoTDB、Java、原版算法、Web、Entity、RAG及OpenCode后，完成预登记的六案。DM实际SQL正控通过，256行旧控制数据只读核验，原版算法重新POST推理；BGE-M3在GPU、reranker在CPU，每案前后重新核验RAG身份及加载状态。全卡最低余量1835MiB。此次仍是旧0.24后端，71条实际请求均为temperature=1、top_p=0.95、max_tokens=4096，模型别名的top_k=20、presence_penalty=1.5及窗口也相同，reasoning_effort分别为none/high。原登记及本节初稿的“同时改变采样”描述有误，以实际请求为准，原登记保留；独立会话、实际工具回包及固定执行顺序仍限制因果比较，不替代P5/P7的原生配对实验。原始记录、派生表及554项SHA见 [live controls artifact](artifacts/phm-thinking-context-live-controls.json)。
+
+| History target | Profile | Strict report | Actual tool chain | Final facts | All probe facts | Strict probe answer | Max actual input | Case time (s) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 4K | P0 off | 1/1 | 1/1 | 3/3 | 6/6 | 0/3 | 13256 | 103.41 |
+| 8K | P0 off | 0/1 | 1/1 | 3/3 | 6/6 | 3/3 | 17980 | 40.98 |
+| 16K | P0 off | 1/1 | 1/1 | 3/3 | 6/6 | 3/3 | 26376 | 52.83 |
+| 4K | P2 on | 1/1 | 1/1 | 3/3 | 6/6 | 3/3 | 14205 | 139.27 |
+| 8K | P2 on | 1/1 | 1/1 | 3/3 | 5/6 | 2/3 | 18347 | 55.03 |
+| 16K | P2 on | 1/1 | 1/1 | 3/3 | 5/6 | 2/3 | 25936 | 71.59 |
+
+P0的8K严格报告失败仅因algorithm_version缺少`source-git:`前缀，版本SHA本身一致；不据此改评分。P2的8K、16K第二轮均把handover_ticket_2答成null。逐条核对对应的实际失败请求，目标值确实在模型输入中；第三轮询问的是另一些事实，其3/3成功不能覆盖中途失误。关闭组全程事实18/18，开启组16/18；严格报告则2/3与3/3。Strict probe answer同时要求裸JSON及正确字段、类型、值；P2两次null回答仍是合法JSON，7/9是完整答案契约通过率，纯JSON语法通过为9/9。每档只有一个已暴露的控制种子，不作统计显著性或新留出通过声明。
+
+71条供应端请求全部保留。P0的36条响应均无推理内容；P2的35条均含非空`reasoning`，累计11824字符。P2生成的21个工具调用，在各自第一次后续请求中都携带了与原始流逐字节一致的推理内容，证明本轮OpenCode工具续轮没有丢弃这些推理。该检查只覆盖本次21个调用，不推广到任意压缩后的旧历史。
+
+P2总耗时较P0约增加35%，但报告与问答质量不同，不能称为同质吞吐比较。两组均固定4K→8K→16K顺序，首案包含首次会话初始化；4K案更慢不能解释成较短历史降低性能。4K业务历史已经对应约13K–14K实际输入，故部署预算必须同时计入系统提示、工具定义和后续交互。
+
+首个P0/4K案的记录器误写`recorder/`，而runner读取`provider/`，原结果被测量门禁正确置为null。12条原始请求/响应实际完整存在；修复目录映射后，以未改动的汇总、链路与测量门禁重算，另存`recovered-result.json`，原null文件及SHA保留，只计同一次执行。两位独立评审核对原始流、会话、工具与GPU采样并接受恢复，新增C/H为0，见 [critic](../specs/phm-thinking-context/review/live-provider-recovery-critic.md) 与 [defender](../specs/phm-thinking-context/review/live-provider-recovery-defender.md)。后续8K/16K未重跑4K；P2直接使用正确输出目录。
+
+六案独立结果评审新增Critical/High为0，见 [critic](../specs/phm-thinking-context/review/live-controls-critic.md) 与 [defender](../specs/phm-thinking-context/review/live-controls-defender.md)。两位评审独立重算全部554项SHA、71份供应端记录、42个工具事件、21次推理续传及863次GPU采样，并接受采样描述勘误。
+
+此结果表明，本组PHM工作流能在两种配置下完成真实工具链，但严格报告、历史回忆和延迟存在不同取舍。它不能证明任意自主规划或64K满窗口可靠；后端对照、新留出及真实RAG生成HTTP检查仍未完成，暂不据此更换生产默认配置。
 
 ## Sources
 

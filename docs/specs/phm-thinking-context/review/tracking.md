@@ -34,5 +34,14 @@
 
 - 九条件147案全部完成，unknown与未执行均0。独立 `phase-b-{critic,defender}.md` 审查新增C/H为0；2025项SHA、317次真实生成、170个工具事件与原始评分逐项一致。质量失败完整保留，不将status=completed当作严格通过。
 - P11→P12仅扩大输出预算，QA严格2/9→3/9；P5背景替换9/18→18/18，九恢复中八对供应端usage相同。P5/P7各有三对供应端差1 token，报告已同时说明；不改冻结语料或结果。
-- 后端30案事前登记于 `backend-registration.json`，代码快照和旧后端同题SHA已核对。12份真实PHM语料及15次计划执行（6次对照、9次留出）登记于 `live-corpus-registration.json`，尚未模型运行或入库；候选选择必须先于留出执行。
+- 后端30案事前登记于 `backend-registration.json`，代码快照和旧后端同题SHA已核对。12份真实PHM语料及15次计划执行（6次对照、9次留出）登记于 `live-corpus-registration.json`；六次控制已于2026-09-15完成，新9案仍未入库或执行，候选选择必须先于留出执行。
 - 评测实施按 e62dbcc、a99b30b、0560d02、80f96b9、00e64ec 分阶段提交，工作区代码字节与已通过矩阵的版本一致（除已记录的格式换行）；没有修改业务热路径或外部组件。
+
+## Live Control Transfer
+
+- 重启后以新boot/PID/start_ticks恢复自有服务，实际SQL、256行读回、新算法POST、RAG共享驻留均重新核验。P0/P2六案实际链均通过；严格报告2/3与3/3，全程事实18/18与16/18，严格probe答案契约6/9与7/9。P2的JSON语法本身9/9，两个null错误属于事实失败。仅一个控制种子，不替代留出。
+- 首个P0/4K的运行目录错配导致原null；保留该结果，按同次12份原始流派生校正，未重跑或改评分。`live-provider-recovery-{critic,defender}.md`独立评审均新增C/H为0，41项来源SHA及纯函数重算一致；该案只计一次。
+- `phm-thinking-context-live-controls.json`归档六案、71份供应端请求及554项SHA。P2的21个工具调用首次后续请求全部逐字节保留原推理；活动服务日志另做冻结副本，后续日志增长不破坏证据SHA。
+- 六案评审查出采样描述与实际请求不符：71条请求的temperature=1、top_p=0.95、max_tokens=4096相同，两别名采样参数也相同，reasoning_effort为none/high。已更正报告和派生artifact，保留原登记及勘误；不改原始证据或评分。独立会话、真实工具回包、固定顺序仍限制因果比较。
+- `live-controls-{critic,defender}.md`独立结果审查均新增C/H为0；F-04 Medium采样描述已接受勘误并复核，原分及全部554项SHA保持一致。严格问答指标同时要求裸JSON和正确字段/类型/值。
+- 新0.34加载、45案原生及9案PHM留出、RAG生成HTTP检查和最终清理仍未完成；不关闭F-01/F-03或声明最终模型验收。
