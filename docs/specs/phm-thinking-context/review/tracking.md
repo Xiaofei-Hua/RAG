@@ -60,3 +60,11 @@
 - F-03的修复commit、永久正负回归、完整矩阵和真实加载证据链已齐；双独立审查见`backend-results-critic.md`与`backend-results-defender.md`，新增C/H为0。关闭仅指测量准入，不代表模型达到质量门槛。
 - 原补充登记引用的25份源码/规范/测试/日志已在`backend-v034/host-buffer-amendment-snapshot/`按原SHA归档；后续P13改动不篡改旧登记或旧源码快照。新P13协议独立于原30案。
 - 新45案原生与9案PHM留出、RAG温度/预算优化及最终审计仍待完成。
+
+## Final Native Holdout Results
+
+- 冻结P12原生45案全部执行且无未执行/null：4K、8K、16K分别严格10/15，合计30/45，未达冻结的41/45联合门槛；工具案分别6/6，合计18/18，仅工具单项通过。失败原文及固定分母完整保留。
+- 13案在服务端明确`done_reason=length`、`eval_count=8192`且最终content为空；另两案分别是事实与来源同时错误、单一source字段拼接两个编号。JSON语法32/45、schema 31/45、非来源事实31/45、严格30/45分别登记，不回写评分。
+- 三档同分不表示等效：4K到8K有2升2降，8K到16K有1升1降。15个配对基础场景、单次顺序实验不足以给出统计等效结论；实际最大输入15987 token，也不能外推到填满64K。
+- 81份原始生成流、36个工具事件、162份逐生成身份和3764个GPU样本由独立critic/defender纯数据复算一致，新增C/H为0。峰值显存12322MiB、最小余量3981MiB；旧boot的自有daemon已卸载、空驻留并停止。
+- 结构化结果归档为`docs/research/artifacts/phm-thinking-context-final-native.json`。模拟工具18/18不替代真实RAG、Java、数据库和算法链；F-01保持open，等待真实PHM九案及最终联合审计。

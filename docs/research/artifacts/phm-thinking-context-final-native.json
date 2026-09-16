@@ -1,0 +1,234 @@
+{
+  "schema_version": 1,
+  "evidence_kind": "native_ollama_with_simulated_phm_tools",
+  "candidate": "P12",
+  "model": {
+    "name": "Qwen3.5 9B",
+    "alias": "phm-qwen3-5-9b:ctx65536",
+    "digest": "2080d161fb894f8b6c1cb35837b71d1b3b159fa30dd65abc1794966ee0c6a5ef",
+    "quantization": "Q4_K_M",
+    "configured_context_tokens": 65536,
+    "thinking": true,
+    "output_budget_per_generation": 8192,
+    "backend": "Ollama 0.24.0"
+  },
+  "matrix": {
+    "seeds": [
+      4101,
+      4202,
+      4303
+    ],
+    "target_content_tokens": [
+      4096,
+      8192,
+      16384
+    ],
+    "case_count": 45,
+    "tool_case_count": 18,
+    "paired_base_scenarios": 15
+  },
+  "acceptance": {
+    "strict_required": 41,
+    "strict_observed": 30,
+    "strict_denominator": 45,
+    "strict_pass": false,
+    "tools_required": 18,
+    "tools_observed": 18,
+    "tools_denominator": 18,
+    "tools_pass": true,
+    "overall_pass": false
+  },
+  "by_target_content_tokens": {
+    "4096": {
+      "strict": 10,
+      "denominator": 15,
+      "tools": 6,
+      "tools_denominator": 6,
+      "qa": 4,
+      "qa_denominator": 9,
+      "status_counts": {
+        "completed": 11,
+        "output_limit": 4
+      },
+      "actual_input_tokens_min": 2273,
+      "actual_input_tokens_max": 3712,
+      "output_tokens": 59367,
+      "case_elapsed_s_sum": 608.3319147620023,
+      "case_elapsed_s_median": 44.88308322099692
+    },
+    "8192": {
+      "strict": 10,
+      "denominator": 15,
+      "tools": 6,
+      "tools_denominator": 6,
+      "qa": 4,
+      "qa_denominator": 9,
+      "status_counts": {
+        "completed": 11,
+        "output_limit": 4
+      },
+      "actual_input_tokens_min": 6369,
+      "actual_input_tokens_max": 7854,
+      "output_tokens": 60978,
+      "case_elapsed_s_sum": 681.696918300011,
+      "case_elapsed_s_median": 55.68478387900177
+    },
+    "16384": {
+      "strict": 10,
+      "denominator": 15,
+      "tools": 6,
+      "tools_denominator": 6,
+      "qa": 4,
+      "qa_denominator": 9,
+      "status_counts": {
+        "completed": 10,
+        "output_limit": 5
+      },
+      "actual_input_tokens_min": 14562,
+      "actual_input_tokens_max": 15987,
+      "output_tokens": 60725,
+      "case_elapsed_s_sum": 726.2850191809994,
+      "case_elapsed_s_median": 45.10238812999887
+    }
+  },
+  "by_kind": {
+    "missing_evidence": {
+      "strict": 2,
+      "denominator": 9,
+      "status_counts": {
+        "completed": 4,
+        "output_limit": 5
+      }
+    },
+    "multi_hop": {
+      "strict": 8,
+      "denominator": 9,
+      "status_counts": {
+        "completed": 8,
+        "output_limit": 1
+      }
+    },
+    "tool_chain": {
+      "strict": 9,
+      "denominator": 9,
+      "status_counts": {
+        "completed": 9
+      }
+    },
+    "tool_single": {
+      "strict": 9,
+      "denominator": 9,
+      "status_counts": {
+        "completed": 9
+      }
+    },
+    "version_conflict": {
+      "strict": 2,
+      "denominator": 9,
+      "status_counts": {
+        "completed": 2,
+        "output_limit": 7
+      }
+    }
+  },
+  "diagnostics": {
+    "json_valid": 32,
+    "schema_valid": 31,
+    "knowledge_correct": 31,
+    "citation_correct": 30,
+    "output_limit": 13,
+    "completed": 32,
+    "timeout": 0,
+    "unavailable": 0,
+    "null_score": 0
+  },
+  "paired_transitions": {
+    "4096_to_8192": {
+      "improved": 2,
+      "regressed": 2,
+      "unchanged": 11
+    },
+    "8192_to_16384": {
+      "improved": 1,
+      "regressed": 1,
+      "unchanged": 13
+    }
+  },
+  "resources": {
+    "gpu_samples": 3764,
+    "gpu_peak_used_mib": 12322,
+    "gpu_min_free_mib": 3981,
+    "total_output_tokens_including_thinking": 181070,
+    "case_elapsed_s_sum": 2016.3138522430127,
+    "generation_elapsed_s_sum": 2013.1378119460169,
+    "max_case_elapsed_s": 98.93163831399943
+  },
+  "failure_classes": {
+    "output_limit_empty_content": 13,
+    "completed_fact_and_source_error": 1,
+    "completed_source_contract_error": 1
+  },
+  "terminal": {
+    "completed": [
+      "multi_hop-s4101-t4096",
+      "version_conflict-s4101-t4096",
+      "missing_evidence-s4101-t4096",
+      "tool_single-s4101-t4096",
+      "tool_chain-s4101-t4096",
+      "version_conflict-s4101-t8192",
+      "missing_evidence-s4101-t8192",
+      "tool_single-s4101-t8192",
+      "tool_chain-s4101-t8192",
+      "multi_hop-s4101-t8192",
+      "missing_evidence-s4101-t16384",
+      "tool_single-s4101-t16384",
+      "tool_chain-s4101-t16384",
+      "multi_hop-s4101-t16384",
+      "version_conflict-s4101-t16384",
+      "version_conflict-s4202-t8192",
+      "missing_evidence-s4202-t8192",
+      "tool_single-s4202-t8192",
+      "tool_chain-s4202-t8192",
+      "multi_hop-s4202-t8192",
+      "missing_evidence-s4202-t16384",
+      "tool_single-s4202-t16384",
+      "tool_chain-s4202-t16384",
+      "multi_hop-s4202-t16384",
+      "version_conflict-s4202-t16384",
+      "tool_single-s4202-t4096",
+      "tool_chain-s4202-t4096",
+      "multi_hop-s4202-t4096",
+      "version_conflict-s4202-t4096",
+      "missing_evidence-s4202-t4096",
+      "missing_evidence-s4303-t16384",
+      "tool_single-s4303-t16384",
+      "tool_chain-s4303-t16384",
+      "multi_hop-s4303-t16384",
+      "version_conflict-s4303-t16384",
+      "tool_single-s4303-t4096",
+      "tool_chain-s4303-t4096",
+      "multi_hop-s4303-t4096",
+      "version_conflict-s4303-t4096",
+      "missing_evidence-s4303-t4096",
+      "tool_chain-s4303-t8192",
+      "multi_hop-s4303-t8192",
+      "version_conflict-s4303-t8192",
+      "missing_evidence-s4303-t8192",
+      "tool_single-s4303-t8192"
+    ],
+    "not_executed": [],
+    "safe_terminal": true
+  },
+  "source_sha256": {
+    "selection": "e7fe2d247e62018e5a79502aedadc39a4abf95fbe593aeae404db6ae730a2325",
+    "corpus_manifest": "d54f730c1e60eb241091510225a582694cdb7ede6be0587f7e219285a18bf8d6",
+    "completion": "62fe3c19e20760f34faa0e1bfb7dfcd677c55a9d9a47f35a9d48c27b533cefa0",
+    "daemon_stopped": "f3fba96726860575b159ac8c18fca250f9563faf8bbd7d9d591eb44ba52db485"
+  },
+  "interpretation_limits": [
+    "三个长度均10/15不证明等效；这是15个配对基础场景的单次顺序实验。",
+    "65536是配置窗口；本轮最大实际输入15987 token，未测满64K。",
+    "18/18工具案是模拟PHM DTO，不能替代真实RAG、Java、数据库和算法链。",
+    "输出token包含Thinking；case耗时之和不是含启动与清理的端到端墙钟。"
+  ]
+}
