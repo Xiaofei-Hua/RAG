@@ -2,6 +2,8 @@
 
 本目录保存2026-09-12–13 RTX5070Ti实测附件，包含单模型、共享RAG、短OpenCode组件基线、早期 PHM 合成契约回放和后续原版业务链实测。早期 Java/算法回放档案保持原有标记与分数；后续 live 证据独立保存，具体范围见 [live comparison](../phm-live-context-results.md)。
 
+模型范围、所有主要测试集、配置结果和最终推荐的统一入口见[完整模型与测试总报告](../phm-model-test-complete-report.md)。该报告只汇总已归档证据，不把仅调研候选写成本机成绩。
+
 导出 CSV、JSON、日志与历史补丁按原始字节保存；本目录的 `.gitattributes` 禁止其换行归一化，并保留日志/补丁中的空白，不以格式化改写证据。业务代码和文档继续执行常规空白检查。
 
 | Artifact | Contents |
