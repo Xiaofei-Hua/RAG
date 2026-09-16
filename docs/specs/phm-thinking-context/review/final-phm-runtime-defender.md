@@ -37,7 +37,7 @@
 
 入库路径修订必要且足够小：`live_prepare.py:203–216`无条件POST公共SYN-TURBO，原版`AircraftConfigService.java:47–52`对已有模型拒绝。新协议改为只读核验公共引用，三seed全部业务键先预查，再逐seed调用现有seed_case一次；其256行CSV读回、sortie/item/table关联及输入hash机制保留。部分失败停止并保留已成功项，避免整批重入库。
 
-已明确沿用compact及enhanced工具定义，避免`live_bridge.py:215`默认raw造成候选漂移；recorder真实上游、端口、alias/tokenizer及`<run-root>/provider`路径与runner读取一致。RAG none/T0/4096/ollama方言、BGE cuda/reranker cpu和OpenCode high/T1/top_p .95/8192分别配置，不由P4名称推断。每轮probe与business共享180秒，三轮最多540秒请求预算，与原生整案180秒区别已写清。
+已明确沿用compact及enhanced工具定义，避免`live_bridge.py:214`默认raw造成候选漂移；recorder真实上游、端口、alias/tokenizer及`<run-root>/provider`路径与runner读取一致。RAG none/T0/4096/ollama方言、BGE cuda/reranker cpu和OpenCode high/T1/top_p .95/8192分别配置，不由P4名称推断。每轮probe与business共享180秒，三轮最多540秒请求预算，与原生整案180秒区别已写清。
 
 ## Implementation Admission Checks
 

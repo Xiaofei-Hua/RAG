@@ -2,6 +2,8 @@
 
 **Evaluation date:** 2026-09-13 · **Hardware:** RTX 5070 Ti，16303 MiB · **Scope:** 单用户，GPU BGE-M3 与 CPU reranker 已预热。
 
+**2026-09-16 follow-up:** 本文是关闭Thinking的模型隔离基线。后续经Thinking、提示背景、输出预算、RAG协议及真实PHM整链优化，冻结候选在整体PHM九案取得9/9严格报告与9/9完整链，但末轮事实24/27未达25/27门槛。最终建议按任务分配Thinking：OpenCode多步工具使用high/8192，RAG问答使用none/T0/4096；不把64K配置窗口解释为64K可靠业务输入。见[最终报告](phm-thinking-context.md#final-recommendation)。
+
 ## Result and Operating Boundary
 
 **64K在这张16GB卡上能装下；本轮配置适合受控的事实读取和单次检索，多步自主工具链没有达到可靠使用要求。** 本轮75案完成、22严格通过、53严格失败、0不可用，未观察到OOM或输入截断。模型固定Q4_K_M、关闭thinking；不能外推为BF16、开启thinking或所有提示方案的上限。

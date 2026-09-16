@@ -2,6 +2,8 @@
 
 **Research date:** 2026-09-12 · **Hardware:** RTX 5070 Ti 16 GB · **Scenario:** 单用户，RAG 与 OpenCode 共用一张显卡。
 
+**2026-09-16 final update:** 后续冻结候选已完成原生45案与整体PHM九案留出。最终配置保持Qwen3.5 9B Q4_K_M/64K，OpenCode按high Thinking/8192输出运行，RAG按none/T0/4096运行；真实PHM为9/9严格报告、9/9完整链、末轮事实24/27，因低于25/27联合门槛仍未通过生产级自主代理验收。4K/8K/16K末轮事实分别8/9、9/9、7/9。完整解释与证据见[最终Thinking与上下文报告](phm-thinking-context.md#final-full-phm-holdout)。
+
 建议以 **Qwen3.5-9B Q4_K_M、64K 总窗口、单用户串行任务**作为受限默认候选；BGE-M3 保留 GPU，reranker 优先放 CPU。4B 是更省显存的备选，原有 Qwen3-8B/14B 在当前 Ollama 模型包中没有兑现 64K 请求。9B 的工具任务仍有可复现失败，涉及文件修改应保留人工审核，不能称为已经通过生产级自主 Agent 验收。
 
 用户随后明确要求只在 RAG 内适配，并新增整体 PHM 长上下文极限评测。因此本文保留组件阶段的测量，**不代表整体 PHM 已通过 64K 闭环验收**。早期 [合成契约回放](phm-system-context-limits.md) 与后续 [原版业务链实测](phm-live-context-results.md) 分别统计；显存通过不能替代整体可靠性。
