@@ -322,7 +322,9 @@ chmod +x deploy_wsl.sh deploy.sh deploy_ollama.sh
 
 1. 创建 mode `0600` 的 `.env`，生成 64 位十六进制 Admin key，但不打印；
 2. 从当前 Git commit 建立 `.wsl-deploy/releases/<commit>` inactive release；
-3. 用 `uv sync --frozen --extra local-models` 安装锁定依赖并构建前端；
+3. 用 `uv sync --frozen --extra local-models` 自动安装锁定 FlagEmbedding 等依赖，验证精确版本、
+   payload、`BGEM3FlagModel` 导入及 adapter 签名，再构建前端；cached release 也会在每次激活/no-op
+   判断前重新验证；
 4. 下载并验证 BGE-M3 与 bge-reranker-v2-m3；
 5. 确认或拉取 `qwen3:14b`；
 6. 安全安装 loopback Ollama drop-in 与 `rag-platform-wsl.service`；
@@ -337,6 +339,10 @@ chmod +x deploy_wsl.sh deploy.sh deploy_ollama.sh
 ```bash
 ./deploy_wsl.sh --skip-downloads
 ```
+
+`--skip-downloads` **仅跳过模型资产**（BGE-M3、reranker、Ollama）下载，并要求它们已经完整存在；
+它不跳过 frozen Python/npm dependency sync，空 cache 的新环境仍可能访问 package registry。需要完全
+断网时使用 [offline bundle](offline.md)，不要把该 flag 当作气隙安装器。
 
 只安装、不启动应用（仅用于维护窗口准备，现有应用正在运行时会拒绝）：
 
@@ -577,7 +583,8 @@ Swagger 会显示 `X-Admin-Key` header 字段，但它不是全局 Authorize sec
 | POST | /api/documents/upload | Public | multipart/form-data | 200 | Write | 上传、解析并索引文档 |
 | GET | /api/documents | Public | — | 200 | Read | 分页列出文档 |
 | GET | /api/documents/{doc_id} | Public | — | 200 | Read | 读取文档详情 |
-| DELETE | /api/documents/{doc_id} | Public | — | 200 | Delete | 删除文档和索引 |
+| GET | /api/documents/{doc_id}/original | Admin | file_hash query | 200 | Read | 按引用版本下载原件附件 |
+| DELETE | /api/documents/{doc_id} | Admin | — | 200 | Delete | 删除文档和索引，失败可重试 |
 | POST | /api/documents/reindex | Public | — | 200 | Write | 重建全部文档索引 |
 | POST | /api/sessions | Public | — | 200 | Write | 创建会话 |
 | GET | /api/sessions | Public | — | 200 | Read | 分页列出会话 |
@@ -598,6 +605,11 @@ Swagger 会显示 `X-Admin-Key` header 字段，但它不是全局 Authorize sec
 | GET | /api/admin/inferences/{trace_id} | Admin | — | 200 | Read | 读取 trace 推理详情 |
 | GET | /api/admin/retrieval-misses | Admin | — | 200 | Read | 读取检索 miss |
 | POST | /api/feedback | Public | application/json | 200 | Write | 提交反馈或纠正 |
+| POST | /api/feedback/corrections | Public | application/json | 200 | Write | 提交待审核人工问答示例 |
+| POST | /api/feedback/corrections/publish | Admin | application/json | 200 | Write | 发布立即生效的人工问答示例 |
+| GET | /api/feedback/corrections | Admin | — | 200 | Read | 分页搜索当前领域纠错示例 |
+| PATCH | /api/feedback/corrections/{record_id} | Admin | application/json | 200 | Write | 按修订号审核、修改或停用 |
+| GET | /api/feedback/corrections/{record_id}/history | Admin | — | 200 | Read | 查看完整修订记录 |
 | GET | /api/feedback/stats/summary | Admin | — | 200 | Read | 反馈汇总统计 |
 | GET | /api/feedback/escalations/pending | Admin | — | 200 | Read | 待处理升级项 |
 | GET | /api/feedback/{session_id} | Public | — | 200 | Read | 读取会话反馈 |
@@ -786,7 +798,7 @@ MCP 是应用进程内的 Python server/client registry，**没有独立端口**
 <!-- MCP_TOOLS_START -->
 | Tool | Registration | Required input | Optional input | Success shape | Failure shape |
 |---|---|---|---|---|---|
-| rag_retrieve | Built-in | query:string | top_k:int=4; filter_expr:string; transform:hyde/multi_query | workflow object or legacy document list | server failed result; client RuntimeError |
+| rag_retrieve | Built-in | query:string | top_k:int=4; filter_expr:string; transform:hyde/multi_query; include_corrections:boolean=true | workflow object or legacy document list | server failed result; client RuntimeError |
 | rag_search_dense | Built-in | query:string | top_k:int=4 | document list | server failed result; client RuntimeError |
 | rag_search_sparse | Built-in | query:string | top_k:int=4 | document list | server failed result; client RuntimeError |
 | calculator | Built-in | expression:string | — | string | server failed result; client RuntimeError |

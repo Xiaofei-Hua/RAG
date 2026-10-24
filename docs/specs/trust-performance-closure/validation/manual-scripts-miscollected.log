@@ -1,0 +1,171 @@
+COMMAND: uv run --frozen --no-sync pytest tests/unit/ tests/e2e/ tests/perf/ tests/api/ tests/integration/ -q -rs
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+....................ss.................................................. [ 23%]
+........................................................................ [ 27%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 54%]
+........................................................................ [ 58%]
+........................................................................ [ 62%]
+........................................................................ [ 66%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+...............ss....................................................... [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 85%]
+........................................................................ [ 89%]
+........................................................................ [ 93%]
+.......................................................ss............... [ 97%]
+..............................EEE.......FE.EEE..                         [100%]
+==================================== ERRORS ====================================
+_______________________ ERROR at setup of test_rag_chat ________________________
+file /home/outsiderzz/Projects/RAG/tests/api/test_chat.py, line 78
+  def test_rag_chat(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/api/test_chat.py:78
+____________________ ERROR at setup of test_fast_mode_chat _____________________
+file /home/outsiderzz/Projects/RAG/tests/api/test_chat.py, line 100
+  def test_fast_mode_chat(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/api/test_chat.py:100
+______________________ ERROR at setup of test_sse_stream _______________________
+file /home/outsiderzz/Projects/RAG/tests/api/test_chat.py, line 123
+  def test_sse_stream(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/api/test_chat.py:123
+_____________________ ERROR at setup of test_document_list _____________________
+file /home/outsiderzz/Projects/RAG/tests/integration/test_system.py, line 214
+  def test_document_list(doc_id):
+E       fixture 'doc_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/integration/test_system.py:214
+_______________________ ERROR at setup of test_chat_rag ________________________
+file /home/outsiderzz/Projects/RAG/tests/integration/test_system.py, line 258
+  def test_chat_rag(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/integration/test_system.py:258
+______________________ ERROR at setup of test_chat_stream ______________________
+file /home/outsiderzz/Projects/RAG/tests/integration/test_system.py, line 284
+  def test_chat_stream(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/integration/test_system.py:284
+____________________ ERROR at setup of test_session_history ____________________
+file /home/outsiderzz/Projects/RAG/tests/integration/test_system.py, line 321
+  def test_session_history(session_id):
+E       fixture 'session_id' not found
+>       available fixtures: _close_sqlite_singletons_after_test, _isolated_corrections, _isolated_publication, anyio_backend, anyio_backend_name, anyio_backend_options, cache, capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, client, doctest_namespace, fake_harness, fake_llm, fake_retriever, fake_session_memory, free_tcp_port, free_tcp_port_factory, free_udp_port, free_udp_port_factory, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_data_dir, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/home/outsiderzz/Projects/RAG/tests/integration/test_system.py:321
+=================================== FAILURES ===================================
+_____________________________ test_document_upload _____________________________
+
+    def test_document_upload():
+        section("2. 文档上传 & 重复检测")
+    
+        # Upload a test document
+>       status, body = _upload("test_hydraulic_troubleshooting.md", TEST_DOC)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_system.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_system.py:65: in _upload
+    conn.request(
+../../miniconda3/lib/python3.13/http/client.py:1338: in request
+    self._send_request(method, url, body, headers, encode_chunked)
+../../miniconda3/lib/python3.13/http/client.py:1384: in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+../../miniconda3/lib/python3.13/http/client.py:1333: in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+../../miniconda3/lib/python3.13/http/client.py:1093: in _send_output
+    self.send(msg)
+../../miniconda3/lib/python3.13/http/client.py:1037: in send
+    self.connect()
+../../miniconda3/lib/python3.13/http/client.py:1003: in connect
+    self.sock = self._create_connection(
+../../miniconda3/lib/python3.13/socket.py:864: in create_connection
+    raise exceptions[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+address = ('localhost', 8000), timeout = 60, source_address = None
+
+    def create_connection(address, timeout=_GLOBAL_DEFAULT_TIMEOUT,
+                          source_address=None, *, all_errors=False):
+        """Connect to *address* and return the socket object.
+    
+        Convenience function.  Connect to *address* (a 2-tuple ``(host,
+        port)``) and return the socket object.  Passing the optional
+        *timeout* parameter will set the timeout on the socket instance
+        before attempting to connect.  If no *timeout* is supplied, the
+        global default timeout setting returned by :func:`getdefaulttimeout`
+        is used.  If *source_address* is set it must be a tuple of (host, port)
+        for the socket to bind as a source address before making the connection.
+        A host of '' or port 0 tells the OS to use the default. When a connection
+        cannot be created, raises the last error if *all_errors* is False,
+        and an ExceptionGroup of all errors if *all_errors* is True.
+        """
+    
+        host, port = address
+        exceptions = []
+        for res in getaddrinfo(host, port, 0, SOCK_STREAM):
+            af, socktype, proto, canonname, sa = res
+            sock = None
+            try:
+                sock = socket(af, socktype, proto)
+                if timeout is not _GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(timeout)
+                if source_address:
+                    sock.bind(source_address)
+>               sock.connect(sa)
+E               ConnectionRefusedError: [Errno 111] Connection refused
+
+../../miniconda3/lib/python3.13/socket.py:849: ConnectionRefusedError
+----------------------------- Captured stdout call -----------------------------
+
+────────────────────────────────────────────────────────────
+  2. 文档上传 & 重复检测
+────────────────────────────────────────────────────────────
+=============================== warnings summary ===============================
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/unit/test_audit_stage2_concurrency.py::test_b7_bm25_concurrent_add_and_retrieve_no_errors
+  /home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [2] tests/unit/test_checkpoint_serde_compat.py: requires explicit OLLAMA_FULL_TESTS=1 opt-in
+SKIPPED [1] tests/unit/test_skills.py:174: needs OLLAMA_FULL_TESTS=1 and a live Ollama
+SKIPPED [1] tests/unit/test_skills.py:190: needs OLLAMA_FULL_TESTS=1 and a live Ollama
+SKIPPED [2] tests/e2e/test_flywheel_real_judge.py: needs OLLAMA_FULL_TESTS=1 and a live Ollama (nightly/self-hosted)
+1 failed, 1834 passed, 6 skipped, 3 warnings, 7 errors in 164.69s (0:02:44)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

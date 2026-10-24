@@ -1,0 +1,202 @@
+{
+  "date": "2026-10-03",
+  "priority": "quality_speed_balance",
+  "committed": false,
+  "deployed": false,
+  "workspace": "/home/outsiderzz/Projects/RAG",
+  "verification_snapshot": "/tmp/rag-rerank-final-20261003-tlsbt1py",
+  "research_snapshot": "/tmp/rag-rerank-experiment-20261003-zj03udnl",
+  "tests": {
+    "new_permanent": 60,
+    "complete_matrix": {
+      "passed": 1503,
+      "deselected": 6,
+      "warnings": 3,
+      "duration_seconds": 109.33,
+      "command": "uv run --frozen --no-sync coverage run --branch -m pytest tests/unit/ tests/e2e/ tests/perf/ -q -m 'not requires_ollama and not requires_backend' -o faulthandler_timeout=45"
+    },
+    "initial_matrix": {
+      "passed": 1502,
+      "failed": 1,
+      "reason": "Concurrent verification-copy synchronization changed the benchmark worktree fingerprint. Preserved guard, reran unchanged code in a frozen snapshot."
+    },
+    "ui": "No UI source change; TypeScript/Vite build passed; Playwright not rerun this turn."
+  },
+  "coverage": {
+    "branch_enabled_percent": 77.7065667521199,
+    "previous_percent": 77.37385776718315,
+    "configured_gate": 60,
+    "engineering_target": 80,
+    "engineering_target_met": false,
+    "reranker_percent": 94.15807560137458
+  },
+  "research": {
+    "cases": 8,
+    "corpus_chunks": 8,
+    "workers": 4,
+    "observations": 196,
+    "model": "BAAI/bge-reranker-v2-m3",
+    "device": "cpu",
+    "threads": 2,
+    "gate_passed": true,
+    "max_abs_logit_delta": 9.5367431640625e-06,
+    "cold_median_ratio": 0.9945105858654459,
+    "default_score_cache_size": 0,
+    "withheld_evidence_scope": "Post-hoc controller analysis only; not end-to-end answer quality."
+  },
+  "review": {
+    "critical_high_implementation_blockers": 0,
+    "formal_status": "implemented / independently verified / commit pending"
+  },
+  "verified_files": {
+    "core/retrieval/reranker.py": {
+      "sha256": "503ada1dda3b0c2bbcdf715fd06f9ec160941b21e6997a44607fcdc68dfe1409",
+      "matches_tested_snapshot": true
+    },
+    "core/retrieval/hybrid_retriever.py": {
+      "sha256": "ad186c07335a116ab2cb813630409d3122e2b3c48f9165782ea48f78061b2603",
+      "matches_tested_snapshot": true
+    },
+    "scripts/run_reranker_study.py": {
+      "sha256": "7e5f9f5989de4b1e9b67a92e6de661c64890041dbd58aa7d59ce16bd7cf30f46",
+      "matches_tested_snapshot": true
+    },
+    "tests/unit/test_reranker_score_contract.py": {
+      "sha256": "c24a84bf36e569d31ddff60fe25c1003c5de7892cadf48d05c97b9d46704c0c7",
+      "matches_tested_snapshot": true
+    },
+    "tests/unit/test_reranker_score_cache.py": {
+      "sha256": "f665ce96638a98bf055648b58adb08497ff3cba047b031fc4755a493d158fef7",
+      "matches_tested_snapshot": true
+    },
+    "tests/unit/test_reranker_study.py": {
+      "sha256": "141ac323a6f3b375c9b351aa3beede5ab26d1c19f5a26dad0707cb1b94f47501",
+      "matches_tested_snapshot": true
+    },
+    "tests/e2e/test_reranker_quality_boundary.py": {
+      "sha256": "a4255041b1638dbe9cdadd2e6fced05f4161ed12ba0fb5eab934e11b4e954e21",
+      "matches_tested_snapshot": true
+    },
+    "tests/fixtures/reranker_raw_logits.json": {
+      "sha256": "7b6453f8af89f1e3e38a4d6bbae86320325e7f349e6b74528764762e62853991",
+      "matches_tested_snapshot": true
+    }
+  },
+  "lint": {
+    "version": "ruff 0.6.9",
+    "check": "passed",
+    "format": "passed",
+    "files": [
+      "core/retrieval/reranker.py",
+      "core/retrieval/hybrid_retriever.py",
+      "scripts/run_reranker_study.py",
+      "tests/unit/test_reranker_score_contract.py",
+      "tests/unit/test_reranker_score_cache.py",
+      "tests/unit/test_reranker_study.py",
+      "tests/e2e/test_reranker_quality_boundary.py"
+    ]
+  },
+  "dependencies_unchanged": {
+    "pyproject.toml": true,
+    "uv.lock": true,
+    "package-lock.json": true
+  },
+  "evidence": [
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-red.log",
+      "sha256": "769e69a90c9ec38795c587dff060e64e369ee6f254b72c47d13c9bfb49cb0e27"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-e2e-red.log",
+      "sha256": "99f46e5e3006259df79557678b1ddcb9e95e681ceedb052d5f9c8e3b6a0e82fb"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-study-red.log",
+      "sha256": "5305c7d14c6b43ab698730b674bb11a6fd8b0424ccdc75336d2046842c64d63f"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-review-red.log",
+      "sha256": "ba876cf874bc8702704cc263f56962c5015a0fd8351f6d22384bd1aeccb2ed72"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-filter-integration.log",
+      "sha256": "cd2a61e42fae387089eb061040e24a533db80660abddc422e8b34fd5521eed2c"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-study-profile-red.log",
+      "sha256": "62b43e6389505d4e64a33cd96954e351a8fa434666b867e4ca0e55b5ca5c3424"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-targeted-final.log",
+      "sha256": "2a668566b6fbb51748b1ce71005e637e16a586afa40f002793d6a4bd38aaff96"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-final-matrix.log",
+      "sha256": "47a4f199abee090ac785722e22317b74c9a3a1c653fee0d4f7c5831626a6f8e8"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-frozen-final-matrix.log",
+      "sha256": "7de32f487cd553f29e39a9ff3049a028f20dcd1f9941420ea98b3ab4aaceac1a"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-coverage-final.log",
+      "sha256": "859180c90d10ac0d7e97e70aaaad50f86c597df7c88190883f5ad4822fccb74b"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-coverage-final.json",
+      "sha256": "d46e494cf9b3fc0df1e30406b4a85d897e0ff1592e123d0db8460a65aef8bfc1"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-ruff-final.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-format-final.log",
+      "sha256": "0321fffcb91606a42c0a19d8c1121d5c544379d663821fce616c71a7bb62f6b5"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-web-build.log",
+      "sha256": "4dce44d7c63970dd400549e59f936541cc3384bf59774a02e4088303ec989fec"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/rqp-git-diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/final-source-manifest.json",
+      "sha256": "3c40bb61a9486e10beb8234e01bcdb0cfcaf3b23b95166fa5ebf3a574c63b792"
+    },
+    {
+      "path": "/tmp/rag-rerank-study-20261003-uhyykmbx/component-study.log",
+      "sha256": "226327844fbaac7c357e6a9c623c522207b7a07cf2b60c8ac8039c9a4c6d9638"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/baseline-score-contract.json",
+      "sha256": "65c0be40780030d6e9c7ec12a0f4275b03a4a662fcf494b215bdccda12b25ee2"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/round-0-cache-0.json",
+      "sha256": "bf2438d231cbe437f613fca692b0beb3c3468f7b578184a0acfca67b14f34273"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/round-0-cache-2048.json",
+      "sha256": "c0e6334024c185a24abff240f8ddcf417fefeebb24436f9f1e36cf19c0541cc7"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/round-1-cache-0.json",
+      "sha256": "de348005f9e5bed19d8f36a1da2cdaaceeb53dd9970d313f79f88883fc60c496"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/round-1-cache-2048.json",
+      "sha256": "4edff98067ef10cd4406e6f9292a0628159d5b531677461c7a4391b0ed30b6d4"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/summary.json",
+      "sha256": "9af56f7bc1c3089021a4e6f8c1f3528c0081bfdaa1b931195e2710faad5a3cf7"
+    },
+    {
+      "path": "docs/specs/rerank-quality-performance/experiments/withheld-evidence.json",
+      "sha256": "e5f41a347c91741f5f4c025703d41f980ee25ec440c83811d8f649b3004209f3"
+    }
+  ]
+}

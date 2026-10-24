@@ -1,0 +1,504 @@
+FFFFFFFFFFFFFFFFFFF                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_judge_full_coverage_golden[0-faithfulness] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dad357563f0>
+metric = 'faithfulness', index = 0
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in '1/2 条声明被检索内容支持。[未支持] second claim'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 21:58:02 | MainProcess | MainThread | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+____________ test_judge_full_coverage_golden[0-hallucination_score] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dad35756060>
+metric = 'hallucination_score', index = 0
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in '1/2 条声明缺乏检索支持'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+______________ test_judge_full_coverage_golden[0-context_recall] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac416c3bf0>
+metric = 'context_recall', index = 0
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in '1/2 条参考答案声明被检索覆盖'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+_______________ test_judge_full_coverage_golden[1-faithfulness] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac415409e0>
+metric = 'faithfulness', index = 1
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+>           assert score == case[metric]
+E           assert 1.0 == None
+
+tests/unit/test_acceptance_contracts.py:25: AssertionError
+____________ test_judge_full_coverage_golden[1-hallucination_score] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac415405a0>
+metric = 'hallucination_score', index = 1
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+>           assert score == case[metric]
+E           assert 0.0 == None
+
+tests/unit/test_acceptance_contracts.py:25: AssertionError
+______________ test_judge_full_coverage_golden[1-context_recall] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac416a3250>
+metric = 'context_recall', index = 1
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+>           assert score == case[metric]
+E           assert 1.0 == None
+
+tests/unit/test_acceptance_contracts.py:25: AssertionError
+_______________ test_judge_full_coverage_golden[2-faithfulness] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac416a3550>
+metric = 'faithfulness', index = 2
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in 'judge unavailable — no claim could be evaluated'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+____________ test_judge_full_coverage_golden[2-hallucination_score] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac416eb5c0>
+metric = 'hallucination_score', index = 2
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in 'judge unavailable — no claim could be evaluated'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+______________ test_judge_full_coverage_golden[2-context_recall] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_judge_full_coverage_golde8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac416eb200>
+metric = 'context_recall', index = 2
+
+    @pytest.mark.parametrize("metric", ["faithfulness", "hallucination_score", "context_recall"])
+    @pytest.mark.parametrize("index", [0, 1, 2])
+    def test_judge_full_coverage_golden(tmp_path, monkeypatch, metric, index):
+        from agent.eval.judge import JudgeVerdict, LLMJudge
+    
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/closure_judge_coverage.json").read_text())
+        case = cases[index]
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        verdicts = iter(None if item is None else JudgeVerdict(item) for item in case["verdicts"])
+        monkeypatch.setattr("agent.eval.judge.split_claims", lambda _: ["first claim", "second claim"])
+        monkeypatch.setattr(judge, "_entail", lambda *_: next(verdicts))
+        try:
+            score, reason = getattr(judge, metric)("answer", ["context"])
+            assert score == case[metric]
+            for fragment in ("total=2", f"judged={case['judged']}",
+                             f"unknown={2-case['judged']}", f"coverage={case['coverage']:.3f}"):
+>               assert fragment in reason
+E               AssertionError: assert 'total=2' in 'judge unavailable — no reference claim could be evaluated'
+
+tests/unit/test_acceptance_contracts.py:28: AssertionError
+__ test_sse_success_requires_checked_body_and_single_completion[events0-True] __
+
+events = [{'content': 'answer', 'type': 'token'}, {'full_response': 'answer', 'type': 'done'}]
+ok = True
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+        assert result.ok is ok
+        if not any(event.get("content", "").strip() for event in events):
+            assert result.ttft_ms is None
+        if ok:
+>           assert result.answer == "answer" and result.ttft_ms is not None
+                   ^^^^^^^^^^^^^
+E           AttributeError: 'Sample' object has no attribute 'answer'
+
+tests/unit/test_acceptance_contracts.py:55: AttributeError
+_ test_sse_success_requires_checked_body_and_single_completion[events1-False] __
+
+events = [{'content': 'answer', 'type': 'token'}], ok = False
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+>       assert result.ok is ok
+E       AssertionError: assert True is False
+E        +  where True = Sample(ok=True, status_code=200, latency_ms=0.18623800133354962, ttft_ms=0.1784129999577999, token_events=1, error='').ok
+
+tests/unit/test_acceptance_contracts.py:51: AssertionError
+_ test_sse_success_requires_checked_body_and_single_completion[events2-False] __
+
+events = [{'content': '', 'type': 'token'}, {'full_response': '', 'type': 'done'}]
+ok = False
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+>       assert result.ok is ok
+E       AssertionError: assert True is False
+E        +  where True = Sample(ok=True, status_code=200, latency_ms=0.14476200158242136, ttft_ms=0.13581500024884008, token_events=1, error='').ok
+
+tests/unit/test_acceptance_contracts.py:51: AssertionError
+_ test_sse_success_requires_checked_body_and_single_completion[events3-False] __
+
+events = [{'content': 'answer', 'type': 'token'}, {'type': 'error'}, {'full_response': 'answer', 'type': 'done'}]
+ok = False
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+>       assert result.ok is ok
+E       AssertionError: assert True is False
+E        +  where True = Sample(ok=True, status_code=200, latency_ms=0.19938200057367794, ttft_ms=0.18800700127030723, token_events=1, error='').ok
+
+tests/unit/test_acceptance_contracts.py:51: AssertionError
+_ test_sse_success_requires_checked_body_and_single_completion[events4-False] __
+
+events = [{'content': 'answer', 'type': 'token'}, {'full_response': 'different', 'type': 'done'}]
+ok = False
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+>       assert result.ok is ok
+E       AssertionError: assert True is False
+E        +  where True = Sample(ok=True, status_code=200, latency_ms=0.23129200053517707, ttft_ms=0.22044599973014556, token_events=1, error='').ok
+
+tests/unit/test_acceptance_contracts.py:51: AssertionError
+_ test_sse_success_requires_checked_body_and_single_completion[events5-False] __
+
+events = [{'content': 'answer', 'type': 'token'}, {'full_response': 'answer', 'type': 'done'}, {'full_response': 'answer', 'type': 'done'}]
+ok = False
+
+    @pytest.mark.parametrize("events,ok", [
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}], True),
+        ([{"type": "token", "content": "answer"}], False),
+        ([{"type": "token", "content": ""}, {"type": "done", "full_response": ""}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "error"}, {"type": "done", "full_response": "answer"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "different"}], False),
+        ([{"type": "token", "content": "answer"}, {"type": "done", "full_response": "answer"}, {"type": "done", "full_response": "answer"}], False),
+    ])
+    def test_sse_success_requires_checked_body_and_single_completion(events, ok):
+        from scripts.load_test import run_one
+    
+        async def exercise():
+            body = "".join("data: " + json.dumps(event) + "\n\n" for event in events)
+            transport = httpx.MockTransport(lambda _: httpx.Response(200, text=body))
+            async with httpx.AsyncClient(transport=transport) as client:
+                return await run_one(client, asyncio.Semaphore(1), "http://test/stream", "query", "fast")
+    
+        result = asyncio.run(exercise())
+>       assert result.ok is ok
+E       AssertionError: assert True is False
+E        +  where True = Sample(ok=True, status_code=200, latency_ms=0.16365900228265673, ttft_ms=0.15225600145640783, token_events=1, error='').ok
+
+tests/unit/test_acceptance_contracts.py:51: AssertionError
+___ test_no_success_is_unknown_latency_and_all_attempts_stay_in_denominator ____
+
+    def test_no_success_is_unknown_latency_and_all_attempts_stay_in_denominator():
+>       from scripts.acceptance_support import summarize_samples
+E       ModuleNotFoundError: No module named 'scripts.acceptance_support'
+
+tests/unit/test_acceptance_contracts.py:59: ModuleNotFoundError
+__________________ test_fingerprint_includes_untracked_source __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_fingerprint_includes_untr0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7dac4155a8f0>
+
+    def test_fingerprint_includes_untracked_source(tmp_path, monkeypatch):
+        from scripts import run_paired_benchmark as paired
+    
+        subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+        subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "commit", "--allow-empty", "-qm", "base"], check=True)
+        monkeypatch.setattr(paired, "ROOT", tmp_path)
+        source = tmp_path / "new.py"
+        source.write_text("value = 1\n")
+        first = paired._worktree_fingerprint()
+        source.write_text("value = 2\n")
+>       assert paired._worktree_fingerprint() != first
+E       AssertionError: assert '293fd37a84e211dc5035' != '293fd37a84e211dc5035'
+E        +  where '293fd37a84e211dc5035' = <function _worktree_fingerprint at 0x7dac4155b9c0>()
+E        +    where <function _worktree_fingerprint at 0x7dac4155b9c0> = <module 'scripts.run_paired_benchmark' from '/home/outsiderzz/Projects/RAG/scripts/run_paired_benchmark.py'>._worktree_fingerprint
+
+tests/unit/test_acceptance_contracts.py:82: AssertionError
+_____________ test_acceptance_root_refuses_reuse_and_outside_paths _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_acceptance_root_refuses_r0')
+
+    def test_acceptance_root_refuses_reuse_and_outside_paths(tmp_path):
+>       from scripts.acceptance_support import create_run_root, validate_paths
+E       ModuleNotFoundError: No module named 'scripts.acceptance_support'
+
+tests/unit/test_acceptance_contracts.py:86: ModuleNotFoundError
+________ test_paired_benchmark_specs_isolate_dataset_variant_and_order _________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-105/test_paired_benchmark_specs_is0')
+
+    def test_paired_benchmark_specs_isolate_dataset_variant_and_order(tmp_path):
+        from scripts.run_paired_benchmark import build_run_specs
+    
+        datasets = [tmp_path / "general.yaml", tmp_path / "hotpot.yaml"]
+        for dataset in datasets:
+            dataset.write_text("cases: []\n", encoding="utf-8")
+    
+        specs = build_run_specs(
+            datasets,
+            output_root=tmp_path / "runs",
+            active=_active_paths(tmp_path),
+            repeats=3,
+        )
+    
+        assert len(specs) == len(datasets) * 4
+        identities = {
+            (
+                spec.env["MILVUS_DB_URI"],
+                spec.env["COLLECTION_NAME"],
+                spec.env["EMBEDDING_REGISTRY_DB"],
+                spec.env["RAPTOR_DB_PATH"],
+                spec.env["VISUAL_INDEX_PATH"],
+                spec.env["PDF_ASSET_DIR"],
+                spec.env["RETRIEVAL_CACHE_NAMESPACE"],
+            )
+            for spec in specs
+        }
+        assert len(identities) == len(specs)
+        assert {(spec.order, spec.position, spec.variant) for spec in specs} == {
+            ("AB", 1, "control"),
+            ("AB", 2, "treatment"),
+            ("BA", 1, "treatment"),
+            ("BA", 2, "control"),
+        }
+        assert all(spec.repeats == 3 for spec in specs)
+        for key in ("DOCUMENT_REGISTRY_DB", "DOCUMENT_ASSET_DIR"):
+>           assert len({spec.env[key] for spec in specs}) == len(specs)
+                        ^^^^^^^^^^^^^
+E           KeyError: 'DOCUMENT_REGISTRY_DB'
+
+tests/unit/test_retrieval_frontier_benchmark.py:58: KeyError
+=========================== short test summary info ============================
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[0-faithfulness]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[0-hallucination_score]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[0-context_recall]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[1-faithfulness]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[1-hallucination_score]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[1-context_recall]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[2-faithfulness]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[2-hallucination_score]
+FAILED tests/unit/test_acceptance_contracts.py::test_judge_full_coverage_golden[2-context_recall]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events0-True]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events1-False]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events2-False]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events3-False]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events4-False]
+FAILED tests/unit/test_acceptance_contracts.py::test_sse_success_requires_checked_body_and_single_completion[events5-False]
+FAILED tests/unit/test_acceptance_contracts.py::test_no_success_is_unknown_latency_and_all_attempts_stay_in_denominator
+FAILED tests/unit/test_acceptance_contracts.py::test_fingerprint_includes_untracked_source
+FAILED tests/unit/test_acceptance_contracts.py::test_acceptance_root_refuses_reuse_and_outside_paths
+FAILED tests/unit/test_retrieval_frontier_benchmark.py::test_paired_benchmark_specs_isolate_dataset_variant_and_order
+19 failed in 2.10s

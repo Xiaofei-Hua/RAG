@@ -1,0 +1,616 @@
+FFFFFFFFFFFFFFFFFF                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_model_json_aliases_survive_before_verdict[only-score-False] _______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f68d0f100>
+asynchronous = False, alias = 'score', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_______ test_model_json_aliases_survive_before_verdict[only-score-True] ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a0f5a70>
+asynchronous = True, alias = 'score', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_____ test_model_json_aliases_survive_before_verdict[only-relevant-False] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a0d1490>
+asynchronous = False, alias = 'relevant', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+______ test_model_json_aliases_survive_before_verdict[only-relevant-True] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cd7350>
+asynchronous = True, alias = 'relevant', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_____ test_model_json_aliases_survive_before_verdict[only-relevance-False] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cd7bd0>
+asynchronous = False, alias = 'relevance', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_____ test_model_json_aliases_survive_before_verdict[only-relevance-True] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cbf650>
+asynchronous = True, alias = 'relevance', case = 'only'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert None is True
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+___ test_model_json_aliases_survive_before_verdict[conflicting-score-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a14c250>
+asynchronous = False, alias = 'score', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+____ test_model_json_aliases_survive_before_verdict[conflicting-score-True] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cfa3f0>
+asynchronous = True, alias = 'score', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+__ test_model_json_aliases_survive_before_verdict[conflicting-relevant-False] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cfba70>
+asynchronous = False, alias = 'relevant', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+__ test_model_json_aliases_survive_before_verdict[conflicting-relevant-True] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a104750>
+asynchronous = True, alias = 'relevant', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_ test_model_json_aliases_survive_before_verdict[conflicting-relevance-False] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a105a90>
+asynchronous = False, alias = 'relevance', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+__ test_model_json_aliases_survive_before_verdict[conflicting-relevance-True] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6cab790>
+asynchronous = True, alias = 'relevance', case = 'conflicting'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+_____ test_model_json_aliases_survive_before_verdict[invalid-score-False] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6c63650>
+asynchronous = False, alias = 'score', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+______ test_model_json_aliases_survive_before_verdict[invalid-score-True] ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6ed6c63290>
+asynchronous = True, alias = 'score', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+____ test_model_json_aliases_survive_before_verdict[invalid-relevant-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a0c2ba0>
+asynchronous = False, alias = 'relevant', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+____ test_model_json_aliases_survive_before_verdict[invalid-relevant-True] _____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a0c2f10>
+asynchronous = True, alias = 'relevant', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+___ test_model_json_aliases_survive_before_verdict[invalid-relevance-False] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a1600f0>
+asynchronous = False, alias = 'relevance', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+____ test_model_json_aliases_survive_before_verdict[invalid-relevance-True] ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f6f9a1096d0>
+asynchronous = True, alias = 'relevance', case = 'invalid'
+
+    @pytest.mark.parametrize("asynchronous", [False, True])
+    @pytest.mark.parametrize("alias", ["score", "relevant", "relevance"])
+    @pytest.mark.parametrize("case", ["only", "conflicting", "invalid"])
+    def test_model_json_aliases_survive_before_verdict(monkeypatch, asynchronous, alias, case):
+        raw = {alias: "yes"}
+        if case != "only":
+            raw = {"binary_score": "yes", alias: "no" if case == "conflicting" else "maybe"}
+    
+        def generate(*_args, **_kwargs):
+            return ChatResult(generations=[ChatGeneration(message=AIMessage(content=json.dumps(raw)))])
+    
+        async def agenerate(*args, **kwargs):
+            return generate(*args, **kwargs)
+    
+        monkeypatch.setattr(ChatOpenAI, "_generate", generate)
+        monkeypatch.setattr(ChatOpenAI, "_agenerate", agenerate)
+        skill = GradeSkill(
+            GradeSkillConfig(max_retries=0), llm=ChatOpenAI(model="test", api_key="test", cache=False)
+        )
+        result = (
+            asyncio.run(skill._agrade("压力？", "压力为99 MPa"))
+            if asynchronous
+            else skill._grade("压力？", "压力为99 MPa")
+        )
+>       assert result is (True if case == "only" else None)
+E       assert True is None
+
+tests/unit/test_grade_json_pipeline.py:38: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-score-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-score-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-relevant-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-relevant-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-relevance-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[only-relevance-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-score-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-score-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-relevant-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-relevant-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-relevance-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[conflicting-relevance-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-score-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-score-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-relevant-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-relevant-True]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-relevance-False]
+FAILED tests/unit/test_grade_json_pipeline.py::test_model_json_aliases_survive_before_verdict[invalid-relevance-True]
+18 failed in 2.18s

@@ -1,0 +1,1132 @@
+{
+  "schema_version": 1,
+  "metric_semantics_version": 2,
+  "before": {
+    "code": "8a1fc1e445dbaaa17467",
+    "ollama": {
+      "configured": "qwen3:14b",
+      "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+      "loaded": [
+        {
+          "name": "qwen3:14b",
+          "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+          "size_vram": 10142645376
+        }
+      ]
+    },
+    "embedding": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+      "weight_files": 1
+    },
+    "reranker": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+      "weight_files": 1
+    }
+  },
+  "hardware_before": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 20,
+    "python": "3.13.5",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 11709 MiB, 4 %"
+  },
+  "dataset": {
+    "cases": [
+      {
+        "id": "fact",
+        "query": "根据文档，晨星泵的额定压力是多少？",
+        "keywords": [
+          "1.8"
+        ],
+        "sources": [
+          "晨星泵.txt"
+        ]
+      },
+      {
+        "id": "comparison",
+        "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+        "keywords": [
+          "1.8",
+          "2.4"
+        ],
+        "sources": [
+          "晨星泵.txt",
+          "暮云泵.txt"
+        ]
+      },
+      {
+        "id": "unanswerable",
+        "query": "根据现有资料，晨星泵的采购价格是多少？",
+        "unanswerable": true
+      },
+      {
+        "id": "multi_claim",
+        "query": "列出晨星泵的额定压力、流量、功率、工作温度、滤网检查周期、更换周期、质量及储存湿度八项参数。",
+        "keywords": [
+          "1.8",
+          "40",
+          "3.2",
+          "45",
+          "120",
+          "360",
+          "28",
+          "70"
+        ],
+        "sources": [
+          "晨星泵.txt"
+        ]
+      }
+    ],
+    "corpus": {
+      "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+      "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+    }
+  },
+  "limits": [
+    "controlled rules, not human business blind evaluation",
+    "application-cache first pass; model/GPU cold state uncontrolled",
+    "shared Ollama external utilization unknown; small-sample p95 is descriptive"
+  ],
+  "scenarios": [
+    {
+      "mode": "fast",
+      "concurrency": 1,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    },
+    {
+      "mode": "fast",
+      "concurrency": 2,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    },
+    {
+      "mode": "fast",
+      "concurrency": 4,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    },
+    {
+      "mode": "thinking",
+      "concurrency": 1,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    },
+    {
+      "mode": "thinking",
+      "concurrency": 2,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    },
+    {
+      "mode": "thinking",
+      "concurrency": 4,
+      "passes": [
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        },
+        {
+          "cache": "unmeasured",
+          "summary": {
+            "attempted": 4,
+            "succeeded": 0,
+            "failed": 4,
+            "quality_evaluable": 0,
+            "quality_pass": 0,
+            "unknown": 4,
+            "quality_pass_rate_all": 0.0,
+            "quality_pass_rate_evaluable": null,
+            "latency_ms": {
+              "p50": null,
+              "p95": null
+            },
+            "client_checked_body_ms": {
+              "p50": null,
+              "p95": null
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": null,
+              "ok": false,
+              "status_code": 0,
+              "latency_ms": 0,
+              "ttft_ms": null,
+              "token_events": 0,
+              "error": "ReadError",
+              "answer": "",
+              "sources": [],
+              "metadata": {}
+            }
+          ]
+        }
+      ],
+      "error": "ReadError"
+    }
+  ],
+  "memory": {
+    "samples": [
+      {
+        "count": 0,
+        "cache": "document_vectors_cold",
+        "latency_ms": 0.060046000726288185,
+        "returned": 0,
+        "documents_encoded": 0,
+        "queries_encoded": 0
+      },
+      {
+        "count": 0,
+        "cache": "document_vectors_warm",
+        "latency_ms": 0.00987199746305123,
+        "returned": 0,
+        "documents_encoded": 0,
+        "queries_encoded": 0
+      },
+      {
+        "count": 50,
+        "cache": "document_vectors_cold",
+        "latency_ms": 4092.2689420003735,
+        "returned": 5,
+        "documents_encoded": 50,
+        "queries_encoded": 1
+      },
+      {
+        "count": 50,
+        "cache": "document_vectors_warm",
+        "latency_ms": 20.96234300188371,
+        "returned": 5,
+        "documents_encoded": 0,
+        "queries_encoded": 1
+      },
+      {
+        "count": 500,
+        "cache": "document_vectors_cold",
+        "latency_ms": 595.871759000147,
+        "returned": 5,
+        "documents_encoded": 500,
+        "queries_encoded": 1
+      },
+      {
+        "count": 500,
+        "cache": "document_vectors_warm",
+        "latency_ms": 29.353453999647172,
+        "returned": 5,
+        "documents_encoded": 0,
+        "queries_encoded": 1
+      }
+    ],
+    "loaded": {
+      "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "embedding_class": "BGEM3Embeddings",
+      "reranker": null,
+      "llm": null,
+      "session_backend": "isolated_sqlite"
+    },
+    "summary": {
+      "attempted": 6,
+      "evaluable": 6,
+      "unknown": 0,
+      "successful": 6,
+      "failed": 0,
+      "passed": true
+    }
+  },
+  "after": {
+    "code": "8a1fc1e445dbaaa17467",
+    "ollama": {
+      "configured": "qwen3:14b",
+      "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+      "loaded": []
+    },
+    "embedding": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+      "weight_files": 1
+    },
+    "reranker": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+      "weight_files": 1
+    }
+  },
+  "hardware_after": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 20,
+    "python": "3.13.5",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 2115 MiB, 3 %"
+  },
+  "identity_stable": true,
+  "comparison_eligible": false
+}

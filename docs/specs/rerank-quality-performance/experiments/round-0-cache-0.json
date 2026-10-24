@@ -1,0 +1,1969 @@
+{
+  "round": 0,
+  "capacity": 0,
+  "load_ms": 4302.4353020009585,
+  "rows": [
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "first_batch",
+      "elapsed_ms": 3392.8456630019355,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        5.321313381195068,
+        -10.058725357055664,
+        -10.535327911376953,
+        -11.019136428833008,
+        -11.03067398071289,
+        -11.032910346984863,
+        -11.038043022155762,
+        -11.038607597351074
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "cold",
+      "elapsed_ms": 2044.465085004049,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        5.321313381195068,
+        -10.058725357055664,
+        -10.535327911376953,
+        -11.019136428833008,
+        -11.03067398071289,
+        -11.032910346984863,
+        -11.038043022155762,
+        -11.038607597351074
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "warm",
+      "elapsed_ms": 1974.0980839997064,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        5.321313381195068,
+        -10.058725357055664,
+        -10.535327911376953,
+        -11.019136428833008,
+        -11.03067398071289,
+        -11.032910346984863,
+        -11.038043022155762,
+        -11.038607597351074
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "seed",
+      "elapsed_ms": 955.1471939994371,
+      "predicted_pairs": 4,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital"
+      ],
+      "scores": [
+        5.321303844451904,
+        -10.058725357055664,
+        -11.032909393310547,
+        -11.038043022155762
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "overlap",
+      "elapsed_ms": 1913.7578139998368,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        5.321313381195068,
+        -10.058725357055664,
+        -10.535327911376953,
+        -11.019136428833008,
+        -11.03067398071289,
+        -11.032910346984863,
+        -11.038043022155762,
+        -11.038607597351074
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "text_update",
+      "elapsed_ms": 1951.1484829999972,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital"
+      ],
+      "scores": [
+        5.321313381195068,
+        -10.058725357055664,
+        -10.535327911376953,
+        -11.019136428833008,
+        -11.02506160736084,
+        -11.03067398071289,
+        -11.032909393310547,
+        -11.038043022155762
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2081.4961310024955,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        0.43001675605773926,
+        -10.684808731079102,
+        -10.97057056427002,
+        -11.022538185119629,
+        -11.030378341674805,
+        -11.03104019165039,
+        -11.040538787841797,
+        -11.04197883605957
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "cold",
+      "elapsed_ms": 1917.646831003367,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "scores": [
+        6.565777778625488,
+        -9.170648574829102,
+        -10.98444938659668,
+        -11.019027709960938,
+        -11.020462036132812,
+        -11.023811340332031,
+        -11.02389144897461,
+        -11.027033805847168
+      ],
+      "documents": [
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "warm",
+      "elapsed_ms": 1917.0734910003375,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "scores": [
+        6.565777778625488,
+        -9.170648574829102,
+        -10.98444938659668,
+        -11.019027709960938,
+        -11.020462036132812,
+        -11.023811340332031,
+        -11.02389144897461,
+        -11.027033805847168
+      ],
+      "documents": [
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "seed",
+      "elapsed_ms": 970.3614710015245,
+      "predicted_pairs": 4,
+      "ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital"
+      ],
+      "scores": [
+        -9.170648574829102,
+        -10.98444938659668,
+        -11.020462036132812,
+        -11.02389144897461
+      ],
+      "documents": [
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "weak",
+      "quality": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "overlap",
+      "elapsed_ms": 1921.7971839971142,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "scores": [
+        6.565777778625488,
+        -9.170648574829102,
+        -10.98444938659668,
+        -11.019027709960938,
+        -11.020462036132812,
+        -11.023811340332031,
+        -11.02389144897461,
+        -11.027033805847168
+      ],
+      "documents": [
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "text_update",
+      "elapsed_ms": 2011.0906260015327,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "scores": [
+        6.484140396118164,
+        -9.170648574829102,
+        -10.98444938659668,
+        -11.019027709960938,
+        -11.020462036132812,
+        -11.023811340332031,
+        -11.02389144897461,
+        -11.027033805847168
+      ],
+      "documents": [
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "phase": "query_change",
+      "elapsed_ms": 2064.1906349992496,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "bio_dna_structure"
+      ],
+      "scores": [
+        2.8358635902404785,
+        -10.666903495788574,
+        -11.001673698425293,
+        -11.00318717956543,
+        -11.034968376159668,
+        -11.035040855407715,
+        -11.038433074951172,
+        -11.039745330810547
+      ],
+      "documents": [
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "cold",
+      "elapsed_ms": 1954.9981579984888,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "scores": [
+        7.584242820739746,
+        -5.659555435180664,
+        -6.698819637298584,
+        -7.4956207275390625,
+        -7.781763076782227,
+        -10.983617782592773,
+        -11.018641471862793,
+        -11.036933898925781
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "warm",
+      "elapsed_ms": 1947.5371119988267,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "scores": [
+        7.584242820739746,
+        -5.659555435180664,
+        -6.698819637298584,
+        -7.4956207275390625,
+        -7.781763076782227,
+        -10.983617782592773,
+        -11.018641471862793,
+        -11.036933898925781
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "seed",
+      "elapsed_ms": 955.5598799997824,
+      "predicted_pairs": 4,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_boiling_water",
+        "hist_great_wall",
+        "geo_france_capital"
+      ],
+      "scores": [
+        7.584242820739746,
+        -7.495622634887695,
+        -10.983617782592773,
+        -11.036933898925781
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "overlap",
+      "elapsed_ms": 1939.9331370004802,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "scores": [
+        7.584242820739746,
+        -5.659555435180664,
+        -6.698819637298584,
+        -7.4956207275390625,
+        -7.781763076782227,
+        -10.983617782592773,
+        -11.018641471862793,
+        -11.036933898925781
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2011.3270189976902,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "scores": [
+        7.584242820739746,
+        -6.000676155090332,
+        -6.698819637298584,
+        -7.4956207275390625,
+        -7.781764984130859,
+        -10.983617782592773,
+        -11.018641471862793,
+        -11.036933898925781
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2082.6063790009357,
+      "predicted_pairs": 8,
+      "ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "hist_great_wall"
+      ],
+      "scores": [
+        3.186310291290283,
+        -7.205989360809326,
+        -7.323780059814453,
+        -9.703742980957031,
+        -9.814769744873047,
+        -11.035053253173828,
+        -11.040809631347656,
+        -11.041379928588867
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "cold",
+      "elapsed_ms": 2081.7646219948074,
+      "predicted_pairs": 8,
+      "ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        4.8571038246154785,
+        -10.6845121383667,
+        -10.95603084564209,
+        -10.971392631530762,
+        -11.038461685180664,
+        -11.040739059448242,
+        -11.0424165725708,
+        -11.043195724487305
+      ],
+      "documents": [
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "warm",
+      "elapsed_ms": 2113.1274340004893,
+      "predicted_pairs": 8,
+      "ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        4.8571038246154785,
+        -10.6845121383667,
+        -10.95603084564209,
+        -10.971392631530762,
+        -11.038461685180664,
+        -11.040739059448242,
+        -11.0424165725708,
+        -11.043195724487305
+      ],
+      "documents": [
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "seed",
+      "elapsed_ms": 1052.7061079992563,
+      "predicted_pairs": 4,
+      "ids": [
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        -10.95603084564209,
+        -10.971392631530762,
+        -11.038461685180664,
+        -11.043195724487305
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "weak",
+      "quality": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "overlap",
+      "elapsed_ms": 2074.1192319983384,
+      "predicted_pairs": 8,
+      "ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        4.8571038246154785,
+        -10.6845121383667,
+        -10.95603084564209,
+        -10.971392631530762,
+        -11.038461685180664,
+        -11.040739059448242,
+        -11.0424165725708,
+        -11.043195724487305
+      ],
+      "documents": [
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2165.7654590017046,
+      "predicted_pairs": 8,
+      "ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        4.8571038246154785,
+        -10.6845121383667,
+        -10.95603084564209,
+        -10.971393585205078,
+        -11.038461685180664,
+        -11.040739059448242,
+        -11.042171478271484,
+        -11.043195724487305
+      ],
+      "documents": [
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2223.657539994747,
+      "predicted_pairs": 8,
+      "ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        3.201422691345215,
+        -10.443939208984375,
+        -10.996545791625977,
+        -11.029338836669922,
+        -11.035099029541016,
+        -11.036052703857422,
+        -11.038960456848145,
+        -11.039443969726562
+      ],
+      "documents": [
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "cold",
+      "elapsed_ms": 2643.3751759977895,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "scores": [
+        6.527466773986816,
+        -5.8896484375,
+        -10.803284645080566,
+        -11.031709671020508,
+        -11.03248405456543,
+        -11.032739639282227,
+        -11.037300109863281,
+        -11.037412643432617
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "warm",
+      "elapsed_ms": 2108.021081003244,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "scores": [
+        6.527466773986816,
+        -5.8896484375,
+        -10.803284645080566,
+        -11.031709671020508,
+        -11.03248405456543,
+        -11.032739639282227,
+        -11.037300109863281,
+        -11.037412643432617
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "seed",
+      "elapsed_ms": 981.7118549981387,
+      "predicted_pairs": 4,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "phys_photosynthesis",
+        "phys_boiling_water"
+      ],
+      "scores": [
+        6.527466773986816,
+        -5.8896484375,
+        -11.03248405456543,
+        -11.037301063537598
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "overlap",
+      "elapsed_ms": 2092.1261660041637,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "scores": [
+        6.527466773986816,
+        -5.8896484375,
+        -10.803284645080566,
+        -11.031709671020508,
+        -11.03248405456543,
+        -11.032739639282227,
+        -11.037300109863281,
+        -11.037412643432617
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2093.360823004332,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "scores": [
+        6.527466773986816,
+        -5.8896484375,
+        -10.803284645080566,
+        -11.031709671020508,
+        -11.03248405456543,
+        -11.035967826843262,
+        -11.037300109863281,
+        -11.037412643432617
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2365.209545001562,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "geo_amazon_river"
+      ],
+      "scores": [
+        2.6183362007141113,
+        -9.759159088134766,
+        -11.021434783935547,
+        -11.022777557373047,
+        -11.02634048461914,
+        -11.02724838256836,
+        -11.035270690917969,
+        -11.038274765014648
+      ],
+      "documents": [
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "cold",
+      "elapsed_ms": 2349.167443004262,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        8.722634315490723,
+        -8.942020416259766,
+        -10.00882339477539,
+        -10.918048858642578,
+        -10.9817533493042,
+        -11.015911102294922,
+        -11.022970199584961,
+        -11.036989212036133
+      ],
+      "documents": [
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "warm",
+      "elapsed_ms": 2270.47156199842,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        8.722634315490723,
+        -8.942020416259766,
+        -10.00882339477539,
+        -10.918048858642578,
+        -10.9817533493042,
+        -11.015911102294922,
+        -11.022970199584961,
+        -11.036989212036133
+      ],
+      "documents": [
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "seed",
+      "elapsed_ms": 1104.303516993241,
+      "predicted_pairs": 4,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_boiling_water",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        -8.942020416259766,
+        -10.00882339477539,
+        -10.9817533493042,
+        -11.036989212036133
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "weak",
+      "quality": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "overlap",
+      "elapsed_ms": 2200.6889269978274,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        8.722634315490723,
+        -8.942020416259766,
+        -10.00882339477539,
+        -10.918048858642578,
+        -10.9817533493042,
+        -11.015911102294922,
+        -11.022970199584961,
+        -11.036989212036133
+      ],
+      "documents": [
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2280.7961189973867,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        8.722634315490723,
+        -8.942018508911133,
+        -10.00882339477539,
+        -10.918048858642578,
+        -10.9817533493042,
+        -10.997871398925781,
+        -11.022970199584961,
+        -11.036989212036133
+      ],
+      "documents": [
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2487.7550169985625,
+      "predicted_pairs": 8,
+      "ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.292484283447266,
+        -10.45595932006836,
+        -10.84300422668457,
+        -11.00973892211914,
+        -11.02292251586914,
+        -11.028509140014648,
+        -11.040002822875977,
+        -11.040315628051758
+      ],
+      "documents": [
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "cold",
+      "elapsed_ms": 2247.493820003001,
+      "predicted_pairs": 8,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.490505218505859,
+        -9.889162063598633,
+        -10.580697059631348,
+        -10.941089630126953,
+        -10.955465316772461,
+        -11.019270896911621,
+        -11.039164543151855,
+        -11.040574073791504
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "warm",
+      "elapsed_ms": 2278.6628130052122,
+      "predicted_pairs": 8,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.490505218505859,
+        -9.889162063598633,
+        -10.580697059631348,
+        -10.941089630126953,
+        -10.955465316772461,
+        -11.019270896911621,
+        -11.039164543151855,
+        -11.040574073791504
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "seed",
+      "elapsed_ms": 1134.3807789962739,
+      "predicted_pairs": 4,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_boiling_water",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.490505218505859,
+        -9.889162063598633,
+        -10.955466270446777,
+        -11.040574073791504
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "overlap",
+      "elapsed_ms": 2319.1930699977092,
+      "predicted_pairs": 8,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.490505218505859,
+        -9.889162063598633,
+        -10.580697059631348,
+        -10.941089630126953,
+        -10.955465316772461,
+        -11.019270896911621,
+        -11.039164543151855,
+        -11.040574073791504
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2384.3098359939177,
+      "predicted_pairs": 8,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        6.490505218505859,
+        -9.889162063598633,
+        -10.580697059631348,
+        -10.941089630126953,
+        -10.955465316772461,
+        -11.019270896911621,
+        -11.03660774230957,
+        -11.040574073791504
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2472.0543939984054,
+      "predicted_pairs": 8,
+      "ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "scores": [
+        4.395605087280273,
+        -10.749421119689941,
+        -11.00021743774414,
+        -11.025291442871094,
+        -11.030557632446289,
+        -11.036666870117188,
+        -11.040153503417969,
+        -11.041814804077148
+      ],
+      "documents": [
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "cold",
+      "elapsed_ms": 2025.850336001895,
+      "predicted_pairs": 8,
+      "ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        7.581204414367676,
+        -9.408878326416016,
+        -9.465235710144043,
+        -10.96737003326416,
+        -10.97065544128418,
+        -11.031021118164062,
+        -11.0367431640625,
+        -11.038261413574219
+      ],
+      "documents": [
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "warm",
+      "elapsed_ms": 2022.9813670011936,
+      "predicted_pairs": 8,
+      "ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        7.581204414367676,
+        -9.408878326416016,
+        -9.465235710144043,
+        -10.96737003326416,
+        -10.97065544128418,
+        -11.031021118164062,
+        -11.0367431640625,
+        -11.038261413574219
+      ],
+      "documents": [
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "seed",
+      "elapsed_ms": 979.1365229975781,
+      "predicted_pairs": 4,
+      "ids": [
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital"
+      ],
+      "scores": [
+        -9.408880233764648,
+        -10.96737003326416,
+        -10.97065544128418,
+        -11.031021118164062
+      ],
+      "documents": [
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4"
+      ],
+      "state": "weak",
+      "quality": {
+        "recall": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "overlap",
+      "elapsed_ms": 1985.2206430005026,
+      "predicted_pairs": 8,
+      "ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        7.581204414367676,
+        -9.408878326416016,
+        -9.465235710144043,
+        -10.96737003326416,
+        -10.97065544128418,
+        -11.031021118164062,
+        -11.0367431640625,
+        -11.038261413574219
+      ],
+      "documents": [
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "a14444b3505021626cc7a3db69893d89e1367ad2f22e7f3ac72809163c80e855"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "text_update",
+      "elapsed_ms": 2228.9298030009377,
+      "predicted_pairs": 8,
+      "ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        7.581204414367676,
+        -9.408878326416016,
+        -9.465235710144043,
+        -10.967370986938477,
+        -10.97065544128418,
+        -11.031021118164062,
+        -11.0367431640625,
+        -11.037773132324219
+      ],
+      "documents": [
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "phase": "query_change",
+      "elapsed_ms": 2160.5301370000234,
+      "predicted_pairs": 8,
+      "ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "geo_france_capital",
+        "phys_boiling_water",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "scores": [
+        4.111570358276367,
+        -9.839661598205566,
+        -10.027837753295898,
+        -11.035614013671875,
+        -11.035905838012695,
+        -11.040985107421875,
+        -11.041027069091797,
+        -11.041924476623535
+      ],
+      "documents": [
+        "576217280631224fc59f0501777dd07a38cd4531a032b64d019284c4949d6406",
+        "f59a41cadec4945c6fd59e52a1b07050ec460391c8344c4579cc128b3d867ec7",
+        "7d3f3fbf7f49f389cfc299b15e093fda330dc71e1731cd1977a0316aaba61163",
+        "934f1a3dc78452cf4b6460540d27efb3116cedaa7641d26bdab9027ceafdebf4",
+        "5ddb509ffd976a307afdc5d1f27fcbf46c001edc278c5ab505979f1c2a919a88",
+        "311751d86e6b50bba035f951e5bcf081ec7afbbc34f56a38485a376c05a4d5ba",
+        "ae439d0dc2e08f1b324cdef82253dbf4cbb3e9ec492ca7682721560b882ad479",
+        "d952a7f2c41447fd90789a218f07bc9c91dd4498e7b2827af47eed36d596aade"
+      ],
+      "state": "accept",
+      "quality": {
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0
+      }
+    }
+  ]
+}

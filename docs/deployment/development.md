@@ -24,6 +24,10 @@ chmod 600 .env
 
 `run.sh` 使用 frozen lock、`npm ci`、loopback 监听和有界 readiness 检查；进程身份记录在
 `.pids/*.meta`，停止时会同时核对 PID、PGID、启动时钟、命令和工作目录，避免误杀复用 PID。
+local profile 会从 `local-models` 自动安装锁定 FlagEmbedding，并在启动后端前校验 distribution、
+精确 lock 版本和 BGE-M3 payload。即使使用 `--skip-sync` 也会执行该检查；失败时按提示运行
+`uv sync --frozen --extra dev --extra local-models`，不要单独使用 pip 补包。模型权重仍由
+`deploy.sh` 或 `scripts/download_bge_m3.py` 独立准备。
 
 不安装本地模型栈、改走 API embedding 时：
 
@@ -31,7 +35,8 @@ chmod 600 .env
 ./run.sh --profile api-only
 ```
 
-需要事先在 `.env` 配好对应 API endpoint/key。已完成依赖同步时可加 `--skip-sync`；只调后端时
+需要事先在 `.env` 配好对应 API endpoint/key。API-only 不安装、检查或导入 FlagEmbedding。已完成
+依赖同步时可加 `--skip-sync`；只调后端时
 可加 `--no-frontend`。开发模式拒绝非 loopback CORS origin，不应作为公网部署方式。
 
 ## Verification and Stop

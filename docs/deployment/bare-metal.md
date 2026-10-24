@@ -26,6 +26,14 @@ cd /opt/rag-platform
 
 若需 OCR/Office 解析，分别增加 `--with-ocr`、`--with-doc`。脚本只接受锁定工具链，使用
 `uv sync --frozen` 与 `npm ci`，不会安装系统包、运行远程脚本或覆盖已有 `.env`。
+`local-models` 会自动安装锁定 FlagEmbedding；sync 后脚本先验证精确版本、payload、
+`BGEM3FlagModel` 导入及 adapter 签名，再进行模型下载、前端构建或 systemd 操作。无需也禁止通过
+根 `requirements.txt`/pip 手工补装；Python 依赖事实源只有 `pyproject.toml` 与 `uv.lock`。
+
+本入口原地更新 `/opt/rag-platform/.venv`，不是分版本 release manager。若 runtime smoke 失败，脚本会在
+模型与服务操作前停止，但 `.venv` 可能已发生变化；修复 cache/registry 后重新执行
+`uv sync --frozen --extra local-models` 和同一部署命令，不要把它误解为自动回滚旧 venv。需要自动保留
+active release 的 Windows/WSL 本机方案使用 [WSL Complete Guide](WSL_DEPLOYMENT.md)。
 
 GPU 验证：
 

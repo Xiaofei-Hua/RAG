@@ -1,0 +1,7 @@
+[1/4] builtin_general AB1 control
+/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/milvus_lite/__init__.py:15: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+  from pkg_resources import DistributionNotFound, get_distribution
+[2/4] builtin_general AB2 treatment
+[3/4] builtin_general BA1 treatment
+[4/4] builtin_general BA2 control
+summary: /tmp/rag-closure-paired-20261022-v3/summary.json

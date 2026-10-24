@@ -1,0 +1,94 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+___________________ test_comparison_presentation_tail_golden ___________________
+
+    def test_comparison_presentation_tail_golden():
+        cases = json.loads((Path(__file__).parents[1] / "fixtures/comparison_facets.json").read_text())
+        for case in cases:
+>           assert list(RetrievalPlanner().plan(case["query"]).facets) == case["facets"]
+E           AssertionError: assert ['晨星泵', '暮云泵的...', '并分别给出数值。'] == ['晨星泵', '暮云泵的额定压力']
+E             
+E             Left contains one more item: '并分别给出数值。'
+E             Use -v to get more diff
+
+tests/unit/test_facet_support.py:20: AssertionError
+_______ test_comparison_delivery_request_is_not_missing_evidence[False] ________
+
+missing_second = False
+
+    @pytest.mark.parametrize("missing_second", [False, True])
+    def test_comparison_delivery_request_is_not_missing_evidence(missing_second):
+        class Retriever:
+            def retrieve(self, query, **kwargs):
+                if query == "晨星泵":
+                    return [Document(page_content="压力1.8", metadata={"rerank_probability": 0.95})]
+                if query == "暮云泵的额定压力" and not missing_second:
+                    return [Document(page_content="压力2.4", metadata={"rerank_probability": 0.95})]
+                return []
+    
+        result = RetrievalWorkflow(retriever=Retriever()).retrieve(
+            "比较晨星泵和暮云泵的额定压力，并分别给出数值。", include_corrections=False
+        )
+>       assert result.should_generate is not missing_second
+E       AssertionError: assert False is not False
+E        +  where False = RetrievalWorkflowResult(documents=[Document(metadata={'rerank_probability': 0.95, 'matched_facets': ['晨星泵'], 'facet_su...3f1c', '1d42e184f5f568ba5b427a06'], 'missing': ['76d68a1a8a95f0521bb11c1e'], 'unknown': ['76d68a1a8a95f0521bb11c1e']}}).should_generate
+
+tests/unit/test_facet_support.py:36: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:43:20 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-123/test_comparison_delivery_reque0/publication.db
+20261022 22:43:20 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 68.90034699972603, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 6, 'completed': 6, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.10100800136569887}}}
+________ test_comparison_delivery_request_is_not_missing_evidence[True] ________
+
+missing_second = True
+
+    @pytest.mark.parametrize("missing_second", [False, True])
+    def test_comparison_delivery_request_is_not_missing_evidence(missing_second):
+        class Retriever:
+            def retrieve(self, query, **kwargs):
+                if query == "晨星泵":
+                    return [Document(page_content="压力1.8", metadata={"rerank_probability": 0.95})]
+                if query == "暮云泵的额定压力" and not missing_second:
+                    return [Document(page_content="压力2.4", metadata={"rerank_probability": 0.95})]
+                return []
+    
+        result = RetrievalWorkflow(retriever=Retriever()).retrieve(
+            "比较晨星泵和暮云泵的额定压力，并分别给出数值。", include_corrections=False
+        )
+        assert result.should_generate is not missing_second
+>       assert len(result.diagnostics["facet_coverage"]["required"]) == 2
+E       AssertionError: assert 3 == 2
+E        +  where 3 = len(['929b2249a5b7353937903f1c', '1d42e184f5f568ba5b427a06', '76d68a1a8a95f0521bb11c1e'])
+
+tests/unit/test_facet_support.py:37: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:43:20 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-123/test_comparison_delivery_reque1/publication.db
+20261022 22:43:20 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 64.86807600231259, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 6, 'completed': 6, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.03452199962339364}}}
+_______________ test_identity_probe_precedes_existing_spa_routes _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x767ba5fbcc00>
+
+    def test_identity_probe_precedes_existing_spa_routes(monkeypatch):
+        from fastapi import FastAPI
+        from fastapi.responses import HTMLResponse
+        from fastapi.testclient import TestClient
+    
+        from scripts import acceptance_runtime as runtime
+    
+        app = FastAPI()
+    
+        @app.get("/{path:path}")
+        def spa(path):
+            return HTMLResponse("<html>application</html>")
+    
+        monkeypatch.setattr(runtime, "loaded_identity", lambda: {"embedding": "actual-loaded-model"})
+>       runtime.install_identity_probe(app)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'scripts.acceptance_runtime' has no attribute 'install_identity_probe'
+
+tests/unit/test_acceptance_contracts.py:26: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_facet_support.py::test_comparison_presentation_tail_golden
+FAILED tests/unit/test_facet_support.py::test_comparison_delivery_request_is_not_missing_evidence[False]
+FAILED tests/unit/test_facet_support.py::test_comparison_delivery_request_is_not_missing_evidence[True]
+FAILED tests/unit/test_acceptance_contracts.py::test_identity_probe_precedes_existing_spa_routes
+4 failed, 54 deselected in 1.96s

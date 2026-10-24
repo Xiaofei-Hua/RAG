@@ -1,0 +1,12 @@
+{
+  "sentence_transformers": "5.4.1",
+  "device": "cpu",
+  "baseline_activation": "Sigmoid",
+  "baseline_score": 1.636502747714985e-05,
+  "baseline_effective_relevance": 0.5000040912568692,
+  "baseline_state": "accept",
+  "raw_score": -11.020347595214844,
+  "raw_effective_relevance": 1.6365027650895665e-05,
+  "raw_state": "weak",
+  "threshold": 0.35
+}

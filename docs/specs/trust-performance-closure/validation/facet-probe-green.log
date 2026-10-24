@@ -1,0 +1,16 @@
+........................................................................ [ 66%]
+.....................................                                    [100%]
+=============================== warnings summary ===============================
+tests/e2e/test_retrieval_workflow_e2e.py::test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidation
+  /home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+tests/e2e/test_retrieval_workflow_e2e.py::test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidation
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/e2e/test_retrieval_workflow_e2e.py::test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidation
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+109 passed, 3 warnings in 18.97s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

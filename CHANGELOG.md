@@ -7,6 +7,125 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Trust semantics (`trust-performance-closure`, Stage 1)
+
+- Judge 布尔字段显式解析，非法或模糊输出保持未知；普通中英文事实、短步骤和数值参与依据核验。
+- `[breaking]` 零可核验声明的 grounding score/coverage 为 `None` 且 degraded，不再满分。每回答最多核验 16 条、异步并发最多 2，剩余声明计入 unknown。
+- `[breaking]` judge context precision 按累计 Precision@k 计算 AP，部分未知不填 0。新评测摘要携带 `metric_semantics_version=2`；旧摘要按版本 1 读取，跨版本比较拒绝通过，需重建基线。
+- 已启用的安全免责声明与 unknown/ESCALATE 文本叠加，保留原判定和 PII 脱敏。
+
+### Fixed — Facet evidence coverage (`trust-performance-closure`, Stage 2)
+
+- 多方面检索按真实 filter scope 和 facet 标识核对每方面支持，保留与实际评分片段绑定的 witness；召回标签不再替代支持分数。
+- 同片段多方面支持合并，父段展开、过滤和 token 裁剪后重新检查。Thinking/Fast 在最终证据缺少方面时安全停止生成，MCP 往返保留校验信息。
+- `[breaking]` `retrieval_diagnostics.uncovered_facets` 改为 scope 绑定的方面身份；客户端使用通用缺资料提示，不展示身份字符串。`generation_coverage` 为 generate 独占的最终覆盖诊断，新请求清空。
+
+### Fixed — Request work budget (`trust-performance-closure`, Stage 3)
+
+- Thinking/Fast/HTTP/MCP 共享请求内模型、检索和核验次数限额；默认调度期限 180 秒，由 `REQUEST_WORK_TIMEOUT_SECONDS` 调整。同步线程不能强制终止，取消/超时后仍在途和远端完成未知分别记录。
+- weak/conflict/empty 不再调用 grade；改写预算耗尽通过真实条件边停止模型循环。缓存命中仍检查请求是否已关闭；预算拒绝不污染 judge 熔断器。
+- `[breaking]` 普通聊天 SSE 改为完整生成、思考标签清理和本地输出检查后发布正文；失败不发布部分草稿。意图预算不足时保守走检索，`intent_confidence=null` 表示未知，调用方不得把未知视为 0 或 1。
+- `request_cost` 附阶段、各类调用次数/耗时和服务端正文就绪时间，不能代替客户端 TTFT 或物理 GPU 完成证明。会话锁等待、交错流、提前关闭、旧检索兼容路径与最后发布边界有永久回归。
+
+### Fixed — Async memory and embedding reuse (`trust-performance-closure`, Stage 4)
+
+- 异步 graph 的同步生命周期回调和最终检查移出事件循环，顺序与共享状态语义保留；取消/期限到达后 drain 当前状态修改回调，再释放会话锁，停止后续调度。
+- 长期记忆采用有界文档向量 LRU，按实例/模型/全文摘要复用；每次 query 独立编码。坏批次/维度/NaN/零向量退化到 LIKE，最终 SQL 重读防并发删除/更新返回旧行。
+- MemoryStore 与 embedding 初始化/reset 串行，BGE 两种入口共享实例；关闭中的缓存不返回旧记忆。
+
+### Fixed — Document publication and citations (`trust-performance-closure`, Stage 5)
+
+- 向量批次、写入回执、强一致完整清单读回和必需索引同步全部通过才公开文档代际；失败、重建和删除立即撤销可见性，暖缓存和可选检索通道遵循同一边界。publication 不可用保留 `null` 与降级原因。
+- 原件按稳定身份和内容摘要保存，失败任务可从原件重建；支持同名新身份重传，历史删除不被自动重建复活。清理按 owned 主键，避免误删同内容或同来源的另一身份。
+- `[breaking]` `DELETE /api/documents/{id}` 现在要求管理鉴权，失败清理返回 503 并保留重试定位；客户端使用 `X-Admin-Key`，不通过 URL 传密钥。
+- 新增鉴权原件附件下载 `GET /api/documents/{id}/original?file_hash=...`；引用附加文档/代际/hash/chunk/page/section，JSON、SSE 和历史保持一致。UI 可展开摘录并验证版本后下载，旧历史引用为空。
+
+### Fixed — Evaluation coverage and acceptance measurement (`trust-performance-closure`, Stage 6)
+
+- `[breaking]` 离线 faithfulness、hallucination 和 context recall 的整体值要求完整声明判定；部分未知返回 `None` 并报告覆盖分母，纳入本次未发布的评测语义版本 2，需要重建旧基线。
+- SSE 压测要求非空受检正文、唯一正常完成事件、无错误且终稿一致；缺首正文时间用 `null`，失败不得伪装成功或 0 毫秒。
+- 增加隔离真实验收工具，记录代码（含未跟踪源码）、模型权重、受控语料、质量规则、请求成本和客户端时间；配对检索隔离 publication/originals，不读取生产文档注册表。
+- 同一 BGE-M3 实例的三个编码入口互斥，避免并发入库首次设备迁移重入；排队期间已超时/关闭的请求不再启动编码。比较问题的纯表达要求尾句不再被当作额外证据方面。
+- `[breaking]` 通用 grade 提示明确 JSON 字段，启动和状态接口签名包含 grade 提示。GradeSkill 的无法解析、矛盾输出或调用失败保留 `is_relevant=None`、PARTIAL/degraded；消费方需区分未知与 False/True，未知沿有限改写降级，不再伪造负判或默认通过。
+
+### Added — Human correction examples (`feedback-answer-correction`)
+
+- 回答下可提交完整纠错问答，普通提案待审核，管理员可立即发布；管理页支持搜索、审核、修订历史、编辑和停用。
+- Thinking/Fast 共用领域与知识范围隔离的动态示例匹配；精确命中的已审核示例可在空库中作为人工来源，相关性分数保持不可用，近似匹配不解除拒答边界。
+- `[breaking]` 旧 `POST /api/feedback` 的 `CORRECTION` 不再自动写入可生效记忆；历史记录不自动迁移。请补全问题并通过纠错管理审核发布。原点赞、点踩与评测候选回流保持兼容。
+- `FEEDBACK_CORRECTIONS_ENABLED=false` 可关闭示例参与检索并保留数据；停用与修订立即影响后续请求。
+
+### Fixed — Reranker quality and performance (`rerank-quality-performance`)
+
+- `[breaking]` `rerank_score` now consistently contains a raw cross-encoder logit. The
+  model uses explicit identity activation with current and v3 Sentence Transformers APIs;
+  probability consumers apply sigmoid once. Clients treating this field as a probability
+  must convert it once, and previous retrieval-quality baselines must be regenerated.
+- Invalid or unavailable score batches preserve retrieval order and remove stale reranker
+  scores without dropping candidates. Output documents preserve current identity and isolate
+  nested metadata. Concurrent first access constructs and loads one shared model.
+- Full retrieval caches follow reranker instance/generation changes and do not retain failed
+  reranking, allowing transient prediction failures to recover on the next request.
+- Optional bounded exact-score reuse (`RERANKER_SCORE_CACHE_SIZE`, default `0`, maximum
+  `16384`) reduces repeated inference while keeping current candidates and attributes.
+  Set `0` to disable reuse and batch deduplication; clear scores or recreate the reranker
+  after modifying a loaded model in place. A CPU AB/BA study records work, quality and latency.
+
+### Fixed — Answer publication boundary (`answer-publication-boundary`)
+
+- `[breaking]` Thinking/Fast RAG emits progress while generating and publishes answer text only
+  after required output checks. Clients should retain `status` feedback and wait for checked
+  `token`/`done` content. Direct Harness callers must replace raw `messages`/`debug` stream modes
+  with `updates`/`custom` (or `values`) so model chunks cannot bypass validation.
+- Output checks precede persistence hooks, redact PII across chunk boundaries, and return a
+  fixed safe answer when checking or guard construction fails. `answer_validation` records the
+  action, degradation and grounding coverage; unknown scores remain `None`. Fast keeps one
+  generation call and no semantic judge, explicitly reporting `reason=fast_mode`.
+- Escalation preserves message identity and attributes, adds a visible review notice even if
+  storage fails, and uses the current request's session. Explicit policy blocks stop the graph
+  and finish its checkpoint with paired tool results. Failed cleanup blocks model execution
+  until recovery; same-thread async runs serialize cleanup while other threads remain concurrent.
+- Independent skill-wrapper calls keep their checked result when no graph stream is available.
+
+### Fixed — Audit remediation (`audit-remediation-20261003`)
+
+- `[breaking]` Document/session deletion returns HTTP 503 when required storage cleanup is
+  incomplete and retains retry identity; active document ingestion returns 409. Callers must
+  check response status before removing local UI state and may retry the same identifier.
+  Session lists merge Redis/SQLite and expose `complete/degraded/backend`; an unknown message
+  count is `null`, including when a configured Redis client cannot be initialized.
+- Upload retries claim failed or orphaned records under a process-safe lease and continue to
+  check actual index duplicates. Document deletion includes derived indexes and parent text;
+  collection rebuilds accept only parent records attributable to currently indexed documents.
+- Thinking mode dispatches ordinary and mixed tools with paired call IDs, a per-batch limit,
+  request filter bounds and combined version-conflict checks. Failed tools never become
+  evidence. HTTP tools verify the connected peer before sending GET and bound response reads;
+  postponed numeric parameter annotations produce the correct tool schema.
+- Parent evidence exceeding the token budget falls back to its original child. Grading uses
+  all structured evidence, generation and grounding share the kept set, and MCP v2 preserves
+  allowlisted identity/rerank/version metadata while retaining legacy payload compatibility.
+  Request-owned tool evidence and retrieval diagnostics cannot leak between turns.
+- `[breaking]` Evaluation summaries include case identities and per-metric coverage; missing,
+  failed or incomparable runs fail regression checks instead of silently passing. Recreate
+  legacy baselines with `--initialize-baseline`, then use `--fail-on-regression --baseline-file`.
+  A run with no successful scores has `average_score=null`; output cannot overwrite its input
+  baseline. Model-dependent workflows use prepared `self-hosted/linux/rag-models` runners,
+  explicit baseline selection and dependency readiness checks.
+- `[breaking]` Grounding `total` counts all claims, with separate `judged/unknown/coverage`.
+  Partial checks retain the raw subset score but use effective faithfulness `None`, report
+  degradation and propagate a qualification without repeating the judge call. Consumers must
+  inspect coverage rather than interpret the subset score as complete support.
+- Retrieval caches isolate returned objects and collection/model/head identities. Sync/async
+  query execution preserves request context and aggregates diagnostic coverage; partial cache
+  knowledge cannot claim a full hit. Async transforms no longer block the event loop, RAPTOR
+  retries respect its switch, BGE initialization is serialized, and explicit LLM models win.
+- Session switches cancel and invalidate old stream/history responses. Admin credentials stay
+  in page memory, failed operations remain visible, and default persistence paths resolve at
+  construction time. ResourceWarning filtering now takes effect. Compatible lockfile updates
+  raise DOMPurify to 3.4.16 and nanoid to 3.3.19, and patch development-only brace-expansion
+  and js-yaml advisories without changing dependency ranges.
+
+
 ### Fixed — Frontend contract hardening (`frontend-contract-hardening`)
 
 - `[breaking]` Public chat contract v2 removes raw `reasoning`, `intent_reasoning` and exception text,
@@ -18,6 +137,20 @@ starting from 0.1.0.
   Storage failure still degrades safely and never becomes a synthetic zero-confidence result.
 - Feedback keyed by non-empty session/message IDs is atomic and idempotent, so retries return the original
   record and do not repeat correction-memory or evaluation-flywheel side effects.
+
+### Fixed — FlagEmbedding deployment closure (`flagembedding-deployment-hardening`)
+
+- Local BGE-M3 deployments keep FlagEmbedding in the locked `local-models` profile and now validate the
+  exact lock version, installed payload, import closure and adapter signatures before model/service work;
+  development uses a lightweight startup guard, WSL rechecks cached releases, and offline bundles verify
+  both the isolated cache venv and target venv without network resolution.
+- Fixed the BGE-M3 1.4.0 adapter to pass the public `devices=` constructor argument instead of silently
+  losing CPU/single-device selection in `**kwargs`. Query-representation failures now propagate degraded
+  state through retrieval execution/workflow while surviving BM25 evidence retains real scores and missing
+  relevance remains `None`.
+- `[breaking]` Removed the drifting root `requirements.txt`; Python dependencies are sourced only from
+  `pyproject.toml` + `uv.lock`. Migrate unofficial pip automation to
+  `uv sync --frozen --extra local-models` (or `--extra api-only` for the zero-local-model profile).
 
 ### Added — WSL local deployment (`wsl-local-deployment`)
 
