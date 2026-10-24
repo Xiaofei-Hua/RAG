@@ -32,6 +32,7 @@ from typing import Any
 
 from langchain_core.embeddings import Embeddings
 
+from core.request_scope import sync_budget_lock
 from utils.env_utils import (
     BGE_M3_DEVICE,
     BGE_M3_FLASH_ATTENTION,
@@ -140,6 +141,10 @@ class BGEM3Embeddings(Embeddings):
         self._tokenizer: Any = None
         self._auto_load_attempted = False
         self._flag_load_attempted = False
+        self._auto_load_lock = threading.Lock()
+        self._flag_load_lock = threading.Lock()
+        # FlagEmbedding.encode 会迁移共享模型设备，不能并发进入。
+        self._flag_encode_lock = threading.Lock()
         self._query_forward_count = 0
         self._query_count_lock = threading.Lock()
         self.hybrid_heads_available = bge_m3_hybrid_assets_ready(model_path)
@@ -165,26 +170,32 @@ class BGEM3Embeddings(Embeddings):
     # ------------------------------------------------------------------
 
     def _ensure_flag_model(self) -> Any:
-        """加载 FlagModel（dense+sparse）。一次性粘性降级：失败后标记，不再重试。"""
+        """Wait for one initialization, retaining sticky failure semantics."""
         if self._flag_model is not None:
             return self._flag_model
-        if self._flag_load_attempted:
-            raise RuntimeError("BGEM3FlagModel previously failed to load; not retrying")
-        self._flag_load_attempted = True
-        try:
-            from FlagEmbedding import BGEM3FlagModel
+        with self._flag_load_lock:
+            if self._flag_model is not None:
+                return self._flag_model
+            if self._flag_load_attempted:
+                raise RuntimeError("BGEM3FlagModel previously failed to load; not retrying")
+            self._flag_load_attempted = True
+            try:
+                from models.flagembedding_dependency import require_flagembedding
 
-            self._flag_model = BGEM3FlagModel(
-                self.model_path,
-                use_fp16=self.use_fp16,
-                device=self.device,
-            )
-            log.info(f"BGEM3FlagModel loaded from {self.model_path}")
-            return self._flag_model
-        except Exception as e:  # noqa: BLE001
-            self._flag_model = None
-            log.error(f"BGEM3FlagModel load failed: {e}")
-            raise
+                require_flagembedding(runtime_import=False)
+                from FlagEmbedding import BGEM3FlagModel
+
+                self._flag_model = BGEM3FlagModel(
+                    self.model_path,
+                    use_fp16=self.use_fp16,
+                    devices=self.device,
+                )
+                log.info(f"BGEM3FlagModel loaded from {self.model_path}")
+                return self._flag_model
+            except Exception as e:
+                self._flag_model = None
+                log.error(f"BGEM3FlagModel load failed: {type(e).__name__}")
+                raise
 
     def _ensure_auto_model(self) -> tuple[Any, Any]:
         """加载 AutoModel + Tokenizer（late chunking 的 last_hidden_state）。
@@ -192,41 +203,45 @@ class BGEM3Embeddings(Embeddings):
         F-04: 单独的 AutoModel，因为 late chunking 只需 base encoder 的 hidden state，
         不需 sparse/colbert head（safetensors 的 base 权重即可）。
         """
-        if self._auto_model is not None:
-            return self._auto_model, self._tokenizer
-        if self._auto_load_attempted:
-            raise RuntimeError("AutoModel previously failed to load; not retrying")
-        self._auto_load_attempted = True
-        try:
-            import torch
-            from transformers import AutoModel, AutoTokenizer
+        with self._auto_load_lock:
+            if self._auto_model is not None:
+                return self._auto_model, self._tokenizer
+            if self._auto_load_attempted:
+                raise RuntimeError("AutoModel previously failed to load; not retrying")
+            self._auto_load_attempted = True
+            try:
+                import torch
+                from transformers import AutoModel, AutoTokenizer
 
-            # F-06: 尝试 FlashAttention2；不可用则降级（attention 峰值升高，靠 max_length + 信号量兜底）
-            attn_kwargs: dict[str, Any] = {}
-            if self.flash_attention and self.device != "cpu":
-                try:
-                    import flash_attn  # noqa: F401
+                # F-06: 尝试 FlashAttention2；不可用则降级，避免额外 attention 峰值。
+                attn_kwargs: dict[str, Any] = {}
+                if self.flash_attention and self.device != "cpu":
+                    try:
+                        __import__("flash_attn")
 
-                    attn_kwargs["attn_implementation"] = "flash_attention_2"
-                except ImportError:
-                    log.warning(
-                        "flash-attn not installed; late chunking 8K attention peak ~4.3GB "
-                        "(see design §9). max_length auto-lowered to 2048 if needed."
-                    )
+                        attn_kwargs["attn_implementation"] = "flash_attention_2"
+                    except ImportError:
+                        log.warning(
+                            "flash-attn not installed; late chunking 8K attention peak ~4.3GB "
+                            "(see design §9). max_length auto-lowered to 2048 if needed."
+                        )
 
-            dtype = torch.float16 if self.use_fp16 else torch.float32
-            self._auto_model = AutoModel.from_pretrained(
-                self.model_path, dtype=dtype, output_hidden_states=False, **attn_kwargs
-            ).to(self.device)
-            self._auto_model.eval()
-            self._tokenizer = AutoTokenizer.from_pretrained(self.model_path)
-            log.info(f"AutoModel loaded from {self.model_path} (dtype={dtype}, attn={attn_kwargs})")
-            return self._auto_model, self._tokenizer
-        except Exception as e:  # noqa: BLE001
-            self._auto_model = None
-            self._tokenizer = None
-            log.error(f"AutoModel load failed: {e}")
-            raise
+                dtype = torch.float16 if self.use_fp16 else torch.float32
+                model = AutoModel.from_pretrained(
+                    self.model_path, dtype=dtype, output_hidden_states=False, **attn_kwargs
+                ).to(self.device)
+                model.eval()
+                tokenizer = AutoTokenizer.from_pretrained(self.model_path)
+                self._auto_model, self._tokenizer = model, tokenizer
+                log.info(
+                    f"AutoModel loaded from {self.model_path} (dtype={dtype}, attn={attn_kwargs})"
+                )
+                return self._auto_model, self._tokenizer
+            except Exception as e:
+                self._auto_model = None
+                self._tokenizer = None
+                log.error(f"AutoModel load failed: {e}")
+                raise
 
     # ------------------------------------------------------------------
     # LangChain Embeddings 接口（dense only）
@@ -266,17 +281,18 @@ class BGEM3Embeddings(Embeddings):
     ) -> dict[str, Any]:
         """One atomic BGE-M3 forward for dense/sparse/optional ColBERT query heads."""
         model = self._ensure_flag_model()
-        with self._query_count_lock:
-            self._query_forward_count += 1
         use_hybrid_heads = self.hybrid_heads_available
-        out = model.encode(
-            [text],
-            batch_size=1,
-            return_dense=True,
-            return_sparse=use_hybrid_heads,
-            return_colbert_vecs=bool(return_colbert and use_hybrid_heads),
-            max_length=self.max_length,
-        )
+        with sync_budget_lock(self._flag_encode_lock):
+            with self._query_count_lock:
+                self._query_forward_count += 1
+            out = model.encode(
+                [text],
+                batch_size=1,
+                return_dense=True,
+                return_sparse=use_hybrid_heads,
+                return_colbert_vecs=bool(return_colbert and use_hybrid_heads),
+                max_length=self.max_length,
+            )
         dense = out["dense_vecs"][0].tolist()
         sparse = (
             {int(key): float(value) for key, value in out["lexical_weights"][0].items()}
@@ -303,14 +319,15 @@ class BGEM3Embeddings(Embeddings):
         model = self._ensure_flag_model()
         # FlagModel 返回 dict: dense_vecs (np.ndarray), lexical_weights (list[dict[str,float]])
         use_hybrid_heads = self.hybrid_heads_available
-        out = model.encode(
-            list(texts),
-            batch_size=min(self.batch_size, len(texts)) if texts else 1,
-            return_dense=True,
-            return_sparse=use_hybrid_heads,
-            return_colbert_vecs=False,
-            max_length=self.max_length,
-        )
+        with sync_budget_lock(self._flag_encode_lock):
+            out = model.encode(
+                list(texts),
+                batch_size=min(self.batch_size, len(texts)) if texts else 1,
+                return_dense=True,
+                return_sparse=use_hybrid_heads,
+                return_colbert_vecs=False,
+                max_length=self.max_length,
+            )
         dense_arr = out["dense_vecs"]  # np.ndarray (n, 1024)
         sparse_list = out.get("lexical_weights") if use_hybrid_heads else None
         results: list[tuple[list[float], dict[int, float]]] = []
@@ -342,14 +359,15 @@ class BGEM3Embeddings(Embeddings):
         results: list[list[list[float]]] = []
         for start in range(0, len(texts), effective_batch):
             batch = list(texts[start : start + effective_batch])
-            out = model.encode(
-                batch,
-                batch_size=min(effective_batch, len(batch)),
-                return_dense=True,
-                return_sparse=True,
-                return_colbert_vecs=True,
-                max_length=min(self.max_length, max(8, int(max_tokens) + 2)),
-            )
+            with sync_budget_lock(self._flag_encode_lock):
+                out = model.encode(
+                    batch,
+                    batch_size=min(effective_batch, len(batch)),
+                    return_dense=True,
+                    return_sparse=True,
+                    return_colbert_vecs=True,
+                    max_length=min(self.max_length, max(8, int(max_tokens) + 2)),
+                )
             vectors = out.get("colbert_vecs")
             if vectors is None or len(vectors) != len(batch):
                 raise RuntimeError("BGE-M3 did not return ColBERT document vectors")
@@ -456,15 +474,17 @@ def get_bge_m3_embeddings(
     ``reset_embeddings`` 会调用 ``reset_bge_m3_embeddings`` 互清。
     """
     global _instance
-    if _instance is None:
-        with _instance_lock:
-            if _instance is None:
-                if model_path is None:
-                    from utils.env_utils import resolve_embedding_settings
+    with _instance_lock:
+        if _instance is None:
+            if model_path is None:
+                from utils.env_utils import resolve_embedding_settings
 
-                    model_path = resolve_embedding_settings("local").model_source
-                _instance = BGEM3Embeddings(model_path=model_path, **kwargs)
-    return _instance
+                model_path = resolve_embedding_settings("local").model_source
+            from models.flagembedding_dependency import require_flagembedding
+
+            require_flagembedding(runtime_import=False)
+            _instance = BGEM3Embeddings(model_path=model_path, **kwargs)
+        return _instance
 
 
 def set_bge_m3_embeddings_instance(instance: Any) -> Any:
@@ -478,16 +498,13 @@ def set_bge_m3_embeddings_instance(instance: Any) -> Any:
 def reset_bge_m3_embeddings(*, reset_outer: bool = True) -> None:
     """重置单例。F-07: 同时清 ``embedding_models._instance`` 以保证两者一致。"""
     global _instance
+    if reset_outer:
+        from models.embedding_models import reset_embeddings
+
+        reset_embeddings()
+        return
     with _instance_lock:
         _instance = None
-    # 互清：确保 get_embeddings() 下次重新分派
-    if reset_outer:
-        try:
-            from models.embedding_models import reset_embeddings as _reset_outer
-
-            _reset_outer(reset_bge=False)
-        except Exception:
-            pass
 
 
 if __name__ == "__main__":
