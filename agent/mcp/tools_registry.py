@@ -172,7 +172,7 @@ class UtilityToolsServer(InProcessMCPServer):
             if isinstance(node, ast.Expression):
                 return _eval(node.body)
             if isinstance(node, ast.Constant):
-                if isinstance(node.value, (int, float)):
+                if isinstance(node.value, int | float):
                     return node.value
                 raise ValueError("不支持的常量类型")
             if isinstance(node, ast.BinOp):
@@ -360,12 +360,9 @@ class ExternalAPIToolsServer(InProcessMCPServer):
 
         Defences (F06, layered):
           1. ``_ssf_blocked`` pre-check (scheme/host allowlist/public IPs).
-          2. Redirects are DISABLED via a no-op ``HTTPRedirectHandler`` — a 302
-             to an internal/metadata endpoint cannot bypass the check. Relative
-             ``Location`` handling is therefore moot (no follow).
-          3. After connect, the socket peer IP is verified to be in the resolved
-             public set, closing the DNS-rebinding TOCTOU window between
-             resolution and the actual connection (``urlopen`` re-resolves).
+          2. Redirects are never followed; response bodies are bounded.
+          3. After connect and before sending GET, the socket peer must belong
+             to the resolved public set. Missing peer information fails closed.
           HTTPS is not broken: we keep the original host in the URL so SNI and
           certificate validation work normally; only the post-connect peer IP is
           cross-checked.
@@ -391,8 +388,6 @@ class ExternalAPIToolsServer(InProcessMCPServer):
             path = f"{path}?{parsed.query}"
 
         try:
-            # Direct connection via http.client so we can inspect the socket
-            # peer IP AFTER connect (the TOCTOU-closing step). No redirects.
             if scheme == "https":
                 ctx = ssl.create_default_context()
                 conn = http.client.HTTPSConnection(
@@ -404,27 +399,24 @@ class ExternalAPIToolsServer(InProcessMCPServer):
             else:
                 conn = http.client.HTTPConnection(host, port, timeout=timeout)
             try:
-                conn.request("GET", path, headers={"User-Agent": "RAG-Agent/1.0", "Host": host})
-                resp = conn.getresponse()
-                # Refuse to follow redirects — a 3xx is treated as a hard stop
-                # so an attacker-controlled public host cannot 302 us to an
-                # internal/metadata address.
-                if 300 <= resp.status < 400:
-                    return f"错误：服务器返回重定向 {resp.status}，已拒绝（不跟随重定向）"
-                body = resp.read().decode("utf-8", errors="replace")[:2000]
-
-                # Post-connect peer-IP verification (TOCTOU defence). The socket
-                # may be wrapped by TLS; unwrap to the raw socket.
-                sock = conn.sock
-                if sock is not None:
-                    raw = getattr(sock, "sock", sock)  # unwrap SSLSocket
-                    try:
-                        peer_ip, _ = raw.getpeername()
-                    except Exception:  # noqa: BLE001
-                        peer_ip = None
-                    if peer_ip is not None and peer_ip not in allowed_ips:
-                        return f"错误：连接到的对端 IP {peer_ip} 不在已校验的公网地址集合内，已拒绝（DNS 重绑定防护）"
-                return body
+                conn.connect()
+                # 必须在发送请求前校验；HTTP/1.0 响应可能先清空 conn.sock。
+                if conn.sock is None:
+                    return "错误：无法核验连接对端，已拒绝请求"
+                try:
+                    peer_ip = conn.sock.getpeername()[0]
+                except (OSError, IndexError, TypeError):
+                    return "错误：无法核验连接对端，已拒绝请求"
+                if peer_ip not in allowed_ips:
+                    return "错误：连接对端不在已校验的公网地址集合内，已拒绝请求"
+                conn.request("GET", path, headers={"User-Agent": "RAG-Agent/1.0"})
+                with conn.getresponse() as resp:
+                    if 300 <= resp.status < 400:
+                        return f"错误：服务器返回重定向 {resp.status}，已拒绝（不跟随重定向）"
+                    body = resp.read(1024 * 1024 + 1)
+                    if len(body) > 1024 * 1024:
+                        return "错误：响应超过读取上限，已拒绝"
+                    return body.decode("utf-8", errors="replace")[:2000]
             finally:
                 conn.close()
         except Exception as ex:

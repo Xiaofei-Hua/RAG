@@ -15,7 +15,7 @@ import asyncio
 import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_type_hints
 
 from langchain_core.tools import StructuredTool
 from pydantic import create_model
@@ -130,12 +130,7 @@ class _BaseMCPServer:
         try:
             argument_keys = sorted(str(key) for key in arguments)
             log.info(f"Executing tool: {name}, argument_keys={argument_keys}")
-            import asyncio
-
-            if asyncio.iscoroutinefunction(tool.handler):
-                result = await tool.handler(**arguments)
-            else:
-                result = tool.handler(**arguments)
+            result = await self._invoke_handler(tool, arguments)
             return MCPToolResult(success=True, result=result)
         except Exception as exc:
             error_type = type(exc).__name__
@@ -145,6 +140,13 @@ class _BaseMCPServer:
                 result=None,
                 error=f"{error_type}: tool execution failed",
             )
+
+    async def _invoke_handler(self, tool, arguments):
+        import asyncio
+
+        if asyncio.iscoroutinefunction(tool.handler):
+            return await tool.handler(**arguments)
+        return tool.handler(**arguments)
 
     def get_tool_schemas_for_llm(self) -> list[dict[str, Any]]:
         schemas = []
@@ -282,6 +284,10 @@ class MCPServer(_BaseMCPServer):
         description = description or inspect.getdoc(func) or f"Tool: {name}"
 
         sig = inspect.signature(func)
+        try:
+            annotations = get_type_hints(func)
+        except (NameError, TypeError):
+            annotations = {}
         properties: dict[str, Any] = {}
         required: list[str] = []
 
@@ -290,7 +296,7 @@ class MCPServer(_BaseMCPServer):
                 continue
 
             prop: dict[str, Any] = {"type": "string"}
-            annotation = param.annotation
+            annotation = annotations.get(param_name, param.annotation)
 
             if annotation != inspect.Parameter.empty:
                 if annotation is int:
