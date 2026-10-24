@@ -24,6 +24,7 @@ DEFAULT_LIMITS = {
     "history": 1,
 }
 _current = contextvars.ContextVar("request_work_budget", default=None)
+_operation_kind = contextvars.ContextVar("request_operation_kind", default=None)
 
 
 class BudgetExceeded(Exception):
@@ -39,6 +40,10 @@ def current_budget():
     return _current.get()
 
 
+def current_operation_kind():
+    return _operation_kind.get()
+
+
 def _timeout():
     try:
         value = float(os.getenv("REQUEST_WORK_TIMEOUT_SECONDS", "180"))
@@ -48,7 +53,9 @@ def _timeout():
 
 
 class RequestBudget:
-    def __init__(self, *, limits=None, model_limit=32, timeout=None, clock=time.monotonic):
+    def __init__(
+        self, *, limits=None, model_limit=32, timeout=None, clock=time.monotonic, profile=None
+    ):
         self.limits = {**DEFAULT_LIMITS, **(limits or {})}
         self.model_limit = model_limit
         self.clock = clock
@@ -60,6 +67,12 @@ class RequestBudget:
         self._models = 0
         self._operations = {}
         self._first_body_ms = None
+        self._profile = (
+            os.getenv("REQUEST_PROFILE_ENABLED", "false").lower() == "true"
+            if profile is None
+            else bool(profile)
+        )
+        self._spans = []
 
     def remaining(self):
         with self._lock:
@@ -118,11 +131,25 @@ class RequestBudget:
             counts["in_flight"] -= 1
             counts["completion_unknown"] += unknown
             counts["elapsed_ms"] += max(0.0, (self.clock() - started) * 1000)
+            if self._profile:
+                self._spans.append(
+                    {
+                        "kind": kind,
+                        "start_ms": (started - self.started_at) * 1000,
+                        "end_ms": (self.clock() - self.started_at) * 1000,
+                        "outcome": outcome,
+                    }
+                )
 
     def cache_hit(self, kind):
         with self._lock:
             self.remaining()
             self._counts(kind)["cache_hits"] += 1
+            if self._profile:
+                elapsed = (self.clock() - self.started_at) * 1000
+                self._spans.append(
+                    {"kind": kind, "start_ms": elapsed, "end_ms": elapsed, "outcome": "cache_hit"}
+                )
 
     def close(self):
         with self._lock:
@@ -140,7 +167,7 @@ class RequestBudget:
 
     def snapshot(self, phase="at_snapshot"):
         with self._lock:
-            return {
+            result = {
                 "phase": phase,
                 "closed": self._closed,
                 "stopped": self._stopped,
@@ -150,6 +177,9 @@ class RequestBudget:
                 "body_measurement": "server_ready",
                 "operations": {k: dict(v) for k, v in self._operations.items()},
             }
+            if self._profile:
+                result["operation_spans"] = [dict(span) for span in self._spans]
+            return result
 
 
 def snapshot(phase="at_snapshot"):
@@ -179,6 +209,7 @@ def _operation(kind, asynchronous=False):
         yield
         return
     started = budget.start(kind)
+    kind_token = _operation_kind.set(kind)
     outcome, unknown = "completed", False
     try:
         yield
@@ -195,6 +226,7 @@ def _operation(kind, asynchronous=False):
         raise
     finally:
         budget.finish(kind, started, outcome, unknown=unknown)
+        _operation_kind.reset(kind_token)
 
 
 def run(kind, call, *args, **kwargs):
