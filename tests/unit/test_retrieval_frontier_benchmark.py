@@ -54,6 +54,8 @@ def test_paired_benchmark_specs_isolate_dataset_variant_and_order(tmp_path):
         ("BA", 2, "control"),
     }
     assert all(spec.repeats == 3 for spec in specs)
+    for key in ("DOCUMENT_REGISTRY_DB", "DOCUMENT_ASSET_DIR"):
+        assert len({spec.env[key] for spec in specs}) == len(specs)
 
 
 def test_paired_benchmark_rejects_active_or_existing_store(tmp_path):

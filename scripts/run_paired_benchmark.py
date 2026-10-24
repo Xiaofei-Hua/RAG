@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 
 QUALITY_KEYS = (
     "median_hit_rate",
@@ -60,6 +61,8 @@ class StorePaths:
     visual_assets: Path
     collection: str
     cache_namespace: str
+    document_registry: Path = Path("data/documents.db")
+    originals: Path = Path("data/document_originals")
 
 
 @dataclass
@@ -100,6 +103,8 @@ def current_store_paths() -> StorePaths:
         visual_assets=Path(os.getenv("PDF_ASSET_DIR", "data/pdf_assets")),
         collection=os.getenv("COLLECTION_NAME", "rag_knowledge_base"),
         cache_namespace=os.getenv("RETRIEVAL_CACHE_NAMESPACE", "default"),
+        document_registry=Path(os.getenv("DOCUMENT_REGISTRY_DB", "data/documents.db")),
+        originals=Path(os.getenv("DOCUMENT_ASSET_DIR", "data/document_originals")),
     )
 
 
@@ -153,6 +158,8 @@ def build_run_specs(
                     "MILVUS_DB_URI": str(run_dir / "milvus.db"),
                     "COLLECTION_NAME": f"rfo_{stem}_{suffix}"[:60],
                     "EMBEDDING_REGISTRY_DB": str(run_dir / "embedding_registry.db"),
+                    "DOCUMENT_REGISTRY_DB": str(run_dir / "documents.db"),
+                    "DOCUMENT_ASSET_DIR": str(run_dir / "originals"),
                     "RAPTOR_DB_PATH": str(run_dir / "raptor.db"),
                     "VISUAL_INDEX_PATH": str(run_dir / "visual_index.db"),
                     "PDF_ASSET_DIR": str(run_dir / "pdf_assets"),
@@ -190,9 +197,11 @@ def _assert_not_active(spec: RunSpec, active: StorePaths) -> None:
         ("RAPTOR_DB_PATH", active.raptor),
         ("VISUAL_INDEX_PATH", active.visual_index),
         ("PDF_ASSET_DIR", active.visual_assets),
+        ("DOCUMENT_REGISTRY_DB", active.document_registry),
+        ("DOCUMENT_ASSET_DIR", active.originals),
     )
     for key, active_path in comparisons:
-        if _resolved(Path(spec.env[key])) == _resolved(active_path):
+        if key in spec.env and _resolved(Path(spec.env[key])) == _resolved(active_path):
             raise ValueError(f"paired benchmark refuses active path for {key}")
     if spec.env["RETRIEVAL_CACHE_NAMESPACE"] == active.cache_namespace:
         raise ValueError("paired benchmark refuses the active cache namespace")
@@ -206,7 +215,11 @@ def validate_run_spec(spec: RunSpec, *, active: StorePaths) -> None:
         "RAPTOR_DB_PATH",
         "VISUAL_INDEX_PATH",
         "PDF_ASSET_DIR",
+        "DOCUMENT_REGISTRY_DB",
+        "DOCUMENT_ASSET_DIR",
     ):
+        if key not in spec.env:
+            raise ValueError(f"isolated benchmark path missing: {key}")
         path = Path(spec.env[key])
         if path.exists():
             raise ValueError(f"isolated benchmark path already exists: {path.name}")
@@ -223,10 +236,38 @@ def _worktree_fingerprint() -> str:
         head = subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True, stderr=subprocess.DEVNULL
         ).strip()
-        diff = subprocess.check_output(
-            ["git", "diff", "--no-ext-diff", "--binary"], cwd=ROOT, stderr=subprocess.DEVNULL
+        names = (
+            subprocess.check_output(
+                ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                cwd=ROOT,
+                stderr=subprocess.DEVNULL,
+            )
+            .decode()
+            .split("\0")
         )
-        return hashlib.sha256(head.encode("utf-8") + b"\0" + diff).hexdigest()[:20]
+        digest = hashlib.sha256(head.encode())
+        for name in sorted(set(names)):
+            path = ROOT / name
+            if (
+                not name
+                or name.startswith("docs/")
+                or path.suffix
+                not in {
+                    ".py",
+                    ".ts",
+                    ".vue",
+                    ".js",
+                    ".json",
+                    ".yaml",
+                    ".yml",
+                    ".toml",
+                    ".lock",
+                }
+            ):
+                continue
+            digest.update(name.encode() + b"\0")
+            digest.update(path.read_bytes() if path.is_file() else b"deleted")
+        return digest.hexdigest()[:20]
     except (OSError, subprocess.CalledProcessError):
         return "unavailable"
 
@@ -315,7 +356,11 @@ def run_spec(spec: RunSpec, *, active: StorePaths, top_k: int) -> dict[str, Any]
     spec.run_dir.mkdir(parents=True, exist_ok=False)
     command = [
         sys.executable,
-        str(ROOT / "scripts" / "run_benchmark.py"),
+        "-m",
+        "scripts.acceptance_runtime",
+        "--benchmark",
+        "--root",
+        str(spec.run_dir),
         "--dataset",
         str(spec.dataset),
         "--top-k",
@@ -326,10 +371,14 @@ def run_spec(spec: RunSpec, *, active: StorePaths, top_k: int) -> dict[str, Any]
         str(spec.output_json),
     ]
     environment = os.environ.copy()
+    from scripts.acceptance_runtime import ENV_PATHS
+
+    environment.update({key: str(spec.run_dir / relative) for key, relative in ENV_PATHS.items()})
     environment.update(spec.env)
+    environment.update(PYTHON_DOTENV_DISABLED="1", RAG_E2E_FAKES="0", PYTHONPATH=str(ROOT))
     completed = subprocess.run(
         command,
-        cwd=ROOT,
+        cwd=spec.run_dir,
         env=environment,
         text=True,
         stdout=subprocess.PIPE,
@@ -354,7 +403,17 @@ def run_spec(spec: RunSpec, *, active: StorePaths, top_k: int) -> dict[str, Any]
         raise RuntimeError("corpus changed while benchmark was running")
     metrics = json.loads(spec.output_json.read_text(encoding="utf-8"))
     corpus_snapshot = _verify_corpus_snapshot(spec)
+    identity_path = spec.run_dir / "model_identity.json"
+    model_identity = (
+        json.loads(identity_path.read_text())
+        if identity_path.is_file()
+        else {
+            "comparison_eligible": False,
+            "reason": "identity_unavailable",
+        }
+    )
     return {
+        "model_identity": model_identity,
         "dataset": spec.dataset.stem,
         "dataset_sha256": spec.dataset_sha256,
         "corpus_sha256": spec.corpus_sha256,
@@ -369,6 +428,15 @@ def run_spec(spec: RunSpec, *, active: StorePaths, top_k: int) -> dict[str, Any]
         "corpus_snapshot": corpus_snapshot,
         "metrics": metrics,
     }
+
+
+def identities_comparable(runs: list[dict]) -> bool:
+    if not runs or not all(
+        run.get("model_identity", {}).get("comparison_eligible") for run in runs
+    ):
+        return False
+    identities = {json.dumps(run["model_identity"]["before"], sort_keys=True) for run in runs}
+    return len(identities) == 1
 
 
 def order_independence_report(
@@ -490,6 +558,13 @@ def main(argv: list[str] | None = None) -> int:
             "order_independence": order_independence_report(runs),
             "promotion": _promotion_report(runs),
         }
+        summary["comparison_eligible"] = identities_comparable(runs)
+        summary["model_fingerprint_kind"] = "configuration_only; actual identity in each run"
+        if not summary["comparison_eligible"]:
+            summary["promotion"] = {
+                "eligible": False,
+                "reason": "model_identity_unknown_or_changed",
+            }
         output_root.mkdir(parents=True, exist_ok=True)
         summary_path = output_root / "summary.json"
         summary_path.write_text(
@@ -497,7 +572,9 @@ def main(argv: list[str] | None = None) -> int:
             encoding="utf-8",
         )
         print(f"summary: {summary_path}")
-        return 0 if summary["order_independence"]["passed"] else 1
+        return (
+            0 if summary["order_independence"]["passed"] and summary["comparison_eligible"] else 1
+        )
     except Exception as exc:
         print(f"Paired benchmark failed: {exc}", file=sys.stderr)
         return 2
