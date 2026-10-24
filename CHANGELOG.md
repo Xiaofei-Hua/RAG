@@ -7,6 +7,18 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Cross-facet evidence selection (`reasoning-cost-quality`)
+
+- Thinking 检索合并不同方面后，不再用混合 min-max 相对分数误删当前方面已获支持的证据。原绝对相关性门槛、正文 witness、scope、grade、逐条 grounding 和最终覆盖检查保持不变。
+- 同一正文跨多个方面查询重复命中时，合并器保留最佳已知相关性对应的评分元数据，各方面支持仍独立核对，避免先到的低分覆盖后到强证据。
+- TXT 摄入将相邻段落打包到既有小段落预算，避免短标题成为无法展开到正文的孤立证据；新摄入生效，长段仍使用原有切片流程。
+
+### Added — Intent dispatch and natural comparison experiments (`reasoning-cost-quality`)
+
+- 可选 `RAG_DIRECT_RETRIEVAL_ENABLED` 将首轮检索派发判断合入已有意图调用；默认工具包含计算/换算时须明确 `retrieval_only=true`，未知、低置信、多轮和自定义工具保持原路径。
+- 可选 `RETRIEVAL_COMPARISON_FACETS_ENABLED` 为明确的自然英语两对象比较分别检索，含糊逗号列表保持旧规划；两个实验开关默认关闭，使用同题公开基准验证后再考虑推广。
+- `run_public_qa.py` 增加两个独立开关和显式重排设备参数，保存失败、未知与完整核验分母，支持调用/比较策略消融。
+
 ### Added — Public QA measurement (`thinking-performance`)
 
 - 固定 64 题 CMRC2018 / HotpotQA / SQuAD2 公开诊断集，保留完整来源与答案；隔离评测同时记录质量、证据、核验覆盖、不可用数量和耗时，不将 HTTP 成功当作质量通过。

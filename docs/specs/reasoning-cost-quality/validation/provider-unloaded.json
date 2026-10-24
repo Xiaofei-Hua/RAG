@@ -1,0 +1,53 @@
+{
+  "condition": "after D application exited; shared Ollama unchanged",
+  "rows": [
+    {
+      "kind": "intent",
+      "total_ms": 7488.38755,
+      "load_ms": 45.111494,
+      "prompt_eval_ms": 757.920216,
+      "eval_ms": 998.814568,
+      "wall_ms": 7491.576720000012,
+      "residual_ms": 5686.541272,
+      "client_overhead_ms": 3.1891700000114724,
+      "prompt_tokens": 442,
+      "output_tokens": 72,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 72.08545240201182,
+      "content": "{\"intent\": \"rag_query\", \"confidence\": 0.95, \"reasoning\": \"用户询问特定机构的全称，属于需要检索知识库的专业信息查询。该问题不涉及计算、换算或助手自身能力，且答案应直接来自知识库中的明确记录。\", \"retrieval_only\": true}",
+      "thinking_characters": 331
+    },
+    {
+      "kind": "grade",
+      "total_ms": 5276.103778,
+      "load_ms": 43.050459,
+      "prompt_eval_ms": 81.56212,
+      "eval_ms": 100.348492,
+      "wall_ms": 5277.530540000953,
+      "residual_ms": 5051.142707,
+      "client_overhead_ms": 1.4267620009532038,
+      "prompt_tokens": 835,
+      "output_tokens": 8,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 79.72217459929543,
+      "content": "{\"binary_score\": \"yes\"}",
+      "thinking_characters": 263
+    },
+    {
+      "kind": "judge",
+      "total_ms": 2135.383436,
+      "load_ms": 42.184678,
+      "prompt_eval_ms": 180.541183,
+      "eval_ms": 1870.29686,
+      "wall_ms": 2136.679560999255,
+      "residual_ms": 42.360715000000255,
+      "client_overhead_ms": 1.296124999254971,
+      "prompt_tokens": 562,
+      "output_tokens": 140,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 74.85442712019524,
+      "content": "{\"supported\": true, \"rationale\": \"检索内容明确提到1990年学校更名为‘台北市万华区龙山国民小学’。\"}",
+      "thinking_characters": 149
+    }
+  ]
+}

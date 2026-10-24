@@ -1,0 +1,65 @@
+        response = env.client.post(
+            "/api/documents/upload", files={"file": ("person.txt", text.encode())}
+        )
+        assert response.status_code == 200
+        assert env.registry.get(response.json()["id"])["status"] == "indexed"
+        docs = env.retriever.retrieve("Elena Vale", top_k=1)
+        assert len(docs) == 1
+>       assert "Elena Vale was born in 1883." in docs[0].page_content
+E       AssertionError: assert 'Elena Vale was born in 1883.' in 'Elena Vale'
+E        +  where 'Elena Vale' = Document(metadata={'score': 0.01639344262295082, 'source': 'person.txt', 'parent_id': 'a5f1916503c41ea0c227a6d6a8c3b8d...b9b32371bb', 'id': 1, 'retrieval_score': 0.01639344262295082, 'retrieval_source': 'hybrid'}, page_content='Elena Vale').page_content
+
+tests/e2e/test_document_publication_api.py:334: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261024 22:24:27 | MainProcess | MainThread | opentelemetry.setup_opentelemetry:58 | INFO: OpenTelemetry tracing disabled
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:170 | INFO: ==================================================
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:172 | INFO: ==================================================
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | redis_memory.__init__:644 | INFO: SQLite session store initialized: ./data/sessions.db
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | redis_memory.get_session_memory:902 | DEBUG: Created new RedisSessionMemory instance
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'llm_service' created
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'retriever_service' created
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:210 | INFO: Runtime Config: 58073acd151c
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:224 | INFO: Startup complete!
+20261024 22:24:27 | MainProcess | MainThread | bm25_retriever.__init__:81 | DEBUG: BM25Retriever initialized
+20261024 22:24:27 | MainProcess | MainThread | hybrid_retriever.__init__:418 | DEBUG: HybridRetriever created: dense_weight=0.5, sparse_weight=0.5, parallel_workers=4
+20261024 22:24:27 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-46/test_plaintext_title_retrieves0/data/documents.db
+----------------------------- Captured stdout call -----------------------------
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | documents.upload_document:398 | INFO: Uploading document: person.txt (id=dc7f4511)
+20261024 22:24:27 | MainProcess | asyncio-portal-77946bd05010 | tracing.dispatch:63 | INFO: [57c8046a-a3dc-42] POST /api/documents/upload - 200 (30.2ms)
+20261024 22:24:27 | MainProcess | AnyIO worker thread | documents._process_document:718 | INFO: Processing document: dc7f4511
+20261024 22:24:27 | MainProcess | AnyIO worker thread | cache.bump_retrieval_cache_version:134 | DEBUG: Retrieval cache version bumped to 1 (cache cleared)
+20261024 22:24:29 | MainProcess | AnyIO worker thread | cache.bump_retrieval_cache_version:134 | DEBUG: Retrieval cache version bumped to 2 (cache cleared)
+20261024 22:24:29 | MainProcess | AnyIO worker thread | bm25_retriever._build_index:222 | DEBUG: BM25 index built: 2 docs, 6 terms
+20261024 22:24:29 | MainProcess | AnyIO worker thread | bm25_retriever.add_documents:114 | INFO: Added 2 documents to BM25 index
+20261024 22:24:29 | MainProcess | AnyIO worker thread | cache.bump_retrieval_cache_version:134 | DEBUG: Retrieval cache version bumped to 3 (cache cleared)
+20261024 22:24:29 | MainProcess | AnyIO worker thread | documents._process_document:811 | INFO: Document processed: dc7f4511, chunks=2
+20261024 22:24:29 | MainProcess | asyncio-portal-77946bd05010 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 2041.4635779998207, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+20261024 22:24:29 | MainProcess | MainThread | bm25_retriever.retrieve:299 | DEBUG: BM25 retrieved 2 results for query
+20261024 22:24:29 | MainProcess | MainThread | hybrid_retriever._rrf_fusion:1804 | DEBUG: RRF fusion: 2 results
+20261024 22:24:29 | MainProcess | MainThread | hybrid_retriever.retrieve:941 | INFO: Hybrid retrieval completed: dense=2, sparse=2, graph=0, final=1, elapsed=2.2ms
+--------------------------- Captured stdout teardown ---------------------------
+20261024 22:24:29 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:229 | INFO: Shutting down...
+20261024 22:24:29 | MainProcess | asyncio-portal-77946bd05010 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 22:24:29 | MainProcess | asyncio-portal-77946bd05010 | main.lifespan:326 | INFO: Shutdown complete
+=============================== warnings summary ===============================
+tests/e2e/test_document_publication_api.py::test_plaintext_title_retrieves_its_fact_and_parent
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/e2e/test_document_publication_api.py::test_plaintext_title_retrieves_its_fact_and_parent
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_plaintext_context.py::test_title_and_fact_share_a_bounded_parent
+FAILED tests/unit/test_plaintext_context.py::test_existing_3840_character_boundary[yz-1]
+FAILED tests/unit/test_plaintext_context.py::test_existing_3840_character_boundary[yzq-2]
+FAILED tests/unit/test_plaintext_context.py::test_oversize_paragraph_reaches_existing_splitter_without_losing_text
+FAILED tests/unit/test_plaintext_context.py::test_whitespace_and_empty_input_preserve_original_paragraph_semantics
+FAILED tests/e2e/test_document_publication_api.py::test_plaintext_title_retrieves_its_fact_and_parent
+6 failed, 2 warnings in 4.26s
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

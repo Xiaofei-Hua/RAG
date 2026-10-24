@@ -1,0 +1,133 @@
+{
+  "selection": "all 18 development HotpotQA + first 3 CMRC + first answerable and first 2 unanswerable SQuAD",
+  "cases": [
+    {
+      "id": "cmrc2018:DEV_1927_QUERY_1",
+      "dataset": "cmrc2018",
+      "kind": "fact"
+    },
+    {
+      "id": "cmrc2018:DEV_580_QUERY_4",
+      "dataset": "cmrc2018",
+      "kind": "fact"
+    },
+    {
+      "id": "cmrc2018:DEV_529_QUERY_0",
+      "dataset": "cmrc2018",
+      "kind": "fact"
+    },
+    {
+      "id": "hotpotqa:5a8a38135542996c9b8d5e59",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5ae7a8d35542994a481bbdbb",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5a7a073a5542990783324dfb",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5a85a37d5542997175ce1fe5",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5ac52fc35542994611c8b403",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5ac44629554299194317395d",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5ae13bf1554299422ee99634",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5a7a33205542996a35c1712f",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5a84bda45542992a431d1a96",
+      "dataset": "hotpotqa",
+      "kind": "bridge"
+    },
+    {
+      "id": "hotpotqa:5a7be2595542997c3ec972ac",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a89e8035542992e4fca846d",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5ae058e855429945ae959331",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a7f22005542993067513656",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a77474855429972597f14e4",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a8dd13055429917b4a5bcba",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a8841ee5542994846c1ce6b",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5abb189e5542996cc5e49fa4",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "hotpotqa:5a79cd665542994bb94570bf",
+      "dataset": "hotpotqa",
+      "kind": "comparison"
+    },
+    {
+      "id": "squad2:57107932a58dae1900cd69cc",
+      "dataset": "squad2",
+      "kind": "answerable"
+    },
+    {
+      "id": "squad2:5a2eccc9a83784001a7d24a0",
+      "dataset": "squad2",
+      "kind": "unanswerable"
+    },
+    {
+      "id": "squad2:5acfed5277cf76001a68652e",
+      "dataset": "squad2",
+      "kind": "unanswerable"
+    }
+  ],
+  "documents": 280,
+  "split": "development",
+  "concurrency": 4,
+  "temperature": 0,
+  "grounding_batch_size": 1,
+  "baseline_commit": "aab43912b0dffd6bb47e734a9f8e5b2bfcc3b344",
+  "candidate_commit": "9006e34",
+  "test_overlap_note": "A contained four short (~2 s pytest execution each, ~15 s including startup) targeted test windows. Full matrix ran after A finished; B/C run without tests. Timing promotion requires reverse-order repetition."
+}

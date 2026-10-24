@@ -1,0 +1,12 @@
+{
+  "candidate_commit": "cbd51e5693ab9778187be71f9c1c709224e0cf83",
+  "baseline_commit": "aab43912b0dffd6bb47e734a9f8e5b2bfcc3b344",
+  "reranker_device": "cpu",
+  "concurrency": 4,
+  "unchanged": "same bundle24,280docs,model,temp0,B1,max16claims,request180s",
+  "order": [
+    "candidate",
+    "baseline"
+  ],
+  "baseline_runtime_override": "import sys\nfrom scripts import run_public_qa as r\noriginal=r.runtime_environment\ndef environment(*args):\n e=original(*args)\n e[\"RERANKER_DEVICE\"]=\"cpu\"\n return e\nr.runtime_environment=environment\nraise SystemExit(r.main())"
+}

@@ -1,0 +1,25 @@
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 91%]
+........................................................................ [ 94%]
+......................................................ss................ [ 98%]
+.................................                                        [100%]
+=============================== warnings summary ===============================
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/unit/test_audit_stage2_concurrency.py::test_b7_bm25_concurrent_add_and_retrieve_no_errors
+  /home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [2] tests/unit/test_checkpoint_serde_compat.py: requires explicit OLLAMA_FULL_TESTS=1 opt-in
+SKIPPED [1] tests/unit/test_skills.py:174: needs OLLAMA_FULL_TESTS=1 and a live Ollama
+SKIPPED [1] tests/unit/test_skills.py:190: needs OLLAMA_FULL_TESTS=1 and a live Ollama
+SKIPPED [2] tests/e2e/test_flywheel_real_judge.py: needs OLLAMA_FULL_TESTS=1 and a live Ollama (nightly/self-hosted)
+1971 passed, 6 skipped, 3 warnings in 137.46s (0:02:17)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

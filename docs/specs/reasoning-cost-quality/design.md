@@ -68,3 +68,22 @@ E修复TXT后Woolf仍facet_gap，静态追踪发现另一可复现路径：selec
 H5最小修复：在selector同child且相同正文的现有合并分支，先保存合并后的facet_support/matched_facets。用既有evidence_relevance比较两个来源的有限已知相关性，只有新命中已知且比旧命中更高（或旧未知）时，采用新命中的完整metadata，再写回两份合并的支持记录。未知不覆盖已知、相等保留原先；不把这个最强分数传播成所有方面都支持，各方面仍读取各自score/witness。保留输入Document不被修改。最终绝对门槛0.35、相关性次级门槛、grade、完整grounding全部不变。此处只为合并证据选正确来源的元数据，不更改阈值。
 
 红测试先经真实RetrievalWorkflow→RetrieveSkill sync/async：每个方面都返回同两份文档，自己方面强、另一面弱，初始顺序交换都必须保留两个强支持来源；另测未知不能覆盖已知、弱+未知不能伪造成强支持、输入未污染。client真实harness测试增加重叠facet回包，使现有原生成上下文/完整核验断言覆盖本场景。E完整保留；F=E+H5，同一CPU重排、24题/280文档/并发4，与正在运行的A-CPU比较；不在A-CPU问答计时中跑测试/额外模型。若旧机制无法复现，不实施该修复；真实Woolf改善单独验证，不仅凭受控例断言。
+
+
+## Revision v8: avoid unnecessary claims before verification
+
+A-CPU/E-CPU共用设备对照中，模型操作180→166但P50 121.36→123.49秒，E发表的核验分母66→82条，且有新的无据旁支（纽约边界、地理坐标）。保留原agent查询改写比盲目去掉该调用更稳。H6不删核验：新增可选general_focused领域配置，仅覆盖generate_system，引导先直接答案，再提供足够支持结论的最短证据链；比较保留两对象必要事实，桥接保留中间关系。禁止扩展未问的背景、人物生平和时间线、重复结论或无据猜测；用户要求详细解释/完整列表时仍完整回答全部子项。保留原上下文限制、信息不足说明、来源标注；不强制词数上限、不改token/claim/时间预算、不改grade或judge。Prompt保存在既有data/profiles单源，general默认仍不变。
+
+runner新增显式--domain-profile（默认general）传入隔离子环境并记录settings；除此不改运行时接口或模型配置。G使用8a283af后的确定性修复+general_focused，但direct/comparison两个开关均关闭，使用原agent检索改写路径；CPU重排/24题/280文档/并发4其余条件同A-CPU。G与A-CPU是组合候选对照，不能把全部差异归于prompt；仅当全质量/未知门槛与延迟通过后才进入既有16 validation/重复确认。失败则保留可选profile，不推广默认值。
+
+验证：profile渲染golden确保原约束和完整多跳/详述例外仍在；client真实harness两证据→generate→原逐条judge回执（mock模型）保证新配置正确进入生成且核验/None路径仍必经；既有profile不变。真实公开逐题检查答案、必要证据链、已要求子项及附带无据断言，不能只因短答案F1变高就算质量收益。补少量明确详细请求的真实模型控制例，核对两侧事实与理由完整；控制例不得与定时QA重叠。报告模型HTTP尝试数、主答案正确、实际核验分母、unknown与长度变化；更少无关声明不能隐瞒为每条核验更快。
+
+
+### Revision v8.1: detailed control rejection
+
+真实详细比较控制中v8.0 focused虽保留6项事实，却加入资料未给的敏感性、结构/材料、降温与校准效率等可能原因，并重复表述；该候选判失败，原始响应与prompt已保存focused-controls-v1.json，不进入完整QA。修订明确详细要求只展开上下文支持的事实与必要推导，不授权添加可能原因；原因未载明则如实说明。同一事实只解释一次，以行内来源支持直接答案，避免答案/依据/总结多重重复。没有字数/声明硬上限或核验修改。先复测同两条详细控制，失败则停止该候选，不能拿marker全出现冒充正确；通过后才启动G。
+
+
+### Final disposition after v8.1
+
+v8.1 的真实详细比较控制仍把差异归因于资料未给出的设备设计要求，独立 critic/defender 均判失败。因此停止 H6，移除 focused profile、对应 CLI 参数与原型测试，不启动 G；上文 v8/v8.1 仅保存实验设计历史，不是当前实现说明。保留两轮输入/输出与裁决用于复现。最终业务代码为 `8a283af`，测试矩阵1971通过/6跳过/3警告；H1/H2保持默认关闭。三类确定性证据处理修复保留，整体成本/质量联合收益尚未达标，见 `results.md`。

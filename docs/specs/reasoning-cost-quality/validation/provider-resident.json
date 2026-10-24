@@ -1,0 +1,58 @@
+{
+  "condition": "BGE-M3 and default reranker co-resident; serial native replay, no RAG traffic",
+  "gpu": "14344 MiB, 56.04 W",
+  "torch_allocated": 3442453504,
+  "torch_reserved": 3464495104,
+  "reranker_device": "cuda",
+  "reranker_dtype": "torch.float32",
+  "rows": [
+    {
+      "kind": "intent",
+      "total_ms": 3572.085177,
+      "load_ms": 47.890653,
+      "prompt_eval_ms": 63.732026,
+      "eval_ms": 822.802414,
+      "wall_ms": 3574.6702370015555,
+      "residual_ms": 2637.660084,
+      "client_overhead_ms": 2.5850600015555756,
+      "prompt_tokens": 454,
+      "output_tokens": 60,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 72.92151673244848,
+      "content": "{\"intent\": \"rag_query\", \"confidence\": 0.9, \"reasoning\": \"用户询问特定机构的正式名称，属于需要查询知识库的专业信息。该问题只需检索资料即可回答，无需计算或换算。\", \"retrieval_only\": true}",
+      "thinking_characters": 336
+    },
+    {
+      "kind": "grade",
+      "total_ms": 2801.786495,
+      "load_ms": 43.001021,
+      "prompt_eval_ms": 65.972087,
+      "eval_ms": 94.521726,
+      "wall_ms": 2803.3788739994634,
+      "residual_ms": 2598.2916609999997,
+      "client_overhead_ms": 1.5923789994635626,
+      "prompt_tokens": 835,
+      "output_tokens": 8,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 84.63662629266841,
+      "content": "{\"binary_score\": \"yes\"}",
+      "thinking_characters": 263
+    },
+    {
+      "kind": "judge",
+      "total_ms": 2164.172586,
+      "load_ms": 42.513946,
+      "prompt_eval_ms": 172.771371,
+      "eval_ms": 1910.218544,
+      "wall_ms": 2165.6271800020477,
+      "residual_ms": 38.668724999999995,
+      "client_overhead_ms": 1.4545940020475427,
+      "prompt_tokens": 562,
+      "output_tokens": 140,
+      "cached_tokens": null,
+      "decode_tokens_per_second": 73.29004340353634,
+      "content": "{\"supported\": true, \"rationale\": \"检索内容明确提到1990年学校更名为‘台北市万华区龙山国民小学’。\"}",
+      "thinking_characters": 149
+    }
+  ]
+}

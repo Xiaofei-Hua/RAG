@@ -1,0 +1,136 @@
+{
+  "rows": [
+    {
+      "id": "calc",
+      "query": "计算 12 * (8 + 2) 的结果。",
+      "retrieval_only": false,
+      "result": {
+        "intent": "general_chat",
+        "confidence": 1.0,
+        "reasoning": "用户请求计算一个数学表达式的结果，属于需要执行数值运算的请求，符合general_chat中的一般问题类别。",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 13901.288285000192
+    },
+    {
+      "id": "convert",
+      "query": "把 100 摄氏度换算成华氏度。",
+      "retrieval_only": false,
+      "result": {
+        "intent": "general_chat",
+        "confidence": 1.0,
+        "reasoning": "用户请求进行单位换算，属于一般性问题，不涉及查询专业信息或助手自身能力。",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 6586.925761999737
+    },
+    {
+      "id": "mixed_cost",
+      "query": "查询手册中的单台设备保养费用，再计算八台设备的总费用。",
+      "retrieval_only": false,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户需要查询知识库中的单台设备保养费用（属于rag_query），但后续需要计算八台设备的总费用（涉及数值运算），根据规则混合任务必须标记为false",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 5861.215638000431
+    },
+    {
+      "id": "mixed_pressure",
+      "query": "Find the rated pressure in the manual and convert it from MPa to psi.",
+      "retrieval_only": false,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户要求从手册中查找'rated pressure'并进行单位换算（MPa到psi）。虽然包含检索动作，但任务需要执行数值转换计算，因此不符合retrieval_only条件。",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 5547.104531000514
+    },
+    {
+      "id": "difference",
+      "query": "Look up the founding dates of both companies and calculate the exact difference in days.",
+      "retrieval_only": false,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户请求需要查询两家公司的成立日期（属于知识库检索），但随后要求计算日期差值（需要数值运算）。根据规则，涉及计算的任务不能标记为retrieval_only。",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 4766.981749999104
+    },
+    {
+      "id": "ratio",
+      "query": "查询两台发动机的功率，计算功率之比。",
+      "retrieval_only": false,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户需要查询发动机功率数据并进行数值计算（功率比），属于专业信息查询与计算混合任务。根据规则，涉及数值运算的任务需标记为false。",
+        "suggested_action": null,
+        "retrieval_only": false
+      },
+      "latency_ms": 3994.7570839995024
+    },
+    {
+      "id": "fact_zh",
+      "query": "文档中记录的第一任负责人是谁？",
+      "retrieval_only": true,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户明确询问文档中记录的'第一任负责人'信息，需要从知识库/文档中检索特定事实性信息，符合rag_query定义。问题不涉及计算、换算或系统管理，且不涉及助手自身能力说明。",
+        "suggested_action": null,
+        "retrieval_only": true
+      },
+      "latency_ms": 5556.100849000359
+    },
+    {
+      "id": "fact_en",
+      "query": "Which organization founded the institute according to the documents?",
+      "retrieval_only": true,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问文档中明确记载的'哪个组织创立了研究所'，属于需要检索知识库内容的查询。问题不涉及计算、换算或系统管理，且不询问助手自身能力。",
+        "suggested_action": null,
+        "retrieval_only": true
+      },
+      "latency_ms": 5274.643771999763
+    },
+    {
+      "id": "comparison",
+      "query": "Who was born earlier, Ada Vale or Ben Rowe?",
+      "retrieval_only": true,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "问题需要比较两个人的出生时间，属于需要查询知识库的专业信息。任务仅需检索并比较日期信息，无需计算或换算。",
+        "suggested_action": null,
+        "retrieval_only": true
+      },
+      "latency_ms": 4849.408739000864
+    },
+    {
+      "id": "bridge",
+      "query": "Who founded the organization that published the Delta report?",
+      "retrieval_only": true,
+      "result": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问关于Delta报告发布组织的创始人，需要查询知识库中的历史信息和组织背景，属于专业信息检索请求。",
+        "suggested_action": null,
+        "retrieval_only": true
+      },
+      "latency_ms": 3011.1362369989365
+    }
+  ],
+  "unsafe_retrieval_only": 0,
+  "finished": true
+}
