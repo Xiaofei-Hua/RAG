@@ -1,0 +1,13 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/e2e/test_intent_keyword_boundaries.py _________
+import file mismatch:
+imported module 'test_intent_keyword_boundaries' has this __file__ attribute:
+  /home/outsiderzz/Projects/RAG/tests/unit/test_intent_keyword_boundaries.py
+which is not the same as the test file we want to collect:
+  /home/outsiderzz/Projects/RAG/tests/e2e/test_intent_keyword_boundaries.py
+HINT: remove __pycache__ / .pyc files and/or use a unique basename for your test file modules
+=========================== short test summary info ============================
+ERROR tests/e2e/test_intent_keyword_boundaries.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.68s

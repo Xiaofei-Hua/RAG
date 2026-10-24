@@ -1,0 +1,185 @@
+FFFFF......FF                                                            [100%]
+=================================== FAILURES ===================================
+_________ test_english_greeting_boundaries_preserve_real_words[case0] __________
+
+case = {'query': 'Which contest began in California?', 'shortcut': None}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_english_greeting_boundaries_preserve_real_words(case):
+        result = IntentClassifier(SimpleNamespace())._keyword_classify(case["query"])
+>       assert (result.intent.value if result else None) == case["shortcut"]
+E       AssertionError: assert 'general_chat' == None
+
+tests/unit/test_intent_keyword_boundaries.py:15: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:20 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:20 | MainProcess | MainThread | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+_________ test_english_greeting_boundaries_preserve_real_words[case1] __________
+
+case = {'query': 'How many trains serve Chicago?', 'shortcut': None}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_english_greeting_boundaries_preserve_real_words(case):
+        result = IntentClassifier(SimpleNamespace())._keyword_classify(case["query"])
+>       assert (result.intent.value if result else None) == case["shortcut"]
+E       AssertionError: assert 'general_chat' == None
+
+tests/unit/test_intent_keyword_boundaries.py:15: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:20 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:20 | MainProcess | MainThread | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+_________ test_english_greeting_boundaries_preserve_real_words[case2] __________
+
+case = {'query': 'What does this document say?', 'shortcut': None}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_english_greeting_boundaries_preserve_real_words(case):
+        result = IntentClassifier(SimpleNamespace())._keyword_classify(case["query"])
+>       assert (result.intent.value if result else None) == case["shortcut"]
+E       AssertionError: assert 'general_chat' == None
+
+tests/unit/test_intent_keyword_boundaries.py:15: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:20 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:20 | MainProcess | MainThread | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+_________ test_english_greeting_boundaries_preserve_real_words[case3] __________
+
+case = {'query': 'Explain the shipping policy.', 'shortcut': None}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_english_greeting_boundaries_preserve_real_words(case):
+        result = IntentClassifier(SimpleNamespace())._keyword_classify(case["query"])
+>       assert (result.intent.value if result else None) == case["shortcut"]
+E       AssertionError: assert 'general_chat' == None
+
+tests/unit/test_intent_keyword_boundaries.py:15: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:20 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:20 | MainProcess | MainThread | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+_________ test_english_greeting_boundaries_preserve_real_words[case4] __________
+
+case = {'query': 'Describe the shelloworld identifier.', 'shortcut': None}
+
+    @pytest.mark.parametrize("case", CASES)
+    def test_english_greeting_boundaries_preserve_real_words(case):
+        result = IntentClassifier(SimpleNamespace())._keyword_classify(case["query"])
+>       assert (result.intent.value if result else None) == case["shortcut"]
+E       AssertionError: assert 'general_chat' == None
+
+tests/unit/test_intent_keyword_boundaries.py:15: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:20 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:20 | MainProcess | MainThread | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+________ test_real_keyword_classifier_does_not_bypass_retrieval[False] _________
+
+client = <starlette.testclient.TestClient object at 0x79760d5fbb60>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79760e0225b0>
+streaming = False
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    def test_real_keyword_classifier_does_not_bypass_retrieval(client, monkeypatch, streaming):
+        classify = AsyncMock(return_value=IntentResult(intent=IntentType.RAG_QUERY, confidence=0.95))
+        classifier = IntentClassifier(SimpleNamespace())
+        classifier._chain = SimpleNamespace(ainvoke=classify)
+        monkeypatch.setattr("core.intent.classifier.get_intent_classifier", lambda: classifier)
+        response = client.post(
+            "/api/chat/stream" if streaming else "/api/chat",
+            json={"message": "Which handbook describes Git merge conflicts?", "mode": "thinking"},
+        )
+        assert response.status_code == 200
+        if streaming:
+            events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+            body = next(event for event in events if event["type"] == "done")
+        else:
+            body = response.json()
+>       assert body["metadata"]["route"] == "rag"
+E       AssertionError: assert 'general_chat' == 'rag'
+E
+E         - rag
+E         + general_chat
+
+tests/e2e/test_intent_keyword_http.py:26: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261024 19:27:21 | MainProcess | MainThread | opentelemetry.setup_opentelemetry:58 | INFO: OpenTelemetry tracing disabled
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:170 | INFO: ==================================================
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:172 | INFO: ==================================================
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | redis_memory.__init__:644 | INFO: SQLite session store initialized: ./data/sessions.db
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | redis_memory.get_session_memory:902 | DEBUG: Created new RedisSessionMemory instance
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'llm_service' created
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'retriever_service' created
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:210 | INFO: Runtime Config: 9319249d55ac
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:224 | INFO: Startup complete!
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:21 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | chat.chat:774 | INFO: Chat request: session=a9022a30... chars=45 trace=ec9507bb-a432-48
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | classifier.aclassify:200 | DEBUG: Async classifying intent: query_length=45
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | chat.chat:882 | INFO: Intent classified: general_chat
+20261024 19:27:21 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=ec9507bb-a43... route=general_chat
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | tracing.dispatch:63 | INFO: [ec9507bb-a432-48] POST /api/chat - 200 (85.8ms)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 86.48465999976906, 'model_operations': 1, 'first_checked_body_ms': 2.9550999997809413, 'body_measurement': 'server_ready', 'operations': {'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.04722800076706335}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:229 | INFO: Shutting down...
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf4cec0 | main.lifespan:326 | INFO: Shutdown complete
+_________ test_real_keyword_classifier_does_not_bypass_retrieval[True] _________
+
+client = <starlette.testclient.TestClient object at 0x79760cf2a210>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79760d57a2d0>
+streaming = True
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    def test_real_keyword_classifier_does_not_bypass_retrieval(client, monkeypatch, streaming):
+        classify = AsyncMock(return_value=IntentResult(intent=IntentType.RAG_QUERY, confidence=0.95))
+        classifier = IntentClassifier(SimpleNamespace())
+        classifier._chain = SimpleNamespace(ainvoke=classify)
+        monkeypatch.setattr("core.intent.classifier.get_intent_classifier", lambda: classifier)
+        response = client.post(
+            "/api/chat/stream" if streaming else "/api/chat",
+            json={"message": "Which handbook describes Git merge conflicts?", "mode": "thinking"},
+        )
+        assert response.status_code == 200
+        if streaming:
+            events = [json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")]
+>           body = next(event for event in events if event["type"] == "done")
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+tests/e2e/test_intent_keyword_http.py:23: StopIteration
+---------------------------- Captured stdout setup -----------------------------
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:170 | INFO: ==================================================
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:172 | INFO: ==================================================
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:210 | INFO: Runtime Config: 9319249d55ac
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:224 | INFO: Startup complete!
+----------------------------- Captured stdout call -----------------------------
+20261024 19:27:21 | MainProcess | MainThread | classifier.__init__:93 | DEBUG: IntentClassifier initialized
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | tracing.dispatch:63 | INFO: [448f5c6d-e734-44] POST /api/chat/stream - 200 (2.2ms)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | classifier.aclassify:200 | DEBUG: Async classifying intent: query_length=45
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | classifier._keyword_classify:131 | DEBUG: Intent shortcut: general_chat (keyword match)
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | chat.generate:1776 | ERROR: Stream error: AttributeError trace=7439d280-cef5-43
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 2.9703399995923974, 'model_operations': 1, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {'generate': {'started': 1, 'completed': 0, 'failed': 1, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.008058999810600653}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:229 | INFO: Shutting down...
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 19:27:21 | MainProcess | asyncio-portal-79760cf2b890 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/unit/test_intent_keyword_boundaries.py::test_english_greeting_boundaries_preserve_real_words[case0]
+FAILED tests/unit/test_intent_keyword_boundaries.py::test_english_greeting_boundaries_preserve_real_words[case1]
+FAILED tests/unit/test_intent_keyword_boundaries.py::test_english_greeting_boundaries_preserve_real_words[case2]
+FAILED tests/unit/test_intent_keyword_boundaries.py::test_english_greeting_boundaries_preserve_real_words[case3]
+FAILED tests/unit/test_intent_keyword_boundaries.py::test_english_greeting_boundaries_preserve_real_words[case4]
+FAILED tests/e2e/test_intent_keyword_http.py::test_real_keyword_classifier_does_not_bypass_retrieval[False]
+FAILED tests/e2e/test_intent_keyword_http.py::test_real_keyword_classifier_does_not_bypass_retrieval[True]
+7 failed, 6 passed in 2.16s

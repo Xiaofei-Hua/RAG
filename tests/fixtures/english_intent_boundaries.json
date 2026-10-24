@@ -1,0 +1,13 @@
+[
+  {"query":"Which contest began in California?","shortcut":null},
+  {"query":"How many trains serve Chicago?","shortcut":null},
+  {"query":"What does this document say?","shortcut":null},
+  {"query":"Explain the shipping policy.","shortcut":null},
+  {"query":"Describe the shelloworld identifier.","shortcut":null},
+  {"query":"HI!","shortcut":"general_chat"},
+  {"query":"Hello,","shortcut":"general_chat"},
+  {"query":"Thanks!","shortcut":"general_chat"},
+  {"query":"Bye.","shortcut":"general_chat"},
+  {"query":"你好","shortcut":"general_chat"},
+  {"query":"谢谢","shortcut":"general_chat"}
+]

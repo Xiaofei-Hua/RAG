@@ -7,6 +7,7 @@ Uses LLM-based structured output for accurate classification.
 
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
 from enum import Enum
@@ -127,7 +128,10 @@ class IntentClassifier:
                 confidence=0.9,
                 reasoning="Keyword-based classification",
             )
-        if any(kw in text for kw in self._CHAT_KEYWORDS):
+        if any(
+            re.search(rf"(?<!\w){re.escape(kw)}(?!\w)", text) if kw.isascii() else kw in text
+            for kw in self._CHAT_KEYWORDS
+        ):
             log.debug("Intent shortcut: general_chat (keyword match)")
             return IntentResult(
                 intent=IntentType.GENERAL_CHAT,
