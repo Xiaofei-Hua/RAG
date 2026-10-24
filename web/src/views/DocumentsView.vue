@@ -18,6 +18,11 @@
       </div>
     </div>
 
+    <label v-if="deleteNeedsKey" class="delete-auth">
+      删除文档需要管理员密钥
+      <input v-model="deleteAdminKey" type="password" autocomplete="off" data-testid="document-admin-key" placeholder="输入后重新点击删除" />
+    </label>
+
     <!-- Upload Area -->
     <div
       class="upload-area"
@@ -164,6 +169,8 @@ const uploadProgress = ref(0)
 const uploadTotal = ref(0)
 const uploadCurrent = ref(0)
 const searchQuery = ref('')
+const deleteNeedsKey = ref(false)
+const deleteAdminKey = ref('')
 
 const totalChunks = computed(() => {
   return documents.value.reduce((sum, doc) => sum + (doc.chunks || 0), 0)
@@ -283,9 +290,15 @@ async function deleteDocument(docId: string) {
   if (!confirm('确定删除此文档？此操作不可撤销。')) return
 
   try {
-    const resp = await fetch(apiUrl(`api/documents/${docId}`), { method: 'DELETE' })
+    const resp = await fetch(apiUrl(`api/documents/${encodeURIComponent(docId)}`), {
+      method: 'DELETE',
+      headers: deleteAdminKey.value ? { 'X-Admin-Key': deleteAdminKey.value } : {},
+    })
     if (resp.ok) {
       toast.show('文档删除成功', 'success')
+    } else if (resp.status === 401 || resp.status === 403) {
+      deleteNeedsKey.value = true
+      toast.show('请输入有效的管理员密钥后重试删除', 'error')
     } else {
       toast.show('删除失败', 'error')
     }
@@ -335,6 +348,8 @@ function getStatusText(status: string): string {
 </script>
 
 <style scoped>
+.delete-auth { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; font-size: 14px; }
+.delete-auth input { padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; }
 .documents-view {
   padding: var(--spacing-lg);
   max-width: 1200px;

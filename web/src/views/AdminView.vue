@@ -118,6 +118,14 @@
       </div>
     </div>
 
+    <div class="section" data-testid="admin-credentials">
+      <label for="admin-key">管理凭据</label>
+      <input id="admin-key" v-model="adminKey" type="password" autocomplete="off"
+        placeholder="需要管理权限时填写" data-testid="admin-key" />
+      <p class="credential-note">仅在当前页面使用，离开后清除。</p>
+      <p v-if="adminError" role="alert" class="operation-error" data-testid="admin-error">{{ adminError }}</p>
+    </div>
+
     <!-- Degradation Mode -->
     <div class="section" data-testid="admin-section-degradation">
       <div class="section-header">
@@ -137,6 +145,7 @@
             class="mode-btn"
             :class="{ active: degradationMode === mode.value }"
             @click="setDegradationMode(mode.value)"
+            :disabled="adminBusy"
             :data-testid="'degradation-mode-' + mode.value"
           >
             <span class="mode-icon">{{ mode.icon }}</span>
@@ -215,17 +224,22 @@
         暂无指标数据
       </div>
     </div>
+    <CorrectionManager :admin-key="adminKey" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { apiUrl } from '@/utils/api'
+import CorrectionManager from '@/components/CorrectionManager.vue'
 
 const healthData = ref<any>({ services: {} })
 const circuitBreakers = ref<any>({})
 const degradationMode = ref('full')
 const metrics = ref<any>({})
+const adminKey = ref('')
+const adminError = ref('')
+const adminBusy = ref(false)
 
 // Auto-refresh health while any service is in a transient/degraded state
 // (ready/cold/degraded). The reranker is lazy-loaded (RERANKER_WARMUP=false
@@ -327,20 +341,37 @@ async function loadDegradation() {
 
 async function resetCircuitBreaker(name: string | number) {
   const nameStr = String(name)
-  try {
-    await fetch(apiUrl(`api/admin/circuit-breakers/${nameStr}/reset`), { method: 'POST' })
+  if (await adminRequest(`api/admin/circuit-breakers/${nameStr}/reset`)) {
     await loadCircuitBreakers()
-  } catch (e) {
-    console.error('Reset circuit breaker error:', e)
   }
 }
 
 async function setDegradationMode(mode: string) {
-  try {
-    await fetch(apiUrl(`api/admin/degradation/mode/${mode}`), { method: 'POST' })
+  if (await adminRequest(`api/admin/degradation/mode/${mode}`)) {
     degradationMode.value = mode
+  }
+}
+
+async function adminRequest(path: string): Promise<boolean> {
+  if (adminBusy.value) return false
+  adminBusy.value = true
+  adminError.value = ''
+  try {
+    const response = await fetch(apiUrl(path), {
+      method: 'POST',
+      headers: adminKey.value ? { 'X-Admin-Key': adminKey.value } : {},
+    })
+    if (!response.ok) {
+      adminError.value = response.status === 401 || response.status === 403
+        ? '认证失败，请检查管理凭据。' : '操作未完成，请稍后重试。'
+      return false
+    }
+    return true
   } catch (e) {
-    console.error('Set degradation mode error:', e)
+    adminError.value = '暂时无法连接服务，请稍后重试。'
+    return false
+  } finally {
+    adminBusy.value = false
   }
 }
 
@@ -393,6 +424,10 @@ function formatUptime(seconds: number): string {
 </script>
 
 <style scoped>
+.credential-note { color: var(--neutral-500); font-size: 13px; }
+.operation-error { color: var(--error-500); }
+#admin-key { margin-left: var(--spacing-md); padding: var(--spacing-sm); max-width: 100%; }
+
 .admin-view {
   padding: var(--spacing-lg);
   max-width: 1200px;

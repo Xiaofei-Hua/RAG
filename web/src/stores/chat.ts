@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { apiUrl } from '@/utils/api'
 
 export interface ChatMessage {
+  id?: string
   role: 'user' | 'assistant' | 'system'
   content: string
   timestamp?: number
@@ -13,6 +14,7 @@ export interface ChatMessage {
   metadata?: Record<string, any>
   structuredAnswer?: StructuredAnswer | null
   feedbackSubmitted?: boolean
+  correctionStatus?: string
 }
 
 export interface SourceDocument {
@@ -20,6 +22,13 @@ export interface SourceDocument {
   source?: string
   title?: string
   score: number | null
+  document_id?: string | null
+  ingestion_generation?: string | null
+  file_hash?: string | null
+  chunk_id?: string | null
+  page?: number | null
+  section?: string | null
+  original_available?: boolean
 }
 
 export interface ChatResponse {
@@ -66,6 +75,30 @@ export const useChatStore = defineStore('chat', () => {
   const currentIntent = ref<string>('')
   const currentNode = ref<string>('')
   const mode = ref<'thinking' | 'fast'>('thinking')
+  let requestGeneration = 0
+  let activeController: AbortController | null = null
+
+  function cancelPending() {
+    requestGeneration += 1
+    activeController?.abort()
+    activeController = null
+    isLoading.value = false
+    isStreaming.value = false
+    currentIntent.value = ''
+    currentNode.value = ''
+    for (const message of messages.value) message.isStreaming = false
+  }
+
+  function beginRequest() {
+    cancelPending()
+    const controller = new AbortController()
+    activeController = controller
+    return { generation: requestGeneration, controller }
+  }
+
+  function isCurrent(generation: number) {
+    return generation === requestGeneration
+  }
 
   // Getters
   const messageCount = computed(() => messages.value.length)
@@ -80,6 +113,7 @@ export const useChatStore = defineStore('chat', () => {
 
   async function sendMessage(content: string): Promise<ChatResponse | null> {
     if (!content.trim()) return null
+    const request = beginRequest()
 
     // Add user message
     const userMessage: ChatMessage = {
@@ -94,6 +128,7 @@ export const useChatStore = defineStore('chat', () => {
 
     try {
       const response = await fetch(apiUrl('api/chat'), {
+        signal: request.controller.signal,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -105,12 +140,14 @@ export const useChatStore = defineStore('chat', () => {
           mode: mode.value,
         }),
       })
+      if (!isCurrent(request.generation)) return null
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
       const data: ChatResponse = await response.json()
+      if (!isCurrent(request.generation)) return null
 
       // Add assistant message
       const assistantMessage: ChatMessage = {
@@ -132,6 +169,7 @@ export const useChatStore = defineStore('chat', () => {
 
       return data
     } catch (e: any) {
+      if (!isCurrent(request.generation)) return null
       error.value = e.message || '发送消息失败'
       console.error('Send message error:', e)
 
@@ -144,12 +182,16 @@ export const useChatStore = defineStore('chat', () => {
 
       throw e
     } finally {
-      isLoading.value = false
+      if (isCurrent(request.generation)) {
+        isLoading.value = false
+        activeController = null
+      }
     }
   }
 
   async function sendMessageStream(content: string): Promise<void> {
     if (!content.trim()) return
+    const request = beginRequest()
 
     // Add user message
     const userMessage: ChatMessage = {
@@ -160,8 +202,9 @@ export const useChatStore = defineStore('chat', () => {
     messages.value.push(userMessage)
 
     // Add placeholder for assistant message
-    const assistantIndex = messages.value.length
+    const assistantId = generateSessionId()
     messages.value.push({
+      id: assistantId,
       role: 'assistant',
       content: '',
       timestamp: Date.now(),
@@ -173,8 +216,10 @@ export const useChatStore = defineStore('chat', () => {
     currentIntent.value = ''
     currentNode.value = ''
 
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
     try {
       const response = await fetch(apiUrl('api/chat/stream'), {
+        signal: request.controller.signal,
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -186,12 +231,13 @@ export const useChatStore = defineStore('chat', () => {
           mode: mode.value,
         }),
       })
+      if (!isCurrent(request.generation)) return
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
-      const reader = response.body?.getReader()
+      reader = response.body?.getReader()
       if (!reader) {
         throw new Error('No reader available')
       }
@@ -201,6 +247,10 @@ export const useChatStore = defineStore('chat', () => {
 
       while (true) {
         const { done, value } = await reader.read()
+        if (!isCurrent(request.generation)) {
+          await reader.cancel()
+          return
+        }
         if (done) break
 
         buffer += decoder.decode(value, { stream: true })
@@ -211,7 +261,7 @@ export const useChatStore = defineStore('chat', () => {
           if (line.startsWith('data: ')) {
             try {
               const event: StreamEvent = JSON.parse(line.slice(6))
-              handleStreamEvent(event, assistantIndex)
+              handleStreamEvent(event, assistantId, request.generation)
             } catch (e) {
               console.error('Failed to parse event:', line, e)
             }
@@ -220,26 +270,34 @@ export const useChatStore = defineStore('chat', () => {
       }
 
       // Mark streaming as complete
-      if (messages.value[assistantIndex]) {
-        messages.value[assistantIndex].isStreaming = false
-      }
+      const assistant = messages.value.find(message => message.id === assistantId)
+      if (assistant) assistant.isStreaming = false
     } catch (e: any) {
+      if (!isCurrent(request.generation)) return
       error.value = e.message || '流式输出失败'
       console.error('Stream error:', e)
 
       // Update assistant message with error
-      if (messages.value[assistantIndex]) {
-        messages.value[assistantIndex].content = '抱歉，发生了错误。请稍后重试。'
-        messages.value[assistantIndex].isStreaming = false
+      const assistant = messages.value.find(message => message.id === assistantId)
+      if (assistant) {
+        assistant.content = '抱歉，发生了错误。请稍后重试。'
+        assistant.isStreaming = false
       }
     } finally {
-      isStreaming.value = false
-      currentIntent.value = ''
-      currentNode.value = ''
+      reader?.releaseLock()
+      if (isCurrent(request.generation)) {
+        isStreaming.value = false
+        currentIntent.value = ''
+        currentNode.value = ''
+        activeController = null
+      }
     }
   }
 
-  function handleStreamEvent(event: StreamEvent, messageIndex: number) {
+  function handleStreamEvent(event: StreamEvent, assistantId: string, generation: number) {
+    if (!isCurrent(generation)) return
+    const message = messages.value.find(item => item.id === assistantId)
+    if (!message) return
     switch (event.type) {
       case 'session':
         if (event.session_id && event.session_id !== sessionId.value) {
@@ -254,10 +312,10 @@ export const useChatStore = defineStore('chat', () => {
 
       case 'intent':
         currentIntent.value = event.intent || ''
-        if (messages.value[messageIndex]) {
-          messages.value[messageIndex].intent = event.intent || ''
-          messages.value[messageIndex].metadata = {
-            ...(messages.value[messageIndex].metadata || {}),
+        if (message) {
+          message.intent = event.intent || ''
+          message.metadata = {
+            ...(message.metadata || {}),
             route: event.route || '',
             force_rag: event.force_rag || false,
           }
@@ -269,65 +327,84 @@ export const useChatStore = defineStore('chat', () => {
         break
 
       case 'token':
-        if (event.content && messages.value[messageIndex]) {
-          messages.value[messageIndex].content += event.content
+        if (event.content) {
+          message.content += event.content
         }
         break
 
       case 'done':
-        if (messages.value[messageIndex]) {
-          messages.value[messageIndex].isStreaming = false
+        if (message) {
+          message.isStreaming = false
           if (event.full_response) {
-            messages.value[messageIndex].content = event.full_response
+            message.content = event.full_response
           }
           if (event.sources) {
-            messages.value[messageIndex].sources = event.sources
+            message.sources = event.sources
           }
           if (event.processing_time_ms !== undefined) {
-            messages.value[messageIndex].processingTime = event.processing_time_ms
+            message.processingTime = event.processing_time_ms
           }
           if (event.metadata) {
-            messages.value[messageIndex].metadata = event.metadata
-            messages.value[messageIndex].structuredAnswer = event.metadata?.structured_answer || null
+            message.metadata = event.metadata
+            message.structuredAnswer = event.metadata?.structured_answer || null
           }
         }
         break
 
       case 'error':
         error.value = event.message || '未知错误'
-        if (messages.value[messageIndex]) {
-          messages.value[messageIndex].content = `错误: ${event.message || '未知错误'}`
-          messages.value[messageIndex].isStreaming = false
+        if (message) {
+          message.content = `错误: ${event.message || '未知错误'}`
+          message.isStreaming = false
         }
         break
     }
   }
 
   async function loadHistory(sid: string) {
+    const request = beginRequest()
+    isLoading.value = true
+    error.value = null
     try {
-      const response = await fetch(apiUrl(`api/chat/history/${sid}?limit=50`))
+      const response = await fetch(apiUrl(`api/chat/history/${sid}?limit=50`), {
+        signal: request.controller.signal,
+      })
+      if (!isCurrent(request.generation)) return false
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
       const data = await response.json()
-      const rawMessages: Array<{ role: string; content: string; timestamp?: number }> = data.messages || []
+      if (!isCurrent(request.generation)) return false
+      const rawMessages: Array<{ role: string; content: string; timestamp?: number; sources?: SourceDocument[] }> = data.messages || []
       messages.value = rawMessages.map((m) => ({
         role: m.role as 'user' | 'assistant',
         content: m.content,
         timestamp: m.timestamp ? m.timestamp * 1000 : Date.now(),
+        sources: Array.isArray(m.sources) ? m.sources : [],
       }))
       sessionId.value = sid
+      return true
     } catch (e) {
+      if (!isCurrent(request.generation)) return false
+      error.value = '会话记录暂时无法加载，请稍后重试。'
       console.error('Load history error:', e)
+      return false
+    } finally {
+      if (isCurrent(request.generation)) {
+        isLoading.value = false
+        activeController = null
+      }
     }
   }
 
   function clearMessages() {
+    cancelPending()
     messages.value = []
   }
 
   function newSession() {
+    cancelPending()
     messages.value = []
     sessionId.value = generateSessionId()
     error.value = null

@@ -164,34 +164,19 @@
                     <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/>
                   </svg>
                 </button>
-                <button
-                  class="feedback-btn feedback-correct-btn"
-                  title="提交纠正"
-                  data-testid="feedback-correct-open"
-                  @click="openCorrection(msg)"
-                >
-                  纠错
-                </button>
               </template>
+              <button class="feedback-btn feedback-correct-btn" title="提交纠正" data-testid="feedback-correct-open" @click="openCorrection(msg)">纠错</button>
+              <span v-if="msg.correctionStatus" data-testid="correction-status">
+                <span :data-testid="!msg.feedbackSubmitted ? 'feedback-done' : undefined">{{ msg.correctionStatus === 'active' ? '纠错已生效' : msg.correctionStatus === 'disabled' ? '纠错已停用' : '纠错待审核' }}</span>
+              </span>
             </div>
             <!-- Inline correction input -->
-            <div
+            <CorrectionForm
               v-if="msg.role === 'assistant' && !msg.isStreaming && correctingMessage === msg"
-              class="correction-box"
-              data-testid="correction-box"
-            >
-              <textarea
-                v-model="correctionText"
-                class="correction-input"
-                placeholder="请输入正确的回答内容..."
-                rows="3"
-                data-testid="correction-input"
-              ></textarea>
-              <div class="correction-actions">
-                <button class="correction-submit" data-testid="correction-submit" @click="submitCorrection(msg)">提交</button>
-                <button class="correction-cancel" data-testid="correction-cancel" @click="cancelCorrection">取消</button>
-              </div>
-            </div>
+              :question="correctionQuestion" :original-answer="msg.content" :session-id="chatStore.sessionId"
+              :message-id="msg.metadata?.message_id || ''" :trace-id="msg.metadata?.trace_id || ''"
+              @cancel="cancelCorrection" @saved="record => correctionSaved(msg, record)"
+            />
           </div>
         </div>
 
@@ -267,12 +252,27 @@
           </button>
         </div>
         <div class="source-list">
+          <label v-if="downloadNeedsKey" class="source-auth">
+            管理员密钥
+            <input v-model="sourceAdminKey" type="password" autocomplete="off" data-testid="source-admin-key" placeholder="用于下载原件" />
+          </label>
+          <p v-if="downloadError" class="source-error" role="alert" data-testid="source-download-error">{{ downloadError }}</p>
           <div v-for="(source, i) in sources" :key="i" class="source-item" data-testid="source-item">
             <div class="source-header">
               <span class="source-number">{{ i + 1 }}</span>
               <span class="source-title">{{ source.title || '知识库文档' }}</span>
             </div>
+            <span v-if="source.source?.startsWith('correction:')" class="source-correction" data-testid="correction-source">参考了人工纠错 · {{ source.source }}</span>
+            <p v-else class="source-filename">{{ source.source || '来源未记录' }}</p>
+            <div class="source-location" data-testid="source-location">
+              <span v-if="source.page">第 {{ source.page }} 页</span>
+              <span v-if="source.section">{{ source.section }}</span>
+              <span v-if="source.chunk_id">片段 {{ source.chunk_id }}</span>
+              <span v-if="source.file_hash" :title="source.file_hash">内容版本 {{ source.file_hash.slice(0, 12) }}</span>
+            </div>
             <div class="source-content">{{ truncateText(source.content, 150) }}</div>
+            <details class="source-excerpt"><summary data-testid="source-expand">{{ source.source?.startsWith('correction:') ? '查看纠错依据' : '展开证据摘录' }}</summary><p data-testid="source-excerpt">{{ source.content }}</p></details>
+            <button v-if="source.original_available && source.document_id && source.file_hash" class="source-toggle-btn" data-testid="source-download" :disabled="downloadBusy !== null" @click="downloadOriginal(source, i)">{{ downloadBusy === i ? '下载中…' : '下载引用版本原件' }}</button>
             <div class="source-meta" v-if="source.score != null" data-testid="source-score">
               <span class="relevance-score">相关度: {{ formatSourceScore(source.score) }}</span>
             </div>
@@ -290,6 +290,8 @@ import { useUploadStore } from '@/stores/upload'
 import { useToast } from '@/stores/toast'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import CorrectionForm from '@/components/CorrectionForm.vue'
+import { apiUrl } from '@/utils/api'
 
 const chatStore = useChatStore()
 const uploadStore = useUploadStore()
@@ -300,10 +302,52 @@ const messagesRef = ref<HTMLElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const showSources = ref(false)
 const sources = ref<SourceDocument[]>([])
+const sourceAdminKey = ref('')
+const downloadNeedsKey = ref(false)
+const downloadError = ref('')
+const downloadBusy = ref<number | null>(null)
+
+watch(showSources, (visible) => {
+  if (!visible) {
+    sourceAdminKey.value = ''
+    downloadNeedsKey.value = false
+    downloadError.value = ''
+  }
+})
+
+async function downloadOriginal(source: SourceDocument, index: number) {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(source.document_id || '') || !/^[a-f0-9]{64}$/.test(source.file_hash || '')) return
+  downloadBusy.value = index
+  downloadError.value = ''
+  try {
+    const response = await fetch(apiUrl(`api/documents/${encodeURIComponent(source.document_id!)}/original?file_hash=${encodeURIComponent(source.file_hash!)}`), {
+      headers: sourceAdminKey.value ? { 'X-Admin-Key': sourceAdminKey.value } : {},
+    })
+    if (response.status === 401 || response.status === 403) {
+      downloadNeedsKey.value = true
+      downloadError.value = '下载原件需要有效的管理员密钥，请输入后重试。'
+      return
+    }
+    if (!response.ok) {
+      downloadError.value = response.status === 409 ? '原件与引用版本不一致，无法下载。' : response.status === 404 ? '该引用的原件已不可用。' : '原件暂时无法下载，请稍后重试。'
+      return
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = source.source?.split(/[\\/]/).pop() || 'original'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    downloadError.value = '原件暂时无法下载，请稍后重试。'
+  } finally {
+    downloadBusy.value = null
+  }
+}
 const useStream = ref(true)
 // Feedback UI state: which message has its correction box open + draft text.
 const correctingMessage = ref<ChatMessage | null>(null)
-const correctionText = ref('')
+const correctionQuestion = ref('')
 
 // Markdown render cache
 const mdCache = new Map<string, string>()
@@ -540,29 +584,19 @@ async function submitFeedback(msg: ChatMessage, type: 'THUMBS_UP' | 'THUMBS_DOWN
 }
 
 function openCorrection(msg: ChatMessage) {
-  if (msg.feedbackSubmitted) return
+  const index = chatStore.messages.indexOf(msg)
+  correctionQuestion.value = chatStore.messages.slice(0, index).reverse().find(item => item.role === 'user')?.content || ''
   correctingMessage.value = msg
-  correctionText.value = ''
 }
 
 function cancelCorrection() {
   correctingMessage.value = null
-  correctionText.value = ''
 }
 
-async function submitCorrection(msg: ChatMessage) {
-  const trimmed = correctionText.value.trim()
-  if (!trimmed) {
-    toast.show('请填写纠正内容', 'error')
-    return
-  }
-  const ok = await chatStore.submitFeedback(msg, 'CORRECTION', trimmed)
-  if (ok) {
-    cancelCorrection()
-    toast.show('纠错已提交', 'success')
-  } else {
-    toast.show('纠错提交失败，请重试', 'error')
-  }
+function correctionSaved(msg: ChatMessage, record: { id: string; status: string }) {
+  msg.correctionStatus = record.status
+  cancelCorrection()
+  toast.show(record.status === 'active' ? '纠错已生效，后续匹配问题将参考此示例' : '纠错已保存，等待管理员审核', 'success')
 }
 
 // Auto scroll when messages change or content streams
@@ -578,6 +612,16 @@ watch(
 </script>
 
 <style scoped>
+.source-auth { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+.source-auth input { min-width: 0; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; }
+.source-error { color: #b42318; font-size: 13px; overflow-wrap: anywhere; }
+.source-filename, .source-location { color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.source-location { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+.source-excerpt { margin: 10px 0; font-size: 13px; }
+.source-excerpt summary { cursor: pointer; color: var(--primary-color); }
+.source-excerpt p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; line-height: 1.7; }
+.source-correction { display: block; overflow-wrap: anywhere; font-size: 12px; }
+
 .chat-view {
   display: flex;
   height: 100%;

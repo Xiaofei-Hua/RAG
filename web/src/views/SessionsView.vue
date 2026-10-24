@@ -24,8 +24,12 @@
       </div>
     </div>
 
+    <p v-if="listError" role="alert" class="list-error" data-testid="session-error">{{ listError }}</p>
+    <p v-if="!complete && loaded && !listError" class="list-warning" data-testid="session-warning">
+      当前仅能显示部分会话，消息数可能暂不可用。请稍后刷新。
+    </p>
     <!-- Sessions Grid -->
-    <div v-if="sessions.length === 0" class="empty-state" data-testid="session-empty">
+    <div v-if="sessions.length === 0 && loaded && complete && !listError" class="empty-state" data-testid="session-empty">
       <div class="empty-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
           <circle cx="12" cy="12" r="10"/>
@@ -71,7 +75,7 @@
         <div class="session-body">
           <div class="session-stats">
             <div class="stat">
-              <span class="stat-value">{{ session.message_count || 0 }}</span>
+              <span class="stat-value">{{ session.message_count ?? '暂不可用' }}</span>
               <span class="stat-label">消息数</span>
             </div>
           </div>
@@ -106,33 +110,52 @@ import { apiUrl } from '@/utils/api'
 const router = useRouter()
 const chatStore = useChatStore()
 const sessions = ref<any[]>([])
+const listError = ref('')
+const complete = ref(true)
+const loaded = ref(false)
+let listGeneration = 0
 
 onMounted(async () => {
   await loadSessions()
 })
 
 async function loadSessions() {
+  const generation = ++listGeneration
+  listError.value = ''
   try {
     const response = await fetch(apiUrl('api/sessions'))
+    if (generation !== listGeneration) return
+    if (!response.ok) throw new Error('会话列表暂时不可用，请稍后重试。')
     const data = await response.json()
+    if (generation !== listGeneration) return
     sessions.value = data.sessions || []
+    complete.value = data.complete !== false && !data.degraded
   } catch (e) {
+    if (generation !== listGeneration) return
+    listError.value = '会话列表暂时不可用，请稍后重试。'
     console.error('Load sessions error:', e)
+  } finally {
+    if (generation === listGeneration) loaded.value = true
   }
 }
 
 async function openSession(sessionId: string) {
-  await chatStore.loadHistory(sessionId)
-  router.push('/')
+  if (await chatStore.loadHistory(sessionId)) {
+    router.push('/')
+  } else if (chatStore.error) {
+    listError.value = chatStore.error
+  }
 }
 
 async function deleteSession(sessionId: string) {
   if (!confirm('确定删除此会话？此操作不可撤销。')) return
 
   try {
-    await fetch(apiUrl(`api/sessions/${sessionId}`), { method: 'DELETE' })
+    const response = await fetch(apiUrl(`api/sessions/${sessionId}`), { method: 'DELETE' })
+    if (!response.ok) throw new Error('会话删除未完成，请稍后重试。')
     await loadSessions()
   } catch (e) {
+    listError.value = '会话删除未完成，请稍后重试。'
     console.error('Delete session error:', e)
   }
 }
@@ -154,6 +177,9 @@ function formatDate(timestamp: any): string {
 </script>
 
 <style scoped>
+.list-error { color: var(--error-500); }
+.list-warning { color: var(--warning-500); }
+
 .sessions-view {
   padding: var(--spacing-lg);
   max-width: 1200px;

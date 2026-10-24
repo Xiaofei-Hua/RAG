@@ -117,9 +117,30 @@ class _FakeEmbeddings:
 class _FakeMilvusManager:
     """In-memory vector-store boundary for upload/delete/health browser flows."""
 
+    def __init__(self):
+        self.documents = []
+
     def add_documents(self, documents, **kwargs):
         total = len(documents)
-        return {"inserted": total, "failed": 0, "total": total, "success_rate": 1.0}
+        self.documents.extend(documents)
+        return {
+            "inserted": total,
+            "failed": 0,
+            "total": total,
+            "success_rate": 1.0,
+            "write_outcome_unknown": False,
+        }
+
+    def delete_document_rows(self, document_id, sources):
+        self.documents[:] = [
+            doc for doc in self.documents if doc.metadata.get("document_id") != document_id
+        ]
+
+    def verify_documents(self, documents):
+        return all(doc in self.documents for doc in documents)
+
+    def query(self, **kwargs):
+        return []
 
     def delete_by_filter(self, filter_expr):
         return {"deleted_count": 1}
@@ -417,7 +438,15 @@ class _FakeSessionMemory:
         for m in reversed(msgs[-limit:]):
             content = getattr(m, "content", str(m))
             cls = HumanMessage if type(m).__name__ == "HumanMessage" else AIMessage
-            out.append(cls(content=content, additional_kwargs={"_timestamp": self._time.time()}))
+            out.append(
+                cls(
+                    content=content,
+                    additional_kwargs={
+                        **(getattr(m, "additional_kwargs", {}) or {}),
+                        "_timestamp": self._time.time(),
+                    },
+                )
+            )
         return out
 
     async def read_messages(self, session_id, limit=50):
@@ -450,6 +479,7 @@ class _FakeSessionMemory:
 
     async def clear_session(self, session_id):
         self._store.pop(session_id, None)
+        return True
 
     async def session_exists(self, session_id):
         return session_id in self._store
@@ -510,6 +540,7 @@ def _redirect_paths(root: str):
     )
     _set("agent.memory.store", "DEFAULT_DB_PATH", os.path.join(root, "agent_memory.db"))
     _set("agent.feedback.collector", "DEFAULT_DB_PATH", os.path.join(root, "agent_memory.db"))
+    _set("agent.feedback.corrections", "DEFAULT_DB_PATH", os.path.join(root, "agent_memory.db"))
     _set("agent.feedback.escalation", "DEFAULT_DB_PATH", os.path.join(root, "agent_memory.db"))
     _set("documents.parent_store", "DEFAULT_DB_PATH", os.path.join(root, "parent_store.db"))
     _set("documents.graph_store", "DEFAULT_DB_PATH", os.path.join(root, "graph_store.db"))
@@ -530,6 +561,8 @@ def _redirect_paths(root: str):
         os.path.join(root, "checkpoints.db"),
     )
     _set("api.routers.documents", "UPLOAD_TMP_DIR", os.path.join(root, "uploads"))
+    _set("api.routers.documents", "LEGACY_MD_DIR", os.path.join(root, "legacy_md"))
+    _set("documents.originals", "DOCUMENT_ASSET_DIR", os.path.join(root, "originals"))
 
     # Session-memory SQLite fallback path (core/memory/redis_memory.py). Redirect
     # it for defense-in-depth even though the session-memory dependency is also
@@ -556,6 +589,7 @@ def _reset_singletons():
     _reset("agent.harness", "_harness", close="close")
     _reset("agent.memory.store", "_memory_store", close="close")
     _reset("agent.feedback.collector", "_feedback_collector", close="close")
+    _reset("agent.feedback.corrections", "_store", close="close")
     _reset("agent.feedback.escalation", "_escalation_manager", close="close")
     _reset("documents.parent_store", "_store", close="close")
     _reset("documents.document_registry", "_registry", close="close")

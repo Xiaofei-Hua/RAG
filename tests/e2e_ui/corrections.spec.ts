@@ -1,0 +1,96 @@
+import { test, expect } from '@playwright/test'
+import { screenshot } from './helpers'
+
+test('correction remains available after thumbs down and proposes a complete example', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('chat-input').fill('git 合并冲突如何解决？')
+  await page.getByTestId('chat-send').click()
+  await expect(page.getByTestId('feedback-row').first()).toBeVisible()
+  await page.getByTestId('feedback-down').first().click()
+  await expect(page.getByTestId('feedback-done').first()).toBeVisible()
+  await page.getByTestId('feedback-correct-open').first().click()
+  await expect(page.getByTestId('correction-question')).toHaveValue('git 合并冲突如何解决？')
+  await page.getByTestId('correction-input').fill('先编辑冲突内容，再执行测试，最后提交。')
+  await screenshot(page, 'corrections', 'complete-form')
+  await page.getByTestId('correction-submit').click()
+  await expect(page.getByTestId('correction-status')).toContainText('待审核')
+  await screenshot(page, 'corrections', 'pending')
+})
+
+test('administrator can approve edit inspect history and disable', async ({ page, request }) => {
+  const marker = `人工示例管理-${Date.now()}`
+  const response = await request.post('/api/feedback/corrections', { data: { question: marker, corrected_answer: '正确结果为 60 天。' } })
+  expect(response.ok()).toBeTruthy()
+  await page.goto('/admin')
+  if (process.env.ADMIN_API_KEY) await page.getByTestId('admin-key').fill(process.env.ADMIN_API_KEY)
+  await page.getByTestId('corrections-search').fill(marker)
+  await page.getByTestId('corrections-refresh').click()
+  const record = page.getByTestId('correction-record').filter({ hasText: marker })
+  await expect(record).toContainText('待审核')
+  await record.getByTestId('correction-approve').click()
+  await expect(record).toContainText('已生效')
+  await record.getByTestId('correction-edit').click()
+  await record.getByTestId('correction-edit-answer').fill('正确结果为 90 天。')
+  await record.getByTestId('correction-edit-save').click()
+  await expect(record).toContainText('修订 3')
+  await record.getByTestId('correction-history').click()
+  await expect(record.getByTestId('correction-revisions')).toContainText('60 天')
+  await screenshot(page, 'corrections', 'revisions')
+  await record.getByTestId('correction-disable').click()
+  await expect(record).toContainText('已停用')
+  await screenshot(page, 'corrections', 'disabled')
+})
+
+test('invalid administrator publishing shows an error and preserves draft', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('chat-input').fill('git 合并冲突如何解决？')
+  await page.getByTestId('chat-send').click()
+  await expect(page.getByTestId('feedback-row').first()).toBeVisible()
+  await page.getByTestId('feedback-correct-open').first().click()
+  await page.getByTestId('correction-input').fill('保留草稿内容。')
+  await page.getByTestId('correction-publish').check()
+  await page.route('**/api/feedback/corrections/publish', route => route.fulfill({ status: 401, json: { detail: 'unauthorized' } }))
+  await page.getByTestId('correction-submit').click()
+  await expect(page.getByTestId('correction-error')).toContainText('凭据')
+  await expect(page.getByTestId('correction-input')).toHaveValue('保留草稿内容。')
+  await screenshot(page, 'corrections', 'publish-error')
+})
+
+test('refresh does not allow an old editor to overwrite a newer revision', async ({ page, request }) => {
+  const marker = `并发修订-${Date.now()}`
+  const submitted = await request.post('/api/feedback/corrections', { data: { question: marker, corrected_answer: '最初答案' } })
+  const row = await submitted.json()
+  await page.goto('/admin')
+  if (process.env.ADMIN_API_KEY) await page.getByTestId('admin-key').fill(process.env.ADMIN_API_KEY)
+  await page.getByTestId('corrections-search').fill(marker)
+  await page.getByTestId('corrections-refresh').click()
+  const record = page.getByTestId('correction-record').filter({ hasText: marker })
+  await record.getByTestId('correction-edit').click()
+  await page.getByTestId('correction-edit-answer').fill('旧草稿')
+  const newer = await request.patch(`/api/feedback/corrections/${row.id}`, { headers: process.env.ADMIN_API_KEY ? { 'X-Admin-Key': process.env.ADMIN_API_KEY } : {}, data: { expected_revision: 1, corrected_answer: '其他管理员的新答案' } })
+  expect(newer.ok()).toBeTruthy()
+  await page.getByTestId('corrections-refresh').click()
+  await expect(record).toContainText('修订 2')
+  await record.getByTestId('correction-edit-save').click()
+  await expect(page.getByTestId('corrections-error')).toContainText('已被修改')
+  await expect(record).toContainText('其他管理员的新答案')
+  await screenshot(page, 'corrections', 'concurrent-edit-error')
+})
+
+test('human correction source is visible without a fabricated relevance percentage', async ({ page }) => {
+  await page.route('**/api/chat', route => route.fulfill({ json: {
+    response: '维护间隔为 60 天。', session_id: 'source-example', intent: 'rag_query', processing_time_ms: 1,
+    sources: [{ source: 'correction:example@2', title: '人工纠错 · 维护间隔', content: '适用问题：维护间隔？正确答案：60 天。', score: null }],
+    metadata: { message_id: 'source-answer', trace_id: 'source-trace' },
+  } }))
+  await page.goto('/')
+  await page.getByTestId('stream-toggle').click()
+  await page.getByTestId('chat-input').fill('查询维护间隔')
+  await page.getByTestId('chat-send').click()
+  await expect(page.getByTestId('sources-toggle')).toBeVisible()
+  if (!await page.getByTestId('sources-panel').isVisible()) await page.getByTestId('sources-toggle').click()
+  await expect(page.getByTestId('correction-source')).toContainText('参考了人工纠错')
+  await expect(page.getByTestId('source-score')).toHaveCount(0)
+  await page.getByText('查看纠错依据').click()
+  await screenshot(page, 'corrections', 'human-source')
+})

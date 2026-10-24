@@ -40,6 +40,9 @@ test.describe("Admin UI", () => {
 
   test("degradation mode buttons switch active state", async ({ page }) => {
     await page.goto("/admin");
+    if (process.env.ADMIN_API_KEY) {
+      await page.getByTestId("admin-key").fill(process.env.ADMIN_API_KEY);
+    }
     // Default mode is 'full' (active).
     await expect(page.getByTestId("degradation-mode-full")).toHaveClass(/active/);
 
