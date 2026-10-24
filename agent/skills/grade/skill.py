@@ -11,6 +11,7 @@ This skill acts as a conditional router in the graph:
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 
@@ -19,6 +20,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from agent.context.state import Grade, get_last_human_message
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["GradeSkill", "GradeSkillConfig"]
@@ -63,7 +65,7 @@ class GradeSkill(BaseSkill):
     def chain(self):
         """Get the grading chain (lazy, cached)."""
         if self._chain is None:
-            llm_with_structured = self.llm.with_structured_output(Grade, method="json_mode")
+            llm_with_structured = self.llm.with_structured_output(method="json_mode")
             prompt = ChatPromptTemplate.from_messages(
                 [
                     ("system", self._skill_config.grade_system_prompt),
@@ -77,6 +79,14 @@ class GradeSkill(BaseSkill):
         """Grade documents synchronously."""
         start = time.perf_counter()
         messages = context.messages
+        if self._terminal(context):
+            return SkillResult(next_action="generate", metadata={"retrieval_terminal": True})
+        if self._approved_exact(context):
+            return SkillResult(
+                status=SkillStatus.SUCCESS,
+                next_action="generate",
+                metadata={"human_exact_match": True},
+            )
 
         # Check rewrite limit first
         if context.is_rewrite_limit_reached:
@@ -92,6 +102,10 @@ class GradeSkill(BaseSkill):
 
         try:
             question, context_text = self._extract_inputs(messages)
+            if isinstance(context.shared_state.get("retrieval_evidence"), list):
+                from core.retrieval.evidence import render_untrusted_evidence
+
+                context_text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
             is_relevant = self._grade(question, context_text)
 
             elapsed = (time.perf_counter() - start) * 1000
@@ -100,14 +114,21 @@ class GradeSkill(BaseSkill):
             log.info(f"GradeSkill: relevant={is_relevant}, next={next_action}, {elapsed:.0f}ms")
 
             return SkillResult(
-                status=SkillStatus.SUCCESS,
+                status=SkillStatus.PARTIAL if is_relevant is None else SkillStatus.SUCCESS,
                 next_action=next_action,
                 metadata={
                     "is_relevant": is_relevant,
+                    "degraded": is_relevant is None,
                     "elapsed_ms": elapsed,
                 },
             )
 
+        except work.BudgetExceeded:
+            return SkillResult(
+                status=SkillStatus.PARTIAL,
+                next_action="generate",
+                metadata={"budget_exhausted": True},
+            )
         except Exception as e:
             elapsed = (time.perf_counter() - start) * 1000
             log.error(f"GradeSkill failed ({elapsed:.0f}ms): {e}")
@@ -122,13 +143,26 @@ class GradeSkill(BaseSkill):
                 status=SkillStatus.PARTIAL,
                 next_action=next_action,
                 error=str(e),
-                metadata={"elapsed_ms": elapsed, "fallback": True},
+                metadata={
+                    "elapsed_ms": elapsed,
+                    "fallback": True,
+                    "is_relevant": None,
+                    "degraded": True,
+                },
             )
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
         """Grade documents asynchronously."""
         start = time.perf_counter()
         messages = context.messages
+        if self._terminal(context):
+            return SkillResult(next_action="generate", metadata={"retrieval_terminal": True})
+        if self._approved_exact(context):
+            return SkillResult(
+                status=SkillStatus.SUCCESS,
+                next_action="generate",
+                metadata={"human_exact_match": True},
+            )
 
         # Check rewrite limit
         if context.is_rewrite_limit_reached:
@@ -140,6 +174,10 @@ class GradeSkill(BaseSkill):
 
         try:
             question, context_text = self._extract_inputs(messages)
+            if isinstance(context.shared_state.get("retrieval_evidence"), list):
+                from core.retrieval.evidence import render_untrusted_evidence
+
+                context_text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
             is_relevant = await self._agrade(question, context_text)
 
             elapsed = (time.perf_counter() - start) * 1000
@@ -150,14 +188,21 @@ class GradeSkill(BaseSkill):
             )
 
             return SkillResult(
-                status=SkillStatus.SUCCESS,
+                status=SkillStatus.PARTIAL if is_relevant is None else SkillStatus.SUCCESS,
                 next_action=next_action,
                 metadata={
                     "is_relevant": is_relevant,
+                    "degraded": is_relevant is None,
                     "elapsed_ms": elapsed,
                 },
             )
 
+        except work.BudgetExceeded:
+            return SkillResult(
+                status=SkillStatus.PARTIAL,
+                next_action="generate",
+                metadata={"budget_exhausted": True},
+            )
         except Exception as e:
             elapsed = (time.perf_counter() - start) * 1000
             log.error(f"GradeSkill async failed ({elapsed:.0f}ms): {e}")
@@ -171,6 +216,7 @@ class GradeSkill(BaseSkill):
                 status=SkillStatus.PARTIAL,
                 next_action=next_action,
                 error=str(e),
+                metadata={"elapsed_ms": elapsed, "is_relevant": None, "degraded": True},
             )
 
     # ------------------------------------------------------------------
@@ -203,34 +249,37 @@ class GradeSkill(BaseSkill):
 
         return question, context_text
 
-    def _grade(self, question: str, context: str) -> bool:
+    def _grade(self, question: str, context: str) -> bool | None:
         """
         Grade documents for relevance.
 
-        Returns True if relevant, False otherwise.
+        Return a relevance verdict, or None when grading is unavailable.
         """
         for attempt in range(self._skill_config.max_retries + 1):
             try:
                 from core.retrieval.evidence import render_untrusted_text
 
-                result = self.chain.invoke(
+                result = work.run(
+                    "grade",
+                    self.chain.invoke,
                     {
                         "question": question,
                         "context": render_untrusted_text(context),
-                    }
+                    },
                 )
 
                 return self._parse_relevance(result)
 
+            except work.BudgetExceeded:
+                raise
             except Exception as e:
                 log.warning(f"Grade attempt {attempt + 1} failed: {e}")
                 if attempt < self._skill_config.max_retries:
                     time.sleep(self._skill_config.retry_delay * (attempt + 1))
 
-        # Default to relevant on repeated failure (prefer generating over looping)
-        return True
+        return None
 
-    async def _agrade(self, question: str, context: str) -> bool:
+    async def _agrade(self, question: str, context: str) -> bool | None:
         """Grade documents asynchronously."""
         import asyncio
 
@@ -238,47 +287,71 @@ class GradeSkill(BaseSkill):
             try:
                 from core.retrieval.evidence import render_untrusted_text
 
-                result = await self.chain.ainvoke(
+                result = await work.await_run(
+                    "grade",
+                    self.chain.ainvoke,
                     {
                         "question": question,
                         "context": render_untrusted_text(context),
-                    }
+                    },
                 )
                 return self._parse_relevance(result)
 
+            except work.BudgetExceeded:
+                raise
             except Exception as e:
                 log.warning(f"Async grade attempt {attempt + 1} failed: {e}")
                 if attempt < self._skill_config.max_retries:
                     await asyncio.sleep(self._skill_config.retry_delay * (attempt + 1))
 
-        return True
+        return None
 
     @staticmethod
-    def _parse_relevance(result) -> bool:
-        """
-        Parse the grading result.
-
-        Handles:
-        - Grade pydantic model
-        - dict (from non-standard JSON mode output)
-        - Raw string
-
-        Conservative default: when the LLM returns an unrecognised key, treat as
-        NOT relevant (Grade.binary_score now defaults to "no") rather than the
-        old yes-default that let irrelevant docs through to generate.
-        """
+    def _parse_relevance(result) -> bool | None:
+        """Parse complete, consistent verdicts without inventing an unavailable score."""
         if isinstance(result, Grade):
-            return result.is_relevant
-        elif isinstance(result, dict):
-            # Extract from known keys; do NOT whole-string substring-match
-            # ("not relevant" contains "relevant" -> old false-positive bug).
-            for key in ("binary_score", "score", "answer", "relevant", "relevance"):
-                val = str(result.get(key, "")).strip().lower()
-                if val in ("no", "false", "not relevant", "irrelevant", "0"):
-                    return False
-                if val in ("yes", "true", "relevant", "1"):
-                    return True
-            # No recognised key -> conservative not relevant (was yes-default).
-            return False
-        else:
-            return "yes" in str(result).lower()
+            result = result.model_dump()
+        if isinstance(result, str):
+            try:
+                parsed = json.loads(result)
+            except (TypeError, ValueError):
+                parsed = None
+            result = parsed if isinstance(parsed, dict) else {"binary_score": result}
+        if not isinstance(result, dict):
+            return None
+
+        verdicts = set()
+        for key in ("binary_score", "score", "answer", "relevant", "relevance"):
+            value = result.get(key)
+            if value is None:
+                continue
+            if isinstance(value, bool):
+                verdict = value
+            elif isinstance(value, str):
+                value = value.strip().lower()
+                if value in ("no", "false", "not relevant", "irrelevant", "0"):
+                    verdict = False
+                elif value in ("yes", "true", "relevant", "1"):
+                    verdict = True
+                else:
+                    return None
+            else:
+                return None
+            verdicts.add(verdict)
+        return verdicts.pop() if len(verdicts) == 1 else None
+
+    @staticmethod
+    def _terminal(context: SkillContext) -> bool:
+        diagnostics = context.shared_state.get("retrieval_diagnostics")
+        return isinstance(diagnostics, dict) and diagnostics.get("should_generate") is False
+
+    @staticmethod
+    def _approved_exact(context: SkillContext) -> bool:
+        diagnostics = context.shared_state.get("retrieval_diagnostics") or {}
+        return bool(
+            diagnostics.get("corrections", {}).get("standalone")
+            and any(
+                item.get("metadata", {}).get("correction_standalone")
+                for item in context.shared_state.get("retrieval_evidence", [])
+            )
+        )

@@ -23,6 +23,7 @@ import asyncio
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["score_documents", "ascore_documents"]
@@ -68,8 +69,10 @@ def _llm_grade_document(llm, question: str, doc_text: str) -> float | None:
         chain = _per_doc_prompt() | structured
         from core.retrieval.evidence import render_untrusted_text
 
-        result = chain.invoke(
-            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])}
+        result = work.run(
+            "per_doc_grade",
+            chain.invoke,
+            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])},
         )
         return _parse_llm_grade(result)
     except Exception:  # noqa: BLE001 — best-effort
@@ -83,8 +86,10 @@ async def _allm_grade_document(llm, question: str, doc_text: str) -> float | Non
         chain = _per_doc_prompt() | structured
         from core.retrieval.evidence import render_untrusted_text
 
-        result = await chain.ainvoke(
-            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])}
+        result = await work.await_run(
+            "per_doc_grade",
+            chain.ainvoke,
+            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])},
         )
         return _parse_llm_grade(result)
     except Exception:  # noqa: BLE001

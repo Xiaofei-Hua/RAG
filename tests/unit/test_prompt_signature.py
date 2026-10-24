@@ -39,6 +39,8 @@ class TestPromptSignatureCoversIntent:
         prompts, so changing either is detectable."""
         from core.prompts.profile_prompts import (
             GENERATE_SYSTEM_PROMPT,
+            GRADE_HUMAN_PROMPT,
+            GRADE_SYSTEM_PROMPT,
             INTENT_CLASSIFICATION_PROMPT,
             PER_DOC_GRADE_HUMAN_PROMPT,
             PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -61,6 +63,8 @@ class TestPromptSignatureCoversIntent:
                 + INTENT_CLASSIFICATION_PROMPT
                 + PER_DOC_GRADE_SYSTEM_PROMPT
                 + PER_DOC_GRADE_HUMAN_PROMPT
+                + GRADE_SYSTEM_PROMPT
+                + GRADE_HUMAN_PROMPT
             ).encode("utf-8")
         ).hexdigest()[:12]
         assert actual_sig == expected, (
@@ -90,3 +94,14 @@ class TestPromptSignatureCoversIntent:
             mutated_sig = c.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
 
         assert base_sig != mutated_sig, "intent prompt change must alter the signature (F-05)"
+
+    @pytest.mark.parametrize("field", ["GRADE_SYSTEM_PROMPT", "GRADE_HUMAN_PROMPT"])
+    def test_grade_prompt_change_detected_by_signature(self, client, monkeypatch, field):
+        import api.routers.chat as chat_mod
+
+        base_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        monkeypatch.setattr(
+            chat_mod, field, getattr(chat_mod, field, "") + " changed", raising=False
+        )
+        mutated_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        assert base_sig != mutated_sig

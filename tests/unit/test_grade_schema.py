@@ -56,12 +56,11 @@ class TestGradeYesDefault:
 
 
 class TestParseRelevance:
-    def test_unknown_key_dict_is_not_relevant(self):
-        """A dict with an unrecognised key MUST be 'not relevant' (conservative),
-        not fall through to a yes-default (old bug)."""
+    def test_unknown_key_dict_is_unavailable(self):
+        """An unrecognised key must preserve unknown, never invent a verdict."""
         from agent.skills.grade.skill import GradeSkill
 
-        assert GradeSkill._parse_relevance({"unknown_key": "something"}) is False
+        assert GradeSkill._parse_relevance({"unknown_key": "something"}) is None
 
     def test_score_no_is_not_relevant(self):
         from agent.skills.grade.skill import GradeSkill
