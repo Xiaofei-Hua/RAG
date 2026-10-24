@@ -1,0 +1,12 @@
+{
+  "state": "accept",
+  "should_generate": true,
+  "retry_action": "increase_sparse_budget",
+  "degraded": true,
+  "document_count": 1,
+  "primary_channel_status": {
+    "dense": "partial",
+    "sparse": "partial"
+  },
+  "retrieval_cache_hit": false
+}

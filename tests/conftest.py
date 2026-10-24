@@ -56,6 +56,30 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.fixture(autouse=True)
+def _isolated_corrections(tmp_path, monkeypatch):
+    from agent.feedback.corrections import reset_correction_store
+
+    reset_correction_store()
+    monkeypatch.setattr(
+        "agent.feedback.corrections.DEFAULT_DB_PATH", str(tmp_path / "corrections.db")
+    )
+    yield
+    reset_correction_store()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_publication(tmp_path, monkeypatch):
+    from documents.document_registry import reset_document_registry
+
+    reset_document_registry()
+    monkeypatch.setattr(
+        "documents.document_registry.DEFAULT_DB_PATH", str(tmp_path / "publication.db")
+    )
+    yield
+    reset_document_registry()
+
+
+@pytest.fixture(autouse=True)
 def _close_sqlite_singletons_after_test():
     yield
     # Close any singleton SQLite connections left open by tests that did not
@@ -236,6 +260,8 @@ def tmp_data_dir(tmp_path, monkeypatch):
     import api.routers.documents as docs_mod
 
     monkeypatch.setattr(docs_mod, "UPLOAD_TMP_DIR", upload_tmp)
+    monkeypatch.setattr(docs_mod, "LEGACY_MD_DIR", os.path.join(root, "legacy_md"))
+    monkeypatch.setattr("documents.originals.DOCUMENT_ASSET_DIR", os.path.join(root, "originals"))
     return root
 
 
@@ -485,7 +511,10 @@ def fake_session_memory():
                 out.append(
                     cls(
                         content=content,
-                        additional_kwargs={"_timestamp": time.time()},
+                        additional_kwargs={
+                            **(getattr(m, "additional_kwargs", {}) or {}),
+                            "_timestamp": time.time(),
+                        },
                     )
                 )
             return out
@@ -520,6 +549,7 @@ def fake_session_memory():
 
         async def clear_session(self, session_id):
             self._store.pop(session_id, None)
+            return True
 
         async def session_exists(self, session_id):
             # Match the real RedisSessionMemory contract: a session "exists"

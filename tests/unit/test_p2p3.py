@@ -101,7 +101,7 @@ class TestMemoryInjection:
         class _Ctx:
             shared_state = {
                 "relevant_memories": [
-                    {"content": "git 默认分支名应为 main", "type": "correction"},
+                    {"content": "git 默认分支名应为 main", "type": "fact"},
                 ]
             }
 
@@ -227,9 +227,14 @@ class TestPII:
 
 
 class TestOutputGuardrailPII:
-    def test_output_redacts_pii(self):
+    def test_output_redacts_pii(self, monkeypatch):
+        from agent.guardrails.grounding_guardrail import GroundingResult
         from agent.guardrails.output_guardrails import OutputGuardrail
 
+        monkeypatch.setattr(
+            "agent.guardrails.grounding_guardrail.check_grounding",
+            lambda *_args, **_kwargs: GroundingResult(1.0, total=1, supported=1),
+        )
         og = OutputGuardrail()
         result = og.validate(
             "联系工程师电话13812345678获取支持。",

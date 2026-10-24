@@ -57,15 +57,13 @@ def test_b11_embedding_registry_bare_filename(tmp_path, monkeypatch):
 
 
 def test_b12_hallucination_rationale_uses_judged_denominator(monkeypatch):
-    """When some claims cannot be judged, the rationale MUST report X/judged
-    (matching the score), not X/len(hard_claims)."""
+    """Incomplete claim coverage reports unknown with the complete denominator."""
     from agent.eval import judge as judge_mod
     from agent.eval.judge import LLMJudge
 
     judge = LLMJudge.__new__(LLMJudge)  # bypass __init__ (no LLM needed)
 
-    # Control the claim set: 3 hard claims, then stub _entail to make the 3rd
-    # unavailable (judged=2, unsupported=1 -> score 0.5; rationale must say 1/2).
+    # 第三条无法判断，已知子集不替代整体分数。
     claims = ["claim-one", "claim-two", "claim-three-unavailable"]
     monkeypatch.setattr(judge_mod, "split_claims", lambda _answer: claims)
     monkeypatch.setattr(judge_mod, "is_hard_claim", lambda _c: True)
@@ -86,10 +84,8 @@ def test_b12_hallucination_rationale_uses_judged_denominator(monkeypatch):
 
     score, rationale = judge.hallucination_score("answer text", ["ctx"])
 
-    # judged=2, unsupported=1 -> score=0.5; rationale must say 1/2 (not 1/3).
-    assert score == pytest.approx(0.5)
-    assert "1/2" in rationale, f"rationale should use judged(2) denominator: {rationale!r}"
-    assert "1/3" not in rationale, f"rationale used len(hard_claims)(3): {rationale!r}"
+    assert score is None
+    assert "total=3" in rationale and "judged=2" in rationale and "unknown=1" in rationale
 
 
 # ---------------------------------------------------------------------------
