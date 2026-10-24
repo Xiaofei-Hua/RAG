@@ -1,0 +1,41 @@
+# Design
+
+## Hypotheses and decisions
+
+H1：API 已判 rag_query 后 AgentSkill 再选检索工具是可消除的重复决策。原始问题直接检索可能同时减少改写丢失比较实体。首轮无历史、rewrite_count=0、当前唯一 HumanMessage、shared.intent=rag_query、intent_confidence 为有限数值且 >= 既有 LOW_INTENT_THRESHOLD（budget/parse fallback 的 None 不允许）、无自定义 system_prompt，且工具集合完全属于 rag_retrieve/rag_search_dense/rag_search_sparse 或单个 rag_retriever 时，生成一个标准 AIMessage tool_call（UUID ID，query=原问题），优先 rag_retrieve。不绕过 agent 节点、memory before-hook、tools/retrieve/grade/generate/output-check。模型缓存和预算语义不变。
+
+H2：自然英语二对象比较缺少方面检索，导致一侧证据漏失。仅当原 query_type=SEMANTIC 时增加保守语法解析（不抢占 visual/global/exact 等路线）：`Who/Which/What ... , A or B?`、`Are/Have ... A and B both relation?`、`predicate both A and B?`、`Among/In between A and B who/which predicate?`。输出最多两个“对象 + 共同关系”查询，交给现有 facets 检索/重排/覆盖流程。要求完整匹配；对象内剩余 and/or、对象/关系为空或三对象时不拆。逗号保留在实体内；不使用基准答案、来源名、ID 或特定实体规则。不改变 witness 阈值、最终 top-k、retry_budget，也不自动多次调用 LLM。此阶段主要面向 comparison，桥接问题单独报告。
+
+两个独立环境开关：RAG_DIRECT_RETRIEVAL_ENABLED、RETRIEVAL_COMPARISON_FACETS_ENABLED，实验期默认 false，支持立即关闭回滚。只增加可选开关和 runner CLI，不改变现有接口默认契约。shared_state 的 v3 新可选键见下节；无新增持久化、依赖和前端改动。
+
+## Revision v3: default utility tools
+
+进程内 E2E 复现默认 tools 另含 calculator/unit_convert，v2 纯检索集合条件会使真实默认部署完全不命中。修正为融合已有 intent 调用中的派发决策：仅在 RAG_DIRECT_RETRIEVAL_ENABLED=true 时，在 DomainProfile 单源追加 intent_retrieval_decision 指令，要求额外 retrieval_only 字段；仅明确只需知识库检索且不需计算/换算/其他工具时 true，含糊或混合需求 false。不新增一次模型请求；keyword shortcut / 缺失 / malformed 字段均 None，无资格绕过默认 utility 工具。字段输入不合规只变 None，不能连带破坏已有 intent 结果。
+
+IntentResult 新增可选 retrieval_only（旧调用方默认 None）；API JSON/SSE 把它映射到 shared.intent_retrieval_only，harness 每请求清 None，agent 只读，输入契约与 intent 一致。标准 retrieval-only 工具集合仍可用既有高置信意图；当另有默认 calculator/unit_convert 时，必须额外字面布尔 True 才直接派发。任何自定义工具保持原路径。custom agent prompt、history、rewrite、非有限/低 confidence 条件不变。
+
+H1 因素因此包含 intent/tool 两决策合并，不能将实测变化全部归因于代码省一跳；比较原始意图路由、完成率、计算/换算负例 golden，原 grade/judge 无变化。新增字段为兼容可选字段、默认关闭；不改变 REST 请求结构。必须补模型输出 schema/golden、默认真实工具集 client E2E 和数学/换算/缺字段回退测试。
+
+## Data flow and degradation
+
+AgentSkill 在已有消息合法性检查后尝试确定性 dispatch，sync/async 共用纯请求级 helper，工具发现异常回退现有模型路径。不得修改技能实例的请求级状态。已有 intent、history 只读。正常 ToolMessage 配对与 filter_expr 权限上界由原路径执行。
+
+Planner 在已有 plan try/except 中使用可选解析，返回既有 COMPARISON 与 facets；异常使用安全默认 plan 并标 degraded。检索方面缺失、最终上下文裁剪丢失、judge 不可用的原终止行为不变。
+
+## Experiments and budgets
+
+Baseline 来源 aab43912b0dffd6bb47e734a9f8e5b2bfcc3b344，使用不可变 git archive，在隔离数据库运行；保留现有 Ollama，不更改部署配置。开发集合预先冻结：现有 18 HotpotQA development（9 bridge/9 comparison）、前 3 CMRC、首个可答 SQuAD + 前 2 不可答 SQuAD；全 280 文档，SQuAD 原段落范围。温度 0、concurrency=4、grounding batch=1、max claims=16、原请求时限；所有运行使用同一原始顺序。评测样本为小规模公开诊断集，既有 holdout 已看过，不能称新的盲测。
+
+A=现状；B=仅 direct；C=direct+comparison。先 A/B 24 题，再在比较子集固定同样负载做 B/C 对照（必要时补全 24），保留两个因素的消融；不把不同负载延迟直接作因果比较。通过后固定 16 题既有 validation 集复核（baseline/candidate 同条件），重复相同固定小集反序运行以识别共享模型波动。实验失败可早停候选。
+
+质量门槛：同题可评分集合官方 F1 和证据 recall 不下降、错误拒答/错误支持人工逐题核对无新增、未知/预算超时数不增；逐 case 检查 baseline-known→candidate-unknown，任何新增退化均不默认推广，不能用其他题恢复抵消。未评分不得补 0。多跳质量成功需 comparison 答案 F1 或经原文核对正确率提高且证据覆盖不降，bridge 单独披露。调用优化需实际减少 agent operations；性能成功需 matched workload P50 至少改善 10%、P95 不恶化 >5%，并重复趋势一致。样本小不推断统计显著性。
+
+核验门槛：grade 路径保留、grounding reported/total/judged/unknown 分开披露，完整逐条核验标准不改；缺失 assessment 不当 100% coverage。生成变短导致 judge 数量不同需披露总声明分母，不能归因为跳过核验。
+
+## Tests and review
+
+红绿：AgentSkill sync/async 省调用与保留模型边界；并发两个请求 query/tool ID 隔离；工具发现失败回退。自然比较 parser 用新造实体 fixture（不是训练公开金答案）；非比较/模糊句回退；scope/unknown 方面终止回归。进程内 client 测试真实 harness 决策与 grade/generate/output gate（mock 外部模型/检索）验证必经阶段。独立 critic/defender 并行评审后实现；最终定向回归 + 全 unit/e2e/perf。不修改生成/judge prompt；新增 intent 决策 prompt/schema golden 与确定性 tool-call/plan fixture。
+
+## Invariants and security
+
+不改变权限、LLM judge、输入/输出安全基线、共享状态所有权。直接检索仍沿 tools→retrieve，原 filter 为权限上界。首轮仅一个 HumanMessage 及显式 intent 防止把续问当独立问题；自定义工具/提示保持既有语义。无新增外部网络目的地或凭据。
