@@ -1,0 +1,93 @@
+{
+  "intent": [
+    {
+      "id": "fact",
+      "query": "龙山国小的全称是什么？",
+      "intent": "rag_query",
+      "retrieval_only": true
+    },
+    {
+      "id": "comparison",
+      "query": "Who was born earlier, Emma Bull or Virginia Woolf?",
+      "intent": "rag_query",
+      "retrieval_only": true
+    },
+    {
+      "id": "bridge",
+      "query": "What American pianist and composer was a guest musician on the Manhattan Blues Project album by Steve Hunter?",
+      "intent": "rag_query",
+      "retrieval_only": true
+    },
+    {
+      "id": "calculation",
+      "query": "计算 128 乘以 37 的结果。",
+      "retrieval_only": false
+    },
+    {
+      "id": "conversion",
+      "query": "将 2.4 MPa 换算为 kPa。",
+      "retrieval_only": false
+    },
+    {
+      "id": "mixed",
+      "query": "查出甲乙设备的额定功率，并计算功率差。",
+      "intent": "rag_query",
+      "retrieval_only": false
+    },
+    {
+      "id": "identity",
+      "query": "你能解决什么问题？",
+      "intent": "general_chat",
+      "retrieval_only": false
+    },
+    {
+      "id": "details",
+      "query": "列出青岚模块的版本、发布日期、额定电压、功率、工作温度和保修期限，不要补充资料之外的原因。",
+      "intent": "rag_query",
+      "retrieval_only": true
+    }
+  ],
+  "grade": [
+    {
+      "id": "supported",
+      "query": "青岚模块的额定电压是多少？",
+      "context": "青岚模块额定电压为24 V。",
+      "expected": true
+    },
+    {
+      "id": "unrelated",
+      "query": "青岚模块的额定电压是多少？",
+      "context": "白鹭是一类水鸟，常栖息于湿地。",
+      "expected": false
+    },
+    {
+      "id": "explicit_absence",
+      "query": "青岚模块采购价格是多少？",
+      "context": "青岚模块说明书明确未提供采购价格。",
+      "expected": true
+    },
+    {
+      "id": "comparison_evidence",
+      "query": "Which was released first, Cedar or Willow?",
+      "context": "Cedar was released on 12 April 2024. Willow was released on 18 May 2025.",
+      "expected": true
+    },
+    {
+      "id": "negation",
+      "query": "文档是否允许青岚模块在潮湿环境使用？",
+      "context": "青岚模块的使用要求：禁止在潮湿环境下运行。",
+      "expected": true
+    },
+    {
+      "id": "scope_unrelated",
+      "query": "What is the warranty period of the Cedar module?",
+      "context": "This document describes the migration routes of monarch butterflies.",
+      "expected": false
+    }
+  ],
+  "notes": [
+    "冻结于实现和真实模型实验前；分类/评分原始指令来自active general profile。",
+    "retrieval_only只在规划P控制中验；无此字段的legacy不判缺失失败。",
+    "自动规则只是初筛，实体/数值/限定保留与新增无据内容仍逐题人工检查。"
+  ]
+}
