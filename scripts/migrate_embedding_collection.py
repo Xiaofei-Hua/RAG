@@ -27,7 +27,7 @@ def rebuild_collection(
     from api.routers.documents import _split_documents
     from documents.document_registry import get_document_registry
     from documents.milvus_db import MilvusConfig, MilvusManager
-    from documents.parent_store import get_parent_store
+    from documents.parent_store import get_parent_store, resolve_parent_document
     from utils.env_utils import COLLECTION_NAME, resolve_embedding_settings, resolve_milvus_uri
 
     target = target.strip()
@@ -48,24 +48,40 @@ def rebuild_collection(
     if not parents:
         raise ValueError("parent_store is empty; no trusted source content is available")
 
-    source_documents = [
-        Document(
-            page_content=row["content"],
-            metadata={
-                "source": row.get("source") or "",
-                "title": row.get("title") or "",
-                "parent_id": row["parent_id"],
-            },
-        )
-        for row in parents
-        if row.get("content")
-    ]
-    if not source_documents:
-        raise ValueError("parent_store has no non-empty trusted source content")
-
     registry = get_document_registry()
     registry_count = registry.count()
     indexed_rows = registry.list_all(skip=0, limit=max(1, registry_count))
+    source_documents = []
+    excluded_parent_count = 0
+    for row in parents:
+        owner = resolve_parent_document(row.get("source") or "", indexed_rows)
+        if owner is None or owner.get("status") != "indexed" or not row.get("content"):
+            excluded_parent_count += 1
+            continue
+        source_documents.append(
+            Document(
+                page_content=row["content"],
+                metadata={
+                    "source": owner["filename"],
+                    "file_hash": owner.get("file_hash") or "",
+                    "title": row.get("title") or "",
+                    "parent_id": row["parent_id"],
+                },
+            )
+        )
+    if not source_documents:
+        raise ValueError(
+            "parent_store has no active registered parent content; "
+            "restore source ownership or re-upload before migration"
+        )
+    if excluded_parent_count:
+        from utils.log_utils import log
+
+        log.warning(
+            "Excluded {} parent sections without active ownership; "
+            "review source ownership or re-upload before including them",
+            excluded_parent_count,
+        )
     indexed_sources = {
         str(row.get("filename") or "")
         for row in indexed_rows
@@ -78,7 +94,11 @@ def rebuild_collection(
     }
     missing_sources = sorted(indexed_sources - parent_sources)
     if missing_sources:
-        raise RuntimeError("missing indexed sources in parent_store: " + ", ".join(missing_sources))
+        raise RuntimeError(
+            "missing indexed sources in parent_store: "
+            + ", ".join(missing_sources)
+            + "; restore source ownership or re-upload before migration"
+        )
 
     chunks = _split_documents(source_documents)
     manager = MilvusManager(
@@ -115,6 +135,7 @@ def rebuild_collection(
         migration_verified = True
         return {
             "source_parents": len(source_documents),
+            "excluded_parent_count": excluded_parent_count,
             "target_chunks": len(chunks),
             "inserted": write_result["inserted"],
             "target_collection": target,

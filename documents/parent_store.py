@@ -21,6 +21,7 @@ import hashlib
 import os
 import sqlite3
 import threading
+from pathlib import Path
 
 from langchain_core.documents import Document
 
@@ -31,6 +32,7 @@ __all__ = [
     "make_parent_id",
     "expand_to_parents",
     "get_parent_store",
+    "resolve_parent_document",
 ]
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -42,6 +44,34 @@ def make_parent_id(source: str, section_index: int) -> str:
     """Stable parent id for a (source, section index) pair."""
     raw = f"{source}::{int(section_index)}"
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def resolve_parent_document(source: str, documents: list[dict]) -> dict | None:
+    """Resolve canonical or proven legacy source identities without basename guessing."""
+    if not source:
+        return None
+    path = Path(source)
+    markdown_dir = Path(__file__).resolve().parents[1] / "md"
+    matches = []
+    for document in documents:
+        filename = document.get("filename")
+        if not filename:
+            continue
+        canonical = source == filename or path == markdown_dir / filename
+        legacy = (
+            path.is_absolute()
+            and bool(document.get("id"))
+            and path.name == f"{document['id']}_{filename}"
+        )
+        if legacy and any(
+            other.get("filename") == path.name and other is not document for other in documents
+        ):
+            raise ValueError("Ambiguous parent source; restore source ownership or re-upload")
+        if canonical or legacy:
+            matches.append(document)
+    if len(matches) > 1:
+        raise ValueError("Ambiguous parent source; restore source ownership or re-upload")
+    return matches[0] if matches else None
 
 
 class ParentStore:
@@ -108,6 +138,33 @@ class ParentStore:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def set_source(self, parent_ids: list[str], source: str) -> None:
+        """Normalize only the exact parent references produced by this ingestion."""
+        with self._lock, self._conn:
+            self._conn.executemany(
+                "UPDATE parents SET source = ? WHERE parent_id = ?",
+                [(source, parent_id) for parent_id in set(parent_ids)],
+            )
+
+    def remove_ids(self, parent_ids: list[str]) -> None:
+        """Remove exact temporary parent identities produced by an ingestion."""
+        with self._lock, self._conn:
+            self._conn.executemany(
+                "DELETE FROM parents WHERE parent_id=?", [(pid,) for pid in set(parent_ids)]
+            )
+
+    def remove_document(self, doc_id: str, documents: list[dict]) -> int:
+        """Delete owned parents atomically; unresolved ownership never broadens the delete."""
+        with self._lock, self._conn:
+            rows = self._conn.execute("SELECT parent_id, source FROM parents").fetchall()
+            parent_ids = []
+            for row in rows:
+                owner = resolve_parent_document(row["source"], documents)
+                if owner is not None and owner.get("id") == doc_id:
+                    parent_ids.append((row["parent_id"],))
+            self._conn.executemany("DELETE FROM parents WHERE parent_id = ?", parent_ids)
+        return len(parent_ids)
+
     def close(self) -> None:
         with self._lock:
             conn = getattr(self, "_conn", None)
@@ -165,6 +222,7 @@ def expand_to_parents(
     # Group children by parent_id; track the best (max) score per parent.
     parent_best: dict[str, float | None] = {}
     parent_first: dict[str, Document] = {}
+    parent_support: dict[str, list] = {}
     orphans: list[Document] = []
 
     for child in children:
@@ -174,6 +232,11 @@ def expand_to_parents(
         if not pid:
             orphans.append(child)
             continue
+        from core.retrieval.coverage import merge_support
+
+        parent_support[pid] = merge_support(
+            parent_support.get(pid), child.metadata.get("facet_support")
+        )
         score = _norm(child.metadata.get("score"))
         current = parent_best.get(pid)
         if pid not in parent_best or (score is not None and (current is None or score > current)):
@@ -213,6 +276,11 @@ def expand_to_parents(
             child_meta["score"] = score
         child_meta["parent_id"] = pid
         child_meta["expanded_from_child"] = True
+        from core.retrieval.evidence import document_to_evidence
+
+        child_meta["child_evidence"] = document_to_evidence(parent_first[pid])
+        if parent_support.get(pid):
+            child_meta["facet_support"] = parent_support[pid]
         expanded.append(Document(page_content=parent["content"], metadata=child_meta))
 
     # Append orphans (children without parent_id) after parents.

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import gc
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import wraps
@@ -115,9 +115,12 @@ class MilvusConfig:
     # returned only text/source/title and the rich chunk metadata was lost.
     extra_output_fields: tuple = (
         "page",
+        "section",
         "chunk_id",
         "content_type",
         "file_hash",
+        "document_id",
+        "ingestion_generation",
         "parent_id",
         "title_path",
         "display_text",
@@ -579,12 +582,13 @@ class MilvusManager:
         Uses small batches and explicit cleanup to minimize memory usage.
         """
         if not documents:
-            return {"inserted": 0, "failed": 0, "total": 0}
+            return {"inserted": 0, "failed": 0, "total": 0, "write_outcome_unknown": False}
 
         batch_size = batch_size or self.config.batch_size
         total = len(documents)
         inserted = 0
         failed = 0
+        write_outcome_unknown = False
 
         log.info(f"Adding {total} documents (batch_size={batch_size})")
 
@@ -597,6 +601,7 @@ class MilvusManager:
 
         # Process in small batches
         for i in range(0, total, batch_size):
+            write_started = False
             batch = documents[i : i + batch_size]
             batch_num = (i // batch_size) + 1
             total_batches = (total + batch_size - 1) // batch_size
@@ -650,9 +655,19 @@ class MilvusManager:
                     else:
                         embeddings = emb_fn.embed_documents(texts)
 
+                import numpy as np
+
+                dense = np.asarray(embeddings, dtype=np.float32)
+                if (
+                    dense.shape != (len(batch), self.config.dense_dim)
+                    or not np.all(np.isfinite(dense))
+                    or not np.all(np.linalg.norm(dense, axis=1) > 0)
+                    or (sparse_vecs is not None and len(sparse_vecs) != len(batch))
+                ):
+                    raise ValueError("Incomplete or invalid embedding batch")
                 # Prepare data for insertion
                 data = []
-                for idx, (doc, emb) in enumerate(zip(indexed_batch, embeddings)):
+                for idx, (doc, emb) in enumerate(zip(indexed_batch, embeddings, strict=True)):
                     row = {
                         "text": str(doc.metadata.get("display_text", doc.page_content))[
                             : self.config.max_text_length
@@ -674,7 +689,18 @@ class MilvusManager:
                     data.append(row)
 
                 # Insert into Milvus
-                self.client.insert(collection_name=self.config.collection_name, data=data)
+                write_started = True
+                receipt = self.client.insert(collection_name=self.config.collection_name, data=data)
+                if (
+                    not isinstance(receipt, dict)
+                    or type(receipt.get("insert_count")) is not int
+                    or receipt["insert_count"] != len(batch)
+                    or not isinstance(receipt.get("ids"), Sequence)
+                    or isinstance(receipt.get("ids"), str | bytes)
+                    or len(receipt["ids"]) != len(batch)
+                    or len(set(receipt["ids"])) != len(batch)
+                ):
+                    raise ValueError("Incomplete or unknown insert receipt")
                 inserted += len(batch)
 
                 if show_progress:
@@ -690,6 +716,7 @@ class MilvusManager:
 
             except Exception as e:
                 failed += len(batch)
+                write_outcome_unknown |= write_started
                 log.error(f"Batch {batch_num} failed: {e}")
                 continue
 
@@ -697,11 +724,63 @@ class MilvusManager:
             "inserted": inserted,
             "failed": failed,
             "total": total,
+            "write_outcome_unknown": write_outcome_unknown,
             "success_rate": inserted / total if total > 0 else 0,
         }
 
         log.info(f"Insertion complete: inserted={inserted}, failed={failed}")
         return result
+
+    def verify_documents(self, documents: list[Document]) -> bool:
+        """Strong raw manifest readback, used under the ingestion lease."""
+        import json
+
+        if not documents:
+            raise ValueError("Empty manifest")
+        metadata = documents[0].metadata
+        doc_id, generation = metadata["document_id"], metadata["ingestion_generation"]
+        chunks = [doc.metadata["chunk_id"] for doc in documents]
+        if len(set(chunks)) != len(chunks) or any(
+            doc.metadata.get("document_id") != doc_id
+            or doc.metadata.get("ingestion_generation") != generation
+            or doc.metadata.get("file_hash") != metadata.get("file_hash")
+            for doc in documents
+        ):
+            raise ValueError("Inconsistent chunk manifest")
+        scope = f"document_id == {json.dumps(doc_id)} and ingestion_generation == {json.dumps(generation)}"
+        count = self.client.query(
+            collection_name=self.config.collection_name,
+            filter=scope,
+            output_fields=["count(*)"],
+            consistency_level="Strong",
+        )
+        if (
+            len(count) != 1
+            or type(count[0].get("count(*)")) is not int
+            or count[0]["count(*)"] != len(chunks)
+        ):
+            raise ValueError("Stored chunk count differs from manifest")
+        for offset in range(0, len(chunks), 256):
+            expected = chunks[offset : offset + 256]
+            rows = self.client.query(
+                collection_name=self.config.collection_name,
+                filter=f"({scope}) and chunk_id in {json.dumps(expected)}",
+                output_fields=["chunk_id", "document_id", "ingestion_generation", "file_hash"],
+                limit=len(expected) + 1,
+                consistency_level="Strong",
+            )
+            if (
+                len(rows) != len(expected)
+                or {row.get("chunk_id") for row in rows} != set(expected)
+                or any(
+                    row.get("document_id") != doc_id
+                    or row.get("ingestion_generation") != generation
+                    or row.get("file_hash") != metadata.get("file_hash")
+                    for row in rows
+                )
+            ):
+                raise ValueError("Stored chunks differ from manifest")
+        return True
 
     @retry_on_failure()
     def search(
@@ -767,6 +846,8 @@ class MilvusManager:
             raise MilvusOperationError(f"Vector search failed: {e}") from e
 
     def _convert_search_results(self, results: Any) -> list[SearchResult]:
+        from documents.publication import PublicationUnavailable, select_visible
+
         search_results = []
         if results and len(results) > 0:
             ordered_hits = sorted(
@@ -795,7 +876,10 @@ class MilvusManager:
                         metadata=metadata,
                     )
                 )
-        return search_results
+        selection = select_visible(search_results)
+        if not selection.available:
+            raise PublicationUnavailable("Document publication unavailable")
+        return selection.documents
 
     def sparse_search(
         self,
@@ -852,7 +936,11 @@ class MilvusManager:
             raise MilvusOperationError(f"Sparse search failed: {e}") from e
 
     def query(
-        self, filter_expr: str, output_fields: list[str] | None = None, limit: int = 100
+        self,
+        filter_expr: str,
+        output_fields: list[str] | None = None,
+        limit: int = 100,
+        consistency_level: str | None = None,
     ) -> list[dict[str, Any]]:
         """Query documents by filter expression."""
         output_fields = output_fields or ["text", "source", "title"]
@@ -862,9 +950,45 @@ class MilvusManager:
             filter=filter_expr,
             output_fields=output_fields,
             limit=limit,
+            **({"consistency_level": consistency_level} if consistency_level else {}),
         )
 
         return results
+
+    def iter_raw_documents(self, filter_expr: str = "id > 0"):
+        """Hydrate internal indexes without a fixed total-row limit."""
+        self._ensure_collection_loaded()
+        iterator = self.client.query_iterator(
+            collection_name=self.config.collection_name,
+            filter=filter_expr,
+            output_fields=["id", "text", "source", "title", *self.config.extra_output_fields],
+            batch_size=512,
+            consistency_level="Strong",
+        )
+        try:
+            while rows := iterator.next():
+                yield from rows
+        finally:
+            iterator.close()
+
+    def delete_document_rows(self, document_id: str, sources: tuple[str, ...]) -> None:
+        """Remove canonical rows and exactly attributed legacy rows, then verify."""
+        import json
+
+        scope = f"document_id == {json.dumps(document_id)} or source in {json.dumps(sources)}"
+
+        def owned(row):
+            identity = row.get("document_id")
+            return identity == document_id or (not identity and row.get("source") in sources)
+
+        rows = [row for row in self.iter_raw_documents(scope) if owned(row)]
+        ids = [row["id"] for row in rows]
+        if any(type(identity) is not int for identity in ids):
+            raise ValueError("Unverified row identity")
+        for offset in range(0, len(ids), 256):
+            self.delete_by_filter(f"id in {json.dumps(ids[offset : offset + 256])}")
+        if any(owned(row) for row in self.iter_raw_documents(scope)):
+            raise ValueError("Index cleanup not confirmed")
 
     def delete_by_filter(self, filter_expr: str) -> dict[str, Any]:
         """Delete documents matching filter."""
