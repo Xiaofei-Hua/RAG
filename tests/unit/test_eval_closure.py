@@ -52,7 +52,7 @@ class TestContentIdExtraction:
                 AIMessage(content="结论..."),
             ]
         }
-        answer, intent, sources, contexts, context_ids = EvalRunner._extract_result(result, "query")
+        answer, intent, sources, contexts, context_ids = EvalRunner._extract_result(result)
         assert len(context_ids) >= 1, "context_ids empty — runner not extracting chunk ids"
         assert _content_id(ctx_text) in context_ids
 

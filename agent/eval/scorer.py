@@ -51,6 +51,7 @@ def _strip_guardrail_boilerplate(answer: str) -> str:
     except Exception:  # noqa: BLE001
         pass
     cleaned = _CAVEAT_RE.sub("", cleaned)
+    cleaned = cleaned.replace("> 提示：部分声明尚未完成依据核验，请核对原始资料。", "")
     return cleaned.strip()
 
 
@@ -88,6 +89,7 @@ class EvalScorer:
         actual_sources: int,
         retrieved_contexts: list[str] | None = None,
         retrieved_context_ids: list[str] | None = None,
+        generation_contexts: list[str] | None = None,
     ) -> EvalScore:
         """
         Compute the full EvalScore for a case.
@@ -134,6 +136,7 @@ class EvalScorer:
         judge = self.judge
         if judge is not None and judge.available:
             contexts = retrieved_contexts or []
+            kept = contexts if generation_contexts is None else generation_contexts
             # Strip guardrail-appended boilerplate (disclaimers/hints/caveats)
             # before the judge scores faithfulness — otherwise those unsupported
             # template sentences become false-unfaithful claims (Stage D REQ-RD-004).
@@ -141,17 +144,18 @@ class EvalScorer:
             metrics = judge.evaluate(
                 question=case.query,
                 answer=judge_answer,
-                contexts=contexts,
+                contexts=kept,
                 reference_answer=case.reference_answer,
+                retrieval_contexts=contexts,
             )
             score.faithfulness = metrics.faithfulness
             score.answer_relevancy = metrics.answer_relevancy
             score.hallucination_score = metrics.hallucination_score
             # Judge context metrics only override the deterministic ones when
             # the judge actually produced a value (None means it didn't).
-            if metrics.context_precision is not None:
+            if not case.expected_context_ids and metrics.context_precision is not None:
                 score.context_precision = metrics.context_precision
-            if metrics.context_recall is not None:
+            if not case.expected_context_ids and metrics.context_recall is not None:
                 score.context_recall = metrics.context_recall
             score.judge_used = metrics.judge_used
             score.details["judge_rationale"] = metrics.rationale

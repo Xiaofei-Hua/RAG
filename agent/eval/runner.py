@@ -69,6 +69,37 @@ def _count_sources(messages: list) -> int:
     return len(_extract_contexts(messages))
 
 
+def _structured_evidence(items: Any) -> tuple[list[str], int, list[str]]:
+    """Read explicit evidence without falling back to composite tool text."""
+    if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+        raise ValueError("invalid structured evaluation evidence")
+    contexts, identities = [], []
+    sources = set()
+    for item in items:
+        content = item.get("content")
+        if not isinstance(content, str):
+            raise ValueError("evaluation evidence content must be text")
+        if not content.strip():
+            continue
+        metadata = item.get("metadata") or {}
+        if not isinstance(metadata, dict):
+            raise ValueError("invalid evaluation evidence metadata")
+        identity = item.get("chunk_id") or metadata.get("chunk_id") or _content_id(content)
+        contexts.append(content)
+        identities.append(str(identity))
+        source = item.get("source") or metadata.get("source")
+        if source:
+            sources.add(str(source))
+    return contexts, len(sources), identities
+
+
+def _generation_contexts(result: dict | None, fallback: list[str]) -> list[str]:
+    shared = (result or {}).get("shared_state") or {}
+    if "generation_evidence" in shared:
+        return _structured_evidence(shared["generation_evidence"])[0]
+    return fallback
+
+
 class EvalRunner:
     """
     Run golden cases through the agent pipeline and score them.
@@ -160,6 +191,11 @@ class EvalRunner:
         # REQ-RD-001). Mirrors the golden expected_context_ids algorithm so the
         # set-overlap precision/recall in scorer.score_context_ids works.
         context_ids = [_content_id(c) for c in contexts if c]
+        shared = result.get("shared_state") or {}
+        if "retrieval_evidence" in shared:
+            contexts, sources_count, context_ids = _structured_evidence(
+                shared["retrieval_evidence"]
+            )
 
         # Intent: classify the query directly (Stage D REQ-RD-003). The graph
         # has no intent node, and eval bypasses the API router where intent is
@@ -200,6 +236,7 @@ class EvalRunner:
                 actual_sources=sources,
                 retrieved_contexts=contexts,
                 retrieved_context_ids=context_ids,
+                generation_contexts=_generation_contexts(result, contexts),
             )
             elapsed_ms = (time.perf_counter() - start) * 1000
             return EvalResult(
@@ -251,6 +288,7 @@ class EvalRunner:
                 actual_sources=sources,
                 retrieved_contexts=contexts,
                 retrieved_context_ids=context_ids,
+                generation_contexts=_generation_contexts(result, contexts),
             )
             elapsed_ms = (time.perf_counter() - start) * 1000
             return EvalResult(
@@ -299,7 +337,7 @@ class EvalRunner:
         valid = [r for r in results if r.error is None]
         passed = sum(1 for r in valid if r.score.overall_score >= self.pass_threshold)
         failed = total - passed
-        avg_score = sum(r.score.overall_score for r in valid) / len(valid) if valid else 0.0
+        avg_score = sum(r.score.overall_score for r in valid) / len(valid) if valid else None
 
         def _avg(attr: str) -> float | None:
             vals = [getattr(r.score, attr) for r in valid if getattr(r.score, attr) is not None]
@@ -316,8 +354,7 @@ class EvalRunner:
             avg_context_precision=_avg("context_precision"),
             avg_context_recall=_avg("context_recall"),
             results=results,
+            judge_requested=getattr(self._scorer, "_use_judge", None),
         )
-        log.info(
-            f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={avg_score:.3f}"
-        )
+        log.info(f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={avg_score}")
         return report

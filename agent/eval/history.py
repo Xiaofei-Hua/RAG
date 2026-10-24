@@ -13,6 +13,7 @@ The most recent summary on the default dataset is treated as the CI baseline;
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
 import time
@@ -65,6 +66,14 @@ HIGHER_IS_BETTER = {
     "avg_context_recall",
 }
 LOWER_IS_BETTER = {"avg_hallucination"}
+SUMMARY_METRICS = {
+    "average_score": "overall_score",
+    "avg_faithfulness": "faithfulness",
+    "avg_answer_relevancy": "answer_relevancy",
+    "avg_hallucination": "hallucination_score",
+    "avg_context_precision": "context_precision",
+    "avg_context_recall": "context_recall",
+}
 
 
 def new_run_id() -> str:
@@ -116,6 +125,16 @@ def _report_to_summary(
         avg_context_recall=report.avg_context_recall,
         judge_used=any(r.score.judge_used for r in report.results),
         detail_path=str(detail_path),
+        case_ids=[result.case_id for result in report.results],
+        metric_coverage={
+            name: [
+                result.case_id
+                for result in report.results
+                if result.error is None and getattr(result.score, attr) is not None
+            ]
+            for name, attr in SUMMARY_METRICS.items()
+        },
+        judge_requested=report.judge_requested,
     )
 
 
@@ -206,7 +225,7 @@ def load_history(limit: int | None = None) -> list[EvalRunSummary]:
                 continue
             try:
                 d = json.loads(line)
-                summaries.append(EvalRunSummary(**d))
+                summaries.append(EvalRunSummary.from_dict(d))
             except Exception:  # noqa: BLE001 - skip malformed lines
                 continue
     if limit:
@@ -235,14 +254,15 @@ def _metric_delta(
     """Compute a single metric delta and whether it regressed."""
     threshold = thresholds.get(metric, 0.05)
     if baseline is None or current is None:
-        # Cannot compare; treat as non-regression but flag missing data.
         return MetricDelta(
             metric=metric,
             baseline=baseline,
             current=current,
             delta=None,
-            regressed=False,
+            regressed=baseline is not None and current is None,
         )
+    if not math.isfinite(baseline) or not math.isfinite(current):
+        return MetricDelta(metric=metric, baseline=baseline, current=current, regressed=True)
     delta = current - baseline
     regressed = False
     if metric in HIGHER_IS_BETTER:
@@ -256,6 +276,52 @@ def _metric_delta(
         delta=delta,
         regressed=regressed,
     )
+
+
+def run_integrity_errors(run: EvalRunSummary) -> list[str]:
+    """Reject failed or unverifiable runs without inventing numeric scores."""
+    errors = []
+    if type(run.metric_semantics_version) is not int or run.metric_semantics_version not in (1, 2):
+        errors.append("invalid metric semantics version")
+    if run.total_cases <= 0 or run.passed + run.failed != run.total_cases:
+        errors.append("invalid case totals")
+    if run.failed:
+        errors.append("failed cases")
+    ids = run.case_ids
+    if (
+        not isinstance(ids, list)
+        or len(ids) != run.total_cases
+        or any(not isinstance(item, str) or not item for item in ids)
+        or len(set(ids)) != len(ids)
+    ):
+        errors.append("case identities unavailable or invalid; create a new baseline")
+    coverage = run.metric_coverage
+    if not isinstance(coverage, dict):
+        errors.append("metric coverage unavailable; create a new baseline")
+    else:
+        known = set(ids or [])
+        for name in SUMMARY_METRICS:
+            value = getattr(run, name)
+            covered = coverage.get(name, [])
+            if (
+                not isinstance(covered, list)
+                or any(not isinstance(x, str) for x in covered)
+                or len(set(covered)) != len(covered)
+                or not set(covered) <= known
+            ):
+                errors.append(f"invalid coverage: {name}")
+                continue
+            if value is not None and (not math.isfinite(value) or not covered):
+                errors.append(f"invalid or uncovered metric: {name}")
+            if value is None and covered:
+                errors.append(f"missing covered metric: {name}")
+        if run.judge_requested:
+            for name in ("avg_faithfulness", "avg_answer_relevancy", "avg_hallucination"):
+                if set(coverage.get(name, [])) != known:
+                    errors.append(f"judge coverage incomplete: {name}")
+    if run.average_score is None:
+        errors.append("overall score unavailable")
+    return errors
 
 
 def compare_runs(
@@ -282,14 +348,31 @@ def compare_runs(
 
     deltas = [_metric_delta(name, b, c, thresholds) for name, b, c in metric_pairs]
     regressions = [d for d in deltas if d.regressed]
-    passed = len(regressions) == 0
+    problems = [f"baseline: {problem}" for problem in run_integrity_errors(baseline)]
+    problems.extend(f"current: {problem}" for problem in run_integrity_errors(current))
+    if baseline.dataset != current.dataset:
+        problems.append("dataset mismatch")
+    if baseline.metric_semantics_version != current.metric_semantics_version:
+        problems.append("metric semantics version mismatch; create a new baseline")
+    if set(baseline.case_ids or []) != set(current.case_ids or []):
+        problems.append("case set mismatch")
+    if (
+        baseline.judge_requested != current.judge_requested
+        or baseline.judge_used != current.judge_used
+    ):
+        problems.append("judge mode/availability mismatch")
+    for name in SUMMARY_METRICS:
+        before = (baseline.metric_coverage or {}).get(name, [])
+        after = (current.metric_coverage or {}).get(name, [])
+        if set(before) != set(after):
+            problems.append(f"metric coverage mismatch: {name}")
+    passed = not regressions and not problems
 
     if passed:
         summary = "No regression: all metrics within thresholds."
     else:
-        summary = "Regression detected: " + ", ".join(
-            f"{d.metric} {d.baseline}->{d.current} (Δ={d.delta:+.3f})" for d in regressions
-        )
+        changes = [f"{d.metric} {d.baseline}->{d.current}" for d in regressions]
+        summary = "Regression or incomparable run: " + "; ".join([*problems, *changes])
 
     return RegressionReport(
         baseline_run_id=baseline.run_id,

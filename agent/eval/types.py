@@ -95,7 +95,7 @@ class EvalReport:
     total_cases: int = 0
     passed: int = 0
     failed: int = 0
-    average_score: float = 0.0
+    average_score: float | None = None
     # Per-metric averages (None when not computed)
     avg_faithfulness: float | None = None
     avg_answer_relevancy: float | None = None
@@ -103,6 +103,7 @@ class EvalReport:
     avg_context_precision: float | None = None
     avg_context_recall: float | None = None
     results: list[EvalResult] = field(default_factory=list)
+    judge_requested: bool | None = None
 
 
 # =============================================================================
@@ -126,7 +127,7 @@ class EvalRunSummary:
     total_cases: int = 0
     passed: int = 0
     failed: int = 0
-    average_score: float = 0.0
+    average_score: float | None = None
     avg_faithfulness: float | None = None
     avg_answer_relevancy: float | None = None
     avg_hallucination: float | None = None
@@ -135,6 +136,15 @@ class EvalRunSummary:
     judge_used: bool = False
     # Filesystem path to the full per-case detail JSON (same run_id)
     detail_path: str = ""
+    case_ids: list[str] | None = None
+    metric_coverage: dict[str, list[str]] | None = None
+    judge_requested: bool | None = None
+    metric_semantics_version: int = 2
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EvalRunSummary:
+        """Decode historical summaries without relabeling their metric semantics."""
+        return cls(**{"metric_semantics_version": 1, **data})
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -154,6 +164,10 @@ class EvalRunSummary:
             "avg_context_recall": self.avg_context_recall,
             "judge_used": self.judge_used,
             "detail_path": self.detail_path,
+            "case_ids": self.case_ids,
+            "metric_coverage": self.metric_coverage,
+            "judge_requested": self.judge_requested,
+            "metric_semantics_version": self.metric_semantics_version,
         }
 
 

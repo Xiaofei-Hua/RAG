@@ -390,6 +390,14 @@ class TestRegression:
             avg_context_recall=0.8,
             avg_hallucination=0.05,
         )
+        # 完整样本与覆盖元数据是新门禁的可比前提；本用例仍验证改善不误报。
+        from agent.eval.history import SUMMARY_METRICS
+
+        for run in (baseline, current):
+            run.total_cases = run.passed = 1
+            run.case_ids = ["case"]
+            run.metric_coverage = {name: ["case"] for name in SUMMARY_METRICS}
+            run.judge_requested = False
         reg = compare_runs(baseline, current)
         assert reg.passed is True
         assert len(reg.regressions) == 0
