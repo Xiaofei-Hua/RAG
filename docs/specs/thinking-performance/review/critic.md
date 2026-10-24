@@ -1,7 +1,7 @@
 # Critic Review — Thinking Performance
 
-**Review target**: `requirements.md`, `design.md`, `tasks.md`（初版设计）  
-**Review mode**: 完整 critic；对新增 judge prompt 做限定范围 STRIDE 检查  
+**Review target**: `requirements.md`, `design.md`, `tasks.md`（初版设计）
+**Review mode**: 完整 critic；对新增 judge prompt 做限定范围 STRIDE 检查
 **Review date**: 2026-10-24
 
 ## Summary

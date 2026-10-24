@@ -1,0 +1,30 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_public_controls_defeat_position_only_judge ________________
+
+    def test_public_controls_defeat_position_only_judge():
+        path = Path(__file__).resolve().parents[1] / "fixtures/grounding_public_controls.json"
+        cases = json.loads(path.read_text())["cases"]
+        positions = [Counter() for _ in range(4)]
+        pairs = Counter()
+        false_support = false_reject = 0
+        for index, case in enumerate(cases):
+            controls, order = ordered_controls(case, index)
+            assert sorted(order) == [0, 1, 2, 3]
+            truth = [claim["supported"] for claim in controls]
+            for position, label in enumerate(truth):
+                positions[position][label] += 1
+            pairs.update((tuple(truth[:2]), tuple(truth[2:])))
+            counts = quality_counts([True, False, True, False], truth)
+            false_support += counts["false_support"]
+            false_reject += counts["false_reject"]
+>       assert all(position[True] == position[False] == 4 for position in positions)
+E       assert False
+E        +  where False = all(<generator object test_public_controls_defeat_position_only_judge.<locals>.<genexpr> at 0x7556469f0ee0>)
+
+tests/unit/test_grounding_ab_controls.py:24: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261024 19:18:19 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_grounding_ab_controls.py::test_public_controls_defeat_position_only_judge
+1 failed in 1.67s

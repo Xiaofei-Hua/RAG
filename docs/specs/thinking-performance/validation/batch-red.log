@@ -1,0 +1,212 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_batch_protocol_maps_ids_and_preserves_unknown[golden0] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-14/test_batch_protocol_maps_ids_a0')
+golden = {'expected': [False, True, True], 'name': 'reordered', 'response': {'verdicts': [{'id': 2, 'supported': True}, {'id': 0, 'supported': False}, {'id': 1, 'supported': True}]}}
+
+    @pytest.mark.parametrize("golden", json.loads((FIXTURES / "grounding_batch_protocol.json").read_text()))
+    @pytest.mark.anyio
+    async def test_batch_protocol_maps_ids_and_preserves_unknown(tmp_path, golden):
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        text = json.dumps(golden["response"])
+        judge._ask = lambda _: text
+
+        async def ask(_):
+            return text
+
+        judge._aask = ask
+        claims = ["声明甲", "声明乙", "声明丙"]
+>       for verdicts in (judge.entail_many(claims, "资料"), await judge.aentail_many(claims, "资料")):
+                         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'LLMJudge' object has no attribute 'entail_many'
+
+tests/unit/test_batched_grounding.py:33: AttributeError
+_________ test_batch_protocol_maps_ids_and_preserves_unknown[golden1] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-14/test_batch_protocol_maps_ids_a1')
+golden = {'expected': [None, None, False], 'name': 'duplicate_missing', 'response': {'verdicts': [{'id': 0, 'supported': True}, {'id': 0, 'supported': False}, {'id': 2, 'supported': False}]}}
+
+    @pytest.mark.parametrize("golden", json.loads((FIXTURES / "grounding_batch_protocol.json").read_text()))
+    @pytest.mark.anyio
+    async def test_batch_protocol_maps_ids_and_preserves_unknown(tmp_path, golden):
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        text = json.dumps(golden["response"])
+        judge._ask = lambda _: text
+
+        async def ask(_):
+            return text
+
+        judge._aask = ask
+        claims = ["声明甲", "声明乙", "声明丙"]
+>       for verdicts in (judge.entail_many(claims, "资料"), await judge.aentail_many(claims, "资料")):
+                         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'LLMJudge' object has no attribute 'entail_many'
+
+tests/unit/test_batched_grounding.py:33: AttributeError
+_________ test_batch_protocol_maps_ids_and_preserves_unknown[golden2] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-14/test_batch_protocol_maps_ids_a2')
+golden = {'expected': [None, False, None], 'name': 'strict_types', 'response': {'verdicts': [{'id': 0, 'supported': 'true'}, {'id': True, 'supported': True}, {'id': 1, 'supported': False}, {'id': 8, 'supported': True}]}}
+
+    @pytest.mark.parametrize("golden", json.loads((FIXTURES / "grounding_batch_protocol.json").read_text()))
+    @pytest.mark.anyio
+    async def test_batch_protocol_maps_ids_and_preserves_unknown(tmp_path, golden):
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        text = json.dumps(golden["response"])
+        judge._ask = lambda _: text
+
+        async def ask(_):
+            return text
+
+        judge._aask = ask
+        claims = ["声明甲", "声明乙", "声明丙"]
+>       for verdicts in (judge.entail_many(claims, "资料"), await judge.aentail_many(claims, "资料")):
+                         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'LLMJudge' object has no attribute 'entail_many'
+
+tests/unit/test_batched_grounding.py:33: AttributeError
+_________ test_batch_protocol_maps_ids_and_preserves_unknown[golden3] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-14/test_batch_protocol_maps_ids_a3')
+golden = {'expected': [None, None, None], 'name': 'wrong_shape', 'response': {'supported': True}}
+
+    @pytest.mark.parametrize("golden", json.loads((FIXTURES / "grounding_batch_protocol.json").read_text()))
+    @pytest.mark.anyio
+    async def test_batch_protocol_maps_ids_and_preserves_unknown(tmp_path, golden):
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        text = json.dumps(golden["response"])
+        judge._ask = lambda _: text
+
+        async def ask(_):
+            return text
+
+        judge._aask = ask
+        claims = ["声明甲", "声明乙", "声明丙"]
+>       for verdicts in (judge.entail_many(claims, "资料"), await judge.aentail_many(claims, "资料")):
+                         ^^^^^^^^^^^^^^^^^
+E       AttributeError: 'LLMJudge' object has no attribute 'entail_many'
+
+tests/unit/test_batched_grounding.py:33: AttributeError
+_____________ test_batch_cache_and_budget_use_one_model_operation ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-14/test_batch_cache_and_budget_us0')
+
+    @pytest.mark.anyio
+    async def test_batch_cache_and_budget_use_one_model_operation(tmp_path):
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        calls = []
+
+        async def invoke(messages):
+            calls.append(messages[0].content)
+            return SimpleNamespace(content='{"verdicts":[{"id":0,"supported":true},{"id":1,"supported":false}]}')
+
+        judge._llm = SimpleNamespace(ainvoke=invoke)
+        budget = RequestBudget(limits={"judge": 1})
+        with bind_budget(budget):
+>           assert (await judge.aentail_many(["甲声明", "乙声明"], "资料"))[0].supported
+                          ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'LLMJudge' object has no attribute 'aentail_many'
+
+tests/unit/test_batched_grounding.py:50: AttributeError
+______ test_batch_guardrail_bounds_calls_and_keeps_full_claim_denominator ______
+
+    @pytest.mark.anyio
+    async def test_batch_guardrail_bounds_calls_and_keeps_full_claim_denominator():
+        batches = []
+
+        class Judge:
+            available = True
+
+            def entail_many(self, claims, context):
+                batches.append(claims)
+                return [SimpleNamespace(supported=True) for _ in claims]
+
+            async def aentail_many(self, claims, context):
+                return self.entail_many(claims, context)
+
+>       guard = GroundingGuardrail(judge=Judge(), batch_size=4)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: GroundingGuardrail.__init__() got an unexpected keyword argument 'batch_size'
+
+tests/unit/test_batched_grounding.py:75: TypeError
+________ test_batch_cancellation_propagates_and_drains_two_active_calls ________
+
+    @pytest.mark.anyio
+    async def test_batch_cancellation_propagates_and_drains_two_active_calls():
+        entered, release = asyncio.Event(), asyncio.Event()
+        active = 0
+
+        class Judge:
+            available = True
+
+            async def aentail_many(self, claims, context):
+                nonlocal active
+                active += 1
+                if active == 2:
+                    entered.set()
+                try:
+                    await release.wait()
+                finally:
+                    active -= 1
+
+>       guard = GroundingGuardrail(judge=Judge(), batch_size=4)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: GroundingGuardrail.__init__() got an unexpected keyword argument 'batch_size'
+
+tests/unit/test_batched_grounding.py:102: TypeError
+_________ test_bad_batch_configuration_keeps_safe_single_claim_default _________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x769582a50aa0>
+
+    def test_bad_batch_configuration_keeps_safe_single_claim_default(monkeypatch):
+        for value in ("abc", "0", "3", "16"):
+            monkeypatch.setenv("GROUNDING_BATCH_SIZE", value)
+>           assert GroundingGuardrail().batch_size == 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'GroundingGuardrail' object has no attribute 'batch_size'
+
+tests/unit/test_batched_grounding.py:114: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_batched_grounding.py::test_batch_protocol_maps_ids_and_preserves_unknown[golden0]
+FAILED tests/unit/test_batched_grounding.py::test_batch_protocol_maps_ids_and_preserves_unknown[golden1]/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <sqlite3.Connection object at 0x769582a52890>
+
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    gc.collect()
+    ~~~~~~~~~~^^
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x769582a52890>
+
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+  warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <sqlite3.Connection object at 0x769582a51a80>
+
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    gc.collect()
+    ~~~~~~~~~~^^
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x769582a51a80>
+
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+  warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning: Exception ignored in: <sqlite3.Connection object at 0x769582b31a80>
+
+Traceback (most recent call last):
+  File "/home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/_pytest/unraisableexception.py", line 33, in gc_collect_harder
+    gc.collect()
+    ~~~~~~~~~~^^
+ResourceWarning: unclosed database in <sqlite3.Connection object at 0x769582b31a80>
+
+Enable tracemalloc to get traceback where the object was allocated.
+See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+  warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+
+FAILED tests/unit/test_batched_grounding.py::test_batch_protocol_maps_ids_and_preserves_unknown[golden2]
+FAILED tests/unit/test_batched_grounding.py::test_batch_protocol_maps_ids_and_preserves_unknown[golden3]
+FAILED tests/unit/test_batched_grounding.py::test_batch_cache_and_budget_use_one_model_operation
+FAILED tests/unit/test_batched_grounding.py::test_batch_guardrail_bounds_calls_and_keeps_full_claim_denominator
+FAILED tests/unit/test_batched_grounding.py::test_batch_cancellation_propagates_and_drains_two_active_calls
+FAILED tests/unit/test_batched_grounding.py::test_bad_batch_configuration_keeps_safe_single_claim_default
+8 failed in 1.97s

@@ -1,0 +1,30 @@
+.....FF                                                                  [100%]
+=================================== FAILURES ===================================
+_______ test_missing_detail_in_substantive_answer_is_not_correct_refusal _______
+
+    def test_missing_detail_in_substantive_answer_is_not_correct_refusal():
+        case = {"dataset": "squad2", "reference_answers": [], "unanswerable": True, "evidence_sources": []}
+        response = {
+            "response": "The year is 1999. The document does not mention its author.",
+            "metadata": {"refused": False},
+        }
+        scored = score_response(case, response, [])
+>       assert scored["em"] == 0
+E       assert 1.0 == 0
+
+tests/unit/test_public_qa_benchmark.py:129: AssertionError
+__________ test_scoped_question_that_bypasses_harness_is_unavailable ___________
+
+    def test_scoped_question_that_bypasses_harness_is_unavailable():
+        case = {"dataset": "squad2", "reference_answers": [], "unanswerable": True,
+                "evidence_sources": [], "allowed_sources": ["original.txt"]}
+        response = {"response": "Cannot determine.", "metadata": {"refused": True}}
+>       missing = score_response(case, response, [], scope_applied=False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: score_response() got an unexpected keyword argument 'scope_applied'
+
+tests/unit/test_public_qa_benchmark.py:137: TypeError
+=========================== short test summary info ============================
+FAILED tests/unit/test_public_qa_benchmark.py::test_missing_detail_in_substantive_answer_is_not_correct_refusal
+FAILED tests/unit/test_public_qa_benchmark.py::test_scoped_question_that_bypasses_harness_is_unavailable
+2 failed, 5 passed in 2.14s

@@ -7,6 +7,17 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Public QA measurement (`thinking-performance`)
+
+- 固定 64 题 CMRC2018 / HotpotQA / SQuAD2 公开诊断集，保留完整来源与答案；隔离评测同时记录质量、证据、核验覆盖、不可用数量和耗时，不将 HTTP 成功当作质量通过。
+- 补充答案包含率支持中文邻接的英文短语，修复空格边界漏计；规范结果统一离线重算为 v3，官方 EM/F1 与原始模型结果不变。
+- 可选 `REQUEST_PROFILE_ENABLED` 请求级操作区间和本地 Ollama 重放工具，区分累计耗时、墙钟并集及无法解释的时间余量。
+- 增加 `GROUNDING_BATCH_SIZE=1/2/4` 有界批量核验实验，严格按声明 ID 解析，未知与完整分母保持不变。本机 B=2/4 未达速度门槛，默认保持 1；不宣称已获得端到端加速。
+
+### Fixed — English intent routing (`english-intent-boundaries`)
+
+- 英文问候关键词按完整单词匹配，避免 `Which`、`Chicago` 等词中的 `hi` 将知识问题直接路由到普通聊天；继续既有模型分类，保留独立问候词与中文关键词语义。
+
 ### Fixed — Trust semantics (`trust-performance-closure`, Stage 1)
 
 - Judge 布尔字段显式解析，非法或模糊输出保持未知；普通中英文事实、短步骤和数值参与依据核验。

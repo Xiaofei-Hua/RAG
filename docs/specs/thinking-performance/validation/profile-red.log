@@ -1,0 +1,18 @@
+
+==================================== ERRORS ====================================
+_________ ERROR collecting tests/unit/test_model_operation_profile.py __________
+ImportError while importing test module '/home/outsiderzz/Projects/RAG/tests/unit/test_model_operation_profile.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../miniconda3/lib/python3.13/importlib/__init__.py:88: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/test_model_operation_profile.py:2: in <module>
+    from scripts.model_profile import summarize_spans
+E   ModuleNotFoundError: No module named 'scripts.model_profile'
+------------------------------- Captured stdout --------------------------------
+20261024 18:56:07 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+ERROR tests/unit/test_model_operation_profile.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+1 error in 1.61s

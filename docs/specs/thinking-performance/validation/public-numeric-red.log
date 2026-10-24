@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_cmrc_numeric_reference_uses_official_string_conversion __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73974a20a2c0>
+
+    def test_cmrc_numeric_reference_uses_official_string_conversion(monkeypatch):
+        monkeypatch.setattr("nltk.word_tokenize", str.split)
+        # 官方 DEV_171_QUERY_3 同时含字符串和浮点参考答案。
+>       assert answer_scores("cmrc2018", "7.2", ["7.2", 7.2])["f1"] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_public_qa_benchmark.py:119:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/public_qa_metrics.py:66: in answer_scores
+    prediction, gold = normalize(answer, dataset), normalize(reference, dataset)
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+text = 7.2, dataset = 'cmrc2018'
+
+    def normalize(text, dataset):
+>       text = text.lower().strip()
+               ^^^^^^^^^^
+E       AttributeError: 'float' object has no attribute 'lower'
+
+scripts/public_qa_metrics.py:24: AttributeError
+---------------------------- Captured stdout setup -----------------------------
+20261024 19:04:55 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_public_qa_benchmark.py::test_cmrc_numeric_reference_uses_official_string_conversion
+1 failed in 2.11s

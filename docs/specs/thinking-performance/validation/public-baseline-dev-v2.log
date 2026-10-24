@@ -1,0 +1,56 @@
+ingested 40/280
+ingested 80/280
+ingested 120/280
+ingested 160/280
+ingested 200/280
+ingested 240/280
+ingested 280/280
+completed 1/48: cmrc2018:DEV_1927_QUERY_1 76.4s
+completed 2/48: cmrc2018:DEV_1577_QUERY_1 79.9s
+completed 3/48: cmrc2018:DEV_580_QUERY_4 105.7s
+completed 4/48: cmrc2018:DEV_529_QUERY_0 108.5s
+completed 5/48: cmrc2018:DEV_419_QUERY_2 51.6s
+completed 6/48: cmrc2018:DEV_1662_QUERY_0 105.3s
+completed 7/48: cmrc2018:DEV_536_QUERY_1 118.0s
+completed 8/48: cmrc2018:DEV_114_QUERY_0 110.8s
+completed 9/48: cmrc2018:DEV_348_QUERY_2 106.9s
+completed 10/48: cmrc2018:DEV_569_QUERY_0 101.9s
+completed 11/48: cmrc2018:DEV_1051_QUERY_2 97.5s
+completed 12/48: cmrc2018:DEV_1112_QUERY_2 120.7s
+completed 13/48: cmrc2018:DEV_171_QUERY_3 93.4s
+completed 14/48: cmrc2018:DEV_344_QUERY_3 95.5s
+completed 15/48: cmrc2018:DEV_495_QUERY_1 121.3s
+completed 16/48: cmrc2018:DEV_378_QUERY_2 95.5s
+completed 17/48: hotpotqa:5ae7a8d35542994a481bbdbb 34.2s
+completed 18/48: cmrc2018:DEV_1583_QUERY_0 138.8s
+completed 19/48: hotpotqa:5a85a37d5542997175ce1fe5 22.4s
+completed 20/48: hotpotqa:5a8a38135542996c9b8d5e59 118.2s
+completed 21/48: hotpotqa:5ac52fc35542994611c8b403 30.0s
+completed 22/48: cmrc2018:DEV_308_QUERY_0 180.0s
+completed 23/48: hotpotqa:5ac44629554299194317395d 46.1s
+completed 24/48: hotpotqa:5a7a33205542996a35c1712f 35.7s
+completed 25/48: hotpotqa:5a7a073a5542990783324dfb 180.0s
+completed 26/48: hotpotqa:5ae13bf1554299422ee99634 180.0s
+completed 27/48: hotpotqa:5a84bda45542992a431d1a96 180.0s
+completed 28/48: hotpotqa:5a7be2595542997c3ec972ac 180.0s
+completed 29/48: hotpotqa:5a89e8035542992e4fca846d 180.0s
+completed 30/48: hotpotqa:5ae058e855429945ae959331 180.0s
+completed 31/48: hotpotqa:5a7f22005542993067513656 180.0s
+completed 32/48: hotpotqa:5a8841ee5542994846c1ce6b 44.1s
+completed 33/48: hotpotqa:5a77474855429972597f14e4 180.0s
+completed 34/48: hotpotqa:5abb189e5542996cc5e49fa4 38.6s
+completed 35/48: hotpotqa:5a79cd665542994bb94570bf 22.4s
+completed 36/48: hotpotqa:5a8dd13055429917b4a5bcba 180.0s
+completed 37/48: squad2:5726545f708984140094c2a8 100.1s
+completed 38/48: squad2:5733ffa7d058e614000b674f 81.4s
+completed 39/48: squad2:57107932a58dae1900cd69cc 180.0s
+completed 40/48: squad2:57297547af94a219006aa45e 180.0s
+completed 41/48: squad2:5a2eccc9a83784001a7d24a0 81.2s
+completed 42/48: squad2:570d44abb3d812140066d601 158.6s
+completed 43/48: squad2:57339c16d058e614000b5ec5 151.8s
+completed 44/48: squad2:5a666b43846392001a1e1c10 23.1s
+completed 45/48: squad2:5acfed5277cf76001a68652e 179.8s
+completed 46/48: squad2:5a8251c231013a001a3353ef 107.3s
+completed 47/48: squad2:5ad262f7d7d075001a4290d7 180.0s
+completed 48/48: squad2:5ad03a1a77cf76001a686e6e 156.4s
+/home/outsiderzz/Projects/RAG/data/performance-runs/public-base-dev-v2/report.json
