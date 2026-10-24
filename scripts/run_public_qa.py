@@ -184,6 +184,8 @@ async def run(args):
     root = create_run_root(args.output)
     runtime = create_run_root(root / "runtime")
     environment = runtime_environment(runtime, args.model, args.embedding, args.reranker)
+    if args.reranker_device is not None:
+        environment["RERANKER_DEVICE"] = args.reranker_device
     environment["GROUNDING_BATCH_SIZE"] = str(args.batch_size)
     environment["REQUEST_PROFILE_ENABLED"] = "true"
     environment["LLM_TEMPERATURE"] = "0"
@@ -357,6 +359,7 @@ def main():
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--timeout", type=float, default=240)
     parser.add_argument("--model", default="qwen3:14b")
+    parser.add_argument("--reranker-device", choices=("cpu", "cuda"))
     parser.add_argument("--embedding", default=str(ROOT / "models/local_models/bge-m3"))
     parser.add_argument(
         "--reranker", default=str(ROOT / "models/local_models/reranker/bge-reranker-v2-m3")

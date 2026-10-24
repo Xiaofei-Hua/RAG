@@ -117,6 +117,26 @@ def _escape_filter_value(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
+_SMALL_DOCUMENT_CHAR_LIMIT = 3840
+
+
+def _pack_plaintext_documents(content: str, source: str) -> list[Document]:
+    """Keep adjacent paragraphs together within the existing parent budget."""
+    documents: list[Document] = []
+    current = ""
+    for paragraph in content.split("\n\n"):
+        paragraph = paragraph.strip()
+        if not paragraph:
+            continue
+        if current and len(current) + 2 + len(paragraph) > _SMALL_DOCUMENT_CHAR_LIMIT:
+            documents.append(Document(page_content=current, metadata={"source": source}))
+            current = ""
+        current = f"{current}\n\n{paragraph}" if current else paragraph
+    if current:
+        documents.append(Document(page_content=current, metadata={"source": source}))
+    return documents
+
+
 def _split_documents(documents: list[Document]) -> list[Document]:
     """Split documents using semantic chunking with fallback.
 
@@ -148,7 +168,7 @@ def _split_documents(documents: list[Document]) -> list[Document]:
         if not text:
             continue
         # Threshold: ~1200 tokens. Mixed Chinese/English ≈ 3.2 chars/token.
-        if len(text) > 3840:
+        if len(text) > _SMALL_DOCUMENT_CHAR_LIMIT:
             large.append(doc)
         else:
             small.append(doc)
@@ -758,13 +778,7 @@ def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str
         else:
             with open(file_path, encoding="utf-8") as f:
                 content = f.read()
-            # Split by paragraph first so the splitter can respect natural boundaries.
-            documents = []
-            for para in content.split("\n\n"):
-                para = para.strip()
-                if para:
-                    documents.append(Document(page_content=para, metadata={"source": filename}))
-            documents = _split_documents(documents)
+            documents = _split_documents(_pack_plaintext_documents(content, filename))
 
         if not documents:
             raise ValueError("Document has no indexable chunks")

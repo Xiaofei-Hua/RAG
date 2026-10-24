@@ -97,6 +97,7 @@ def ingestion(client, monkeypatch):
     monkeypatch.setattr("documents.milvus_db.get_milvus_manager", lambda: dense)
     monkeypatch.setattr("core.retrieval.bm25_retriever.get_bm25_retriever", lambda: sparse)
     monkeypatch.setattr("core.retrieval.hybrid_retriever.get_hybrid_retriever", lambda: retriever)
+    real_split = route._split_documents
     monkeypatch.setattr(route, "_split_documents", lambda documents: documents)
     for name in [
         "_extract_graph_if_enabled",
@@ -114,13 +115,15 @@ def ingestion(client, monkeypatch):
         client=client,
         dense=dense,
         sparse=sparse,
+        retriever=retriever,
+        real_split=real_split,
         route=route,
         registry=route.get_document_registry(),
     )
     retriever.close()
 
 
-CONTENT = b"quartz first paragraph\n\nquartz second paragraph"
+CONTENT = b"quartz first paragraph " * 200 + b"\n\nquartz second paragraph"
 
 
 def test_delete_interruption_keeps_retry_locator_until_original_removed(ingestion, monkeypatch):
@@ -315,3 +318,21 @@ def test_failed_delete_revokes_cached_hits_but_keeps_retry_original(ingestion):
     env.dense.cleanup_fails = False
     assert env.client.delete(f"/api/documents/{doc_id}").status_code == 200
     assert env.client.get(f"/api/documents/{doc_id}/original").status_code == 404
+
+
+def test_plaintext_title_retrieves_its_fact_and_parent(ingestion, monkeypatch):
+    env = ingestion
+    monkeypatch.setattr(env.route, "_split_documents", env.real_split)
+    text = "Elena Vale\n\nElena Vale was born in 1883."
+    response = env.client.post(
+        "/api/documents/upload", files={"file": ("person.txt", text.encode())}
+    )
+    assert response.status_code == 200
+    assert env.registry.get(response.json()["id"])["status"] == "indexed"
+    docs = env.retriever.retrieve("Elena Vale", top_k=1)
+    assert len(docs) == 1
+    assert "Elena Vale was born in 1883." in docs[0].page_content
+    from documents.parent_store import get_parent_store
+
+    parent = get_parent_store().get(docs[0].metadata["parent_id"])
+    assert parent["content"] == text

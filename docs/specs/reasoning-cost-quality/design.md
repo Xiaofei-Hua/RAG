@@ -48,3 +48,14 @@ A=现状；B=仅 direct；C=direct+comparison。先 A/B 24 题，再在比较子
 最小修复 H3：私有 filter 接收当前 workflow diagnostics。原绝对 sigmoid floor 不变；只有当前 diagnostics.plan.facet_ids 中的 witness、其score达到 max(原prob_floor,0.35)、正文仍实际包含witness 的文档，可免受跨方面混合 min-max 次级筛选。复用 core.retrieval.coverage.coverage，不自造新阈值或把None当0。非方面计划、未知支持、弱证据、失效witness、其他scope的facet均按旧规则；parent展开后保留witness才有效。grade与grounding、完整支持覆盖终止策略仍原样执行，不减少核验工作。
 
 sync/async 入口传同一已有 diagnostics，不新增shared键。该修复也覆盖既有中文facet路径；可整体关闭自然比较flag回退新增英文触发，已有facet修复可回退对应commit。单元先用强相关双方面构造红测试；包括弱信号/未知/无关scope/剪裁witness；进程内真实harness E2E验证双证据进入生成且完整核验、弱一侧仍安全拒答。C完成后D=C+H3同24题重跑；B/C/D明确独立因素，不将更少拒答误作弱化核验。此项只针对已复现的错误筛选，不改文档切片或通用相关性策略。
+
+
+## Revision v6: coherent plaintext context and device diagnosis
+
+H4：B/D 的原始 generation 输入复现文件级 evidence recall 的盲点：`Emma Bull` / `Amon Göth` 等裸标题作为独立 Document，没有传递对应人物段落。TXT 摄入在空行处分段后各自建 parent；已有 small-to-big 因 parent 本身就是标题而无法恢复上下文。最小修复：进入 `_split_documents` 前，按原顺序将相邻非空段落连同两个换行贪心打包，单包至多既有3840字符预算；超过预算的单段保持完整交给原 splitter。单个上传文件内部操作，不改变格式解析器或跨文件合并，不删除短事实，不做标题猜测。大段落前后按原序 flush；最终索引顺序由既有 splitter 管理。文本仅按原行为剥除段落边缘空白。小文整篇含标题与内容成为同一父段；同一文件总字数不增加。新上传生效，历史库需用户选定后重摄入，本轮只操作隔离评测库。
+
+验证：单位测试给虚构标题+正文，先复现孤立标题，检查边界3840、超长段回退、空段、来源、内容守恒；真实 client 上传→混合检索读取（mock embedding/Milvus）验证正文可见、parent 可展开，不弱化相关性门槛。不改变 grade/grounding/max claims/预算。
+
+D 同样出现密集180秒超时；Ollama日志只证实客户端断连与500，未证明模型内部故障。GPU显存约15.6/16.3GB，模型推理与BGE/CrossEncoder同卡，显存竞争目前仅假设。固定公开输入做原生timing诊断，记录原生load/prompt/eval及未归因residual（不是精确排队时间）；可在隔离评测中使用既有RERANKER_DEVICE=cpu，仍是同一模型/既有精度配置/候选预算与核验，比较质量和总延迟，不把设备改变归因于H1/H2。实验runner可新增显式`--reranker-device`参数默认原配置，写入settings和子进程环境，便于复现；不改部署默认值。只为本机资源归因，不新造全局调度层。
+
+A/B/C/D完整保留。后续先固定故障题与代表题小集合验证H4是否恢复事实，再按同负载完整24题验证候选；若设备调整有收益，基线也用同设备重跑，禁止跨硬件路径宣称算法收益。质量失败依旧不推广可选派发/比较开关。
