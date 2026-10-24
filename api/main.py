@@ -35,10 +35,13 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from api.middleware.error_handler import ErrorHandlerMiddleware
+from api.middleware.request_budget import RequestBudgetMiddleware
 from api.middleware.tracing import TracingMiddleware
 from api.routers import admin, chat, documents, feedback, retrieval, sessions
 from core.prompts.profile_prompts import (
     GENERATE_SYSTEM_PROMPT,
+    GRADE_HUMAN_PROMPT,
+    GRADE_SYSTEM_PROMPT,
     INTENT_CLASSIFICATION_PROMPT,
     PER_DOC_GRADE_HUMAN_PROMPT,
     PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -184,14 +187,15 @@ async def lifespan(app: FastAPI):
 
     log.info(f"LLM Circuit: {llm_circuit.state.value}")
     log.info(f"Retriever Circuit: {retriever_circuit.state.value}")
-    # F-05: aggregate generate + intent prompts so edits to EITHER are
-    # detectable via signature drift (REQ-RG-016).
+    # 聚合生成、意图和两层评分提示，避免热路径提示漂移不可见。
     prompt_sig = hashlib.sha1(
         (
             GENERATE_SYSTEM_PROMPT
             + INTENT_CLASSIFICATION_PROMPT
             + PER_DOC_GRADE_SYSTEM_PROMPT
             + PER_DOC_GRADE_HUMAN_PROMPT
+            + GRADE_SYSTEM_PROMPT
+            + GRADE_HUMAN_PROMPT
         ).encode("utf-8")
     ).hexdigest()[:12]
     from core.prompts.domain_profile import get_active_profile
@@ -368,6 +372,7 @@ def create_app() -> FastAPI:
     # Custom middleware
     application.add_middleware(TracingMiddleware)
     application.add_middleware(ErrorHandlerMiddleware)
+    application.add_middleware(RequestBudgetMiddleware)
 
     # Include routers
     application.include_router(chat.router, prefix="/api/chat", tags=["Chat"])

@@ -9,11 +9,31 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field
 
 
+class SourceDocument(BaseModel):
+    """Versioned, bounded citation shared by JSON, SSE and history."""
+
+    content: str = Field(max_length=4000)
+    source: str | None = None
+    title: str | None = None
+    score: float | None = None
+    retrieval_score: float | None = None
+    rerank_score: float | None = None
+    rerank_applied: bool = False
+    document_id: str | None = Field(None, pattern=r"^[A-Za-z0-9_-]{1,64}$")
+    ingestion_generation: str | None = Field(None, max_length=256)
+    file_hash: str | None = Field(None, pattern=r"^[a-f0-9]{64}$")
+    chunk_id: str | None = Field(None, max_length=256)
+    page: int | None = Field(None, gt=0, strict=True)
+    section: str | None = Field(None, max_length=500)
+    original_available: bool = False
+
+
 class ChatMessage(BaseModel):
     """Single chat message."""
 
     role: str = Field(..., description="Message role: user, assistant, or system")
     content: str = Field(..., description="Message content")
+    sources: list[SourceDocument] = Field(default_factory=list)
 
 
 class ChatRequest(BaseModel):
@@ -27,15 +47,6 @@ class ChatRequest(BaseModel):
         "thinking",
         description="Response mode: 'thinking' uses full graph pipeline, 'fast' uses direct retrieval + generation",
     )
-
-
-class SourceDocument(BaseModel):
-    """Source document in response."""
-
-    content: str
-    source: str | None = None
-    title: str | None = None
-    score: float | None = None
 
 
 class ChatResponse(BaseModel):

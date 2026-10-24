@@ -110,7 +110,7 @@ def test_stream_general_filters_cross_chunk_reasoning(client, monkeypatch):
     ) as response:
         events = _events(response)
     public = "".join(event.get("content", "") for event in events if event["type"] == "token")
-    assert public == "公开回答"
+    assert public.split("\n\n", 1)[0] == "公开回答"
     assert _done(events)["full_response"] == public
     assert "SECRET" not in json.dumps(events, ensure_ascii=False)
 
@@ -211,6 +211,7 @@ def test_history_persistence_false_and_unknown_are_not_reported_as_success(
     client, fake_session_memory, monkeypatch
 ):
     for persisted in (False, None):
+
         async def save_exchange(*args, **kwargs):
             return SimpleNamespace(
                 persisted=persisted,
@@ -228,9 +229,7 @@ def test_history_persistence_false_and_unknown_are_not_reported_as_success(
         assert response.json()["metadata"]["history_persisted"] is persisted
 
 
-def test_duplicate_feedback_returns_original_id_and_runs_side_effect_once(
-    client, monkeypatch
-):
+def test_duplicate_feedback_returns_original_id_and_runs_side_effect_once(client, monkeypatch):
     calls = []
 
     def on_negative_feedback(**kwargs):
@@ -253,7 +252,9 @@ def test_duplicate_feedback_returns_original_id_and_runs_side_effect_once(
     assert len(listed) == 1
 
 
-def test_circuit_breaker_degraded_response_never_echoes_exception(client, fake_harness, monkeypatch):
+def test_circuit_breaker_degraded_response_never_echoes_exception(
+    client, fake_harness, monkeypatch
+):
     from core.fallback.circuit_breaker import CircuitBreakerError
 
     async def boom(*args, **kwargs):

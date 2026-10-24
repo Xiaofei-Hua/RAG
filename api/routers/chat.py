@@ -19,9 +19,13 @@ from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field
 
+from api.schemas.chat import SourceDocument
+from core import request_budget as work
 from core.prompts.profile_prompts import (
     GENERAL_CHAT_SYSTEM_PROMPT,
     GENERATE_SYSTEM_PROMPT,
+    GRADE_HUMAN_PROMPT,
+    GRADE_SYSTEM_PROMPT,
     INTENT_CLASSIFICATION_PROMPT,
     PER_DOC_GRADE_HUMAN_PROMPT,
     PER_DOC_GRADE_SYSTEM_PROMPT,
@@ -59,6 +63,7 @@ class ChatMessage(BaseModel):
     role: str = Field(..., description="Message role: user, assistant, or system")
     content: str = Field(..., description="Message content")
     timestamp: float | None = Field(None, description="Unix timestamp when message was saved")
+    sources: list[SourceDocument] = Field(default_factory=list)
 
 
 class ChatRequest(BaseModel):
@@ -72,18 +77,6 @@ class ChatRequest(BaseModel):
         "thinking",
         description="Response mode: 'thinking' uses full graph pipeline, 'fast' uses direct retrieval + generation",
     )
-
-
-class SourceDocument(BaseModel):
-    """Source document in response."""
-
-    content: str
-    source: str | None = None
-    title: str | None = None
-    score: float | None = None
-    retrieval_score: float | None = None
-    rerank_score: float | None = None
-    rerank_applied: bool = False
 
 
 class ChatResponse(BaseModel):
@@ -234,23 +227,22 @@ def _extract_sources(messages: list) -> list[SourceDocument]:
 
 
 def _extract_sources_from_evidence(evidence: list[dict]) -> list[SourceDocument]:
-    from core.retrieval.scoring import probability
-
     sources = []
     for item in evidence:
         if not isinstance(item, dict):
             continue
+        from core.retrieval.citations import citation_snapshot
+
         metadata = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
-        score = probability(item.get("score"))
         sources.append(
             SourceDocument(
-                content=str(item.get("content") or "")[:500],
-                source=item.get("source") or metadata.get("source"),
-                title=item.get("title") or metadata.get("title"),
-                score=score,
-                retrieval_score=metadata.get("retrieval_score"),
-                rerank_score=metadata.get("rerank_score"),
-                rerank_applied=bool(metadata.get("rerank_applied", False)),
+                **citation_snapshot(
+                    item.get("content"),
+                    metadata,
+                    source=item.get("source"),
+                    title=item.get("title"),
+                    score=item.get("score"),
+                )
             )
         )
     return sources
@@ -442,7 +434,7 @@ def _conversational_rag_enabled() -> bool:
 
 
 async def _run_general_chat(
-    message: str, session_id: str, session_memory
+    message: str, session_id: str, session_memory, *, streaming: bool = False
 ) -> tuple[str, list, float | None, bool, str]:
     """Run the general_chat LLM path (no retrieval).
 
@@ -450,7 +442,6 @@ async def _run_general_chat(
     and the sentinel takeover (generate node shunted a misrouted general
     question). Returns (answer, sources, confidence, refused, reasoning).
     """
-    from core.prompts.profile_prompts import GENERAL_CHAT_SYSTEM_PROMPT
     from models.llm_models import get_llm
 
     llm = get_llm()
@@ -460,18 +451,69 @@ async def _run_general_chat(
     for hm in history:
         history_msgs.append(hm)
     history_msgs.append(HumanMessage(content=message))
-    response = await llm.ainvoke(history_msgs)
-    answer = sanitize_model_text(response.content)
+    try:
+        if streaming:
+            chunks = []
+            async for chunk in work.stream_run("generate", lambda: llm.astream(history_msgs)):
+                if getattr(chunk, "content", None):
+                    chunks.append(str(chunk.content))
+            answer = sanitize_model_text("".join(chunks))
+        else:
+            response = await work.await_run("generate", llm.ainvoke, history_msgs)
+            answer = sanitize_model_text(response.content)
+        if answer.strip():
+            from agent.guardrails.manager import GuardrailManager
+            from agent.guardrails.types import GuardrailConfig
+
+            work.check_active()
+            manager = GuardrailManager(
+                GuardrailConfig(
+                    enable_hallucination_check=False,
+                    enable_structure_check=False,
+                    enable_pii_check=True,
+                    pii_redact_output=True,
+                )
+            )
+            answer = manager.finalize_output(answer).sanitized_content
+            work.check_active()
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
     return answer, [], None, False, ""
 
 
-async def _save_exchange(session_memory, session_id: str, question: str, answer: str):
+def _history_sources(additional_kwargs):
+    from pydantic import ValidationError
+
+    sources = (additional_kwargs or {}).get("sources", [])
+    if not isinstance(sources, list):
+        return []
+    restored = []
+    for item in sources[:20]:
+        if isinstance(item, dict):
+            try:
+                restored.append(SourceDocument(**item))
+            except ValidationError:
+                continue
+    return restored
+
+
+async def _save_exchange(session_memory, session_id: str, question: str, answer: str, sources=None):
     """Persist one complete exchange and return true/false/unknown."""
     try:
         result = await session_memory.save_exchange(
             session_id,
             HumanMessage(content=question),
-            AIMessage(content=answer),
+            AIMessage(
+                content=answer,
+                additional_kwargs={
+                    "sources": [
+                        source.model_dump()
+                        if isinstance(source, SourceDocument)
+                        else SourceDocument(**source).model_dump()
+                        for source in sources or []
+                    ]
+                },
+            ),
         )
         persisted = getattr(result, "persisted", None)
         return persisted if persisted is True or persisted is False else None
@@ -484,6 +526,7 @@ def _public_answer_or_502(value: str) -> str:
     answer = sanitize_model_text(value)
     if not answer.strip():
         raise HTTPException(status_code=502, detail=EMPTY_PUBLIC_MESSAGE)
+    work.mark_checked_body()
     return answer
 
 
@@ -499,7 +542,55 @@ def _safe_degraded_answer(handler, query: str) -> str:
 
 def _sse(event: dict) -> str:
     """Format an SSE event."""
+    if event.get("type") == "token" and event.get("content"):
+        work.mark_checked_body()
     return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+def _public_retrieval_diagnostics(value) -> dict | None:
+    if not isinstance(value, dict):
+        return None
+    scalar_keys = (
+        "state",
+        "should_generate",
+        "degraded",
+        "retry_action",
+        "document_count",
+        "retrieval_cache_hit",
+        "retrieval_identity",
+        "filter_kind",
+        "filter_fingerprint",
+        "elapsed_ms",
+        "max_relevance",
+        "coverage_reason",
+    )
+    result = {
+        key: value[key]
+        for key in scalar_keys
+        if key in value and (value[key] is None or type(value[key]) in (bool, int, float, str))
+    }
+    for key, allowed in (
+        ("publication", ("available", "removed", "reason")),
+        ("facet_coverage", ("required", "supported", "missing", "unknown")),
+        ("primary_channel_status", ("dense", "sparse", "graph")),
+        ("optional_channel_status", ("raptor", "visual")),
+        ("channel_counts", ("dense", "sparse", "graph", "raptor", "visual")),
+    ):
+        nested = value.get(key)
+        if isinstance(nested, dict):
+            result[key] = {
+                field: nested[field]
+                for field in allowed
+                if field in nested
+                and (
+                    nested[field] is None
+                    or type(nested[field]) in (bool, int, float, str)
+                    or isinstance(nested[field], list)
+                    and len(nested[field]) <= 64
+                    and all(isinstance(item, str) for item in nested[field])
+                )
+            }
+    return result
 
 
 def _build_metadata(
@@ -519,6 +610,8 @@ def _build_metadata(
     refused: bool = False,
     history_persisted: bool | None = None,
     degradation_code: str | None = None,
+    answer_validation: dict | None = None,
+    retrieval_diagnostics: dict | None = None,
 ) -> dict:
     """Build the per-response metadata dict shared by chat() and chat_stream().
 
@@ -536,6 +629,7 @@ def _build_metadata(
     F-C1).
     """
     meta = {
+        "request_cost": work.snapshot("pre_publish"),
         "contract_version": PUBLIC_CONTRACT_VERSION,
         "intent_confidence": intent_confidence,
         "source_count": source_count,
@@ -558,14 +652,23 @@ def _build_metadata(
         confidence_level if confidence_level is not None else _confidence_level(confidence)
     )
     meta["refused"] = refused
+    if isinstance(answer_validation, dict):
+        meta["answer_validation"] = answer_validation
     if degradation_code:
         meta["degradation_code"] = degradation_code
+    diagnostics = _public_retrieval_diagnostics(retrieval_diagnostics)
+    if diagnostics is not None:
+        meta["retrieval_diagnostics"] = diagnostics
+        if diagnostics.get("should_generate") is False:
+            meta["refused"] = True
+        if (diagnostics.get("publication") or {}).get("available") is False:
+            meta["confidence"] = None
+            meta["confidence_level"] = "unknown"
+            meta["degradation_code"] = "publication_unavailable"
     return meta
 
 
-def _degraded_metadata(
-    *, message_id: str, trace_id: str, history_persisted: bool | None
-) -> dict:
+def _degraded_metadata(*, message_id: str, trace_id: str, history_persisted: bool | None) -> dict:
     """Metadata for the circuit-breaker degraded response path (chat + stream)."""
     return _build_metadata(
         route="degraded",
@@ -610,15 +713,15 @@ async def get_rag_graph():
 @router.get("/prompt-status")
 async def get_prompt_status():
     """Return current prompt profile and signature for runtime verification."""
-    # F-05: aggregate generate + intent prompts so edits to EITHER are
-    # detectable via signature drift (REQ-RG-016). Previously only the generate
-    # prompt was hashed, leaving intent-prompt edits invisible to ops/audit.
+    # 与启动日志覆盖相同的热路径提示，便于运行时核对。
     signature = hashlib.sha1(
         (
             GENERATE_SYSTEM_PROMPT
             + INTENT_CLASSIFICATION_PROMPT
             + PER_DOC_GRADE_SYSTEM_PROMPT
             + PER_DOC_GRADE_HUMAN_PROMPT
+            + GRADE_SYSTEM_PROMPT
+            + GRADE_HUMAN_PROMPT
         ).encode("utf-8")
     ).hexdigest()[:12]
     return {
@@ -664,6 +767,8 @@ async def chat(
     # Answer trustworthiness, populated by the generate skill (RAG route).
     gen_confidence = None
     gen_refused = False
+    answer_validation = None
+    retrieval_diagnostics = None
     reasoning_text = ""  # initialised for general_chat / fast branches (RAG fills it)
 
     log.info(
@@ -721,11 +826,14 @@ async def chat(
             result = await fast_generate_async(request.message)
             answer = _public_answer_or_502(result.answer)
             processing_time = (time.perf_counter() - start_time) * 1000
-            history_persisted = await _save_exchange(
-                session_memory, session_id, request.message, answer
-            )
-
             fast_sources = [SourceDocument(**s) for s in result.sources]
+            history_persisted = await _save_exchange(
+                session_memory,
+                session_id,
+                request.message,
+                answer,
+                fast_sources if request.include_sources else [],
+            )
             fast_meta = _build_metadata(
                 route="fast",
                 prompt_profile=_profile().prompt_profile_fast,
@@ -734,6 +842,8 @@ async def chat(
                 intent_confidence=1.0,
                 intent_reasoning="Fast mode (no classification)",
                 source_count=result.retrieval_count,
+                answer_validation=getattr(result, "answer_validation", None),
+                retrieval_diagnostics=getattr(result, "retrieval_diagnostics", None),
                 structured_answer=None,
                 history_persisted=history_persisted,
             )
@@ -779,8 +889,12 @@ async def chat(
         from utils.env_utils import LOW_INTENT_THRESHOLD
 
         intent_val = intent_result.intent.value
-        use_rag = intent_val != "general_chat" and intent_result.confidence >= LOW_INTENT_THRESHOLD
-        force_rag = False
+        force_rag = bool(getattr(intent_result, "force_rag", False))
+        use_rag = force_rag or (
+            intent_val != "general_chat"
+            and intent_result.confidence is not None
+            and intent_result.confidence >= LOW_INTENT_THRESHOLD
+        )
         if not use_rag and _looks_like_domain_query(request.message):
             use_rag = True
             force_rag = True
@@ -891,6 +1005,11 @@ async def chat(
                 answer = "抱歉，无法生成回答。"
 
             generation_evidence = shared_after.get("generation_evidence")
+            answer_validation = shared_after.get("answer_validation")
+            retrieval_diagnostics = {
+                **(shared_after.get("retrieval_diagnostics") or {}),
+                **(shared_after.get("generation_coverage") or {}),
+            }
             sources = (
                 _extract_sources_from_evidence(generation_evidence)
                 if isinstance(generation_evidence, list)
@@ -905,7 +1024,11 @@ async def chat(
         processing_time = (time.perf_counter() - start_time) * 1000
 
         history_persisted = await _save_exchange(
-            session_memory, session_id, request.message, answer
+            session_memory,
+            session_id,
+            request.message,
+            answer,
+            sources if request.include_sources else [],
         )
 
         structured_answer = _extract_structured_answer(answer)
@@ -923,6 +1046,8 @@ async def chat(
             reasoning=reasoning_text,
             confidence=gen_confidence,
             refused=gen_refused,
+            answer_validation=answer_validation,
+            retrieval_diagnostics=retrieval_diagnostics,
             history_persisted=history_persisted,
         )
         await _capture(
@@ -1030,6 +1155,7 @@ async def get_chat_history(
                     role=role,
                     content=msg.content,
                     timestamp=ts,
+                    sources=_history_sources(msg.additional_kwargs) if role == "assistant" else [],
                 )
             )
 
@@ -1056,8 +1182,11 @@ async def clear_session(
 ):
     """Clear a chat session."""
     try:
-        await session_memory.clear_session(session_id)
+        if not await session_memory.clear_session(session_id):
+            raise HTTPException(status_code=503, detail="会话删除未完成，请稍后重试")
         return {"status": "success", "message": f"Session {session_id} cleared"}
+    except HTTPException:
+        raise
     except Exception as e:
         log.error("Failed to clear session: {}", type(e).__name__)
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
@@ -1165,6 +1294,8 @@ async def chat_stream(
                 parser = IncrementalThinkFilter()
                 full_response = ""
                 terminal_response = ""
+                answer_validation = None
+                retrieval_diagnostics = None
                 sources_data: list = []
                 generation_announced = False
                 saw_done = False
@@ -1180,15 +1311,17 @@ async def chat_stream(
                             full_response += public
                             public_emitted = True
                             yield _sse({"type": "token", "content": public})
+                    elif event_type == "status":
+                        yield _sse({"type": "status", "message": "正在生成并核验回答..."})
                     elif event_type == "error":
                         yield _sse({"type": "error", "message": "服务暂时不可用，请稍后重试"})
                         return
                     elif event_type == "done":
                         saw_done = True
-                        terminal_response = sanitize_model_text(
-                            str(event.get("full_response", ""))
-                        )
+                        terminal_response = sanitize_model_text(str(event.get("full_response", "")))
                         sources_data = event.get("sources", [])
+                        answer_validation = event.get("answer_validation")
+                        retrieval_diagnostics = event.get("retrieval_diagnostics")
 
                 tail = parser.finish()
                 if tail:
@@ -1216,8 +1349,13 @@ async def chat_stream(
                     yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
                     return
 
+                sources_data = [SourceDocument(**item).model_dump() for item in sources_data]
                 history_persisted = await _save_exchange(
-                    session_memory, session_id, request.message, full_response
+                    session_memory,
+                    session_id,
+                    request.message,
+                    full_response,
+                    sources_data if request.include_sources else [],
                 )
 
                 structured_answer = _extract_structured_answer(full_response)
@@ -1230,6 +1368,8 @@ async def chat_stream(
                     intent_confidence=1.0,
                     intent_reasoning="Fast mode (no classification)",
                     source_count=len(sources_data),
+                    answer_validation=answer_validation,
+                    retrieval_diagnostics=retrieval_diagnostics,
                     structured_answer=structured_answer,
                     history_persisted=history_persisted,
                 )
@@ -1269,10 +1409,12 @@ async def chat_stream(
             from utils.env_utils import LOW_INTENT_THRESHOLD
 
             intent_val = intent_result.intent.value
-            use_rag = (
-                intent_val != "general_chat" and intent_result.confidence >= LOW_INTENT_THRESHOLD
+            force_rag = bool(getattr(intent_result, "force_rag", False))
+            use_rag = force_rag or (
+                intent_val != "general_chat"
+                and intent_result.confidence is not None
+                and intent_result.confidence >= LOW_INTENT_THRESHOLD
             )
-            force_rag = False
             if not use_rag and _looks_like_domain_query(request.message):
                 use_rag = True
                 force_rag = True
@@ -1292,36 +1434,15 @@ async def chat_stream(
             if not use_rag:
                 yield _sse({"type": "status", "message": "正在生成回答..."})
 
-                from models.llm_models import get_llm
-
-                llm = get_llm()
-
-                history = await session_memory.get_messages(session_id)
-                history = list(reversed(history))  # oldest-first
-
-                history_msgs = [SystemMessage(content=GENERAL_CHAT_SYSTEM_PROMPT)]
-                for hm in history:
-                    history_msgs.append(hm)
-                history_msgs.append(HumanMessage(content=request.message))
-
-                parser = IncrementalThinkFilter()
-                full_response = ""
-                async for chunk in llm.astream(history_msgs):
-                    if hasattr(chunk, "content") and chunk.content:
-                        public = parser.push(str(chunk.content))
-                        if public:
-                            full_response += public
-                            public_emitted = True
-                            yield _sse({"type": "token", "content": public})
-                tail = parser.finish()
-                if tail:
-                    full_response += tail
-                    public_emitted = True
-                    yield _sse({"type": "token", "content": tail})
+                full_response, _, _, _, _ = await _run_general_chat(
+                    request.message, session_id, session_memory, streaming=True
+                )
                 if not full_response.strip():
                     yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
                     return
 
+                public_emitted = True
+                yield _sse({"type": "token", "content": full_response})
                 history_persisted = await _save_exchange(
                     session_memory, session_id, request.message, full_response
                 )
@@ -1378,6 +1499,8 @@ async def chat_stream(
                 gen_refused = False
                 fallback_general_chat = False
                 generation_evidence = []
+                answer_validation = None
+                retrieval_diagnostics = {}
                 generation_announced = False
                 generation_failed = False
 
@@ -1394,6 +1517,8 @@ async def chat_stream(
                 ):
                     if isinstance(event, tuple) and len(event) == 2 and event[0] == "custom":
                         custom_event = event[1]
+                        if custom_event.get("type") == "status":
+                            yield _sse({"type": "status", "message": "正在生成并核验回答..."})
                         if custom_event.get("type") == "token":
                             public = parser.push(str(custom_event.get("content", "")))
                             if public and not generation_announced:
@@ -1423,6 +1548,11 @@ async def chat_stream(
                         shared_update = node_output.get("shared_state") or {}
                         if "generation_evidence" in shared_update:
                             generation_evidence = shared_update["generation_evidence"]
+                        if "answer_validation" in shared_update:
+                            answer_validation = shared_update["answer_validation"]
+                        for key in ("retrieval_diagnostics", "generation_coverage"):
+                            if isinstance(shared_update.get(key), dict):
+                                retrieval_diagnostics.update(shared_update[key])
                         if node_name == "agent":
                             messages = node_output.get("messages", [])
                             if messages:
@@ -1474,31 +1604,14 @@ async def chat_stream(
                         yield _sse({"type": "error", "message": "回答路径发生冲突，请重试"})
                         return
                     yield _sse({"type": "status", "message": "正在重新组织回答..."})
-                    from models.llm_models import get_llm
-
-                    llm = get_llm()
-                    history = await session_memory.get_messages(session_id)
-                    history = list(reversed(history))
-                    history_msgs = [SystemMessage(content=GENERAL_CHAT_SYSTEM_PROMPT)]
-                    history_msgs.extend(history)
-                    history_msgs.append(HumanMessage(content=request.message))
-                    fallback_parser = IncrementalThinkFilter()
-                    full_response = ""
-                    async for chunk in llm.astream(history_msgs):
-                        if hasattr(chunk, "content") and chunk.content:
-                            public = fallback_parser.push(str(chunk.content))
-                            if public:
-                                full_response += public
-                                public_emitted = True
-                                yield _sse({"type": "token", "content": public})
-                    tail = fallback_parser.finish()
-                    if tail:
-                        full_response += tail
-                        public_emitted = True
-                        yield _sse({"type": "token", "content": tail})
+                    full_response, _, _, _, _ = await _run_general_chat(
+                        request.message, session_id, session_memory, streaming=True
+                    )
                     if not full_response.strip():
                         yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
                         return
+                    public_emitted = True
+                    yield _sse({"type": "token", "content": full_response})
                     history_persisted = await _save_exchange(
                         session_memory, session_id, request.message, full_response
                     )
@@ -1558,14 +1671,17 @@ async def chat_stream(
                     yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
                     return
 
-                history_persisted = await _save_exchange(
-                    session_memory, session_id, request.message, full_response
-                )
-
                 sources = (
                     _extract_sources_from_evidence(generation_evidence)
                     if isinstance(generation_evidence, list)
                     else _extract_sources(collected_messages)
+                )
+                history_persisted = await _save_exchange(
+                    session_memory,
+                    session_id,
+                    request.message,
+                    full_response,
+                    sources if request.include_sources else [],
                 )
                 structured_answer = _extract_structured_answer(full_response)
                 # Capture the streamed RAG inference into the eval flywheel
@@ -1585,6 +1701,8 @@ async def chat_stream(
                     force_rag=force_rag,
                     confidence=gen_confidence,
                     refused=gen_refused,
+                    answer_validation=answer_validation,
+                    retrieval_diagnostics=retrieval_diagnostics,
                     history_persisted=history_persisted,
                 )
                 await _capture(
