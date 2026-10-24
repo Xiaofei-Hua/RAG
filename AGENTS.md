@@ -10,6 +10,8 @@
 
 ## 0. Critical Rules（MUST / MUST NOT，置顶）
 
+**工程主线（MUST）**：优先推进**性能优化、算法开发、创新机制和因子策略**。任务拆分、设计评审、实现与验收都必须围绕核心能力的实际收益展开，具体原则见 §0.1。
+
 1. **MUST NOT** 未确认需求就写代码。先复述需求、列歧义、给关键决策推荐项，用户明确确认后再动手。
 2. **MUST** 测试只进 `tests/` 子目录，禁止散落业务模块旁。
 3. **MUST NOT** 把热路径「不可用」报告为 0 分——降级为更弱但安全的策略，`None` 永不被当作 0。
@@ -19,6 +21,18 @@
 7. **MUST** 提交前跑通测试矩阵并在 PR 列出执行命令与结果。
 
 **违规修复**：`shared_state` 覆盖冲突 → 用命名空间新键；降级误报 0 分 → `None` 改 `degraded=True`；trace 串扰 → 请求级状态改走 `SkillContext`；测试不密封 → 新持久化暴露模块级路径属性。
+
+### 0.1 Core Engineering Focus
+
+- **性能优化**：从真实瓶颈出发，优先改进检索/生成延迟、吞吐、内存/显存占用与模型调用成本；结合 profiling 推进批处理、并发、计算复用、缓存和候选预算优化。
+- **算法开发**：优先改善召回、融合、重排、证据选择、上下文组织与生成质量，明确算法假设、适用场景、复杂度和效果指标。
+- **创新机制**：围绕自适应检索、动态计算预算、反馈学习、记忆利用等核心能力提出可验证假设，以最小实验检验收益，再决定是否扩大实现。
+- **因子策略**：围绕相关性、权威性、时效性、覆盖度、多样性、冲突信号等研究因子构造、归一化、权重融合、路由与动态调参；明确每个因子的作用和边际贡献，遵守缺失信号不当作 0 分的契约。
+- **收益验证**：性能改动记录相关的延迟分位数、吞吐或资源成本；算法/机制/因子改动使用效果评测、基准实验与消融实验验证收益和取舍。实验规模与改动相称，复用已有评测设施。
+
+**防御性工作边界（MUST NOT）**：不得默认把哈希校验、签名核对、重复内容对比、一致性对账或泛化防御性封装作为开发主线，也不得仅凭假设风险扩展为独立工作项或新增交付门禁。仅在用户明确要求、已复现缺陷或改动直接涉及真实安全/数据完整性边界时，按最小必要范围处理；已有安全基线、热路径降级与状态契约继续适用。
+
+**验收与汇报重点**：说明解决了什么瓶颈、算法或策略如何改进、取得什么收益及其成本。保留直接验证行为正确性、性能收益和算法效果的测试、基准对照与消融实验；不得用哈希一致、检查数量或防御分支数量替代核心成果。
 
 ---
 
@@ -30,16 +44,19 @@
 
 ### 1.2 Spec-Gate 三段式（编码前必须完成）
 `docs/specs/<feature>/` 必须包含：`requirements.md`（**EARS 语法** `REQ-xxx`，区分表面/本质需求+范围）、
-`design.md`（架构/数据流/状态契约/降级/测试矩阵/回滚/不变量影响/安全影响）、`tasks.md`（可勾选清单，每条用 `[REQ-xxx]` 回指）。缺 `tasks.md` 视为流程未完成。
+`design.md`（核心假设/算法或策略方案/收益指标与性能预算/验证实验/架构/数据流/状态契约/降级/测试矩阵/回滚/不变量影响/安全影响）、`tasks.md`（可勾选清单，每条用 `[REQ-xxx]` 回指）。缺 `tasks.md` 视为流程未完成。
 
 **Spec-gate Checklist**（每个 PR 必填）：
 - [ ] 三段式文档已写（requirements[REQ-xxx] / design / tasks[回指REQ-xxx]）
+- [ ] 涉及性能/算法/机制/因子策略时，已说明核心假设、收益指标、实验结果与成本取舍
 - [ ] 测试矩阵：单元 + 进程内 E2E +（前端则 Playwright），附红绿时序证据
 - [ ] 热路径改动：断言「不可用≠0 分」+「降级路径」
 - [ ] `shared_state` 新键遵守 `agent/AGENTS.md` §2.1（整键覆盖语义）
 - [ ] `review/{critic,defender,tracking}.md` 已归档，Critical/High findings 已解决/接受
 
 ### 1.3 对抗式评审（critic / defender / tracking）
+评审首先检查算法正确性、性能瓶颈、机制有效性、因子贡献与实验依据；防御性建议遵守 §0.1 的范围限制，不因可设想的异常分支持续扩张任务。
+
 加载 `docs/specs/prompts/{critic,defender,tracking}.md` 模板。**风险分级触发**由 `core/AGENTS.md` §3 降级矩阵 + §8 安全基线驱动（见 `critic.md` 顶部规则）。critic / defender **必须以独立子 Agent 并行执行**（各自独立上下文窗口）。合并门禁：所有 Critical 必须 `closed`（修复 commit + 验证测试 + 回归测试四列全填）；High 必须 `closed` 或 `defended-with-alternative`。详见 §12。
 
 ### 1.4 编码前多次确认（Plan Mode）
@@ -115,7 +132,7 @@ data/       # 运行时 SQLite + Milvus Lite + RAPTOR/visual index + benchmark/e
 
 **详细契约**：编排层 `agent/AGENTS.md`；基础设施与降级矩阵 `core/AGENTS.md`；前端 `web/AGENTS.md`；测试 `tests/AGENTS.md`。
 **Entry Points**：API → `agent.harness.get_agent_harness()`（单例）；CLI → `AgentHarness.invoke()`。
-**Graph 拓扑**：Thinking `START→agent→[tools_condition]→retrieve→grade→[generate|rewrite→agent]`；Fast `retrieve→generate`（`core/fast_mode` 直连）。
+**Graph 拓扑**：Thinking `START→agent→tools→[普通工具:generate | 检索/混合:retrieve→grade→generate/rewrite→agent]`；Fast `retrieve→generate`（`core/fast_mode` 直连）。
 **共享检索边界**：Thinking 的 `retrieve`、Fast 和 MCP `rag_retrieve` 默认统一调用
 `core/retrieval/workflow.py`；状态为 `accept|weak|conflict|empty`，只允许一次改变请求身份的纠正重试。
 `RETRIEVAL_WORKFLOW_ENABLED=false` 回滚旧路径；ColBERT/RAPTOR/Graph PPR/ColPali 默认关闭。
@@ -141,7 +158,7 @@ data/       # 运行时 SQLite + Milvus Lite + RAPTOR/visual index + benchmark/e
 
 - **语言策略**：代码注释与 prompt 用中文（领域无关）；变量名与 docstring 用英文。文档元语言：章节标题/不变量名/表头/命令用英文，叙述用中文。
 - **不过度注释**：除非 WHY 不明显，否则不加注释。**代码无 emoji**。
-- **Prompt 单一来源**：`core/prompts/domain_profile.py` 的 `DomainProfile` + `data/profiles/<name>.yaml` 是事实来源；`core/prompts/profile_prompts.py` 为向后兼容入口（从 active profile 派生常量）；技能级 `prompts.py` 仅 re-export；`api/main.py` 启动记录 prompt sha1 签名（改 prompt 后重算）。切换/新增领域：env `DOMAIN_PROFILE` + `data/profiles/` 新增 yaml，无需改代码。
+- **Prompt 单一来源**：`core/prompts/domain_profile.py` 的 `DomainProfile` + `data/profiles/<name>.yaml` 是事实来源；`core/prompts/profile_prompts.py` 为向后兼容入口（从 active profile 派生常量）；技能级 `prompts.py` 仅 re-export。Prompt 改动优先验证行为与效果；现有启动签名仅作辅助诊断，不要求手工重算哈希或维护签名对照表。切换/新增领域：env `DOMAIN_PROFILE` + `data/profiles/` 新增 yaml，无需改代码。
 - **持久化契约**：新建持久化**必须暴露模块级路径属性**，否则 `tests/conftest.py` 无法重定向到 `tmp_path`（测试密封性）。
 
 ---
@@ -209,7 +226,7 @@ RAPTOR/visual index 与文档资产 + `milvus_data.db` + `checkpoints.db`。**�
 
 ## 13. When You Get a New Requirement
 
-1. **不要立刻写代码**。先理解「用户真正需要的本质」。
+1. **不要立刻写代码**。先理解「用户真正需要的本质」，明确要改善的核心能力、瓶颈与收益指标，按 §0.1 安排工作重点。
 2. 复述需求、列歧义、给关键决策推荐项与取舍，**等用户确认**。
 3. 确认后写 `docs/specs/<feature>/{requirements,design,tasks}.md`（三段式）。
 4. 启动**批评者 + 辩护者**子 Agent 评审设计（并行独立上下文），归档 `review/{critic,defender,tracking}.md`。
