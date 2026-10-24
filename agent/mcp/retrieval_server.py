@@ -18,6 +18,8 @@ from typing import Any
 from langchain_core.documents import Document
 
 from agent.mcp.server import InProcessMCPServer, MCPServerConfig
+from core import request_budget as work
+from core.request_scope import request_scope
 from utils.log_utils import log
 
 __all__ = ["MCPRetrievalServer"]
@@ -80,6 +82,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                         "type": "string",
                         "description": ("Optional query transform: 'hyde' or 'multi_query'"),
                     },
+                    "include_corrections": {"type": "boolean", "default": True},
                 },
                 "required": ["query"],
             },
@@ -142,12 +145,22 @@ class MCPRetrievalServer(InProcessMCPServer):
     # Handler implementations (delegate to existing code)
     # ------------------------------------------------------------------
 
+    @request_scope
+    async def _invoke_handler(self, tool, arguments):
+        import asyncio
+
+        if asyncio.iscoroutinefunction(tool.handler):
+            return await work.await_remaining(tool.handler, **arguments)
+        return await work.await_remaining(asyncio.to_thread, tool.handler, **arguments)
+
+    @request_scope
     def _hybrid_retrieve(
         self,
         query: str,
         top_k: int | None = None,
         filter_expr: str | None = None,
         transform: str | None = None,
+        include_corrections: bool = True,
     ) -> Any:
         """
         Shared adaptive/corrective retrieval, with a legacy hybrid fallback.
@@ -170,6 +183,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                     query,
                     filter_expr=filter_expr,
                     final_k=top_k,
+                    include_corrections=include_corrections,
                 )
                 elapsed_ms = (time.perf_counter() - start) * 1000
                 log.info(
@@ -194,9 +208,17 @@ class MCPRetrievalServer(InProcessMCPServer):
                 from core.retrieval.query_transform import hyde
 
                 hyde_query = hyde(query)
-                documents = retriever.retrieve(hyde_query, top_k=top_k, filter_expr=filter_expr)
+                documents = work.run(
+                    "retrieval",
+                    retriever.retrieve,
+                    hyde_query,
+                    top_k=top_k,
+                    filter_expr=filter_expr,
+                )
             else:
-                documents = retriever.retrieve(query, top_k=top_k, filter_expr=filter_expr)
+                documents = work.run(
+                    "retrieval", retriever.retrieve, query, top_k=top_k, filter_expr=filter_expr
+                )
             elapsed_ms = (time.perf_counter() - start) * 1000
 
             log.info(
@@ -207,13 +229,16 @@ class MCPRetrievalServer(InProcessMCPServer):
             )
             return self._format_documents(documents)
 
+        except work.BudgetExceeded:
+            return []
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000
             log.error(
-                f"MCP rag_retrieve failed ({elapsed_ms:.0f}ms), " f"error_type={type(exc).__name__}"
+                f"MCP rag_retrieve failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}"
             )
             raise
 
+    @request_scope
     def _dense_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
         """Dense-only retrieval via MilvusManager."""
         top_k = top_k or self._default_top_k
@@ -224,20 +249,22 @@ class MCPRetrievalServer(InProcessMCPServer):
 
             config = RetrieverConfig(top_k=top_k, use_hybrid=False)
             with RetrieverManager(config) as manager:
-                documents = manager.search(query, top_k=top_k)
+                documents = work.run("retrieval", manager.search, query, top_k=top_k)
             elapsed_ms = (time.perf_counter() - start) * 1000
 
-            log.info(f"MCP rag_search_dense: {len(documents)} docs, " f"{elapsed_ms:.0f}ms")
+            log.info(f"MCP rag_search_dense: {len(documents)} docs, {elapsed_ms:.0f}ms")
             return self._format_documents(documents)
 
+        except work.BudgetExceeded:
+            return []
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000
             log.error(
-                f"MCP rag_search_dense failed ({elapsed_ms:.0f}ms), "
-                f"error_type={type(exc).__name__}"
+                f"MCP rag_search_dense failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}"
             )
             raise
 
+    @request_scope
     def _sparse_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
         """Sparse-only BM25 retrieval.
 
@@ -253,13 +280,15 @@ class MCPRetrievalServer(InProcessMCPServer):
             from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
             retriever = get_hybrid_retriever()
-            results = retriever.sparse_retriever.retrieve(query, top_k=top_k)
+            results = work.run("retrieval", retriever.sparse_retriever.retrieve, query, top_k=top_k)
             documents = [r.document for r in results]
             elapsed_ms = (time.perf_counter() - start) * 1000
 
-            log.info(f"MCP rag_search_sparse: {len(documents)} docs, " f"{elapsed_ms:.0f}ms")
+            log.info(f"MCP rag_search_sparse: {len(documents)} docs, {elapsed_ms:.0f}ms")
             return self._format_documents(documents)
 
+        except work.BudgetExceeded:
+            return []
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000
             log.error(
@@ -275,12 +304,15 @@ class MCPRetrievalServer(InProcessMCPServer):
     @staticmethod
     def _format_documents(documents: list[Document]) -> list[dict[str, Any]]:
         """Convert LangChain Documents to MCP-friendly dicts."""
+        from core.retrieval.evidence import mcp_evidence_metadata
+
         results = []
         for idx, doc in enumerate(documents, 1):
-            meta = getattr(doc, "metadata", None) or {}
+            meta = mcp_evidence_metadata(getattr(doc, "metadata", None))
             content = doc.page_content if hasattr(doc, "page_content") else str(doc)
             results.append(
                 {
+                    "schema_version": 2,
                     "index": idx,
                     "content": content,
                     "source": meta.get("source", "unknown"),
@@ -290,6 +322,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                     # expand small chunks to parent sections (small-to-big). Without
                     # this, MCP deployments silently no-op the expand (critic F-RB-01).
                     "parent_id": meta.get("parent_id"),
+                    "metadata": meta,
                 }
             )
         return results

@@ -223,6 +223,93 @@ def test_workflow_filter_invalid_is_terminal_without_calling_retriever():
     assert result.should_generate is False
 
 
+def test_representation_failure_marks_execution_degraded_without_synthetic_score():
+    from core.retrieval.hybrid_retriever import (
+        ChannelExecution,
+        HybridRetriever,
+        HybridRetrieverConfig,
+        RetrievalResult,
+        _ChannelResults,
+    )
+    from core.retrieval.query_representation import QueryRepresentation
+
+    document = _doc("BM25 evidence", source="manual.md")
+    sparse_result = RetrievalResult(document=document, score=0.83, source="sparse", rank=1)
+    retriever = HybridRetriever(
+        config=HybridRetrieverConfig(
+            enable_dense=True,
+            enable_sparse=True,
+            enable_graph=False,
+            enable_reranker=False,
+            enable_mmr=False,
+            enable_time_decay=False,
+        )
+    )
+    channels = _ChannelResults(
+        dense=ChannelExecution.from_results([]),
+        sparse=ChannelExecution.from_results([sparse_result]),
+        graph=ChannelExecution.disabled(),
+        representation=QueryRepresentation(
+            dense=None,
+            sparse=None,
+            degraded=True,
+            errors=("query_representation_unavailable",),
+        ),
+    )
+
+    try:
+        execution = retriever._publish_execution(
+            channels,
+            budgets=retriever.config.resolve_budgets(top_k=1),
+            plan=None,
+            documents=[document],
+        )
+    finally:
+        retriever.close()
+
+    assert execution.degraded is True
+    assert execution.channel_status["dense"] == "unavailable_or_no_match"
+    assert execution.channel_status["sparse"] == "contributed"
+    assert execution.relevance_score is None
+    assert sparse_result.score == 0.83
+
+
+def test_execution_degraded_propagates_to_workflow_result():
+    import core.retrieval.hybrid_retriever as hybrid_module
+    from core.retrieval.workflow import RetrievalWorkflow
+
+    tokens = []
+
+    class Retriever:
+        def retrieve(self, query, top_k=None, filter_expr=None, **kwargs):
+            tokens.append(
+                hybrid_module._request_execution_info.set(
+                    hybrid_module.RetrievalExecutionInfo(
+                        identity="flagembedding-degraded",
+                        statuses=(
+                            ("dense", "unavailable_or_no_match"),
+                            ("graph", "disabled"),
+                            ("sparse", "contributed"),
+                        ),
+                        degraded=True,
+                        relevance_score=None,
+                    )
+                )
+            )
+            return [_doc("BM25 evidence", source="manual.md", rerank_probability=0.9)]
+
+    try:
+        result = RetrievalWorkflow(retriever=Retriever()).retrieve("FlagEmbedding unavailable")
+    finally:
+        for token in reversed(tokens):
+            hybrid_module._request_execution_info.reset(token)
+
+    assert result.documents[0].page_content == "BM25 evidence"
+    assert result.degraded is True
+    assert result.diagnostics["degraded"] is True
+    assert result.diagnostics["primary_channel_status"]["sparse"] == "contributed"
+
+
 def test_retrieve_skill_is_unique_diagnostics_owner(monkeypatch):
     from types import SimpleNamespace
 
@@ -249,8 +336,10 @@ def test_retrieve_skill_is_unique_diagnostics_owner(monkeypatch):
 
     result = skill.execute(context)
 
-    assert result.state_updates["shared_state"]["retrieval_diagnostics"] == diagnostics
-    assert context.shared_state["retrieval_diagnostics"] == diagnostics
+    published = result.state_updates["shared_state"]["retrieval_diagnostics"]
+    assert {key: published[key] for key in diagnostics} == diagnostics
+    assert published["corrections"]["score"] is None
+    assert context.shared_state["retrieval_diagnostics"] == published
 
 
 def test_generate_terminal_weak_does_not_call_llm():
@@ -275,7 +364,8 @@ def test_generate_terminal_weak_does_not_call_llm():
 
     assert result.metadata["refused"] is True
     assert result.metadata["retrieval_state"] == "weak"
-    assert "缺少：B" in result.messages[0].content
+    assert "资料不足" in result.messages[0].content
+    assert "缺少：B" not in result.messages[0].content
 
 
 def test_fast_and_mcp_consume_same_workflow_terminal(monkeypatch):

@@ -135,7 +135,28 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
 
         def add_documents(self, documents):
             self.documents.extend(documents)
-            return {"inserted": len(documents), "failed": 0, "total": len(documents)}
+            return {
+                "inserted": len(documents),
+                "failed": 0,
+                "total": len(documents),
+                "write_outcome_unknown": False,
+            }
+
+        def delete_document_rows(self, document_id, sources):
+            self.documents[:] = [
+                document
+                for document in self.documents
+                if document.metadata.get("document_id") != document_id
+            ]
+
+        def verify_documents(self, documents):
+            assert all(document in self.documents for document in documents)
+            return True
+
+        def iter_raw_documents(self):
+            yield from (
+                {**document.metadata, "text": document.page_content} for document in self.documents
+            )
 
         def query(self, filter_expr, output_fields=None, limit=100):
             if not filter_expr:
