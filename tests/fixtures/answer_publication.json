@@ -1,0 +1,6 @@
+[
+  {"name":"supported","raw_score":1.0,"total":2,"judged":2,"unknown":0,"coverage":1.0,"degraded":false,"action":"allow","notice":""},
+  {"name":"partial","raw_score":1.0,"total":2,"judged":1,"unknown":1,"coverage":0.5,"degraded":true,"action":"sanitize","notice":"尚未完成"},
+  {"name":"unknown","raw_score":null,"total":2,"judged":0,"unknown":2,"coverage":0.0,"degraded":true,"action":"sanitize","notice":"尚未完成"},
+  {"name":"unsupported","raw_score":0.0,"total":2,"judged":2,"unknown":0,"coverage":1.0,"degraded":false,"action":"escalate","notice":"人工复核"}
+]

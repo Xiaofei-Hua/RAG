@@ -81,9 +81,7 @@ def test_fast_stream_filters_reasoning_before_emitting_tokens(monkeypatch):
         def __or__(self, _llm):
             return Chain()
 
-    monkeypatch.setattr(
-        "core.retrieval.hybrid_retriever.get_hybrid_retriever", lambda: Retriever()
-    )
+    monkeypatch.setattr("core.retrieval.hybrid_retriever.get_hybrid_retriever", lambda: Retriever())
     monkeypatch.setattr("models.llm_models.get_llm", lambda: object())
     monkeypatch.setattr(fast_mode, "_stream_prompt", Prompt())
 
@@ -92,7 +90,8 @@ def test_fast_stream_filters_reasoning_before_emitting_tokens(monkeypatch):
 
     events = asyncio.run(collect())
     public = "".join(event.get("content", "") for event in events if event["type"] == "token")
-    assert public == "公开回答"
+    assert public.startswith("公开回答")
+    assert "尚未完成" in public
     assert events[-1]["type"] == "done"
     assert events[-1]["full_response"] == public
     assert "SECRET" not in str(events)
@@ -127,8 +126,9 @@ def test_generate_skill_filters_reasoning_before_stream_writer(monkeypatch):
 
     result = asyncio.run(skill.aexecute(context))
     public = "".join(event["content"] for event in emitted if event["type"] == "token")
-    assert public == "公开回答"
-    assert result.messages[-1].content == public
+    assert public == ""
+    assert result.messages[-1].content == "公开回答"
+    assert emitted and all(event["type"] == "status" for event in emitted)
     assert "SECRET" not in str(emitted)
 
 

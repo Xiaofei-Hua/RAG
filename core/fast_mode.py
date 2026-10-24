@@ -13,14 +13,16 @@ from __future__ import annotations
 
 import time
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
+from core import request_budget as work
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
+from core.request_scope import request_scope
 from utils.log_utils import log
 from utils.think_tag_utils import IncrementalThinkFilter, strip_think_tags
 
@@ -43,9 +45,51 @@ class FastModeResult:
     retrieval_time_ms: float
     generation_time_ms: float
     retrieval_diagnostics: dict[str, Any] | None = None
+    answer_validation: dict[str, Any] | None = None
+    request_cost: dict | None = field(default_factory=work.snapshot)
+
+    def __post_init__(self):
+        if self.answer:
+            work.mark_checked_body()
+            self.request_cost = work.snapshot("pre_publish")
 
 
-def _terminal_message(state: str) -> str:
+def _finalize_answer(answer, documents):
+    from agent.guardrails.manager import GuardrailManager
+    from core.retrieval.corrections import add_conflict_notice
+    from core.retrieval.evidence import documents_to_evidence
+
+    answer = add_conflict_notice(answer, documents_to_evidence(documents))
+
+    try:
+        work.check_active()
+        verdict = GuardrailManager().finalize_output(
+            answer,
+            sources=[str(doc.metadata.get("source", "")) for doc in documents],
+            grounding_assessment={
+                "raw_score": None,
+                "total": None,
+                "judged": 0,
+                "unknown": None,
+                "coverage": None,
+                "degraded": True,
+                "reason": "fast_mode",
+            },
+        )
+        work.check_active()
+        return verdict
+    except work.BudgetExceeded:
+        verdict = GuardrailManager.unavailable_output()
+        verdict.sanitized_content = work.SAFE_BUDGET_MESSAGE
+        return verdict
+    except Exception as exc:
+        log.warning("Fast output check unavailable: {}", type(exc).__name__)
+        return GuardrailManager.unavailable_output()
+
+
+def _terminal_message(state: str, diagnostics=None) -> str:
+    if ((diagnostics or {}).get("publication") or {}).get("available") is False:
+        return "文档可用状态暂时无法核验，请稍后重试。"
     if state == "conflict":
         return "检索到的资料存在无法自动消解的版本冲突，请指定适用版本或权威来源后重试。"
     if state == "weak":
@@ -67,11 +111,16 @@ def _retrieve_sync(query: str, top_k: int, filter_expr: str | None = None):
         return result.documents, result
     from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-    return get_hybrid_retriever().retrieve(
-        query,
-        top_k=top_k,
-        filter_expr=filter_expr,
-    ), None
+    try:
+        return work.run(
+            "retrieval",
+            get_hybrid_retriever().retrieve,
+            query,
+            top_k=top_k,
+            filter_expr=filter_expr,
+        ), None
+    except work.BudgetExceeded:
+        return [], None
 
 
 async def _retrieve_async(query: str, top_k: int, filter_expr: str | None = None):
@@ -86,11 +135,16 @@ async def _retrieve_async(query: str, top_k: int, filter_expr: str | None = None
         return result.documents, result
     from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-    return await get_hybrid_retriever().aretrieve(
-        query,
-        top_k=top_k,
-        filter_expr=filter_expr,
-    ), None
+    try:
+        return await work.await_run(
+            "retrieval",
+            get_hybrid_retriever().aretrieve,
+            query,
+            top_k=top_k,
+            filter_expr=filter_expr,
+        ), None
+    except work.BudgetExceeded:
+        return [], None
 
 
 def _format_context(documents) -> str:
@@ -116,27 +170,48 @@ def _prepare_documents(documents):
 
     prepared = prepare_evidence(documents_to_evidence(documents), token_budget=2048)
     kept_documents = [evidence_to_document(item) for item in prepared["evidence"]]
-    return prepared["context"], kept_documents
+    return prepared["context"], kept_documents, prepared.get("publication")
+
+
+def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=None):
+    from core.retrieval.coverage import recheck_coverage
+
+    diagnostics = recheck_coverage(
+        documents, workflow_result.diagnostics if workflow_result is not None else None
+    )
+    if publication and publication.get("reason"):
+        diagnostics = {
+            **(diagnostics or {}),
+            "state": "weak" if documents else "empty",
+            "should_generate": False,
+            "degraded": True,
+            "max_relevance": None,
+            "publication": publication,
+        }
+    if diagnostics is None or diagnostics.get("should_generate") is not False:
+        return None
+    return FastModeResult(
+        answer=_terminal_message(diagnostics.get("state", "weak"), diagnostics),
+        sources=_docs_to_sources(documents),
+        retrieval_count=len(documents),
+        retrieval_time_ms=retrieval_ms,
+        generation_time_ms=0,
+        retrieval_diagnostics=diagnostics,
+    )
 
 
 def _docs_to_sources(documents) -> list[dict[str, Any]]:
     """Convert retrieved Documents to source dicts for API response."""
-    sources = []
-    for doc in documents:
-        meta = getattr(doc, "metadata", None) or {}
-        content = doc.page_content if hasattr(doc, "page_content") else str(doc)
-        sources.append(
-            {
-                "content": content[:500],
-                "source": meta.get("source"),
-                "title": meta.get("title"),
-                "score": meta.get("score"),
-                "retrieval_score": meta.get("retrieval_score"),
-                "rerank_score": meta.get("rerank_score"),
-                "rerank_applied": bool(meta.get("rerank_applied", False)),
-            }
+    from core.retrieval.citations import citation_snapshot
+
+    return [
+        citation_snapshot(
+            getattr(doc, "page_content", str(doc)),
+            getattr(doc, "metadata", None) or {},
+            score=(getattr(doc, "metadata", None) or {}).get("score"),
         )
-    return sources
+        for doc in documents
+    ]
 
 
 # Fast mode prompt — appends /no_think to suppress Qwen3 reasoning
@@ -166,6 +241,7 @@ _stream_prompt = ChatPromptTemplate.from_messages(
 )
 
 
+@request_scope
 def fast_generate(
     query: str,
     top_k: int = 3,
@@ -192,7 +268,7 @@ def fast_generate(
 
     if workflow_result is not None and not workflow_result.should_generate:
         return FastModeResult(
-            answer=_terminal_message(workflow_result.state.value),
+            answer=_terminal_message(workflow_result.state.value, workflow_result.diagnostics),
             sources=_docs_to_sources(documents),
             retrieval_count=len(documents),
             retrieval_time_ms=retrieval_ms,
@@ -212,7 +288,10 @@ def fast_generate(
         )
 
     # --- Generate ---
-    context, kept_documents = _prepare_documents(documents)
+    context, kept_documents, publication = _prepare_documents(documents)
+    terminal = _coverage_terminal(kept_documents, workflow_result, retrieval_ms, publication)
+    if terminal is not None:
+        return terminal
     if not kept_documents or not context.strip():
         from core.prompts.domain_profile import get_active_profile
 
@@ -230,8 +309,14 @@ def fast_generate(
     chain = _get_chain(llm)
 
     t1 = time.perf_counter()
-    answer = chain.invoke({"question": query, "context": context})
+    try:
+        answer = work.run("generate", chain.invoke, {"question": query, "context": context})
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
     answer = strip_think_tags(answer)
+    verdict = _finalize_answer(answer, kept_documents) if answer else None
+    if verdict is not None:
+        answer = verdict.sanitized_content
     gen_ms = (time.perf_counter() - t1) * 1000
 
     log.info(f"Fast mode generation: {len(answer)} chars, {gen_ms:.0f}ms")
@@ -242,12 +327,14 @@ def fast_generate(
         retrieval_count=len(kept_documents),
         retrieval_time_ms=retrieval_ms,
         generation_time_ms=gen_ms,
+        answer_validation=verdict.metadata["answer_validation"] if verdict else None,
         retrieval_diagnostics=(
             workflow_result.diagnostics if workflow_result is not None else None
         ),
     )
 
 
+@request_scope
 async def fast_generate_stream(
     query: str,
     top_k: int = 3,
@@ -275,10 +362,12 @@ async def fast_generate_stream(
     log.info(f"Fast mode retrieval: {len(documents)} docs, {retrieval_ms:.0f}ms")
 
     if workflow_result is not None and not workflow_result.should_generate:
-        terminal = _terminal_message(workflow_result.state.value)
+        terminal = _terminal_message(workflow_result.state.value, workflow_result.diagnostics)
+        work.mark_checked_body()
         yield {"type": "token", "content": terminal}
         yield {
             "type": "done",
+            "request_cost": work.snapshot("pre_publish"),
             "full_response": terminal,
             "sources": _docs_to_sources(documents),
             "processing_time_ms": retrieval_ms,
@@ -290,25 +379,42 @@ async def fast_generate_stream(
         from core.prompts.domain_profile import get_active_profile
 
         empty_msg = get_active_profile().empty_context_message
+        work.mark_checked_body()
         yield {"type": "token", "content": empty_msg}
         # full_response must carry the same message as the non-streaming
         # path's `answer` (fast_generate), not an empty string (B5).
         yield {
             "type": "done",
+            "request_cost": work.snapshot("pre_publish"),
             "full_response": empty_msg,
             "sources": [],
             "processing_time_ms": retrieval_ms,
         }
         return
 
-    context, kept_documents = _prepare_documents(documents)
+    context, kept_documents, publication = _prepare_documents(documents)
+    terminal = _coverage_terminal(kept_documents, workflow_result, retrieval_ms, publication)
+    if terminal is not None:
+        work.mark_checked_body()
+        yield {"type": "token", "content": terminal.answer}
+        yield {
+            "type": "done",
+            "request_cost": work.snapshot("pre_publish"),
+            "full_response": terminal.answer,
+            "sources": terminal.sources,
+            "processing_time_ms": retrieval_ms,
+            "retrieval_diagnostics": terminal.retrieval_diagnostics,
+        }
+        return
     if not kept_documents or not context.strip():
         from core.prompts.domain_profile import get_active_profile
 
         empty_msg = get_active_profile().empty_context_message
+        work.mark_checked_body()
         yield {"type": "token", "content": empty_msg}
         yield {
             "type": "done",
+            "request_cost": work.snapshot("pre_publish"),
             "full_response": empty_msg,
             "sources": [],
             "processing_time_ms": retrieval_ms,
@@ -324,16 +430,20 @@ async def fast_generate_stream(
     t1 = time.perf_counter()
     parser = IncrementalThinkFilter()
     full_response = ""
-    async for chunk in chain.astream({"question": query, "context": context}):
-        if hasattr(chunk, "content") and chunk.content:
-            public = parser.push(str(chunk.content))
-            if public:
-                full_response += public
-                yield {"type": "token", "content": public}
-    tail = parser.finish()
-    if tail:
-        full_response += tail
-        yield {"type": "token", "content": tail}
+    yield {"type": "status", "message": "正在生成并核验回答..."}
+    try:
+        async for chunk in work.stream_run(
+            "generate", lambda: chain.astream({"question": query, "context": context})
+        ):
+            if hasattr(chunk, "content") and chunk.content:
+                public = parser.push(str(chunk.content))
+                if public:
+                    full_response += public
+        tail = parser.finish()
+        if tail:
+            full_response += tail
+    except work.BudgetExceeded:
+        full_response = work.SAFE_BUDGET_MESSAGE
     gen_ms = (time.perf_counter() - t1) * 1000
 
     full_response = full_response.strip()
@@ -342,6 +452,11 @@ async def fast_generate_stream(
         yield {"type": "error", "message": "模型未返回可展示内容，请重试"}
         return
 
+    verdict = _finalize_answer(full_response, kept_documents)
+    full_response = verdict.sanitized_content
+    work.mark_checked_body()
+    yield {"type": "token", "content": full_response}
+
     log.info(f"Fast mode stream done: {len(full_response)} chars, {gen_ms:.0f}ms")
 
     yield {
@@ -349,6 +464,8 @@ async def fast_generate_stream(
         "full_response": full_response,
         "sources": _docs_to_sources(kept_documents),
         "processing_time_ms": retrieval_ms + gen_ms,
+        "answer_validation": verdict.metadata["answer_validation"],
+        "request_cost": work.snapshot("pre_publish"),
         **(
             {"retrieval_diagnostics": workflow_result.diagnostics}
             if workflow_result is not None
@@ -357,6 +474,7 @@ async def fast_generate_stream(
     }
 
 
+@request_scope
 async def fast_generate_async(
     query: str,
     top_k: int = 3,
@@ -369,7 +487,7 @@ async def fast_generate_async(
     retrieval_ms = (time.perf_counter() - t0) * 1000
     if workflow_result is not None and not workflow_result.should_generate:
         return FastModeResult(
-            answer=_terminal_message(workflow_result.state.value),
+            answer=_terminal_message(workflow_result.state.value, workflow_result.diagnostics),
             sources=_docs_to_sources(documents),
             retrieval_count=len(documents),
             retrieval_time_ms=retrieval_ms,
@@ -387,7 +505,10 @@ async def fast_generate_async(
             generation_time_ms=0,
         )
 
-    context, kept_documents = _prepare_documents(documents)
+    context, kept_documents, publication = _prepare_documents(documents)
+    terminal = _coverage_terminal(kept_documents, workflow_result, retrieval_ms, publication)
+    if terminal is not None:
+        return terminal
     if not kept_documents or not context.strip():
         from core.prompts.domain_profile import get_active_profile
 
@@ -402,8 +523,16 @@ async def fast_generate_async(
     from models.llm_models import get_llm
 
     t1 = time.perf_counter()
-    answer = await _get_chain(get_llm()).ainvoke({"question": query, "context": context})
+    try:
+        answer = await work.await_run(
+            "generate", _get_chain(get_llm()).ainvoke, {"question": query, "context": context}
+        )
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
     answer = strip_think_tags(answer)
+    verdict = _finalize_answer(answer, kept_documents) if answer else None
+    if verdict is not None:
+        answer = verdict.sanitized_content
     generation_ms = (time.perf_counter() - t1) * 1000
     return FastModeResult(
         answer=answer,
@@ -411,6 +540,7 @@ async def fast_generate_async(
         retrieval_count=len(kept_documents),
         retrieval_time_ms=retrieval_ms,
         generation_time_ms=generation_ms,
+        answer_validation=verdict.metadata["answer_validation"] if verdict else None,
         retrieval_diagnostics=(
             workflow_result.diagnostics if workflow_result is not None else None
         ),

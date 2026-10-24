@@ -101,6 +101,7 @@ class OutputGuardrail:
         sources: list[str] | None = None,
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
+        grounding_assessment: dict | None = None,
     ) -> GuardrailResult:
         """
         Verify the answer is grounded in the retrieved evidence.
@@ -120,17 +121,39 @@ class OutputGuardrail:
             return GuardrailResult(action=GuardrailAction.ALLOW)
 
         # --- Mode 1: semantic grounding (NLI) ---
-        if self._config.enable_grounding_check and (contexts or cached_faith is not None):
+        assessment = grounding_assessment
+        if self._config.enable_grounding_check and (
+            contexts or cached_faith is not None or assessment is not None
+        ):
             try:
                 # Use the cached verdict when available; otherwise compute it.
                 supported = total = None
-                if cached_faith is not None:
+                if assessment is not None:
+                    faith = assessment.get("raw_score")
+                    meta = {"grounding": dict(assessment)}
+                    partial = self._partial_grounding_result(answer, assessment)
+                    if partial is not None:
+                        return partial
+                    if faith is None or assessment.get("degraded"):
+                        raise RuntimeError("grounding incomplete")
+                elif cached_faith is not None:
                     faith = cached_faith
                     meta = {"grounding": {"faithfulness": faith, "cached": True}}
                 else:
                     from agent.guardrails.grounding_guardrail import check_grounding
 
                     result = check_grounding(answer, contexts or [])
+                    assessment = {
+                        "raw_score": result.faithfulness,
+                        "total": result.total,
+                        "judged": getattr(result, "judged", result.total),
+                        "unknown": getattr(result, "unknown", 0),
+                        "coverage": getattr(result, "coverage", None),
+                        "degraded": result.degraded,
+                    }
+                    partial = self._partial_grounding_result(answer, assessment)
+                    if partial is not None:
+                        return partial
                     if not result.available:
                         # judge unavailable — fall through to regex.
                         raise RuntimeError("grounding degraded")
@@ -165,8 +188,42 @@ class OutputGuardrail:
                     metadata=meta,
                 )
             except Exception as e:  # noqa: BLE001 - never block on grounding
-                log.debug(f"Grounding check unavailable, falling back to regex: {e}")
+                log.debug(
+                    "Grounding check unavailable, falling back to regex: {}", type(e).__name__
+                )
 
+        result = self._check_source_references(answer, sources)
+        if assessment is not None:
+            result.metadata["grounding"] = dict(assessment)
+            if assessment.get("degraded") and result.action == GuardrailAction.ALLOW:
+                result.action = GuardrailAction.SANITIZE
+                result.sanitized_content = (
+                    answer + "\n\n> 提示：声明尚未完成依据核验，请核对原始资料。"
+                )
+        return result
+
+    def _partial_grounding_result(self, answer: str, assessment: dict) -> GuardrailResult | None:
+        if not assessment.get("degraded") or not assessment.get("judged"):
+            return None
+        faith = assessment.get("raw_score")
+        meta = {"grounding": dict(assessment)}
+        if faith is not None and faith <= self._config.grounding_escalate_threshold:
+            return GuardrailResult(
+                action=GuardrailAction.ESCALATE,
+                reason=f"已评估声明未经支持；另有 {assessment.get('unknown', 0)} 条尚未核验",
+                confidence=0.8,
+                metadata=meta,
+            )
+        return GuardrailResult(
+            action=GuardrailAction.SANITIZE,
+            reason="grounding coverage incomplete",
+            sanitized_content=answer + "\n\n> 提示：部分声明尚未完成依据核验，请核对原始资料。",
+            confidence=0.7,
+            metadata=meta,
+        )
+
+    @staticmethod
+    def _check_source_references(answer: str, sources: list[str] | None) -> GuardrailResult:
         # --- Mode 2: legacy regex check (fallback) ---
         # If no sources provided, we cannot verify -- allow through.
         if not sources:
@@ -199,14 +256,12 @@ class OutputGuardrail:
                 mismatched.append(cited)
 
         if mismatched:
-            log.warning(
-                f"OutputGuardrail: potential hallucination - mismatched sources: {mismatched}"
-            )
+            log.warning("OutputGuardrail: mismatched source count={}", len(mismatched))
             return GuardrailResult(
                 action=GuardrailAction.ESCALATE,
-                reason=f"回答引用了不存在的来源: {mismatched}",
+                reason="回答引用了不存在的来源",
                 confidence=0.7,
-                metadata={"mismatched_sources": mismatched},
+                metadata={"mismatched_source_count": len(mismatched)},
             )
 
         return GuardrailResult(action=GuardrailAction.ALLOW)
@@ -221,6 +276,7 @@ class OutputGuardrail:
         sources: list[str] | None = None,
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
+        grounding_assessment: dict | None = None,
     ) -> GuardrailResult:
         """Run all output checks in sequence; return the most restrictive result."""
         # Priority order: BLOCK > ESCALATE > SANITIZE > ALLOW
@@ -228,8 +284,15 @@ class OutputGuardrail:
 
         # 1. Hallucination check (can produce ESCALATE)
         result = self._check_hallucination(
-            answer, sources, contexts=contexts, cached_faith=cached_faith
+            answer,
+            sources,
+            contexts=contexts,
+            cached_faith=cached_faith,
+            grounding_assessment=grounding_assessment,
         )
+        grounding_metadata = result.metadata.get("grounding")
+        if result.sanitized_content is not None:
+            answer = result.sanitized_content
         if result.action == GuardrailAction.ESCALATE:
             worst = result
         elif result.action.value > worst.action.value:
@@ -237,9 +300,12 @@ class OutputGuardrail:
 
         # 2. Safety disclaimer (can produce SANITIZE)
         result = self._check_safety_disclaimer(answer)
-        if result.action == GuardrailAction.SANITIZE and worst.action == GuardrailAction.ALLOW:
-            worst = result
-            answer = result.sanitized_content or answer  # use sanitized for subsequent checks
+        if result.action == GuardrailAction.SANITIZE:
+            answer = result.sanitized_content or answer
+            if worst.action == GuardrailAction.ALLOW:
+                worst = result
+            else:
+                worst.sanitized_content = answer
 
         # 3. Structure check (can produce SANITIZE -- use potentially sanitized content)
         result = self._check_structure(answer)
@@ -278,10 +344,12 @@ class OutputGuardrail:
                         reason=f"redacted {len(pii_matches)} PII occurrence(s)",
                         sanitized_content=redacted,
                         confidence=1.0,
-                        metadata=pii_meta,
+                        metadata={**worst.metadata, **pii_meta},
                     )
                 answer = redacted  # downstream checks see the redacted text
 
+        if grounding_metadata is not None:
+            worst.metadata["grounding"] = grounding_metadata
         if worst.action != GuardrailAction.ALLOW:
             log.info(f"OutputGuardrail: {worst.action.value} - {worst.reason}")
 

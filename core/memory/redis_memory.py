@@ -28,6 +28,7 @@ __all__ = [
     "RedisSessionMemory",
     "SessionConfig",
     "SessionReadResult",
+    "SessionListResult",
     "SaveExchangeResult",
     "DEFAULT_SESSION_DB_PATH",
 ]
@@ -57,6 +58,18 @@ class SessionReadResult:
     """Observable result for a history read across configured shards."""
 
     messages: list[BaseMessage]
+    available: bool
+    complete: bool
+    degraded: bool
+    backend: str
+
+
+@dataclass(frozen=True)
+class SessionListResult:
+    """Registry union and its observable coverage."""
+
+    sessions: list[dict[str, Any]]
+    total: int
     available: bool
     complete: bool
     degraded: bool
@@ -306,10 +319,14 @@ class RedisSessionMemory:
         limit = limit or self.config.max_messages
         key = self._session_key(session_id)
         shards: list[tuple[str, Any]] = [("fallback", self._sqlite)]
+        primary_unavailable = False
         if self._redis_configured:
             redis = self.redis
             if redis is not self._sqlite:
                 shards.insert(0, ("primary", redis))
+            else:
+                # 缺少可选依赖会关闭 Redis；构造失败仍表示未读到已配置的主分片。
+                primary_unavailable = self._redis_configured
 
         async def read(name: str, backend: Any):
             try:
@@ -346,7 +363,7 @@ class RedisSessionMemory:
                     log.warning("Session message decode skipped: {}", type(exc).__name__)
 
         messages.sort(key=self._message_sort_key, reverse=True)
-        complete = len(successes) == len(shards) and not decode_failed
+        complete = not primary_unavailable and len(successes) == len(shards) and not decode_failed
         backend = "combined" if len(successes) > 1 else successes[0][0]
         return SessionReadResult(messages[:limit], True, complete, not complete, backend)
 
@@ -368,29 +385,106 @@ class RedisSessionMemory:
         except Exception as exc:
             log.error("Failed to register session: {}", type(exc).__name__)
 
+    async def _read_redis_registry(self) -> list[dict[str, Any]]:
+        redis = self.redis
+        if redis is self._sqlite:
+            raise ConnectionError("Redis registry unavailable")
+        rows = await redis.zrange(f"{self.config.key_prefix}registry", 0, -1, withscores=True)
+        ids = [str(sid) for sid, _ in rows]
+        titles = await redis.hmget(f"{self.config.key_prefix}titles", ids) if ids else []
+        return [
+            {
+                "session_id": sid,
+                "created_at": None,
+                "last_active": float(updated),
+                "title": title or "",
+            }
+            for sid, (_, updated), title in zip(ids, rows, titles, strict=True)
+        ]
+
+    async def read_session_list(self, skip: int = 0, limit: int = 20) -> SessionListResult:
+        """Merge lightweight registries before pagination; read only page histories."""
+        if self._redis_configured:
+            self.redis
+        reads = [("fallback", self._sqlite.read_registry)]
+        if self._redis_configured:
+            reads.insert(0, ("primary", self._read_redis_registry))
+
+        async def read(name, operation):
+            try:
+                rows = await asyncio.wait_for(
+                    operation(), timeout=self.config.operation_timeout_seconds
+                )
+                return name, rows, True
+            except Exception as exc:
+                log.warning("Session registry read failed ({}): {}", name, type(exc).__name__)
+                return name, [], False
+
+        results = await asyncio.gather(*(read(name, operation) for name, operation in reads))
+        successes = [(name, rows) for name, rows, success in results if success]
+        if not successes:
+            return SessionListResult([], 0, False, False, True, "unavailable")
+        merged: dict[str, dict[str, Any]] = {}
+        for _, rows in successes:
+            for row in rows:
+                sid = row["session_id"]
+                incoming = dict(row)
+                previous = merged.get(sid)
+                if previous is None:
+                    merged[sid] = incoming
+                    continue
+                created = [
+                    value
+                    for value in (previous.get("created_at"), row.get("created_at"))
+                    if isinstance(value, int | float) and value > 0
+                ]
+                previous["created_at"] = min(created) if created else None
+                old_time = previous.get("last_active") or 0
+                new_time = row.get("last_active") or 0
+                if row.get("title") and (new_time > old_time or not previous.get("title")):
+                    previous["title"] = row["title"]
+                previous["last_active"] = max(old_time, new_time)
+        ordered = sorted(
+            merged.values(), key=lambda row: (-(row.get("last_active") or 0), row["session_id"])
+        )
+        page = ordered[max(0, skip) : max(0, skip) + limit]
+        complete = len(successes) == len(reads)
+        for row in page:
+            history = await self.read_messages(row["session_id"])
+            row["message_count"] = len(history.messages) if history.complete else None
+            complete = complete and history.complete
+        backend = "combined" if len(successes) > 1 else successes[0][0]
+        return SessionListResult(page, len(merged), True, complete, not complete, backend)
+
     async def list_sessions(self, skip: int = 0, limit: int = 20):
-        """List all tracked sessions."""
-        try:
-            return await self._sqlite.list_sessions(skip, limit)
-        except Exception as exc:
-            log.error("Failed to list sessions: {}", type(exc).__name__)
-            return [], 0
+        """Compatibility facade for callers expecting a sessions/total tuple."""
+        result = await self.read_session_list(skip, limit)
+        if not result.available:
+            raise RuntimeError("Session registries unavailable")
+        return result.sessions, result.total
 
     async def clear_session(self, session_id: str) -> bool:
         """Clear all messages for a session and unregister it."""
         try:
             key = self._session_key(session_id)
-            await self._sqlite.delete(key)
-            await self._sqlite.unregister_session(session_id)
-            if self._redis_configured and self.redis is not self._sqlite:
-                try:
-                    await self.redis.delete(key, self._message_ids_key(session_id))
-                    if hasattr(self.redis, "zrem"):
-                        await self.redis.zrem(f"{self.config.key_prefix}registry", session_id)
-                    if hasattr(self.redis, "hdel"):
-                        await self.redis.hdel(f"{self.config.key_prefix}titles", session_id)
-                except Exception as exc:
-                    log.warning("Primary session clear incomplete: {}", type(exc).__name__)
+            timeout = self.config.operation_timeout_seconds
+            # Redis-only 会话也需保留可重试定位；内容确认前不得删除任一 registry。
+            await asyncio.wait_for(self._sqlite.register_session(session_id), timeout)
+            await asyncio.wait_for(self._sqlite.delete(key), timeout)
+            redis = self.redis if self._redis_configured else self._sqlite
+            if self._redis_configured:
+                if redis is self._sqlite:
+                    raise ConnectionError("Redis delete unavailable")
+                await asyncio.wait_for(
+                    redis.delete(key, self._message_ids_key(session_id)), timeout
+                )
+                await asyncio.wait_for(
+                    redis.zrem(f"{self.config.key_prefix}registry", session_id), timeout
+                )
+                await asyncio.wait_for(
+                    redis.hdel(f"{self.config.key_prefix}titles", session_id), timeout
+                )
+            await asyncio.wait_for(self._sqlite.unregister_session(session_id), timeout)
             log.info(f"Session cleared: {session_id[:8]}...")
             return True
         except Exception as exc:
@@ -487,8 +581,10 @@ class RedisSessionMemory:
 
     async def close(self):
         """Close Redis connection."""
-        if self._redis is not None and self._redis is not self._sqlite and hasattr(
-            self._redis, "close"
+        if (
+            self._redis is not None
+            and self._redis is not self._sqlite
+            and hasattr(self._redis, "close")
         ):
             result = self._redis.close()
             if inspect.isawaitable(result):
@@ -733,6 +829,19 @@ class _SQLiteStore:
 
     async def list_sessions(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
         return await asyncio.to_thread(self._list_sessions_sync, skip, limit)
+
+    async def read_registry(self) -> list[dict[str, Any]]:
+        return await asyncio.to_thread(self._read_registry_sync)
+
+    def _read_registry_sync(self) -> list[dict[str, Any]]:
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT session_id, created_at, last_active, title FROM session_meta"
+            ).fetchall()
+        return [
+            dict(zip(("session_id", "created_at", "last_active", "title"), row, strict=True))
+            for row in rows
+        ]
 
     def _list_sessions_sync(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
         with self._lock:

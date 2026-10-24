@@ -15,6 +15,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field
 
+from core import request_budget as work
 from utils.log_utils import log
 
 
@@ -31,9 +32,10 @@ class IntentResult(BaseModel):
     """Structured intent classification result."""
 
     intent: IntentType = Field(description="Classified intent type")
-    confidence: float = Field(
+    confidence: float | None = Field(
         default=1.0, ge=0.0, le=1.0, description="Classification confidence (0-1)"
     )
+    force_rag: bool = Field(default=False, exclude=True)
     reasoning: str | None = Field(
         default=None, description="Brief explanation of the classification"
     )
@@ -150,16 +152,23 @@ class IntentClassifier:
             try:
                 start_time = time.perf_counter()
 
-                result = self.chain.invoke({"query": query})
+                result = work.run("intent", self.chain.invoke, {"query": query})
 
                 elapsed = (time.perf_counter() - start_time) * 1000
                 log.info(
                     f"Intent classified: {result.intent.value} "
-                    f"(confidence={result.confidence:.2f}, elapsed={elapsed:.1f}ms)"
+                    f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
                 )
 
                 return result
 
+            except work.BudgetExceeded:
+                return IntentResult(
+                    intent=IntentType.RAG_QUERY,
+                    confidence=None,
+                    force_rag=True,
+                    reasoning="Conservative route: work budget unavailable",
+                )
             except Exception as e:
                 log.warning(f"Classification attempt {attempt + 1} failed: {e}")
 
@@ -199,16 +208,23 @@ class IntentClassifier:
             try:
                 start_time = time.perf_counter()
 
-                result = await self.chain.ainvoke({"query": query})
+                result = await work.await_run("intent", self.chain.ainvoke, {"query": query})
 
                 elapsed = (time.perf_counter() - start_time) * 1000
                 log.info(
                     f"Intent classified: {result.intent.value} "
-                    f"(confidence={result.confidence:.2f}, elapsed={elapsed:.1f}ms)"
+                    f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
                 )
 
                 return result
 
+            except work.BudgetExceeded:
+                return IntentResult(
+                    intent=IntentType.RAG_QUERY,
+                    confidence=None,
+                    force_rag=True,
+                    reasoning="Conservative route: work budget unavailable",
+                )
             except Exception as e:
                 log.warning(f"Async classification attempt {attempt + 1} failed: {e}")
 

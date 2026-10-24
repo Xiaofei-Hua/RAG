@@ -48,18 +48,6 @@ def _register_hooks(harness: AgentHarness) -> None:
     """Register all lifecycle hooks for guardrails, metrics, memory, and escalation."""
     lc = harness.lifecycle
 
-    # Guardrails (priority 1 = runs first)
-    try:
-        from agent.guardrails import GuardrailManager
-
-        gm = GuardrailManager()
-        lc.on_before_skill(gm.create_before_hook(), name="guardrail_input", priority=1)
-        lc.on_after_skill(gm.create_after_hook(), name="guardrail_output", priority=1)
-    except Exception as e:
-        from utils.log_utils import log
-
-        log.warning(f"Guardrail hooks not registered: {e}")
-
     # Metrics (token tracking + quality signals)
     try:
         from agent.metrics.integration import (
