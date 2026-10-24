@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from agent.skills.base import SkillContext, SkillResult
+from core import request_budget as work
+from core.async_work import await_owned
 from utils.log_utils import log
 
 __all__ = [
@@ -172,10 +174,15 @@ class LifecycleManager:
         """
         increments: dict[str, Any] = {}
         for hook in self._hooks[HookType.BEFORE_SKILL]:
+            work.check_active()
             try:
                 ret = hook.callback(skill_name, context)
             except Exception as e:
-                log.warning(f"Before-skill hook '{hook.name}' failed: {e}")
+                from agent.guardrails.manager import GuardrailBlockError
+
+                if isinstance(e, GuardrailBlockError | work.BudgetExceeded):
+                    raise
+                log.warning("Before-skill hook '{}' failed: {}", hook.name, type(e).__name__)
                 continue
             if isinstance(ret, dict) and ret:
                 # Shallow-merge each hook's increment; later hooks win per key.
@@ -195,10 +202,50 @@ class LifecycleManager:
     ) -> None:
         """Fire all after_skill hooks."""
         for hook in self._hooks[HookType.AFTER_SKILL]:
+            work.check_active()
             try:
                 hook.callback(skill_name, context, result)
             except Exception as e:
-                log.warning(f"After-skill hook '{hook.name}' failed: {e}")
+                from agent.guardrails.manager import GuardrailBlockError
+
+                if isinstance(e, GuardrailBlockError | work.BudgetExceeded):
+                    raise
+                log.warning("After-skill hook '{}' failed: {}", hook.name, type(e).__name__)
+
+    async def afire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
+        """Run ordered hooks without blocking the event loop or orphaning mutations."""
+        from agent.guardrails.manager import GuardrailBlockError
+
+        increments: dict[str, Any] = {}
+        for hook in self._hooks[HookType.BEFORE_SKILL]:
+            try:
+                ret = await await_owned(hook.callback, skill_name, context)
+            except (GuardrailBlockError, work.BudgetExceeded):
+                raise
+            except Exception as exc:
+                log.warning("Before-skill hook '{}' failed: {}", hook.name, type(exc).__name__)
+                continue
+            if isinstance(ret, dict):
+                for key, value in ret.items():
+                    if key == "shared_state" and isinstance(value, dict):
+                        increments.setdefault("shared_state", {}).update(value)
+                    else:
+                        increments[key] = value
+        return increments
+
+    async def afire_after_skill(
+        self, skill_name: str, context: SkillContext, result: SkillResult
+    ) -> None:
+        """Await each callback, preserving publication and persistence ordering."""
+        from agent.guardrails.manager import GuardrailBlockError
+
+        for hook in self._hooks[HookType.AFTER_SKILL]:
+            try:
+                await await_owned(hook.callback, skill_name, context, result)
+            except (GuardrailBlockError, work.BudgetExceeded):
+                raise
+            except Exception as exc:
+                log.warning("After-skill hook '{}' failed: {}", hook.name, type(exc).__name__)
 
     def fire_on_error(
         self,

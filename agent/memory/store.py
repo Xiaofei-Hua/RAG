@@ -8,6 +8,8 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from agent.memory.types import MemoryEntry, MemoryQuery, MemoryType
+from agent.memory.vector_cache import MemoryVectorCache
+from core import request_budget as work
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -16,7 +18,9 @@ DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
 class MemoryStore:
-    def __init__(self, db_path: str = DEFAULT_DB_PATH):
+    def __init__(self, db_path: str | None = None):
+        if db_path is None:
+            db_path = DEFAULT_DB_PATH
         self._db_path = db_path
         os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
         self._conn = sqlite3.connect(db_path, check_same_thread=False)
@@ -32,6 +36,7 @@ class MemoryStore:
         # commits can interleave and raise "database is locked" / corrupt
         # cursor state. inference_store fixed this; MemoryStore had not.
         self._lock = threading.RLock()
+        self._vectors = MemoryVectorCache()
         with self._lock:
             self._init_table()
 
@@ -89,6 +94,7 @@ class MemoryStore:
         except Exception as e:  # noqa: BLE001
             log.debug(f"Semantic memory retrieve unavailable, using LIKE: {e}")
 
+        work.check_active()
         return self._retrieve_like(query)
 
     def retrieve_semantic(self, query: MemoryQuery) -> list[MemoryEntry] | None:
@@ -101,29 +107,26 @@ class MemoryStore:
         """
         # Gather candidates with a broad LIKE (or all rows for small stores),
         # then re-rank by embedding cosine similarity.
-        sql = "SELECT * FROM agent_memory"
-        params: list = []
+        sql = "SELECT * FROM agent_memory WHERE relevance_score >= ?"
+        params: list = [query.min_relevance]
         if query.memory_types:
             placeholders = ",".join("?" for _ in query.memory_types)
-            sql += f" WHERE memory_type IN ({placeholders})"
+            sql += f" AND memory_type IN ({placeholders})"
             params.extend(mt.value for mt in query.memory_types)
         sql += " LIMIT 500"
         with self._locked():
+            if self._conn is None:
+                return []
             rows = self._conn.execute(sql, params).fetchall()
         if not rows:
             return []
 
         try:
-            import numpy as np
-
             from models.embedding_models import get_local_embeddings
 
             emb = get_local_embeddings()
             contents = [r["content"] for r in rows]
-            doc_vecs = np.asarray(emb.embed_documents(contents), dtype=np.float32)
-            q_vec = np.asarray(emb.embed_query(query.query), dtype=np.float32)
-            q_norm = np.linalg.norm(q_vec) or 1.0
-            sims = (doc_vecs @ q_vec) / (np.linalg.norm(doc_vecs, axis=1) * q_norm + 1e-9)
+            sims = self._vectors.similarities(emb, contents, query.query)
         except Exception as e:  # noqa: BLE001
             log.debug(f"Embedding retrieval failed: {e}")
             return None  # signal fallback
@@ -132,8 +135,24 @@ class MemoryStore:
         ranked = sorted(enumerate(rows), key=lambda x: sims[x[0]], reverse=True)
         results = []
         with self._locked():
-            for idx, row in ranked[: query.limit]:
-                entry = self._row_to_entry(row)
+            work.check_active()
+            if self._conn is None:
+                return []
+            allowed_types = {mt.value for mt in query.memory_types or []}
+            for _idx, row in ranked:
+                if len(results) >= query.limit:
+                    break
+                current = self._conn.execute(
+                    "SELECT * FROM agent_memory WHERE id = ?", (row["id"],)
+                ).fetchone()
+                if (
+                    current is None
+                    or current["content"] != row["content"]
+                    or current["relevance_score"] < query.min_relevance
+                    or (allowed_types and current["memory_type"] not in allowed_types)
+                ):
+                    continue
+                entry = self._row_to_entry(current)
                 # Boost access count for retrieved memories.
                 self._conn.execute(
                     "UPDATE agent_memory SET access_count = access_count + 1 WHERE id = ?",
@@ -161,6 +180,8 @@ class MemoryStore:
         params.append(query.limit)
 
         with self._locked():
+            if self._conn is None:
+                return []
             rows = self._conn.execute(sql, params).fetchall()
 
             results = []
@@ -231,21 +252,25 @@ class MemoryStore:
                 conn.close()
             except Exception:  # noqa: BLE001
                 pass
+        self._vectors.close()
 
 
 _memory_store: MemoryStore | None = None
+_memory_store_lock = threading.RLock()
 
 
 def get_memory_store() -> MemoryStore:
     global _memory_store
-    if _memory_store is None:
-        _memory_store = MemoryStore()
-    return _memory_store
+    with _memory_store_lock:
+        if _memory_store is None:
+            _memory_store = MemoryStore()
+        return _memory_store
 
 
 def reset_memory_store() -> None:
     """Close and clear the shared singleton (mainly for tests)."""
     global _memory_store
-    if _memory_store is not None:
-        _memory_store.close()
-    _memory_store = None
+    with _memory_store_lock:
+        if _memory_store is not None:
+            _memory_store.close()
+        _memory_store = None

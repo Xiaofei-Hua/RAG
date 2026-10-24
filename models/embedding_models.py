@@ -16,6 +16,7 @@ use time rather than at module import.
 from __future__ import annotations
 
 import os
+import threading
 from typing import Any
 
 from utils.env_utils import (
@@ -29,6 +30,7 @@ from utils.log_utils import log
 # Unified singleton (local or api instance). Typed as Any to avoid importing
 # HuggingFaceEmbeddings at module load (it pulls torch).
 _instance: Any = None
+_instance_lock = threading.RLock()
 
 
 def is_embedding_model_cached() -> bool:
@@ -90,13 +92,14 @@ def get_embeddings() -> Any:
     ``embed_documents``).
     """
     global _instance
-    if _instance is None:
-        provider = _resolve_provider()
-        if provider == "local":
-            _instance = _get_local_embeddings()
-        else:
-            _instance = _get_api_embeddings()
-    return _instance
+    with _instance_lock:
+        if _instance is None:
+            provider = _resolve_provider()
+            if provider == "local":
+                _instance = _get_local_embeddings()
+            else:
+                _instance = _get_api_embeddings()
+        return _instance
 
 
 def _get_local_embeddings() -> Any:
@@ -123,13 +126,10 @@ def _get_local_embeddings() -> Any:
 
     if settings.is_bge_m3:
         # BGE-M3: use the dedicated adapter (FlagModel + AutoModel, dense+sparse).
-        from models.bge_m3_embeddings import (
-            BGEM3Embeddings,
-            set_bge_m3_embeddings_instance,
-        )
+        from models.bge_m3_embeddings import get_bge_m3_embeddings
 
         log.info(f"Creating BGE-M3 embedding model: source={model_source}")
-        return set_bge_m3_embeddings_instance(BGEM3Embeddings(model_path=model_source))
+        return get_bge_m3_embeddings(model_path=model_source)
 
     from langchain_huggingface import HuggingFaceEmbeddings
 
@@ -190,14 +190,12 @@ def get_local_embeddings() -> Any:
 def reset_embeddings(*, reset_bge: bool = True) -> None:
     """Reset the singleton so changed configuration can be applied in tests."""
     global _instance
-    _instance = None
-    if reset_bge:
-        try:
+    with _instance_lock:
+        _instance = None
+        if reset_bge:
             from models.bge_m3_embeddings import reset_bge_m3_embeddings
 
             reset_bge_m3_embeddings(reset_outer=False)
-        except Exception:
-            pass
 
 
 if __name__ == "__main__":
