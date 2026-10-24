@@ -76,3 +76,101 @@ def test_relative_exception_never_replaces_absolute_or_witness_checks(invalid):
     else:
         diagnostics = None
     assert RetrieveSkill()._filter_by_rerank_score(docs, diagnostics) == [docs[0]]
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_overlapping_facets_keep_their_best_scoring_provenance(
+    monkeypatch, tmp_data_dir, asynchronous, reverse
+):
+    monkeypatch.setenv("RETRIEVAL_COMPARISON_FACETS_ENABLED", "true")
+    monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
+
+    class Retriever:
+        def retrieve(self, query, **kwargs):
+            first = query.startswith("Ada")
+            return [
+                Document(
+                    page_content=f"{name} was born in {year}.",
+                    metadata={
+                        "source": source,
+                        "rerank_applied": True,
+                        "rerank_score": score if matched else -4.0,
+                    },
+                )
+                for name, year, source, score, matched in [
+                    ("Ada Vale", 1954, "ada.txt", 4.0, first),
+                    ("Ben Rowe", 1882, "ben.txt", 3.0, not first),
+                ]
+            ]
+
+        async def aretrieve(self, *args, **kwargs):
+            return self.retrieve(*args, **kwargs)
+
+    skill = RetrieveSkill()
+    skill._workflow = RetrievalWorkflow(retriever=Retriever())
+    names = "Ben Rowe or Ada Vale" if reverse else "Ada Vale or Ben Rowe"
+    ctx = SkillContext(messages=[HumanMessage(content=f"Who was born earlier, {names}?")])
+    result = asyncio.run(skill.aexecute(ctx)) if asynchronous else skill.execute(ctx)
+    shared = result.state_updates["shared_state"]
+    assert {r["source"] for r in shared["retrieval_evidence"]} == {"ada.txt", "ben.txt"}
+    assert shared["retrieval_diagnostics"]["should_generate"] is True
+    assert shared["retrieval_diagnostics"]["facet_coverage"]["missing"] == []
+
+
+@pytest.mark.parametrize(
+    "scores", [(None, 3.0), (3.0, None), (3.0, 3.0), (-4.0, None), (None, None)]
+)
+def test_merge_keeps_known_score_and_separate_support_without_mutation(scores):
+    from core.retrieval.coverage import facet_id, mark_facet
+    from core.retrieval.selector import select_evidence
+
+    ids = [facet_id("Ada", "scope"), facet_id("Ben", "scope")]
+    docs = [
+        mark_facet(
+            Document(
+                page_content="A shared record",
+                metadata={"source": "a.txt", "rerank_applied": True, "rerank_score": score},
+            ),
+            identity,
+            name,
+        )
+        for score, identity, name in zip(scores, ids, ["Ada", "Ben"])
+    ]
+    before = [doc.model_dump() for doc in docs]
+    selected = select_evidence(docs, final_k=1, facets=ids)
+    assert selected[0].metadata["rerank_score"] == max(
+        (s for s in scores if s is not None), default=None
+    )
+    support = selected[0].metadata["facet_support"]
+    assert len(support) == 2
+    assert [record["score"] for record in support] == [
+        doc.metadata["facet_support"][0]["score"] for doc in docs
+    ]
+    assert [doc.model_dump() for doc in docs] == before
+
+
+def test_best_hit_replaces_stale_scoring_fields_as_one_record():
+    from core.retrieval.coverage import evidence_relevance, mark_facet
+    from core.retrieval.selector import select_evidence
+
+    old = mark_facet(
+        Document(page_content="Same fact", metadata={"source": "a.txt", "grade_score": 0.1}),
+        "facet-a",
+        "Ada",
+    )
+    new = mark_facet(
+        Document(
+            page_content="Same fact",
+            metadata={"source": "a.txt", "rerank_applied": True, "rerank_score": 3},
+        ),
+        "facet-b",
+        "Ben",
+    )
+    selected = select_evidence([old, new], final_k=1, facets=["facet-a", "facet-b"])
+    assert evidence_relevance(selected[0]) == evidence_relevance(new)
+    assert "grade_score" not in selected[0].metadata
+    assert [r["score"] for r in selected[0].metadata["facet_support"]] == [
+        0.1,
+        evidence_relevance(new),
+    ]

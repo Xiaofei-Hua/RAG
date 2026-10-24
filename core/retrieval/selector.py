@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from langchain_core.documents import Document
 
-from core.retrieval.coverage import merge_support
+from core.retrieval.coverage import evidence_relevance, merge_support
 
 __all__ = ["select_evidence"]
 
@@ -28,10 +28,10 @@ def select_evidence(
         key = (_evidence_key(document), document.page_content)
         if document.metadata.get("facet_support") and key in by_child:
             previous = by_child[key]
-            previous.metadata["facet_support"] = merge_support(
+            support = merge_support(
                 previous.metadata.get("facet_support"), document.metadata.get("facet_support")
             )
-            previous.metadata["matched_facets"] = list(
+            matched = list(
                 dict.fromkeys(
                     [
                         *previous.metadata.get("matched_facets", []),
@@ -39,6 +39,12 @@ def select_evidence(
                     ]
                 )
             )
+            old_score, new_score = evidence_relevance(previous), evidence_relevance(document)
+            if new_score is not None and (old_score is None or new_score > old_score):
+                # 合并后绝对筛选应使用最佳已知命中的元数据，而非先到查询的弱分。
+                previous.metadata = dict(document.metadata)
+            previous.metadata["facet_support"] = support
+            previous.metadata["matched_facets"] = matched
         else:
             copied = Document(page_content=document.page_content, metadata=dict(document.metadata))
             ranked.append(copied)

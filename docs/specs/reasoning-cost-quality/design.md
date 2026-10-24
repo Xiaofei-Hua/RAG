@@ -59,3 +59,12 @@ H4：B/D 的原始 generation 输入复现文件级 evidence recall 的盲点：
 D 同样出现密集180秒超时；Ollama日志只证实客户端断连与500，未证明模型内部故障。GPU显存约15.6/16.3GB，模型推理与BGE/CrossEncoder同卡，显存竞争目前仅假设。固定公开输入做原生timing诊断，记录原生load/prompt/eval及未归因residual（不是精确排队时间）；可在隔离评测中使用既有RERANKER_DEVICE=cpu，仍是同一模型/既有精度配置/候选预算与核验，比较质量和总延迟，不把设备改变归因于H1/H2。实验runner可新增显式`--reranker-device`参数默认原配置，写入settings和子进程环境，便于复现；不改部署默认值。只为本机资源归因，不新造全局调度层。
 
 A/B/C/D完整保留。后续先固定故障题与代表题小集合验证H4是否恢复事实，再按同负载完整24题验证候选；若设备调整有收益，基线也用同设备重跑，禁止跨硬件路径宣称算法收益。质量失败依旧不推广可选派发/比较开关。
+
+
+## Revision v7: preserve the scoring provenance during facet deduplication
+
+E修复TXT后Woolf仍facet_gap，静态追踪发现另一可复现路径：selector把同一个child/text的多方面命中合并时只合并facet_support，保留第一次命中的rerank_score。假设Emma查询先给另一人物-4，而另一人物自己的查询给3；合并后其支持记录含sigmoid(3)，但绝对筛选却读到旧-4，于是正确绝对门槛删除了正确的另一面。v5仅豁免后续相对筛选，无法修复这个元数据来源错误。
+
+H5最小修复：在selector同child且相同正文的现有合并分支，先保存合并后的facet_support/matched_facets。用既有evidence_relevance比较两个来源的有限已知相关性，只有新命中已知且比旧命中更高（或旧未知）时，采用新命中的完整metadata，再写回两份合并的支持记录。未知不覆盖已知、相等保留原先；不把这个最强分数传播成所有方面都支持，各方面仍读取各自score/witness。保留输入Document不被修改。最终绝对门槛0.35、相关性次级门槛、grade、完整grounding全部不变。此处只为合并证据选正确来源的元数据，不更改阈值。
+
+红测试先经真实RetrievalWorkflow→RetrieveSkill sync/async：每个方面都返回同两份文档，自己方面强、另一面弱，初始顺序交换都必须保留两个强支持来源；另测未知不能覆盖已知、弱+未知不能伪造成强支持、输入未污染。client真实harness测试增加重叠facet回包，使现有原生成上下文/完整核验断言覆盖本场景。E完整保留；F=E+H5，同一CPU重排、24题/280文档/并发4，与正在运行的A-CPU比较；不在A-CPU问答计时中跑测试/额外模型。若旧机制无法复现，不实施该修复；真实Woolf改善单独验证，不仅凭受控例断言。

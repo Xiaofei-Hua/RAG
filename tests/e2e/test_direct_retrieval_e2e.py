@@ -37,16 +37,17 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
                 first = query.startswith("Ada")
                 return [
                     Document(
-                        page_content="Ada Vale was born in 1954."
-                        if first
-                        else "Ben Rowe was born in 1882.",
+                        page_content=f"{name} was born in {year}.",
                         metadata={
-                            "source": "a.txt" if first else "b.txt",
+                            "source": source,
                             "rerank_applied": True,
-                            "rerank_score": 4.0 if first else 3.0,
-                            "rerank_probability": 0.982 if first else 0.953,
+                            "rerank_score": score if matched else -4.0,
                         },
                     )
+                    for name, year, source, score, matched in [
+                        ("Ada Vale", 1954, "a.txt", 4.0, first),
+                        ("Ben Rowe", 1882, "b.txt", 3.0, not first),
+                    ]
                 ]
             return [
                 Document(
