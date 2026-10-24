@@ -65,11 +65,11 @@ class TestGroundingGuardrail:
         assert result.faithfulness == 0.0
         assert len(result.unsupported_claims) == 1
 
-    def test_no_hard_claims_is_fully_grounded(self, monkeypatch):
-        # Soft answer (no values/steps/conclusions) => faithfulness 1.0
+    def test_no_verifiable_claims_are_unknown(self, monkeypatch):
         g = self._make_guardrail(monkeypatch, [])
-        result = g.check("请进一步检查该系统。", ["context"])
-        assert result.faithfulness == 1.0
+        result = g.check("谢谢。", ["context"])
+        assert result.faithfulness is None
+        assert result.coverage is None and result.degraded
 
     def test_degraded_when_judge_unavailable(self, monkeypatch):
         from agent.guardrails.grounding_guardrail import GroundingGuardrail
@@ -447,17 +447,21 @@ class TestGuardrailConfigEnv:
         assert cfg.grounding_threshold == 0.5
 
     def test_grounding_config_from_env(self, monkeypatch):
-        monkeypatch.setenv("GROUNDING_CHECK_ENABLED", "false")
-        monkeypatch.setenv("GROUNDING_THRESHOLD", "0.7")
         # Re-import to pick up env (module-level _env helpers read at class def).
         import importlib
 
         import agent.guardrails.types as types_mod
 
-        importlib.reload(types_mod)
-        cfg = types_mod.GuardrailConfig()
-        assert cfg.enable_grounding_check is False
-        assert cfg.grounding_threshold == 0.7
+        try:
+            with monkeypatch.context() as env_patch:
+                env_patch.setenv("GROUNDING_CHECK_ENABLED", "false")
+                env_patch.setenv("GROUNDING_THRESHOLD", "0.7")
+                importlib.reload(types_mod)
+                cfg = types_mod.GuardrailConfig()
+                assert cfg.enable_grounding_check is False
+                assert cfg.grounding_threshold == 0.7
+        finally:
+            importlib.reload(types_mod)
 
 
 if __name__ == "__main__":

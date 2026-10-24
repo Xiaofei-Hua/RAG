@@ -38,6 +38,7 @@ import threading
 from dataclasses import dataclass
 from typing import Any
 
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = [
@@ -59,6 +60,11 @@ class JudgeVerdict:
 
     supported: bool
     rationale: str = ""
+
+
+def _coverage_note(total: int, judged: int) -> str:
+    coverage = judged / total if total else 0.0
+    return f"total={total}; judged={judged}; unknown={total - judged}; coverage={coverage:.3f}"
 
 
 @dataclass
@@ -122,13 +128,26 @@ def _extract_json(text: str) -> dict[str, Any] | None:
     return None
 
 
-# Note: no \b word-boundary anchors — \b does not fire after CJK characters,
-# which would break Chinese verdicts like "支持" / "未支持".
-_YES_RE = re.compile(r"(?i)^\s*(yes|true|是|支持|可支持|蕴含|符合|正确)")
-_NO_RE = re.compile(r"(?i)^\s*(no|false|否|不是|不支持|未支持|矛盾|无关|错误|不符合)")
+_YES_RE = re.compile(
+    r"(?i)^\s*(?:(?:yes|true)(?=\s*(?:$|[,.:;!?]))|"
+    r"(?:是|支持|可支持|蕴含|符合|正确)(?=$|[\s，。,:：；!！]|该声明|此声明))"
+)
+_NO_RE = re.compile(
+    r"(?i)^\s*(?:(?:no|false)(?=\s*(?:$|[,.:;!?]))|"
+    r"(?:否|不是|不支持|未支持|矛盾|无关|错误|不符合)(?=$|[\s，。,:：；!！]|该声明|此声明))"
+)
+_UNCERTAIN_RE = re.compile(
+    r"(?i)\b(?:unknown|uncertain|maybe|undetermined|insufficient)\b|"
+    r"(?:cannot|can't|unable to)\s+(?:determine|judge)|"
+    r"(?:无法|不能|难以)(?:判断|确定)|不确定|证据不足|信息不足"
+)
+_POSITIVE_TOKEN_RE = re.compile(r"(?i)\b(?:yes|true)\b|(?<![不未])(?:是|支持)")
+_NEGATIVE_TOKEN_RE = re.compile(r"(?i)\b(?:no|false)\b|不是|不支持|未支持")
 
 
-def _parse_bool_answer(text: str, default: bool | None = None) -> bool | None:
+def _parse_bool_answer(
+    text: str, default: bool | None = None, *, field: str | None = None
+) -> bool | None:
     """
     Parse a yes/no style answer from free text. Used as a fallback when the
     judge does not emit strict JSON.
@@ -136,25 +155,31 @@ def _parse_bool_answer(text: str, default: bool | None = None) -> bool | None:
     if not text:
         return default
     text = text.strip()
+    if not text:
+        return default
     j = _extract_json(text)
     if j is not None:
-        for key in ("supported", "answer", "result", "entailment", "relevant"):
-            if key in j and isinstance(j[key], bool):
-                return j[key]
-            if key in j and isinstance(j[key], (int, float)):
-                return float(j[key]) > 0.5
-            if key in j and isinstance(j[key], str):
-                return _parse_bool_answer(j[key], default)
-    # Look for the first line that looks like a verdict.
-    # Check negative first because "未支持" contains "支持" as a substring.
-    for line in text.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        if _NO_RE.match(line):
-            return False
-        if _YES_RE.match(line):
-            return True
+        keys = (field,) if field else ("supported", "answer", "result", "entailment", "relevant")
+        for key in keys:
+            if key not in j:
+                continue
+            value = j[key]
+            if isinstance(value, bool):
+                return value
+            if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+                return value.strip().lower() == "true"
+            return default
+        return default
+    # 自由文本只接受明确判定；正反并陈和明确不确定不能由首词覆盖。
+    if _UNCERTAIN_RE.search(text) or (
+        _POSITIVE_TOKEN_RE.search(text) and _NEGATIVE_TOKEN_RE.search(text)
+    ):
+        return default
+    line = text.splitlines()[0]
+    if _NO_RE.match(line):
+        return False
+    if _YES_RE.match(line):
+        return True
     return default
 
 
@@ -261,7 +286,8 @@ class _FailureTracker:
 # Claim extraction
 # =============================================================================
 
-_CLAUSE_SPLIT_RE = re.compile(r"[；;。！？\n]|(?:\d+[）.)])")
+_CLAUSE_SPLIT_RE = re.compile(r"[；;。！？!?\n]|\.(?=\s|$)|(?<!\S)\d+[)）、]\s*")
+_COURTESY_CLAIMS = {"谢谢", "好的", "您好", "再见", "谢谢你", "感谢你的帮助", "thank you", "thanks"}
 
 
 def split_claims(text: str) -> list[str]:
@@ -276,10 +302,10 @@ def split_claims(text: str) -> list[str]:
     claims = []
     for p in parts:
         p = re.sub(r"^\s*[\u3000\s]+", "", p).strip()
-        p = re.sub(r"^[-•*\d.、)）]+\s*", "", p).strip()
+        p = re.sub(r"^[-•*]+\s*", "", p).strip()
         # Strip section markers like 【诊断结论】
         p = re.sub(r"^【[^】]*】\s*", "", p).strip()
-        if len(p) >= 4:  # ignore trivial fragments
+        if len(p) >= 2 and not p.isdigit() and p.casefold() not in _COURTESY_CLAIMS:
             claims.append(p)
     return claims
 
@@ -364,23 +390,33 @@ class LLMJudge:
         Returns None if the breaker is tripped or the call fails. Results are
         cached on (prompt_hash, model).
         """
+        try:
+            work.check_active()
+        except work.BudgetExceeded:
+            return None
         if not self.available:
             return None
 
         cached = self._cache.get(prompt, self.model_name)
         if cached is not None:
+            try:
+                work.cache_hit("judge")
+            except work.BudgetExceeded:
+                return None
             return cached
 
         from langchain_core.messages import HumanMessage
 
         try:
             llm = self._get_llm()
-            resp = llm.invoke([HumanMessage(content=prompt)])
+            resp = work.run("judge", llm.invoke, [HumanMessage(content=prompt)])
             text = resp.content if hasattr(resp, "content") else str(resp)
             text = text or ""
             self._cache.put(prompt, self.model_name, text)
             self._failures.record_success()
             return text
+        except work.BudgetExceeded:
+            return None
         except Exception as e:  # noqa: BLE001 - judge must not crash the run
             self._failures.record_failure(str(e))
             log.warning(f"LLMJudge call failed: {e}")
@@ -388,23 +424,33 @@ class LLMJudge:
 
     async def _aask(self, prompt: str) -> str | None:
         """Async variant of _ask."""
+        try:
+            work.check_active()
+        except work.BudgetExceeded:
+            return None
         if not self.available:
             return None
 
         cached = self._cache.get(prompt, self.model_name)
         if cached is not None:
+            try:
+                work.cache_hit("judge")
+            except work.BudgetExceeded:
+                return None
             return cached
 
         from langchain_core.messages import HumanMessage
 
         try:
             llm = self._get_llm()
-            resp = await llm.ainvoke([HumanMessage(content=prompt)])
+            resp = await work.await_run("judge", llm.ainvoke, [HumanMessage(content=prompt)])
             text = resp.content if hasattr(resp, "content") else str(resp)
             text = text or ""
             self._cache.put(prompt, self.model_name, text)
             self._failures.record_success()
             return text
+        except work.BudgetExceeded:
+            return None
         except Exception as e:  # noqa: BLE001
             self._failures.record_failure(str(e))
             log.warning(f"LLMJudge async call failed: {e}")
@@ -421,15 +467,15 @@ class LLMJudge:
         """
         claims = split_claims(answer)
         if not claims:
-            return None, "no claims extracted"
+            return None, "no claims extracted; " + _coverage_note(0, 0)
         if not contexts or all(not c.strip() for c in contexts):
-            return None, "no context provided"
+            return None, "no context provided; " + _coverage_note(len(claims), 0)
 
         context_blob = "\n\n".join(
             f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
         )
         if not context_blob:
-            return None, "context empty after trim"
+            return None, "context empty after trim; " + _coverage_note(len(claims), 0)
 
         supported = 0
         judged = 0  # claims for which the judge actually returned a verdict
@@ -450,12 +496,13 @@ class LLMJudge:
 
         # If the judge could not evaluate ANY claim, faithfulness is unknown,
         # not zero. This keeps "LLM down" from masquerading as "all wrong".
-        if judged == 0:
-            return None, "judge unavailable — no claim could be evaluated"
+        coverage_note = _coverage_note(len(claims), judged)
+        if judged != len(claims):
+            return None, f"judge coverage incomplete/unavailable — {coverage_note}"
 
         score = supported / judged
         rationale = (
-            f"{supported}/{judged} 条声明被检索内容支持"
+            f"{supported}/{judged} 条声明被检索内容支持; {coverage_note}"
             + (f"（{len(claims) - judged} 条无法判定）" if judged < len(claims) else "")
             + "。"
             + ("；".join(rationales) if rationales else "")
@@ -498,16 +545,10 @@ class LLMJudge:
         if text is None:
             return None
         data = _extract_json(text)
-        if data is not None and "supported" in data:
-            return JudgeVerdict(
-                supported=bool(data["supported"]),
-                rationale=str(data.get("rationale", "")),
-            )
-        # Fallback to boolean parsing.
-        verdict = _parse_bool_answer(text, default=None)
+        verdict = _parse_bool_answer(text, field="supported")
         if verdict is None:
             return None
-        return JudgeVerdict(supported=verdict)
+        return JudgeVerdict(supported=verdict, rationale=str((data or {}).get("rationale", "")))
 
     async def _aentail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
         """Async single-claim NLI entailment check via the judge.
@@ -520,15 +561,10 @@ class LLMJudge:
         if text is None:
             return None
         data = _extract_json(text)
-        if data is not None and "supported" in data:
-            return JudgeVerdict(
-                supported=bool(data["supported"]),
-                rationale=str(data.get("rationale", "")),
-            )
-        verdict = _parse_bool_answer(text, default=None)
+        verdict = _parse_bool_answer(text, field="supported")
         if verdict is None:
             return None
-        return JudgeVerdict(supported=verdict)
+        return JudgeVerdict(supported=verdict, rationale=str((data or {}).get("rationale", "")))
 
     # ------------------------------------------------------------------
     # Public entailment API (F17)
@@ -550,36 +586,36 @@ class LLMJudge:
 
     def hallucination_score(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
         """
-        Fraction of HARD claims (values/steps/conclusions) that are unsupported
-        or contradicted. 0.0 = none hallucinated, 1.0 = all hard claims unsupported.
+        Fraction of verifiable claims that are unsupported or contradicted.
         """
-        hard_claims = [c for c in split_claims(answer) if is_hard_claim(c)]
-        if not hard_claims:
-            return 0.0, "no hard claims (values/steps/conclusions) to verify"
+        claims = split_claims(answer)
+        if not claims:
+            return None, "no verifiable claims; " + _coverage_note(0, 0)
         if not any(c.strip() for c in contexts):
-            return None, "no context provided"
+            return None, "no context provided; " + _coverage_note(len(claims), 0)
 
         context_blob = "\n\n".join(
             f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
         )
         unsupported = 0
         judged = 0
-        for claim in hard_claims:
+        for claim in claims:
             verdict = self._entail(claim, context_blob)
             if verdict is None:
                 continue  # unavailable != unsupported
             judged += 1
             if not verdict.supported:
                 unsupported += 1
-        if judged == 0:
-            return None, "judge unavailable — no hard claim could be evaluated"
+        coverage_note = _coverage_note(len(claims), judged)
+        if judged != len(claims):
+            return None, f"judge coverage incomplete/unavailable — {coverage_note}"
         score = unsupported / judged
         # Rationale denominator must match the score's (judged, not
-        # len(hard_claims)) so the reported fraction is consistent when the
+        # len(claims)) so the reported fraction is consistent when the
         # judge could not evaluate every claim (B12).
-        unjudged = len(hard_claims) - judged
+        unjudged = len(claims) - judged
         suffix = f"（{unjudged} 条无法判定）" if unjudged else ""
-        return score, f"{unsupported}/{judged} 条硬声明缺乏检索支持{suffix}"
+        return score, f"{unsupported}/{judged} 条声明缺乏检索支持{suffix}; {coverage_note}"
 
     def answer_relevancy(self, question: str, answer: str) -> float | None:
         """
@@ -638,22 +674,23 @@ class LLMJudge:
         for ctx in contexts:
             verdict = self._is_context_relevant(question, ctx)
             if verdict is None:
-                relevant_flags.append(False)
-                continue
+                return None, "judge coverage incomplete — context relevance unknown"
             judged += 1
             relevant_flags.append(verdict)
 
         if judged == 0:
             return None, "judge unavailable — no context could be evaluated"
 
-        # Precision@k averaged: sum(relevant_k / k) / total_relevant
+        # 仅在相关位置累加截至该位置的 Precision@k。
         total_relevant = sum(1 for f in relevant_flags if f)
         if total_relevant == 0:
             return 0.0, f"0/{judged} judged relevant"
         score = 0.0
+        relevant_so_far = 0
         for k, rel in enumerate(relevant_flags, start=1):
             if rel:
-                score += 1.0 / k
+                relevant_so_far += 1
+                score += relevant_so_far / k
         score = score / total_relevant
         return score, f"{total_relevant}/{judged} 片段相关"
 
@@ -672,10 +709,7 @@ class LLMJudge:
         text = self._ask(prompt)
         if text is None:
             return None  # unavailable
-        data = _extract_json(text)
-        if data is not None and "relevant" in data:
-            return bool(data["relevant"])
-        return _parse_bool_answer(text, default=False)
+        return _parse_bool_answer(text, field="relevant")
 
     def context_recall(
         self, reference_answer: str, contexts: list[str]
@@ -685,15 +719,15 @@ class LLMJudge:
         retrieved context. Requires a non-empty reference_answer.
         """
         if not reference_answer.strip():
-            return None, "no reference answer"
+            return None, "no reference answer; " + _coverage_note(0, 0)
+        ref_claims = split_claims(reference_answer)
         contexts = [c for c in contexts if c and c.strip()]
         if not contexts:
-            return None, "no context"
+            return None, "no context; " + _coverage_note(len(ref_claims), 0)
         context_blob = "\n\n".join(f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts))
 
-        ref_claims = split_claims(reference_answer)
         if not ref_claims:
-            return None, "no reference claims"
+            return None, "no reference claims; " + _coverage_note(0, 0)
         covered = 0
         judged = 0
         for claim in ref_claims:
@@ -703,10 +737,11 @@ class LLMJudge:
             judged += 1
             if verdict.supported:
                 covered += 1
-        if judged == 0:
-            return None, "judge unavailable — no reference claim could be evaluated"
+        coverage_note = _coverage_note(len(ref_claims), judged)
+        if judged != len(ref_claims):
+            return None, f"judge coverage incomplete/unavailable — {coverage_note}"
         score = covered / judged
-        return score, f"{covered}/{len(ref_claims)} 条参考答案声明被检索覆盖"
+        return score, f"{covered}/{len(ref_claims)} 条参考答案声明被检索覆盖; {coverage_note}"
 
     # -- composite ---------------------------------------------------------
 
@@ -716,6 +751,7 @@ class LLMJudge:
         answer: str,
         contexts: list[str],
         reference_answer: str = "",
+        retrieval_contexts: list[str] | None = None,
     ) -> TrustworthyMetrics:
         """
         Compute all applicable trustworthy metrics for one case.
@@ -748,14 +784,15 @@ class LLMJudge:
         metrics.answer_relevancy = rel
         notes.append(f"answer_relevancy={rel}")
 
-        cp, cp_note = self.context_precision(question, contexts)
+        retrieved = contexts if retrieval_contexts is None else retrieval_contexts
+        cp, cp_note = self.context_precision(question, retrieved)
         metrics.context_precision = cp
         notes.append(f"context_precision={cp}")
         if cp_note:
             notes.append(cp_note)
 
         if reference_answer.strip():
-            cr, cr_note = self.context_recall(reference_answer, contexts)
+            cr, cr_note = self.context_recall(reference_answer, retrieved)
             metrics.context_recall = cr
             notes.append(f"context_recall={cr}")
             if cr_note:
