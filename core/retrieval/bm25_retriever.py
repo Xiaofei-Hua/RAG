@@ -70,6 +70,7 @@ class BM25Retriever:
         self._idf: dict[str, float] = {}
         self._doc_freq: dict[str, int] = {}
         self._index_built = False
+        self._hydrated = False
         # The singleton is mutated by BackgroundTasks indexing while queries
         # run in an executor (run_in_executor) — the three parallel lists are
         # appended/deleted across statements and a reader can observe a
@@ -87,7 +88,20 @@ class BM25Retriever:
             documents: Documents to index
         """
         with self._lock:
+
+            def identity(doc):
+                meta = doc.metadata
+                values = tuple(
+                    meta.get(key) for key in ("document_id", "ingestion_generation", "chunk_id")
+                )
+                return values if all(values) else None
+
+            known = {identity(doc) for doc in self._documents}
             for doc in documents:
+                key = identity(doc)
+                if key is not None and key in known:
+                    continue
+                known.add(key)
                 self._documents.append(doc)
                 index_text = doc.metadata.get("index_text", doc.page_content)
                 tokens = self._tokenize(
@@ -135,6 +149,30 @@ class BM25Retriever:
                 continue
             clean_tokens.append(token)
         return clean_tokens
+
+    def ensure_hydrated(self, load_documents):
+        """Merge the durable snapshot once, independently of incremental writes."""
+        with self._lock:
+            if self._hydrated:
+                return
+            documents = load_documents()
+
+            def identity(doc):
+                return tuple(
+                    str(doc.metadata.get(k) or "")
+                    for k in ("document_id", "ingestion_generation", "source", "chunk_id")
+                ) + (doc.page_content,)
+
+            known = {identity(doc) for doc in self._documents}
+            missing = []
+            for doc in documents:
+                key = identity(doc)
+                if key not in known:
+                    missing.append(doc)
+                    known.add(key)
+            if missing:
+                self.add_documents(missing)
+            self._hydrated = True
 
     def _normalize_text(self, text: str) -> str:
         """Normalize query/document text for robust matching."""
@@ -224,8 +262,16 @@ class BM25Retriever:
             avgdl = self._avgdl
 
         # Calculate BM25 scores for each document
+        from documents.publication import PublicationUnavailable, select_visible
+
+        selection = select_visible(documents)
+        if not selection.available:
+            raise PublicationUnavailable("Document publication unavailable")
+        visible = {id(document) for document in selection.documents}
         scores = []
         for doc_idx, tokens in enumerate(doc_tokens):
+            if id(documents[doc_idx]) not in visible:
+                continue
             if allowed_sources is not None:
                 source = str(documents[doc_idx].metadata.get("source", ""))
                 if source not in allowed_sources:
@@ -296,6 +342,7 @@ class BM25Retriever:
             self._doc_freq.clear()
             self._avgdl = 0.0
             self._index_built = False
+            self._hydrated = False
         log.debug("BM25 index cleared")
 
     def remove_by_source(self, source: str):

@@ -24,6 +24,7 @@ import re
 from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage
 
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["hyde", "multi_query_retrieve"]
@@ -83,6 +84,10 @@ def _llm_invoke(prompt: str) -> str | None:
     model = _resolve_model()
     cached = _cache_get(prompt, model)
     if cached is not None:
+        try:
+            work.cache_hit("transform")
+        except work.BudgetExceeded:
+            return None
         return cached
     try:
         from langchain_core.messages import HumanMessage
@@ -90,7 +95,7 @@ def _llm_invoke(prompt: str) -> str | None:
         from models.llm_models import create_custom_llm
 
         llm = create_custom_llm(temperature=0.0)
-        resp = llm.invoke([HumanMessage(content=prompt)])
+        resp = work.run("transform", llm.invoke, [HumanMessage(content=prompt)])
         text = resp.content if hasattr(resp, "content") else str(resp)
         result = (text or "").strip() or None
         if result is not None:
@@ -105,6 +110,10 @@ async def _allm_invoke(prompt: str) -> str | None:
     model = _resolve_model()
     cached = _cache_get(prompt, model)
     if cached is not None:
+        try:
+            work.cache_hit("transform")
+        except work.BudgetExceeded:
+            return None
         return cached
     try:
         from langchain_core.messages import HumanMessage
@@ -112,7 +121,7 @@ async def _allm_invoke(prompt: str) -> str | None:
         from models.llm_models import create_custom_llm
 
         llm = create_custom_llm(temperature=0.0)
-        resp = await llm.ainvoke([HumanMessage(content=prompt)])
+        resp = await work.await_run("transform", llm.ainvoke, [HumanMessage(content=prompt)])
         text = resp.content if hasattr(resp, "content") else str(resp)
         result = (text or "").strip() or None
         if result is not None:
@@ -318,15 +327,21 @@ def multi_query_retrieve(
     """
     queries = multi_query_expand(query, n=n)
     if len(queries) == 1:
-        return retriever.retrieve(query, top_k=top_k, filter_expr=filter_expr)
+        return work.run(
+            "retrieval", retriever.retrieve, query, top_k=top_k, filter_expr=filter_expr
+        )
     lists = []
     for q in queries:
         try:
-            lists.append(retriever.retrieve(q, top_k=top_k, filter_expr=filter_expr))
+            lists.append(
+                work.run("retrieval", retriever.retrieve, q, top_k=top_k, filter_expr=filter_expr)
+            )
         except Exception as e:  # noqa: BLE001
             log.debug(f"multi-query retrieve failed: error_type={type(e).__name__}")
     if not lists:
-        return retriever.retrieve(query, top_k=top_k, filter_expr=filter_expr)
+        return work.run(
+            "retrieval", retriever.retrieve, query, top_k=top_k, filter_expr=filter_expr
+        )
     fused = _rrf_fuse(lists)
     return fused[:top_k]
 
@@ -341,13 +356,20 @@ async def amulti_query_retrieve(
     """Async variant of multi_query_retrieve."""
     queries = await amulti_query_expand(query, n=n)
     if len(queries) == 1:
-        return await retriever.aretrieve(query, top_k=top_k, filter_expr=filter_expr)
+        return await work.await_run(
+            "retrieval", retriever.aretrieve, query, top_k=top_k, filter_expr=filter_expr
+        )
     import asyncio
 
-    tasks = [retriever.aretrieve(q, top_k=top_k, filter_expr=filter_expr) for q in queries]
+    tasks = [
+        work.await_run("retrieval", retriever.aretrieve, q, top_k=top_k, filter_expr=filter_expr)
+        for q in queries
+    ]
     results = await asyncio.gather(*tasks, return_exceptions=True)
     lists = [r for r in results if isinstance(r, list)]
     if not lists:
-        return await retriever.aretrieve(query, top_k=top_k, filter_expr=filter_expr)
+        return await work.await_run(
+            "retrieval", retriever.aretrieve, query, top_k=top_k, filter_expr=filter_expr
+        )
     fused = _rrf_fuse(lists)
     return fused[:top_k]

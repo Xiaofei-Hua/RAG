@@ -288,13 +288,20 @@ class TestEmbeddingDispatch:
     is BGE-M3, and HuggingFaceEmbeddings otherwise. Regression for the dispatch
     bug found in smoke testing (Stage A had the design but not the impl)."""
 
-    def test_bge_m3_model_returns_bgem3_adapter(self):
+    def test_bge_m3_model_returns_bgem3_adapter(self, monkeypatch):
         """When EMBEDDING_MODEL contains 'bge-m3', get_embeddings() local branch
         returns a BGEM3Embeddings instance (has encode_hybrid_batch)."""
+        import models.flagembedding_dependency as dependency
         from models.bge_m3_embeddings import BGEM3Embeddings
         from models.embedding_models import reset_embeddings
 
         fake_huggingface = types.ModuleType("langchain_huggingface")
+        checks = []
+        monkeypatch.setattr(
+            dependency,
+            "require_flagembedding",
+            lambda **kwargs: checks.append(kwargs),
+        )
 
         with (
             patch.dict(
@@ -316,17 +323,26 @@ class TestEmbeddingDispatch:
             assert isinstance(emb, BGEM3Embeddings), (
                 f"Expected BGEM3Embeddings for bge-m3, got {type(emb).__name__}"
             )
+            assert checks == [{"runtime_import": False}]
             reset_embeddings()
 
-    def test_non_m3_model_returns_huggingface(self):
+    def test_non_m3_model_returns_huggingface(self, monkeypatch):
         """When EMBEDDING_MODEL is bge-small, get_embeddings() returns a
         HuggingFaceEmbeddings (not BGEM3Embeddings)."""
+        import models.flagembedding_dependency as dependency
         from models.bge_m3_embeddings import BGEM3Embeddings
         from models.embedding_models import reset_embeddings
 
         fake_huggingface = types.ModuleType("langchain_huggingface")
         mock_hf = MagicMock()
         fake_huggingface.HuggingFaceEmbeddings = mock_hf
+        monkeypatch.setattr(
+            dependency,
+            "require_flagembedding",
+            lambda **_kwargs: (_ for _ in ()).throw(
+                AssertionError("non-BGE local models must not require FlagEmbedding")
+            ),
+        )
 
         with (
             patch.dict(
@@ -351,6 +367,63 @@ class TestEmbeddingDispatch:
                 "bge-small should return HuggingFaceEmbeddings, not BGEM3Embeddings"
             )
             reset_embeddings()
+
+    def test_direct_bge_singleton_checks_dependency_before_publishing(self, monkeypatch):
+        import models.bge_m3_embeddings as bge_module
+        import models.flagembedding_dependency as dependency
+
+        calls = []
+        sentinel = object()
+        monkeypatch.setattr(
+            dependency,
+            "require_flagembedding",
+            lambda **kwargs: calls.append(kwargs),
+        )
+        monkeypatch.setattr(
+            bge_module,
+            "BGEM3Embeddings",
+            lambda **kwargs: calls.append(kwargs) or sentinel,
+        )
+        bge_module.reset_bge_m3_embeddings(reset_outer=False)
+
+        try:
+            result = bge_module.get_bge_m3_embeddings(model_path="fixture")
+        finally:
+            bge_module.reset_bge_m3_embeddings(reset_outer=False)
+
+        assert result is sentinel
+        assert calls == [
+            {"runtime_import": False},
+            {"model_path": "fixture"},
+        ]
+
+    def test_flag_model_uses_public_devices_parameter(self, tmp_path, monkeypatch):
+        import models.bge_m3_embeddings as bge_module
+
+        received = {}
+
+        class FakeFlagModel:
+            def __init__(self, model_path, **kwargs):
+                received["model_path"] = model_path
+                received.update(kwargs)
+
+        fake_module = types.ModuleType("FlagEmbedding")
+        fake_module.BGEM3FlagModel = FakeFlagModel
+        fake_dependency = types.ModuleType("models.flagembedding_dependency")
+        fake_dependency.require_flagembedding = lambda **_kwargs: None
+        monkeypatch.setitem(sys.modules, "FlagEmbedding", fake_module)
+        monkeypatch.setitem(sys.modules, "models.flagembedding_dependency", fake_dependency)
+        embedding = bge_module.BGEM3Embeddings(
+            str(tmp_path / "bge-m3"),
+            device="cpu",
+            use_fp16=False,
+        )
+
+        loaded = embedding._ensure_flag_model()
+
+        assert isinstance(loaded, FakeFlagModel)
+        assert received["devices"] == "cpu"
+        assert "device" not in received
 
 
 class TestHybridHeadAssets:

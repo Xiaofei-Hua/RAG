@@ -184,6 +184,9 @@ def test_harness_uses_native_async_graph_methods():
 
     async def exercise():
         result = await harness.ainvoke("async question")
+        cost = result.pop("shared_state")["request_cost"]
+        assert cost["model_operations"] == 0
+        assert cost["phase"] == "at_snapshot"
         assert result == {"question": "async question"}
 
         events = [event async for event in harness.astream("stream question")]
@@ -192,7 +195,7 @@ def test_harness_uses_native_async_graph_methods():
     asyncio.run(exercise())
 
 
-def test_generate_skill_publishes_custom_token_events():
+def test_generate_skill_publishes_progress_and_keeps_draft_internal():
     from langgraph.constants import END, START
     from langgraph.graph import StateGraph
 
@@ -239,6 +242,8 @@ def test_generate_skill_publishes_custom_token_events():
             )
         ]
         custom = [event[1] for event in events if event[0] == "custom"]
-        assert [event["content"] for event in custom] == ["first ", "second"]
+        assert custom and all(event["type"] == "status" for event in custom)
+        updates = [event[1] for event in events if event[0] == "updates"]
+        assert updates[-1]["generate"]["messages"][-1].content == "first second"
 
     asyncio.run(exercise())

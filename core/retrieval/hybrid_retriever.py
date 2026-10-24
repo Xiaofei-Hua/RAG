@@ -12,7 +12,7 @@ import hashlib
 import json
 import time
 from collections.abc import Iterator
-from contextvars import ContextVar
+from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -478,6 +478,11 @@ class HybridRetriever:
         cache_hit: bool = False,
         degraded: bool = False,
     ) -> RetrievalExecutionInfo:
+        from documents.publication import select_visible
+
+        publication = select_visible(documents)
+        documents[:] = publication.documents
+        degraded |= not publication.available or bool(publication.removed)
         policy = self.active_policy(plan)
         if cache_hit:
             statuses = {
@@ -497,20 +502,47 @@ class HybridRetriever:
                 "sparse": channels.sparse.status,
                 "graph": channels.graph.status,
             }
+            degraded |= channels.graph.status.startswith("publication_")
+        if publication.reason:
+            statuses["publication"] = publication.reason
         scores = [
             float(document.metadata["score"])
             for document in documents
-            if isinstance(document.metadata.get("score"), (int, float))
+            if isinstance(document.metadata.get("score"), int | float)
         ]
         info = RetrievalExecutionInfo(
             identity=self._execution_identity(budgets, plan),
             statuses=tuple(sorted(statuses.items())),
             cache_hit=cache_hit,
-            degraded=bool(degraded or not documents),
+            degraded=bool(
+                degraded
+                or not documents
+                or (
+                    channels is not None
+                    and bool(getattr(channels.representation, "degraded", False))
+                )
+            ),
             relevance_score=(sum(scores) / len(scores)) if scores else None,
         )
         _request_execution_info.set(info)
         return info
+
+    @staticmethod
+    def _gate_graph(channels: _ChannelResults) -> _ChannelResults:
+        from documents.publication import select_visible
+
+        if not channels.graph.results:
+            return channels
+        selection = select_visible([result.document for result in channels.graph.results])
+        if selection.reason:
+            retained = {id(document) for document in selection.documents}
+            channels.graph = ChannelExecution(
+                tuple(
+                    result for result in channels.graph.results if id(result.document) in retained
+                ),
+                selection.reason,
+            )
+        return channels
 
     @staticmethod
     def _coerce_channel_results(
@@ -589,43 +621,36 @@ class HybridRetriever:
         return self._sparse_retriever
 
     def _ensure_sparse_indexed(self) -> None:
-        """Bootstrap the shared BM25 singleton from Milvus on cold start only.
-
-        The singleton is incrementally maintained by the documents write path
-        (add/remove call ``add_documents``/``remove_by_source`` on it directly),
-        so once it has an index we never re-bootstrap — its own
-        ``_index_built``/``_documents`` flags are authoritative. This only runs
-        on a cold process (or after an explicit ``clear()``) to hydrate BM25
-        from the durable Milvus store.
-        """
-        if self._sparse_retriever._index_built and self._sparse_retriever._documents:
-            return  # Singleton already holds an index maintained by the write path.
+        """Hydrate once even when an upload built a partial in-memory index first."""
         if not self.config.enable_dense:
             return
-        try:
-            results = self.dense_manager.query(
-                filter_expr="id > 0",
-                output_fields=["text", "source", "title", "index_text", "display_text"],
-                limit=10000,
+
+        def load():
+            manager = self.dense_manager
+            iterator = getattr(manager, "iter_raw_documents", None)
+            results = (
+                list(iterator())
+                if callable(iterator)
+                else manager.query(filter_expr="id > 0", output_fields=["*"], limit=10000)
             )
-            if results:
-                docs = [
-                    Document(
-                        page_content=r.get("text", ""),
-                        metadata={
-                            "source": r.get("source", ""),
-                            "title": r.get("title", ""),
-                            **({"index_text": r.get("index_text")} if r.get("index_text") else {}),
-                        },
-                    )
-                    for r in results
-                    if r.get("text")
-                ]
-                if docs:
-                    self._sparse_retriever.add_documents(docs)
-                    log.info(f"BM25 index loaded from Milvus: {len(docs)} docs")
-        except Exception as e:
-            log.debug(f"BM25 Milvus sync skipped (collection may not exist): {e}")
+            return [
+                Document(
+                    page_content=r.get("text", ""),
+                    metadata={
+                        key: value
+                        for key, value in r.items()
+                        if key not in {"text", "dense", "sparse"}
+                    },
+                )
+                for r in results
+                if r.get("text")
+            ]
+
+        hydrate = getattr(self._sparse_retriever, "ensure_hydrated", None)
+        if callable(hydrate):
+            hydrate(load)
+        elif not self._sparse_retriever._index_built:
+            self._sparse_retriever.add_documents(load())
 
     @staticmethod
     def _execute_channel(
@@ -654,41 +679,104 @@ class HybridRetriever:
         budgets: RetrievalBudgets,
         plan_fingerprint: str = "compatibility",
         retry_identity: str | None = None,
-    ) -> str:
+    ) -> str | None:
         """Build the versioned retrieval cache key (single source)."""
         from core.retrieval.cache import cache_key, get_retrieval_cache_version
         from core.retrieval.filter_scope import FilterScope
 
-        return cache_key(
-            "hybrid-v2",
-            query,
-            FilterScope.parse(filter_expr).fingerprint,
-            budgets.fingerprint,
-            self.config.active_policy().fingerprint,
-            plan_fingerprint,
-            retry_identity or "initial",
-            get_retrieval_cache_version(),
-        )
-
-    @staticmethod
-    def _cache_get(key: str) -> list[Document] | None:
-        """Read-through cache helper. Returns None on any failure (degrade to
-        live retrieval — never break the path over caching)."""
         if not _retrieval_cache_enabled():
             return None
         try:
+            identity = self._cache_backend_identity()
+            if identity is None:
+                return None
+            reranker_identity = "disabled"
+            if self.config.enable_reranker:
+                from core.retrieval.reranker import get_reranker
+
+                reranker_identity = get_reranker().cache_identity
+                if not isinstance(reranker_identity, str) or not reranker_identity:
+                    return None
+            return cache_key(
+                "hybrid-v4",
+                identity,
+                reranker_identity,
+                query,
+                FilterScope.parse(filter_expr).fingerprint,
+                budgets.fingerprint,
+                self.config.active_policy().fingerprint,
+                plan_fingerprint,
+                retry_identity or "initial",
+                get_retrieval_cache_version(),
+            )
+        except Exception as exc:
+            log.debug(f"Retrieval cache identity unavailable: {type(exc).__name__}")
+            return None
+
+    def _cache_backend_identity(self) -> str | None:
+        """Identify storage and loaded/configured embeddings without loading a model."""
+        from core.retrieval.cache import _known_attr, embedding_fingerprint
+
+        manager = self.dense_manager
+        config = getattr(manager, "config", None)
+        collection = getattr(config, "collection_name", None)
+        uri = getattr(config, "uri", None)
+        if not isinstance(collection, str) or not collection or not isinstance(uri, str) or not uri:
+            return None
+        embedding = getattr(manager, "_embedding_fn", None)
+        if embedding is not None:
+            target = getattr(embedding, "base", embedding)
+            settings = getattr(target, "config", None)
+            model = _known_attr(target, settings, "model_path", "model_name", "model", "model_id")
+            if not isinstance(model, str) or not model:
+                return None
+            values = {
+                key: _known_attr(target, settings, *names)
+                for key, names in {
+                    "revision": ("revision", "model_revision"),
+                    "dimension": ("dimension", "dense_dim", "embedding_dimension"),
+                    "normalize": ("normalize_embeddings", "normalize", "embedding_normalize"),
+                    "prefix": ("query_instruction", "query_prefix", "prompt_name"),
+                    "heads": ("hybrid_head_fingerprint",),
+                }.items()
+            }
+            json.dumps(values, allow_nan=False)
+            model_identity = embedding_fingerprint(embedding)
+        else:
+            model_identity = manager._embedding_model_name()
+            if not isinstance(model_identity, str) or not model_identity:
+                return None
+        raw = json.dumps(
+            (uri, collection, getattr(config, "dense_dim", None), model_identity),
+            ensure_ascii=True,
+            allow_nan=False,
+        )
+        return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _cache_get(key: str | None) -> list[Document] | None:
+        """Read-through cache helper. Returns None on any failure (degrade to
+        live retrieval — never break the path over caching)."""
+        if key is None or not _retrieval_cache_enabled():
+            return None
+        try:
+            import copy
+
             from core.retrieval.cache import get_retrieval_cache
 
-            return get_retrieval_cache().get(key)
+            return copy.deepcopy(get_retrieval_cache().get(key))
         except Exception as e:
             log.debug(f"retrieval cache read skipped: {e}")
             return None
 
-    @staticmethod
-    def _cache_put(key: str, documents: list[Document]) -> None:
+    def _cache_put(self, key: str | None, documents: list[Document]) -> None:
         """Write cache helper. Deep-copies so downstream mutations to the
         returned Document objects do not corrupt the cached entry."""
-        if not _retrieval_cache_enabled():
+        if key is None or not _retrieval_cache_enabled():
+            return
+        if self.config.enable_reranker and any(
+            doc.metadata.get("rerank_applied") is not True for doc in documents
+        ):
             return
         try:
             import copy
@@ -825,6 +913,7 @@ class HybridRetriever:
             representation_token = _request_representation.set(representation)
 
             # Fuse results
+            dense_results, sparse_results, graph_results = self._gate_graph(channel_results)
             fused_results = self._rrf_fusion(dense_results, sparse_results, graph_results)
 
             # Pipeline order: RRF → time_decay → rerank → MMR. time_decay MUST
@@ -980,6 +1069,7 @@ class HybridRetriever:
             representation_token = _request_representation.set(channel_results.representation)
 
             # Fuse results
+            dense_results, sparse_results, graph_results = self._gate_graph(channel_results)
             fused_results = self._rrf_fusion(dense_results, sparse_results, graph_results)
 
             # Pipeline order mirrors the sync path: RRF → time_decay → rerank →
@@ -1574,6 +1664,7 @@ class HybridRetriever:
         futures: dict[str, concurrent.futures.Future] = {}
         if policy.dense and scope.supports(FilterCapability.MILVUS_EXPRESSION):
             futures["dense"] = self._executor.submit(
+                copy_context().run,
                 self._dense_retrieve,
                 query,
                 filter_expr,
@@ -1587,6 +1678,7 @@ class HybridRetriever:
         )
         if policy.sparse and scope.supports(sparse_capability):
             futures["sparse"] = self._executor.submit(
+                copy_context().run,
                 self._sparse_retrieve,
                 query,
                 filter_expr,
@@ -1595,6 +1687,7 @@ class HybridRetriever:
             )
         if policy.graph and scope.supports(FilterCapability.SOURCE_SET):
             futures["graph"] = self._executor.submit(
+                copy_context().run,
                 self._graph_retrieve,
                 query,
                 filter_expr,
@@ -1702,6 +1795,7 @@ class HybridRetriever:
             metadata["score"] = float(score)
             metadata["retrieval_source"] = "hybrid"
             result.document = Document(
+                id=result.document.id,
                 page_content=result.document.page_content,
                 metadata=metadata,
             )
