@@ -15,6 +15,7 @@ Reliability contract (critical for the hot path):
 from __future__ import annotations
 
 import asyncio
+import os
 
 from utils.log_utils import log
 
@@ -75,7 +76,14 @@ class GroundingGuardrail:
     ``check_grounding(answer, contexts)`` for the module-level convenience.
     """
 
-    def __init__(self, judge=None, *, max_claims: int = 16, max_concurrency: int = 2):
+    def __init__(
+        self,
+        judge=None,
+        *,
+        max_claims: int = 16,
+        max_concurrency: int = 2,
+        batch_size: int | None = None,
+    ):
         if type(max_claims) is not int or not 1 <= max_claims <= 16:
             raise ValueError("max_claims must be an integer between 1 and 16")
         if type(max_concurrency) is not int or not 1 <= max_concurrency <= 2:
@@ -83,6 +91,14 @@ class GroundingGuardrail:
         self._judge = judge
         self.max_claims = max_claims
         self.max_concurrency = max_concurrency
+        if batch_size is None:
+            value = os.getenv("GROUNDING_BATCH_SIZE", "1")
+            batch_size = int(value) if value in {"1", "2", "4"} else 1
+        self.batch_size = batch_size if type(batch_size) is int and batch_size in (1, 2, 4) else 1
+
+    def _batches(self, claims):
+        bounded = claims[: self.max_claims]
+        return [bounded[i : i + self.batch_size] for i in range(0, len(bounded), self.batch_size)]
 
     @property
     def judge(self):
@@ -153,11 +169,15 @@ class GroundingGuardrail:
                 return prepared
             claims, judge, context_blob = prepared
             verdicts = []
-            for claim in claims[: self.max_claims]:
+            for batch in self._batches(claims):
                 try:
-                    verdicts.append(judge.entail(claim, context_blob))
+                    verdicts.extend(
+                        [judge.entail(batch[0], context_blob)]
+                        if len(batch) == 1
+                        else judge.entail_many(batch, context_blob)
+                    )
                 except Exception:
-                    verdicts.append(None)
+                    verdicts.extend([None] * len(batch))
             return self._result(claims, verdicts)
         except Exception as exc:
             log.warning(f"GroundingGuardrail check failed: {type(exc).__name__}")
@@ -172,14 +192,24 @@ class GroundingGuardrail:
             claims, judge, context_blob = prepared
             semaphore = asyncio.Semaphore(self.max_concurrency)
 
-            async def entail(claim):
+            async def entail(batch):
                 async with semaphore:
-                    return await judge.aentail(claim, context_blob)
+                    try:
+                        return (
+                            [await judge.aentail(batch[0], context_blob)]
+                            if len(batch) == 1
+                            else await judge.aentail_many(batch, context_blob)
+                        )
+                    except Exception:
+                        return [None] * len(batch)
 
-            verdicts = await asyncio.gather(
-                *(entail(claim) for claim in claims[: self.max_claims]),
-                return_exceptions=True,
+            batches = await asyncio.gather(
+                *(entail(batch) for batch in self._batches(claims)), return_exceptions=True
             )
+            for batch in batches:
+                if isinstance(batch, asyncio.CancelledError):
+                    raise batch
+            verdicts = [verdict for batch in batches for verdict in batch]
             return self._result(claims, verdicts)
         except Exception as exc:
             log.warning(f"GroundingGuardrail acheck failed: {type(exc).__name__}")

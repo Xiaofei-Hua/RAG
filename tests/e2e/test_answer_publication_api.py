@@ -541,6 +541,41 @@ def test_grounding_coverage_and_review_reach_public_api(publication_chat, score,
 
 
 @pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("complete", [False, True])
+def test_batch_judge_cost_and_coverage_reach_json_sse_and_history(
+    publication_chat, monkeypatch, tmp_path, streaming, complete
+):
+    from agent.eval.judge import LLMJudge
+    from agent.guardrails.grounding_guardrail import GroundingGuardrail
+
+    judge = LLMJudge(cache_path=str(tmp_path / "batch-e2e.db"))
+    verdicts = [{"id": index, "supported": True} for index in range(4 if complete else 1)]
+    invoke = AsyncMock(return_value=AIMessage(content=json.dumps({"verdicts": verdicts})))
+    judge._llm = SimpleNamespace(ainvoke=invoke)
+    guard = GroundingGuardrail(judge=judge, batch_size=4)
+    monkeypatch.setattr("agent.guardrails.grounding_guardrail.acheck_grounding", guard.acheck)
+
+    async def chunks(_values):
+        yield "压力限制为99 MPa。气体温度为20℃。设备每周检查一次。阀门位于入口。"
+
+    publication_chat.harness.registry.get("generate")._chain = SimpleNamespace(astream=chunks)
+    session = f"batch-{streaming}-{complete}"
+    try:
+        answer, metadata, _wire = exchange(publication_chat, "thinking", streaming, session)
+        receipt = metadata["answer_validation"]["grounding"]
+        assert receipt["total"] == 4
+        assert receipt["judged"] == (4 if complete else 1)
+        assert receipt["unknown"] == (0 if complete else 3)
+        assert receipt["degraded"] is (not complete)
+        assert metadata["request_cost"]["operations"]["judge"]["started"] == 1
+        assert invoke.await_count == 1
+        history = asyncio.run(publication_chat.memory.get_messages(session))
+        assert [message.content for message in history if message.type == "ai"] == [answer]
+    finally:
+        judge.close()
+
+
+@pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("answer,expected", [("谢谢。", None), ("北京是中国的首都。", 0.0)])
 def test_real_grounding_semantics_survive_publication(
     publication_chat, monkeypatch, streaming, answer, expected
