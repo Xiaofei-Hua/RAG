@@ -131,6 +131,12 @@ class RetrievalPlanner:
         try:
             query_type = self._classify(query)
             facets = self._facets(query, query_type)
+            if query_type is QueryType.SEMANTIC and _flag("RETRIEVAL_COMPARISON_FACETS_ENABLED"):
+                from core.retrieval.comparison import comparison_facets
+
+                facets = comparison_facets(query)
+                if facets:
+                    query_type = QueryType.COMPARISON
             plan = self._build(
                 query_type,
                 facets,
