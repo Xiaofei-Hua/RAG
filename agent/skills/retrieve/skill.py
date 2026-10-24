@@ -387,7 +387,9 @@ class RetrieveSkill(BaseSkill):
             documents = self._inject_memories(context, documents)
             # Bug2 Layer ④: drop docs below the rerank relevance floor (cuts
             # weak batches before grading). Empty result is delegated to Layer ⑤.
-            documents = self._filter_by_rerank_score(documents)
+            documents = self._filter_by_rerank_score(
+                documents, workflow_result.diagnostics if workflow_result is not None else None
+            )
             # F3: optional per-document continuous scoring (LLM grade + rerank +
             # embed sim fusion) for finer-grained filtering + re-ranking.
             documents = self._maybe_score_per_doc(query, documents, context)
@@ -524,7 +526,7 @@ class RetrieveSkill(BaseSkill):
             documents = self._maybe_expand_parents(context, documents)
             documents = self._inject_memories(context, documents)
             # Bug2 Layer ④: rerank relevance floor (see sync path comment).
-            documents = self._filter_by_rerank_score(documents)
+            documents = self._filter_by_rerank_score(documents, workflow_diagnostics)
             # F3: optional per-document continuous scoring (async).
             documents = await self._amaybe_score_per_doc(query, documents, context)
 
@@ -651,7 +653,9 @@ class RetrieveSkill(BaseSkill):
             log.debug(f"per-doc scoring (async) skipped: {e}")
             return documents
 
-    def _filter_by_rerank_score(self, documents: list[Document]) -> list[Document]:
+    def _filter_by_rerank_score(
+        self, documents: list[Document], diagnostics: dict | None = None
+    ) -> list[Document]:
         """Bug2 Layer ④ — dual sieve: sigmoid absolute floor + min-max relative.
 
         ``rerank_score`` is a raw cross-encoder logit (unbounded, can be
@@ -668,8 +672,11 @@ class RetrieveSkill(BaseSkill):
         """
         rel_thr = self._skill_config.min_rerank_score
         prob_floor = self._skill_config.min_rerank_prob
+        from core.retrieval.coverage import coverage
         from core.retrieval.scoring import finite_real
 
+        plan = (diagnostics or {}).get("plan") or {}
+        required = plan.get("facet_ids") or []
         reranked: list[tuple[Document, float]] = []
         others = []
         for document in documents:
@@ -685,7 +692,7 @@ class RetrieveSkill(BaseSkill):
         lo, hi = min(scores), max(scores)
         span = hi - lo
 
-        def _passes(s: float) -> bool:
+        def _passes(document: Document, s: float) -> bool:
             if prob_floor > 0:
                 try:
                     if _sigmoid(s) < prob_floor:
@@ -693,10 +700,16 @@ class RetrieveSkill(BaseSkill):
                 except ValueError:
                     return False
             if rel_thr > 0 and span >= 1e-9 and ((s - lo) / span) < rel_thr:
+                # 不同方面的分数不可混合 min-max；绝对门槛通过后保留当前方面的有效证据。
+                if (
+                    required
+                    and coverage([document], required, threshold=max(prob_floor, 0.35))["supported"]
+                ):
+                    return True
                 return False
             return True
 
-        kept = [document for document, score in reranked if _passes(score)]
+        kept = [document for document, score in reranked if _passes(document, score)]
         if not kept and others:
             kept = [max(reranked, key=lambda item: item[1])[0]]
         return kept + others

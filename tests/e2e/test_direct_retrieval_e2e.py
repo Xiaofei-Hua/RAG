@@ -6,16 +6,18 @@ import pytest
 from langchain_core.documents import Document
 
 
+@pytest.mark.parametrize("comparison", [False, True])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("supported", [True, None])
 def test_direct_route_keeps_grade_grounding_and_output_receipt(
-    client, monkeypatch, supported, streaming
+    client, monkeypatch, supported, streaming, comparison
 ):
     from agent.harness.orchestrator import AgentHarness, HarnessConfig
     from core.retrieval.workflow import RetrievalWorkflow
 
     monkeypatch.setenv("RAG_DIRECT_RETRIEVAL_ENABLED", "true")
     monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
+    monkeypatch.setenv("RETRIEVAL_COMPARISON_FACETS_ENABLED", str(comparison).lower())
     events = []
     from core.intent.classifier import IntentResult
 
@@ -31,6 +33,21 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
     class Retriever:
         async def aretrieve(self, query, **kwargs):
             events.append(("retrieve", query, kwargs.get("filter_expr")))
+            if comparison:
+                first = query.startswith("Ada")
+                return [
+                    Document(
+                        page_content="Ada Vale was born in 1954."
+                        if first
+                        else "Ben Rowe was born in 1882.",
+                        metadata={
+                            "source": "a.txt" if first else "b.txt",
+                            "rerank_applied": True,
+                            "rerank_score": 4.0 if first else 3.0,
+                            "rerank_probability": 0.982 if first else 0.953,
+                        },
+                    )
+                ]
             return [
                 Document(
                     page_content="甲设备每月保养一次。",
@@ -50,7 +67,12 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
     class Generate:
         async def astream(self, payload):
             events.append(("generate", payload))
-            yield "甲设备每月保养一次[证据1]。乙设备每周保养一次[证据2]。"
+            if comparison:
+                assert "Ada Vale was born in 1954" in payload["context"]
+                assert "Ben Rowe was born in 1882" in payload["context"]
+                yield "Ada Vale出生于1954年[证据1]。Ben Rowe出生于1882年，因此更早出生[证据2]。"
+            else:
+                yield "甲设备每月保养一次[证据1]。乙设备每周保养一次[证据2]。"
 
     class Judge:
         available = True
@@ -73,7 +95,9 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
         response = client.post(
             "/api/chat/stream" if streaming else "/api/chat",
             json={
-                "message": "查询甲乙设备维护周期",
+                "message": "Who was born earlier, Ada Vale or Ben Rowe?"
+                if comparison
+                else "查询甲乙设备维护周期",
                 "session_id": "direct-test",
                 "mode": "thinking",
             },

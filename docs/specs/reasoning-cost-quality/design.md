@@ -39,3 +39,12 @@ A=现状；B=仅 direct；C=direct+comparison。先 A/B 24 题，再在比较子
 ## Invariants and security
 
 不改变权限、LLM judge、输入/输出安全基线、共享状态所有权。直接检索仍沿 tools→retrieve，原 filter 为权限上界。首轮仅一个 HumanMessage 及显式 intent 防止把续问当独立问题；自定义工具/提示保持既有语义。无新增外部网络目的地或凭据。
+
+
+## Revision v5: preserve adequately supported facets
+
+真实 A/B/C 暴露 C 的 Emma Bull/Virginia Woolf 问题：已分别检索，最后 receipt 只保留 Emma 来源，facet_gap 拒答。`RetrieveSkill._filter_by_rerank_score` 在 workflow 选完方面证据后，再对所有方面 raw logits 做混合 min-max。可复现实例：两方面 raw=4、3（sigmoid≈0.982、0.953，均显著高于既有0.35），混合归一化却成为1、0，较低一方被 min_rerank_score=0.3 丢弃。不同检索问题的相对分数不宜跨方面直接比较。
+
+最小修复 H3：私有 filter 接收当前 workflow diagnostics。原绝对 sigmoid floor 不变；只有当前 diagnostics.plan.facet_ids 中的 witness、其score达到 max(原prob_floor,0.35)、正文仍实际包含witness 的文档，可免受跨方面混合 min-max 次级筛选。复用 core.retrieval.coverage.coverage，不自造新阈值或把None当0。非方面计划、未知支持、弱证据、失效witness、其他scope的facet均按旧规则；parent展开后保留witness才有效。grade与grounding、完整支持覆盖终止策略仍原样执行，不减少核验工作。
+
+sync/async 入口传同一已有 diagnostics，不新增shared键。该修复也覆盖既有中文facet路径；可整体关闭自然比较flag回退新增英文触发，已有facet修复可回退对应commit。单元先用强相关双方面构造红测试；包括弱信号/未知/无关scope/剪裁witness；进程内真实harness E2E验证双证据进入生成且完整核验、弱一侧仍安全拒答。C完成后D=C+H3同24题重跑；B/C/D明确独立因素，不将更少拒答误作弱化核验。此项只针对已复现的错误筛选，不改文档切片或通用相关性策略。
