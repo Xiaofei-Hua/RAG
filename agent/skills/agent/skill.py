@@ -9,8 +9,11 @@ the existing get_retriever_tool().
 
 from __future__ import annotations
 
+import math
+import os
 import re
 import time
+import uuid
 from dataclasses import dataclass
 from typing import Any
 
@@ -98,6 +101,10 @@ class AgentSkill(BaseSkill):
             )
 
         log.info(f"AgentSkill: messages={len(messages)}, rewrites={rewrite_count}/{max_rewrites}")
+
+        direct = self._direct_retrieval(context)
+        if direct is not None:
+            return direct
 
         # Invoke with retry
         no_tool_call_retries = 0
@@ -217,6 +224,9 @@ class AgentSkill(BaseSkill):
             )
 
         try:
+            direct = self._direct_retrieval(context)
+            if direct is not None:
+                return direct
             response = await self._ainvoke_model(messages)
             elapsed = (time.perf_counter() - start) * 1000
 
@@ -273,6 +283,63 @@ class AgentSkill(BaseSkill):
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
+
+    def _direct_retrieval(self, context: SkillContext) -> SkillResult | None:
+        """Reuse a confirmed first-turn retrieval decision without another model call."""
+        from utils.env_utils import LOW_INTENT_THRESHOLD
+
+        confidence = context.shared_state.get("intent_confidence")
+        if (
+            os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() != "true"
+            or context.shared_state.get("intent") != "rag_query"
+            or type(confidence) not in (int, float)
+            or not math.isfinite(confidence)
+            or confidence < LOW_INTENT_THRESHOLD
+            or context.rewrite_count != 0
+            or context.shared_state.get("conversation_history")
+            or len(context.messages) != 1
+            or not isinstance(context.messages[0], HumanMessage)
+            or not isinstance(context.question, str)
+            or not context.question.strip()
+            or self._skill_config.system_prompt is not None
+        ):
+            return None
+        try:
+            names = {tool.name for tool in self.tools}
+            allowed = {
+                "rag_retrieve",
+                "rag_search_dense",
+                "rag_search_sparse",
+            }
+            if context.shared_state.get("intent_retrieval_only") is True:
+                allowed |= {"calculator", "unit_convert"}
+            if "rag_retrieve" in names and names <= allowed:
+                name = "rag_retrieve"
+            elif names == {"rag_retriever"}:
+                name = "rag_retriever"
+            else:
+                return None
+            return SkillResult(
+                status=SkillStatus.SUCCESS,
+                messages=[
+                    AIMessage(
+                        content="",
+                        tool_calls=[
+                            {
+                                "id": "retrieval-" + uuid.uuid4().hex,
+                                "name": name,
+                                "args": {"query": context.question},
+                            }
+                        ],
+                    )
+                ],
+                metadata={"direct_retrieval": True},
+            )
+        except Exception as exc:
+            log.warning(
+                "Direct retrieval unavailable; using model decision: {}", type(exc).__name__
+            )
+            return None
 
     def _invoke_model(self, messages: list[BaseMessage]) -> AIMessage:
         """Invoke the model with system prompt and message window."""

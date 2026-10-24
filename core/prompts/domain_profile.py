@@ -87,6 +87,11 @@ def _general_defaults() -> dict[str, Any]:
                 "用户输入:\n{query}\n\n"
                 '返回JSON: {{"intent": "...", "confidence": 0.0-1.0, "reasoning": "..."}}'
             ),
+            "intent_retrieval_decision": (
+                "\n\n同时返回 retrieval_only 字段（JSON 布尔值）。仅当 intent 为 rag_query 且完成任务只需检索资料、依据资料回答时为 true。"
+                "需要计算表达式、执行数值运算、单位换算、其他工具，或检索后还需计算/换算的混合任务，必须为 false；判断不确定也为 false。"
+                "比较资料中明确给出的日期或属性可为 true，但算差值、比例、总量或换算单位为 false。不要执行任务，只作分类。"
+            ),
             "agent_system": (
                 "你是知识库问答助手。面对用户问题,必须先调用 rag_retriever 工具检索知识库,"
                 "基于检索结果回答。不要凭自身知识直接回答。"

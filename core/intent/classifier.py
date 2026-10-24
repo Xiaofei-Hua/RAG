@@ -7,6 +7,7 @@ Uses LLM-based structured output for accurate classification.
 
 from __future__ import annotations
 
+import os
 import re
 import time
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from enum import Enum
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from core import request_budget as work
 from utils.log_utils import log
@@ -43,6 +44,15 @@ class IntentResult(BaseModel):
     suggested_action: str | None = Field(
         default=None, description="Suggested next action based on intent"
     )
+    retrieval_only: bool | None = Field(
+        default=None, description="Whether retrieval alone suffices without utility tools"
+    )
+
+    @field_validator("retrieval_only", mode="before")
+    @classmethod
+    def literal_retrieval_decision(cls, value):
+        """Keep malformed optional decisions unknown without discarding the intent."""
+        return value if type(value) is bool else None
 
     @property
     def needs_retrieval(self) -> bool:
@@ -97,7 +107,12 @@ class IntentClassifier:
     def chain(self):
         """Get the classification chain (lazy initialization)."""
         if self._chain is None:
-            prompt = ChatPromptTemplate.from_template(INTENT_CLASSIFICATION_PROMPT)
+            template = INTENT_CLASSIFICATION_PROMPT
+            if os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() == "true":
+                from core.prompts.domain_profile import get_active_profile
+
+                template += get_active_profile().prompts["intent_retrieval_decision"]
+            prompt = ChatPromptTemplate.from_template(template)
             structured_llm = self.llm.with_structured_output(IntentResult, method="json_mode")
             self._chain = prompt | structured_llm
         return self._chain

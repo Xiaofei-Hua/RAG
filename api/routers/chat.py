@@ -928,6 +928,7 @@ async def chat(
                 shared_state={
                     "intent_confidence": intent_result.confidence,
                     "intent": intent_val,
+                    "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
                 },
                 history=rag_history,
             )
@@ -1512,6 +1513,7 @@ async def chat_stream(
                     shared_state={
                         "intent_confidence": intent_result.confidence,
                         "intent": intent_val,
+                        "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
                     },
                     history=rag_history,
                 ):

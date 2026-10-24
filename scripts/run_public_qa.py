@@ -188,6 +188,8 @@ async def run(args):
     environment["REQUEST_PROFILE_ENABLED"] = "true"
     environment["LLM_TEMPERATURE"] = "0"
     environment["RETRIEVAL_CANDIDATE_FUNNEL_ENABLED"] = "false"
+    environment["RAG_DIRECT_RETRIEVAL_ENABLED"] = str(args.direct_retrieval).lower()
+    environment["RETRIEVAL_COMPARISON_FACETS_ENABLED"] = str(args.comparison_facets).lower()
     nltk_dir = ROOT / "data/performance-cache/nltk"
     import nltk
 
@@ -348,6 +350,8 @@ def main():
     )
     parser.add_argument("--split", choices=["development", "holdout"], default="development")
     parser.add_argument("--batch-size", type=int, choices=[1, 2, 4], default=1)
+    parser.add_argument("--direct-retrieval", action="store_true")
+    parser.add_argument("--comparison-facets", action="store_true")
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--limit", type=int, default=0)

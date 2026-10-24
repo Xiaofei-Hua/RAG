@@ -54,6 +54,7 @@ agent/
 | `grounding_assessment` | `generate` | output guardrail / manager | primitive 的 raw_score/total/judged/unknown/coverage/degraded；已有 assessment 不重复 judge；请求/拒答/失败清空 |
 | `answer_validation` | mandatory output guardrail / 安全阻断入口；Fast helper 转接本地检查结果 | chat API / after-hooks / 外部消费者 | 整键写入 action/degraded/grounding primitive；每请求清空且拒绝 caller 预填，不含草稿或异常原文；未知分数保留 `None` |
 | `intent_confidence` | `intent` | `generate`（置信度） | 意图置信度 |
+| `intent_retrieval_only` | chat API（意图结果输入） | `agent` | 可选字面 bool；请求边界重置 None；直接派发开关下仅 True 允许跳过默认计算/换算工具决策，未知保持原路径 |
 | `filter_expr` | 调用方（如 chat router） | `retrieve` | Milvus 过滤表达式 |
 | `query_transform` | 调用方 | `retrieve` | `hyde` / `multi_query` |
 | `expand_parents` | 调用方 | `retrieve` | 是否展开到父文档 |
