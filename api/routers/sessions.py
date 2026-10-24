@@ -23,7 +23,7 @@ class SessionInfo(BaseModel):
     """Session information model."""
 
     session_id: str
-    message_count: int
+    message_count: int | None
     title: str = ""
     created_at: float | None = None
     last_active: float | None = None
@@ -34,6 +34,9 @@ class SessionListResponse(BaseModel):
 
     sessions: list[SessionInfo]
     total: int
+    complete: bool = True
+    degraded: bool = False
+    backend: str = "legacy"
 
 
 class SessionCreateResponse(BaseModel):
@@ -75,13 +78,25 @@ async def create_session():
 
 @router.get("", response_model=SessionListResponse)
 async def list_sessions(
-    skip: int = 0,
+    skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=200),
     session_memory=Depends(get_session_memory),
 ):
     """List all active sessions."""
     try:
-        sessions, total = await session_memory.list_sessions(skip, limit)
+        if callable(getattr(session_memory, "read_session_list", None)):
+            result = await session_memory.read_session_list(skip, limit)
+            if not result.available:
+                raise HTTPException(status_code=503, detail="会话列表暂时不可用，请稍后重试")
+            sessions, total = result.sessions, result.total
+            coverage = {
+                "complete": result.complete,
+                "degraded": result.degraded,
+                "backend": result.backend,
+            }
+        else:
+            sessions, total = await session_memory.list_sessions(skip, limit)
+            coverage = {}
         return SessionListResponse(
             sessions=[
                 SessionInfo(
@@ -94,7 +109,10 @@ async def list_sessions(
                 for s in sessions
             ],
             total=total,
+            **coverage,
         )
+    except HTTPException:
+        raise
     except Exception as exc:
         log.error("Failed to list sessions: {}", type(exc).__name__)
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
@@ -149,9 +167,12 @@ async def delete_session(
 ):
     """Delete a session and its history."""
     try:
-        await session_memory.clear_session(session_id)
+        if not await session_memory.clear_session(session_id):
+            raise HTTPException(status_code=503, detail="会话删除未完成，请稍后重试")
         return {"status": "success", "message": f"Session {session_id} deleted"}
 
+    except HTTPException:
+        raise
     except Exception as exc:
         log.error("Failed to delete session: {}", type(exc).__name__)
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
