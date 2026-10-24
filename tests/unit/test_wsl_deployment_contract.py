@@ -108,6 +108,37 @@ def test_wsl_torch_gpu_gate_runs_before_service_activation() -> None:
     assert gate_call < stop_call < start_call
 
 
+def test_wsl_rechecks_flagembedding_for_cached_and_new_releases_before_assets() -> None:
+    script = _read("deploy_wsl.sh")
+    main = script[script.index("main() {") :]
+    release = main.index('release="$(prepare_release "$commit")"')
+    flagembedding = main.index('verify_flagembedding_runtime "$release"')
+    model_assets = main.index('prepare_local_models "$release"')
+    gpu = main.index('verify_torch_gpu "$release"')
+    already_current = main.index("deployment is already current")
+
+    assert release < flagembedding < model_assets < gpu < already_current
+    function_start = script.index("verify_flagembedding_runtime() {")
+    function = script[function_start : script.index("\n}", function_start)]
+    assert 'UV_PROJECT_ENVIRONMENT="$release/.venv"' in function
+    assert (
+        "uv run --frozen --no-sync python scripts/verify_flagembedding.py --runtime-import"
+        in function
+    )
+
+
+def test_wsl_skip_downloads_is_honest_about_dependency_network_access() -> None:
+    script = _read("deploy_wsl.sh")
+    guide = GUIDE.read_text(encoding="utf-8")
+    help_line = next(line for line in script.splitlines() if "--skip-downloads" in line)
+
+    assert "model assets only" in help_line
+    assert "Python/npm sync may still use the network" in help_line
+    assert "仅跳过模型资产" in guide
+    assert "Python/npm" in guide
+    assert "offline bundle" in guide
+
+
 def test_wsl_listener_gate_accepts_loopback_and_rejects_wildcard() -> None:
     command = "\n".join(
         (
@@ -309,7 +340,8 @@ def test_wsl_env_validation_rejects_deceptive_loopback_origin(tmp_path: Path) ->
         (
             f'source "{ROOT / "deploy_wsl.sh"}"',
             'render_env_template "$1" "$2" "$3" "$4"',
-            'sed -i "s#^ALLOWED_ORIGINS=.*#ALLOWED_ORIGINS=http://localhost:8000@evil.example#" "$2"',
+            'sed -i "s#^ALLOWED_ORIGINS=.*#ALLOWED_ORIGINS='
+            'http://localhost:8000@evil.example#" "$2"',
             'validate_env_file "$2"',
         )
     )

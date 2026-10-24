@@ -111,8 +111,8 @@ testpaths = ["tests/unit", "tests/e2e", "tests/perf"]
 # 渐进式启用策略：ResourceWarning 已修复全部存量（sqlite 连接泄漏）并切换为 error；
 # 其余 warning 暂保留 default，待逐个修复后再收紧。
 filterwarnings = [
-    "error::ResourceWarning",
     "default",
+    "error::ResourceWarning",
     # 切换为完全 error 模式时，按需保留对第三方噪声的豁免，例如：
     # "ignore::DeprecationWarning:pkg_resources",
 ]

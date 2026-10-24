@@ -63,14 +63,17 @@ current_abi="$(python3 -c 'import sysconfig; print(sysconfig.get_config_var("SOA
 "$BUNDLE_DIR/bin/uv" --version | grep -F "uv ${metadata[UV_VERSION]}" >/dev/null \
   || fail "bundled uv version does not match metadata"
 
+backup_archive=""
 if [[ -e "$TARGET_DIR" ]]; then
   [[ -d "$TARGET_DIR" ]] || fail "target exists and is not a directory"
   if find "$TARGET_DIR" -mindepth 1 -maxdepth 1 -print -quit | grep -q .; then
     [[ "$UPGRADE" == true ]] || fail "target exists; use --upgrade after stopping the service"
     backup_parent="$(dirname "$TARGET_DIR")"
     backup_name="$(basename "$TARGET_DIR").backup.$(date +%Y%m%d%H%M%S)"
-    tar -C "$backup_parent" -czf "$backup_parent/$backup_name.tar.gz" "$(basename "$TARGET_DIR")"
-    info "upgrade backup created: $backup_parent/$backup_name.tar.gz"
+    backup_archive="$backup_parent/$backup_name.tar.gz"
+    tar -C "$backup_parent" -czf "$backup_archive" "$(basename "$TARGET_DIR")"
+    tar -tzf "$backup_archive" >/dev/null || fail "upgrade backup validation failed"
+    info "upgrade backup created and validated: $backup_archive"
   fi
 else
   mkdir -p "$TARGET_DIR"
@@ -101,11 +104,29 @@ fi
 extras=(--extra local-models)
 [[ "${metadata[WITH_OCR]}" == "false" ]] || extras+=(--extra ocr)
 [[ "${metadata[WITH_DOC]}" == "false" ]] || extras+=(--extra doc)
-(
+if ! (
   cd "$TARGET_DIR"
   PATH="$BUNDLE_DIR/bin:$PATH" UV_CACHE_DIR="$BUNDLE_DIR/uv-cache" \
     UV_PROJECT_ENVIRONMENT="$TARGET_DIR/.venv" UV_PYTHON_DOWNLOADS=never \
     uv sync --frozen --offline "${extras[@]}"
-)
+); then
+  if [[ -n "$backup_archive" ]]; then
+    fail "offline dependency sync failed; restore the validated backup as documented in docs/deployment/offline.md before retrying"
+  fi
+  fail "offline dependency sync failed; rebuild the offline bundle before retrying"
+fi
+
+if ! (
+  cd "$TARGET_DIR"
+  PATH="$BUNDLE_DIR/bin:$PATH" UV_CACHE_DIR="$BUNDLE_DIR/uv-cache" \
+    UV_PROJECT_ENVIRONMENT="$TARGET_DIR/.venv" UV_PYTHON_DOWNLOADS=never \
+    uv run --frozen --offline --no-sync python \
+      scripts/verify_flagembedding.py --runtime-import --offline
+); then
+  if [[ -n "$backup_archive" ]]; then
+    fail "FlagEmbedding verification failed; restore the validated backup as documented in docs/deployment/offline.md before retrying"
+  fi
+  fail "FlagEmbedding verification failed; rebuild the offline bundle before retrying"
+fi
 
 info "offline installation completed; review .env before starting the service"
