@@ -16,8 +16,9 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from agent.context.state import get_last_human_message
-from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
+from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from agent.skills.rewrite.prompts import REWRITE_PROMPT
+from core import request_budget as work
 from utils.log_utils import log
 from utils.think_tag_utils import strip_think_tags
 
@@ -104,7 +105,9 @@ class RewriteSkill(BaseSkill):
         # Rewrite with retry
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                rewritten = self.chain.invoke({"original_question": original_question})
+                rewritten = work.run(
+                    "rewrite", self.chain.invoke, {"original_question": original_question}
+                )
                 rewritten = strip_think_tags(rewritten)
 
                 elapsed = (time.perf_counter() - start) * 1000
@@ -125,6 +128,8 @@ class RewriteSkill(BaseSkill):
                     },
                 )
 
+            except work.BudgetExceeded:
+                return budget_failure()
             except Exception as e:
                 log.warning(f"Rewrite attempt {attempt + 1} failed: {e}")
                 if attempt < self._skill_config.max_retries:
@@ -180,7 +185,9 @@ class RewriteSkill(BaseSkill):
 
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                rewritten = await self.chain.ainvoke({"original_question": original_question})
+                rewritten = await work.await_run(
+                    "rewrite", self.chain.ainvoke, {"original_question": original_question}
+                )
                 rewritten = strip_think_tags(rewritten)
 
                 elapsed = (time.perf_counter() - start) * 1000
@@ -201,6 +208,8 @@ class RewriteSkill(BaseSkill):
                     },
                 )
 
+            except work.BudgetExceeded:
+                return budget_failure()
             except Exception as e:
                 log.warning(f"Async rewrite attempt {attempt + 1} failed: {e}")
                 if attempt < self._skill_config.max_retries:

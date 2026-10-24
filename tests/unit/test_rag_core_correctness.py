@@ -244,10 +244,11 @@ class TestStructuredEvidence:
         assert updates["sources"] == []
         assert context.shared_state["retrieval_relevance"] is None
 
-    def test_retrieve_failure_clears_live_context(self):
+    def test_retrieve_failure_clears_live_context(self, monkeypatch):
         from agent.skills.base import SkillContext
         from agent.skills.retrieve.skill import RetrieveSkill
 
+        monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "false")
         skill = RetrieveSkill()
         skill._retriever = type(
             "FailingRetriever",
@@ -351,7 +352,8 @@ class TestStructuredEvidence:
             Document(page_content="甲" * 1800, metadata={"source": "a"}),
             Document(page_content="乙" * 1800, metadata={"source": "b"}),
         ]
-        context, kept = _prepare_documents(docs)
+        context, kept, publication = _prepare_documents(docs)
+        assert publication["available"] is True
         assert [doc.metadata["source"] for doc in kept] == ["a"]
         assert "乙" not in context
 
@@ -688,6 +690,7 @@ class TestEffectiveConfiguration:
         import types
 
         import models.bge_m3_embeddings as bge_m3_module
+        import models.flagembedding_dependency as flag_dependency
         from models.embedding_models import _get_local_embeddings
         from utils.env_utils import resolve_embedding_settings
 
@@ -715,7 +718,13 @@ class TestEffectiveConfiguration:
             "BGEM3Embeddings",
             lambda model_path: ("bge-m3", model_path),
         )
+        monkeypatch.setattr(
+            flag_dependency,
+            "require_flagembedding",
+            lambda **_kwargs: None,
+        )
 
+        monkeypatch.setattr(bge_m3_module, "_instance", None)
         settings = resolve_embedding_settings()
         loaded = _get_local_embeddings()
 
@@ -1112,6 +1121,13 @@ class TestEmbeddingCollectionMigration:
         monkeypatch.setattr("documents.parent_store.get_parent_store", lambda: ParentStore())
         monkeypatch.setattr("documents.milvus_db.MilvusManager", Manager)
         monkeypatch.setattr(
+            "documents.document_registry.get_document_registry",
+            lambda: SimpleNamespace(
+                count=lambda: 1,
+                list_all=lambda **kwargs: [{"filename": "manual.md", "status": "indexed"}],
+            ),
+        )
+        monkeypatch.setattr(
             "api.routers.documents._split_documents",
             lambda documents: documents,
         )
@@ -1187,6 +1203,14 @@ class TestEmbeddingCollectionMigration:
         )
         monkeypatch.setattr("documents.milvus_db.MilvusManager", Manager)
         monkeypatch.setattr("api.routers.documents._split_documents", lambda documents: documents)
+
+        monkeypatch.setattr(
+            "documents.document_registry.get_document_registry",
+            lambda: SimpleNamespace(
+                count=lambda: 1,
+                list_all=lambda **kwargs: [{"filename": "manual.md", "status": "indexed"}],
+            ),
+        )
 
         with pytest.raises(RuntimeError, match="incomplete target write"):
             migration.rebuild_collection("target-v2", ["sample"])

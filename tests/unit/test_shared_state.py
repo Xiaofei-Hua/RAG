@@ -402,7 +402,25 @@ class TestRequestBoundarySharedState:
 
         assert len(captured) == 4
         expected = captured[0]["shared_state"]
-        assert all(inputs["shared_state"] == expected for inputs in captured)
+        assert [inputs["shared_state"]["correction_original_question"] for inputs in captured] == [
+            "sync",
+            "stream",
+            "async",
+            "astream",
+        ]
+        assert all(
+            {
+                key: value
+                for key, value in inputs["shared_state"].items()
+                if key != "correction_original_question"
+            }
+            == {
+                key: value
+                for key, value in expected.items()
+                if key != "correction_original_question"
+            }
+            for inputs in captured
+        )
         assert expected["conversation_history"] == []
         assert expected["filter_expr"] == ""
         assert expected["expand_parents"] is False
@@ -589,6 +607,7 @@ class TestRetrieveSkillPublishesRelevance:
         shared = result.state_updates["shared_state"]
         assert shared == {
             "retrieval_evidence": [],
+            "retrieval_diagnostics": None,
             "retrieval_relevance": None,
             "relevance_scores": [],
             "retrieved_contexts": [],
@@ -623,6 +642,7 @@ class TestRetrieveSkillPublishesRelevance:
 
         assert result.state_updates["shared_state"] == {
             "retrieval_evidence": [],
+            "retrieval_diagnostics": None,
             "retrieval_relevance": None,
             "relevance_scores": [],
             "retrieved_contexts": [],

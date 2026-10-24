@@ -11,15 +11,20 @@ This skill is used in both:
 
 from __future__ import annotations
 
+import asyncio
+import json
 import re
 import time
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from typing import Any
 
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
+from agent.mcp.tool_calls import MAX_TOOL_CALLS, RETRIEVAL_TOOL_NAMES, current_tool_calls
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["RetrieveSkill", "RetrieveSkillConfig"]
@@ -105,6 +110,239 @@ class RetrieveSkill(BaseSkill):
         return self._workflow
 
     def execute(self, context: SkillContext) -> SkillResult:
+        batch = current_tool_calls(context.messages)
+        counts = Counter(c["id"] for c in batch)
+        calls = [
+            (position, c) for position, c in enumerate(batch) if c["name"] in RETRIEVAL_TOOL_NAMES
+        ]
+        if not calls:
+            return self._with_corrections(context, self._execute_single(context))
+        results = []
+        for position, call in calls:
+            skill, local = self._call_context(context, call, position, counts[call["id"]] == 1)
+            results.append(skill._execute_single(local) if skill else local)
+        return self._with_corrections(
+            context, self._merge_call_results(context, [c for _, c in calls], results)
+        )
+
+    async def aexecute(self, context: SkillContext) -> SkillResult:
+        batch = current_tool_calls(context.messages)
+        counts = Counter(c["id"] for c in batch)
+        calls = [
+            (position, c) for position, c in enumerate(batch) if c["name"] in RETRIEVAL_TOOL_NAMES
+        ]
+        if not calls:
+            result = await self._aexecute_single(context)
+            from core.async_work import await_owned
+
+            return await await_owned(self._with_corrections, context, result)
+        results = []
+        for position, call in calls:
+            skill, local = self._call_context(context, call, position, counts[call["id"]] == 1)
+            results.append(await skill._aexecute_single(local) if skill else local)
+        result = self._merge_call_results(context, [c for _, c in calls], results)
+        from core.async_work import await_owned
+
+        return await await_owned(self._with_corrections, context, result)
+
+    def _with_corrections(self, context: SkillContext, result: SkillResult) -> SkillResult:
+        from agent.feedback.corrections import scope_key
+        from core.retrieval.corrections import enrich_corrections
+        from core.retrieval.evidence import evidence_to_document
+
+        shared = result.state_updates.get("shared_state", {})
+        diagnostics = shared.get("retrieval_diagnostics")
+        synthetic_diagnostics = False
+        documents = [evidence_to_document(e) for e in shared.get("retrieval_evidence", [])]
+        query = context.shared_state.get("correction_original_question") or context.question
+        if not isinstance(diagnostics, dict):
+            from core.retrieval.corrective import evaluate_evidence
+            from core.retrieval.planner import RetrievalPlanner
+            from core.retrieval.workflow import retrieval_workflow_enabled
+
+            calls = current_tool_calls(context.messages)
+            if (
+                not retrieval_workflow_enabled()
+                or not calls
+                or any(
+                    call["name"] not in {"rag_search_dense", "rag_search_sparse"} for call in calls
+                )
+            ):
+                return result
+            plan = RetrievalPlanner().plan(query, final_k=self._skill_config.top_k)
+            decision = evaluate_evidence(documents, plan, retry_index=plan.retry_budget)
+            diagnostics = {
+                "plan": plan.to_metadata(),
+                "state": decision.state.value,
+                "should_generate": decision.should_generate,
+                "degraded": decision.degraded,
+            }
+            synthetic_diagnostics = True
+        request_filter = self._extract_filter(context)
+        try:
+            requested = scope_key(request_filter)
+            for call in current_tool_calls(context.messages):
+                selected = call.get("args", {}).get("filter_expr") or request_filter
+                if scope_key(selected) != requested:
+                    return result
+        except ValueError:
+            return result
+        documents, diagnostics = enrich_corrections(query, documents, diagnostics, request_filter)
+        if synthetic_diagnostics and not diagnostics.get("corrections", {}).get("matched"):
+            return result
+        shared.update(self._retrieval_shared_updates(documents, diagnostics))
+        context.shared_state.update(shared)
+        result.metadata["retrieval_diagnostics"] = diagnostics
+        result.metadata["doc_count"] = len(documents)
+        return result
+
+    def _call_context(self, context: SkillContext, call: dict, position: int, unique: bool):
+        from core.retrieval.filter_scope import FilterKind, FilterScope
+
+        args = call.get("args", {})
+        request_filter = self._extract_filter(context)
+        selected_filter = args.get("filter_expr") or request_filter
+        valid = position < MAX_TOOL_CALLS and unique
+        try:
+            requested = FilterScope.parse(request_filter)
+            selected = FilterScope.parse(selected_filter)
+            valid &= (
+                requested.kind is not FilterKind.INVALID and selected.kind is not FilterKind.INVALID
+            )
+            if request_filter and selected_filter != request_filter:
+                if requested.kind is selected.kind is FilterKind.SOURCE_SET:
+                    sources = requested.sources & selected.sources
+                    valid &= bool(sources)
+                    selected_filter = "source in " + json.dumps(sorted(sources), ensure_ascii=False)
+                else:
+                    valid = False
+            top_k = max(
+                1, min(int(args.get("top_k", self._skill_config.top_k)), self._skill_config.top_k)
+            )
+            valid &= isinstance(args.get("query"), str) and bool(args["query"].strip())
+            if call["name"] in {"rag_search_dense", "rag_search_sparse"} and selected_filter:
+                valid = False
+        except (TypeError, ValueError, AttributeError):
+            valid = False
+        if not valid:
+            return None, SkillResult(
+                status=SkillStatus.FAILURE,
+                messages=[
+                    ToolMessage(
+                        content="检索参数无效、过滤范围不兼容或超出调用预算。",
+                        status="error",
+                        tool_call_id=call["id"],
+                        name=call["name"],
+                    )
+                ],
+                state_updates={
+                    "shared_state": self._retrieval_shared_updates(
+                        [],
+                        {
+                            "state": "empty",
+                            "should_generate": False,
+                            "degraded": True,
+                            "reason": "tool_scope_or_budget_rejected",
+                        },
+                    )
+                },
+            )
+        messages = list(context.messages)
+        for index in range(len(messages) - 1, -1, -1):
+            if isinstance(messages[index], AIMessage):
+                messages[index] = messages[index].model_copy(update={"tool_calls": [call]})
+                break
+        local = replace(
+            context,
+            messages=messages,
+            shared_state={
+                **context.shared_state,
+                "filter_expr": selected_filter,
+                "query_transform": args.get("transform")
+                or context.shared_state.get("query_transform"),
+            },
+        )
+        skill = RetrieveSkill(
+            config=replace(self._skill_config, top_k=top_k), mcp_client=self._mcp_client
+        )
+        skill._retriever, skill._workflow = self._retriever, self._workflow
+        return skill, local
+
+    def _merge_call_results(self, context, calls, results):
+        from core.retrieval.authority import structured_version_conflict
+        from core.retrieval.evidence import evidence_to_document
+
+        documents, messages, diagnostics = [], [], []
+        failed = False
+        for call, result in zip(calls, results):
+            shared = result.state_updates.get("shared_state", {})
+            documents.extend(
+                evidence_to_document(item) for item in shared.get("retrieval_evidence", [])
+            )
+            info = shared.get("retrieval_diagnostics")
+            if isinstance(info, dict) and info:
+                diagnostics.append(info)
+            paired = [m for m in result.messages if isinstance(m, ToolMessage)]
+            if not paired:
+                paired = [
+                    ToolMessage(
+                        content="检索工具执行失败，请稍后重试。",
+                        status="error",
+                        tool_call_id=call["id"],
+                        name=call["name"],
+                    )
+                ]
+            messages.extend(paired)
+            failed |= result.status in {SkillStatus.FAILURE, SkillStatus.SKIPPED}
+        terminal = next((d for d in diagnostics if d.get("should_generate") is False), None)
+        diagnostic = dict(terminal or (diagnostics[0] if diagnostics else {}))
+        required = list(
+            dict.fromkeys(
+                identity
+                for info in diagnostics
+                for identity in info.get("plan", {}).get("facet_ids", [])
+            )
+        )
+        if required:
+            diagnostic["plan"] = {
+                **diagnostic.get("plan", {}),
+                "facet_ids": required,
+                "facet_count": len(required),
+            }
+        if failed:
+            diagnostic.update(state="weak", should_generate=False, degraded=True)
+        if structured_version_conflict(documents):
+            diagnostic.update(state="conflict", should_generate=False)
+        if diagnostic:
+            diagnostic["tool_call_count"] = len(calls)
+            diagnostic["degraded"] = bool(failed or any(d.get("degraded") for d in diagnostics))
+        updates = self._retrieval_shared_updates(documents, diagnostic or None)
+        context.shared_state.update(updates)
+        return SkillResult(
+            status=SkillStatus.PARTIAL if failed else SkillStatus.SUCCESS,
+            messages=messages,
+            state_updates={"shared_state": updates},
+            next_action="grade",
+        )
+
+    def _special_retrieval(self, context: SkillContext, query: str):
+        calls = current_tool_calls(context.messages)
+        if not calls or calls[0]["name"] not in {"rag_search_dense", "rag_search_sparse"}:
+            return None
+        # 这两个旧工具没有过滤接口，不能放宽调用方的权限范围。
+        if self._extract_filter(context):
+            return []
+        from agent.mcp.retrieval_server import MCPRetrievalServer
+
+        server = MCPRetrievalServer()
+        handler = (
+            server._dense_search
+            if calls[0]["name"] == "rag_search_dense"
+            else server._sparse_search
+        )
+        return self._raw_to_documents(handler(query, top_k=self._skill_config.top_k))
+
+    def _execute_single(self, context: SkillContext) -> SkillResult:
         """
         Retrieve documents synchronously.
 
@@ -131,11 +369,15 @@ class RetrieveSkill(BaseSkill):
             from core.retrieval.workflow import retrieval_workflow_enabled
 
             workflow_result = None
-            if retrieval_workflow_enabled():
+            special = self._special_retrieval(context, query)
+            if special is not None:
+                documents = special
+            elif retrieval_workflow_enabled():
                 workflow_result = self.workflow.retrieve(
                     query,
                     filter_expr=filter_expr,
                     final_k=self._skill_config.top_k,
+                    include_corrections=False,
                 )
                 documents = workflow_result.documents
             else:
@@ -193,7 +435,7 @@ class RetrieveSkill(BaseSkill):
                 state_updates={"shared_state": cleared_updates},
             )
 
-    async def aexecute(self, context: SkillContext) -> SkillResult:
+    async def _aexecute_single(self, context: SkillContext) -> SkillResult:
         """
         Retrieve documents asynchronously.
 
@@ -222,7 +464,12 @@ class RetrieveSkill(BaseSkill):
 
             workflow_result = None
             workflow_diagnostics = None
-            if retrieval_workflow_enabled() and self._mcp_client is not None:
+            special = await work.await_remaining(
+                asyncio.to_thread, self._special_retrieval, context, query
+            )
+            if special is not None:
+                documents = special
+            elif retrieval_workflow_enabled() and self._mcp_client is not None:
                 try:
                     raw_results = await self._mcp_client.call_tool(
                         "rag_retrieve",
@@ -234,6 +481,7 @@ class RetrieveSkill(BaseSkill):
                             # these were dropped, causing a correctness divergence.
                             "filter_expr": filter_expr,
                             "transform": transform,
+                            "include_corrections": False,
                         },
                     )
                     documents, workflow_diagnostics = self._raw_workflow_documents(raw_results)
@@ -243,6 +491,7 @@ class RetrieveSkill(BaseSkill):
                         query,
                         filter_expr=filter_expr,
                         final_k=self._skill_config.top_k,
+                        include_corrections=False,
                     )
                     documents = workflow_result.documents
                     workflow_diagnostics = workflow_result.diagnostics
@@ -251,6 +500,7 @@ class RetrieveSkill(BaseSkill):
                     query,
                     filter_expr=filter_expr,
                     final_k=self._skill_config.top_k,
+                    include_corrections=False,
                 )
                 documents = workflow_result.documents
                 workflow_diagnostics = workflow_result.diagnostics
@@ -282,7 +532,7 @@ class RetrieveSkill(BaseSkill):
             result_messages = self._build_result_messages(documents, messages, context)
 
             elapsed = (time.perf_counter() - start) * 1000
-            log.info(f"RetrieveSkill (async): {len(documents)} docs, " f"{elapsed:.0f}ms")
+            log.info(f"RetrieveSkill (async): {len(documents)} docs, {elapsed:.0f}ms")
 
             # Publish mean retrieval relevance into shared_state (parity with
             # the sync path) for cross-node composite confidence.
@@ -328,6 +578,8 @@ class RetrieveSkill(BaseSkill):
 
         scores = []
         for document in documents:
+            if document.metadata.get("correction_id"):
+                continue
             from core.retrieval.scoring import probability
 
             grade = probability(document.metadata.get("grade_score"))
@@ -346,7 +598,10 @@ class RetrieveSkill(BaseSkill):
         documents: list[Document],
         diagnostics: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        from core.retrieval.coverage import recheck_coverage
         from core.retrieval.evidence import documents_to_evidence
+
+        diagnostics = recheck_coverage(documents, diagnostics)
 
         updates = {
             "retrieval_evidence": documents_to_evidence(documents),
@@ -355,9 +610,8 @@ class RetrieveSkill(BaseSkill):
             "retrieved_contexts": [],
             "sources": [],
             "max_rerank_prob": self._compute_max_rerank_prob(documents),
+            "retrieval_diagnostics": diagnostics,
         }
-        if diagnostics is not None:
-            updates["retrieval_diagnostics"] = diagnostics
         return updates
 
     def _maybe_score_per_doc(
@@ -488,13 +742,21 @@ class RetrieveSkill(BaseSkill):
                 from core.retrieval.query_transform import hyde
 
                 hyde_query = hyde(query)
-                return self.retriever.retrieve(
-                    hyde_query, top_k=self._skill_config.top_k, filter_expr=filter_expr
+                return work.run(
+                    "retrieval",
+                    self.retriever.retrieve,
+                    hyde_query,
+                    top_k=self._skill_config.top_k,
+                    filter_expr=filter_expr,
                 )
         except Exception as e:  # noqa: BLE001 - transform is best-effort
             log.debug(f"query transform '{transform}' failed, direct retrieve: {e}")
-        return self.retriever.retrieve(
-            query, top_k=self._skill_config.top_k, filter_expr=filter_expr
+        return work.run(
+            "retrieval",
+            self.retriever.retrieve,
+            query,
+            top_k=self._skill_config.top_k,
+            filter_expr=filter_expr,
         )
 
     @staticmethod
@@ -598,13 +860,21 @@ class RetrieveSkill(BaseSkill):
                 from core.retrieval.query_transform import ahyde
 
                 hyde_query = await ahyde(query)
-                return await self.retriever.aretrieve(
-                    hyde_query, top_k=self._skill_config.top_k, filter_expr=filter_expr
+                return await work.await_run(
+                    "retrieval",
+                    self.retriever.aretrieve,
+                    hyde_query,
+                    top_k=self._skill_config.top_k,
+                    filter_expr=filter_expr,
                 )
         except Exception as e:  # noqa: BLE001
             log.debug(f"query transform '{transform}' failed, direct retrieve: {e}")
-        return await self.retriever.aretrieve(
-            query, top_k=self._skill_config.top_k, filter_expr=filter_expr
+        return await work.await_run(
+            "retrieval",
+            self.retriever.aretrieve,
+            query,
+            top_k=self._skill_config.top_k,
+            filter_expr=filter_expr,
         )
 
     def _extract_query(self, context: SkillContext) -> str:
@@ -705,7 +975,7 @@ class RetrieveSkill(BaseSkill):
                     },
                 )
                 for m in memories
-                if isinstance(m, dict) and m.get("content")
+                if isinstance(m, dict) and m.get("content") and m.get("type") != "correction"
             ]
             if not memory_docs:
                 return documents
@@ -771,12 +1041,15 @@ class RetrieveSkill(BaseSkill):
     @staticmethod
     def _raw_to_documents(raw_results: list) -> list[Document]:
         """Convert MCP raw result dicts back to Document objects."""
+        from core.retrieval.evidence import mcp_evidence_metadata
+
         documents = []
         for item in raw_results:
             if isinstance(item, dict):
                 doc = Document(
                     page_content=item.get("content", ""),
                     metadata={
+                        **mcp_evidence_metadata(item.get("metadata")),
                         "source": item.get("source", "unknown"),
                         "title": item.get("title", "unknown"),
                         "score": item.get("score"),

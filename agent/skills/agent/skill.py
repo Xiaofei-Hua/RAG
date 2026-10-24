@@ -18,7 +18,8 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_core.tools import BaseTool
 
 from agent.skills.agent.prompts import AGENT_SYSTEM_PROMPT
-from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
+from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["AgentSkill", "AgentSkillConfig"]
@@ -161,6 +162,8 @@ class AgentSkill(BaseSkill):
                     },
                 )
 
+            except work.BudgetExceeded:
+                return budget_failure()
             except Exception as e:
                 error_str = str(e)
                 log.warning(f"AgentSkill attempt {attempt + 1} failed: {e}")
@@ -255,6 +258,8 @@ class AgentSkill(BaseSkill):
                 metadata={"elapsed_ms": elapsed, "no_tool_call_nudged": nudged},
             )
 
+        except work.BudgetExceeded:
+            return budget_failure()
         except Exception as e:
             elapsed = (time.perf_counter() - start) * 1000
             log.error(f"AgentSkill async failed ({elapsed:.0f}ms): {e}")
@@ -278,7 +283,7 @@ class AgentSkill(BaseSkill):
         system_msg = SystemMessage(content=system_prompt)
         recent_with_system = [system_msg] + recent
 
-        response = self.bound_model.invoke(recent_with_system)
+        response = work.run("agent", self.bound_model.invoke, recent_with_system)
         log.debug(f"AgentSkill response type: {type(response).__name__}")
         return response
 
@@ -291,5 +296,5 @@ class AgentSkill(BaseSkill):
         system_msg = SystemMessage(content=system_prompt)
         recent_with_system = [system_msg] + recent
 
-        response = await self.bound_model.ainvoke(recent_with_system)
+        response = await work.await_run("agent", self.bound_model.ainvoke, recent_with_system)
         return response
