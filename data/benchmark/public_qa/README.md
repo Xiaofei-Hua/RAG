@@ -22,6 +22,8 @@ SQuAD2 无答案标签仅对原 paragraph 成立，评测 runtime 为这组问�
 
 生成证据和用户最终引用分别按文档计 recall/precision，不是 HotpotQA 官方句子 supporting-fact 分数。无 gold 证据时 recall 为 None。所有失败保留在计划样本分母，缺失分数不冒充 0；报告可评分数量及 unknown。
 
+补充答案包含率采用短语字面量匹配，英文词内不匹配，但允许与中文汉字或标点相邻；如 `Paris在法国` 会计入，`Parisian` 不计入。v3 修复了旧空格边界对中英混合回答的漏计，官方 EM/F1 定义不变。所有已存回答统一离线重算后再比较；包含答案名称（包括未能回答的解释中）并不等于答案正确。
+
 评分定义来源：[CMRC evaluator](https://github.com/ymcui/cmrc2018/blob/master/baseline/cmrc2018_evaluate.py)、[Hotpot evaluator](https://github.com/hotpotqa/hotpot/blob/master/hotpot_evaluate_v1.py)、[SQuAD2 evaluator](https://github.com/rajpurkar/SQuAD-explorer/blob/master/evaluate-v2.0.py)。
 
 ## Reproduction

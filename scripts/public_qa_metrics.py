@@ -65,7 +65,10 @@ def answer_scores(dataset, answer, references):
                 and (
                     gold in prediction
                     if dataset == "cmrc2018"
-                    else f" {gold} " in f" {prediction} "
+                    else re.search(
+                        rf"(?<![^\W\u4e00-\u9fff]){re.escape(gold)}(?![^\W\u4e00-\u9fff])",
+                        prediction,
+                    )
                 )
             )
         )

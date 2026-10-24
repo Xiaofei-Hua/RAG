@@ -163,7 +163,7 @@ def rescore_report(report, bundle):
             receipt.get("generation_sources", []),
             scope_applied=bool(receipt),
         )
-    report["scoring_version"] = "public-qa-v2-structured-refusal-scoped"
+    report["scoring_version"] = "public-qa-v3-multilingual-inclusion"
     report["summary"] = summarize(report["rows"], planned_cases=cases, passes=settings["passes"])
     report["by_iteration"] = {
         str(iteration): summarize(

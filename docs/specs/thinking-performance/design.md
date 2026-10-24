@@ -24,6 +24,8 @@ H3：若测量显示批量结果不可靠或端到端收益不足，应保持默
 SQuAD2 的无答案只对原 paragraph 成立，因此其请求使用既有 FilterScope 限定原段落所在文档，作为拒答诊断；CMRC/Hotpot 对各自采样 corpus 检索。不能把 SQuAD2 的原标签直接当作合并语料无答案标签。
 评分固定各数据集官方语义：CMRC 中文分词/最长连续共同片段 F1，Hotpot 英文归一化及 yes/no/noanswer 特例，SQuAD2 多参考答案取最大及空答案处理。报告答案 EM/F1（自由长答案会受长度惩罚，明确限制）、补充答案包含率、文档级证据 recall/precision、grounding total/judged/unknown、终态/异常数量；文档级引用不是 Hotpot 官方 supporting-fact 分数。无答案案例另报拒答精度/召回。保留原问题，不用参考答案改写请求。留出集在候选策略锁定后执行；它是本轮工程留出集，不保证模型预训练未见过。
 HTTP ChatRequest 当前不开放 filter 字段。为保持公开 API 不变，隔离 benchmark runtime 使用 harness 代理，仅为冻结样本的 SQuAD2 问题注入现有 shared_state.filter_expr，并收集实际 generation_evidence；其余请求走原实现。该代理只存在于评测进程，测试须验证 JSON/SSE 都传入相同范围。CMRC/Hotpot 在混合采样 corpus 检索。
+
+最终定向回归复核发现补充答案包含率的已复现漏计：`根据资料，**My Favorite Martian** 是…` 归一化后英文前面紧贴中文逗号，旧“前后空格”判断为 false。仅该补充指标改用 Unicode 单词边界，并允许汉字作为英文短语的相邻分隔；仍拒绝 Parisian 中的 Paris。官方 EM/F1 不变。加入真实形状与词内反例回归后，所有已存原始回答统一离线重算，标记评分版本 v3；不再调用模型、不改变样本或标签。答案被提及不等于回答正确，包含率仍不能用作准确率。
 证据分别统计 generation_evidence（实际送给模型）和最终 citations（用户可见），按原文档 ID 去重。无答案题的 evidence recall 为 None，不填 1。基础设施异常/预算终止为 unknown，不能计作正确拒答；只有正常终态的 metadata.refused=true 计入拒答混淆矩阵。正文局部“未提及”不覆盖实质回答，未被系统标记的自然语言拒答保守计为非拒答。SQuAD2 缺少 harness receipt 或最终 route 不是 rag 时单列 scope_not_applied，不能声称已完成原段落范围评测。
 
 ## Stage 3: Profiling

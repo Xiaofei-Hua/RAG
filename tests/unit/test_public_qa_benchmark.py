@@ -93,6 +93,15 @@ def test_metrics_follow_dataset_specific_gold_contracts():
     assert evidence_scores(["a", "b"], ["a", "a", "z"])["recall"] == 0.5
 
 
+def test_supplemental_inclusion_recognizes_english_answers_in_chinese_prose():
+    assert answer_scores(
+        "hotpotqa", "根据资料，**My Favorite Martian** 是该电影。", ["My Favorite Martian"]
+    )["answer_included"]
+    assert answer_scores("squad2", "Paris在法国。", ["Paris"])["answer_included"]
+    assert not answer_scores("squad2", "Parisian", ["Paris"])["answer_included"]
+    assert not answer_scores("squad2", "éParis", ["Paris"])["answer_included"]
+
+
 def test_unavailable_is_not_a_correct_abstention():
     case = {
         "dataset": "squad2",
