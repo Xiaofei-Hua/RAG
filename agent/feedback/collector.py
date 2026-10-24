@@ -81,7 +81,7 @@ class FeedbackCollector:
         return entry.id
 
     def record_once(self, entry: FeedbackEntry) -> tuple[str, bool]:
-        """Record one feedback per non-empty session/message pair.
+        """Record one vote or legacy correction per non-empty message pair.
 
         ``BEGIN IMMEDIATE`` serializes the lookup+insert across independent
         SQLite connections without imposing a migration-breaking UNIQUE
@@ -98,8 +98,13 @@ class FeedbackCollector:
                 existing = self._conn.execute(
                     "SELECT id FROM feedback "
                     "WHERE session_id = ? AND message_id = ? "
-                    "ORDER BY timestamp ASC, id ASC LIMIT 1",
-                    (session_id, message_id),
+                    + (
+                        "AND feedback_type = ? "
+                        if entry.feedback_type == FeedbackType.CORRECTION
+                        else "AND feedback_type != ? "
+                    )
+                    + "ORDER BY timestamp ASC, id ASC LIMIT 1",
+                    (session_id, message_id, FeedbackType.CORRECTION.value),
                 ).fetchone()
                 if existing:
                     self._conn.commit()
