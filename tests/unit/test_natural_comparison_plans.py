@@ -25,6 +25,9 @@ def test_natural_comparison_golden(monkeypatch):
     [
         "Are Ada and Ben both?",
         "Who was born earlier, Ada or Ben or Cal?",
+        "Who was born first, Ada Vale, Ben Rowe, or Cal Dane?",
+        "Who was born earlier, Ada, Ben or Cal?",
+        "Which is farther west, Cedar County, Oregon or Lake Vale?",
         "What studio produced both Ada and?",
         "Tell me about Ada and Ben",
         "Are Arts and Crafts and Vela both journals?",

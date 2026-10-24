@@ -18,7 +18,8 @@ def comparison_facets(query: str) -> tuple[str, ...]:
             continue
         a, b, relation = (match[name].strip() for name in ("a", "b", "relation"))
         if a.casefold() == b.casefold() or any(
-            re.search(r"\b(?:and|or)\b", entity, flags=re.IGNORECASE) for entity in (a, b)
+            ("," in entity or re.search(r"\b(?:and|or)\b", entity, flags=re.IGNORECASE))
+            for entity in (a, b)
         ):
             return ()
         return (f"{a} {relation}", f"{b} {relation}")

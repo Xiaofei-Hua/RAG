@@ -4,7 +4,7 @@
 
 H1：API 已判 rag_query 后 AgentSkill 再选检索工具是可消除的重复决策。原始问题直接检索可能同时减少改写丢失比较实体。首轮无历史、rewrite_count=0、当前唯一 HumanMessage、shared.intent=rag_query、intent_confidence 为有限数值且 >= 既有 LOW_INTENT_THRESHOLD（budget/parse fallback 的 None 不允许）、无自定义 system_prompt，且工具集合完全属于 rag_retrieve/rag_search_dense/rag_search_sparse 或单个 rag_retriever 时，生成一个标准 AIMessage tool_call（UUID ID，query=原问题），优先 rag_retrieve。不绕过 agent 节点、memory before-hook、tools/retrieve/grade/generate/output-check。模型缓存和预算语义不变。
 
-H2：自然英语二对象比较缺少方面检索，导致一侧证据漏失。仅当原 query_type=SEMANTIC 时增加保守语法解析（不抢占 visual/global/exact 等路线）：`Who/Which/What ... , A or B?`、`Are/Have ... A and B both relation?`、`predicate both A and B?`、`Among/In between A and B who/which predicate?`。输出最多两个“对象 + 共同关系”查询，交给现有 facets 检索/重排/覆盖流程。要求完整匹配；对象内剩余 and/or、对象/关系为空或三对象时不拆。逗号保留在实体内；不使用基准答案、来源名、ID 或特定实体规则。不改变 witness 阈值、最终 top-k、retry_budget，也不自动多次调用 LLM。此阶段主要面向 comparison，桥接问题单独报告。
+H2：自然英语二对象比较缺少方面检索，导致一侧证据漏失。仅当原 query_type=SEMANTIC 时增加保守语法解析（不抢占 visual/global/exact 等路线）：`Who/Which/What ... , A or B?`、`Are/Have ... A and B both relation?`、`predicate both A and B?`、`Among/In between A and B who/which predicate?`。输出最多两个“对象 + 共同关系”查询，交给现有 facets 检索/重排/覆盖流程。要求完整匹配；对象内剩余 and/or、对象/关系为空或三对象时不拆。v4：捕获对象中含逗号一律回原语义检索，因为地名内部逗号和无 Oxford comma 的三对象列表无法用此小语法可靠区分；不猜测实体边界。不使用基准答案、来源名、ID 或特定实体规则。不改变 witness 阈值、最终 top-k、retry_budget，也不自动多次调用 LLM。此阶段主要面向 comparison，桥接问题单独报告。
 
 两个独立环境开关：RAG_DIRECT_RETRIEVAL_ENABLED、RETRIEVAL_COMPARISON_FACETS_ENABLED，实验期默认 false，支持立即关闭回滚。只增加可选开关和 runner CLI，不改变现有接口默认契约。shared_state 的 v3 新可选键见下节；无新增持久化、依赖和前端改动。
 
