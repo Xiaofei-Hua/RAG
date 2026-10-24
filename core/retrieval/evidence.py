@@ -15,6 +15,45 @@ _DROP_KEYS = {"_late_chunk_dense", "embedding", "dense", "sparse", "vector"}
 _MISSING = object()
 _REQUIRED_EVIDENCE_KEYS = {"content", "source", "title", "score", "metadata"}
 _ALLOWED_EVIDENCE_KEYS = _REQUIRED_EVIDENCE_KEYS | {"degraded"}
+_MCP_METADATA_KEYS = {
+    "source",
+    "title",
+    "chunk_id",
+    "doc_id",
+    "document_id",
+    "ingestion_generation",
+    "parent_id",
+    "file_hash",
+    "page",
+    "page_number",
+    "score",
+    "grade_score",
+    "rerank_score",
+    "rerank_prob",
+    "rerank_applied",
+    "rrf_score",
+    "version",
+    "document_version",
+    "authority",
+    "authority_score",
+    "effective_date",
+    "heading",
+    "section",
+    "title_path",
+    "header_path",
+    "channel",
+    "retrieval_channels",
+    "document_family",
+    "status",
+    "revision",
+    "applicability",
+    "rerank_probability",
+    "correction_id",
+    "correction_revision",
+    "correction_match",
+    "correction_standalone",
+    "facet_support",
+}
 
 
 def _sanitize(value: Any, depth: int, seen: set[int]) -> tuple[Any, bool]:
@@ -102,6 +141,14 @@ def documents_to_evidence(documents: list[Document]) -> list[dict[str, Any]]:
     return [document_to_evidence(document) for document in documents]
 
 
+def mcp_evidence_metadata(metadata: object) -> dict[str, Any]:
+    """Return the primitive retrieval provenance allowed on the MCP wire."""
+    if not isinstance(metadata, dict):
+        return {}
+    safe, _ = _sanitize({k: v for k, v in metadata.items() if k in _MCP_METADATA_KEYS}, 0, set())
+    return safe if isinstance(safe, dict) else {}
+
+
 def evidence_to_document(evidence: dict[str, Any]) -> Document:
     metadata = dict(evidence.get("metadata") or {})
     metadata.setdefault("source", evidence.get("source") or "")
@@ -124,7 +171,7 @@ def _is_wire_safe(value: Any, depth: int, seen: set[int]) -> bool:
         return math.isfinite(value)
     if isinstance(value, str):
         return len(value) <= 4000
-    if depth >= 6 or not isinstance(value, (list, dict)):
+    if depth >= 6 or not isinstance(value, list | dict):
         return False
     identity = id(value)
     if identity in seen or len(value) > 64:
@@ -257,11 +304,58 @@ def prepare_evidence(
     *,
     token_budget: int,
 ) -> dict[str, Any]:
+    from documents.publication import select_visible
+
+    publication = select_visible(
+        evidence,
+        metadata=lambda item: {
+            **item.get("metadata", {}),
+            "source": item.get("source") or item.get("metadata", {}).get("source"),
+        },
+    )
+    publication_state = {
+        "available": publication.available,
+        "removed": publication.removed,
+        "reason": publication.reason,
+    }
+    evidence = publication.documents
+    corrections = [item for item in evidence if item.get("metadata", {}).get("correction_id")]
+    ordinary = [item for item in evidence if not item.get("metadata", {}).get("correction_id")]
+    if ordinary and corrections:
+        evidence = ordinary[:1] + corrections + ordinary[1:]
     kept: list[dict[str, Any]] = []
+    used_child = False
     for item in evidence:
+        if (
+            item in corrections
+            and not ordinary
+            and not item.get("metadata", {}).get("correction_standalone")
+        ):
+            continue
+        if item in corrections and ordinary and not any(i in ordinary for i in kept):
+            continue
         candidate = kept + [item]
         if estimate_tokens(render_untrusted_evidence(candidate)) > token_budget:
-            continue
+            fallback, _ = _normalize_evidence_item(item.get("metadata", {}).get("child_evidence"))
+            if fallback is None:
+                continue
+            checked_child = select_visible(
+                [fallback],
+                metadata=lambda child: {**child.get("metadata", {}), "source": child.get("source")},
+            )
+            if checked_child.reason:
+                publication_state["removed"] += checked_child.removed
+                publication_state["reason"] = checked_child.reason
+                publication_state["available"] = checked_child.available
+            if not checked_child.available:
+                kept = []
+                break
+            if not checked_child.documents:
+                continue
+            candidate = kept + [fallback]
+            if estimate_tokens(render_untrusted_evidence(candidate)) > token_budget:
+                continue
+            used_child = True
         kept = candidate
     context = render_untrusted_evidence(kept) if kept else ""
     sources = []
@@ -278,6 +372,8 @@ def prepare_evidence(
         "contexts": [str(item.get("content") or "") for item in kept],
         "sources": sources,
         "scores": scores,
-        "truncated": len(kept) < len(evidence),
-        "degraded": any(bool(item.get("degraded")) for item in kept),
+        "truncated": used_child or len(kept) < len(evidence),
+        "degraded": bool(publication_state["reason"])
+        or any(bool(item.get("degraded")) for item in kept),
+        "publication": publication_state,
     }

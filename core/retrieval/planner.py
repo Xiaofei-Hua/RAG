@@ -56,6 +56,7 @@ class RetrievalPlan:
     use_ppr: bool = False
     use_visual: bool = False
     degraded: bool = False
+    scope_fingerprint: str = ""
 
     @property
     def fingerprint(self) -> str:
@@ -63,6 +64,8 @@ class RetrievalPlan:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
     def to_metadata(self) -> dict[str, Any]:
+        from core.retrieval.coverage import facet_id
+
         return {
             "query_type": self.query_type.value,
             "weights": {
@@ -83,6 +86,7 @@ class RetrievalPlan:
             "expand_parents": self.expand_parents,
             "query_transform": self.query_transform,
             "facet_count": len(self.facets),
+            "facet_ids": [facet_id(facet, self.scope_fingerprint) for facet in self.facets],
             "optional_channels": {
                 "colbert": self.use_colbert,
                 "raptor": self.use_raptor,
@@ -103,8 +107,9 @@ class RetrievalPlan:
             updates["use_ppr"] = True
             updates["graph_weight"] = max(self.graph_weight, 0.3)
         elif action == "enable_raptor":
-            updates["use_raptor"] = True
-            updates["summary_weight"] = max(self.summary_weight, 0.35)
+            enabled = _flag("RAPTOR_ENABLED")
+            updates["use_raptor"] = enabled
+            updates["summary_weight"] = max(self.summary_weight, 0.35) if enabled else 0.0
         elif action == "enable_visual_or_ocr":
             updates["use_visual"] = self.use_visual
             updates["visual_weight"] = max(self.visual_weight, 0.4 if self.use_visual else 0.0)
@@ -172,7 +177,17 @@ class RetrievalPlanner:
         )
         if len(parts) == 1:
             parts = re.split(r"(?:和|与|及|、|，|,)", text, maxsplit=3)
-        return tuple(dict.fromkeys(part.strip(" ：:") for part in parts if part.strip()))[:4]
+        facets = tuple(dict.fromkeys(part.strip(" ：:") for part in parts if part.strip()))[:4]
+        if (
+            query_type is QueryType.COMPARISON
+            and len(facets) >= 3
+            and re.fullmatch(
+                r"(?:并(?:且)?|请)?(?:分别)?(?:给出|列出|提供)(?:具体)?(?:数值|数据|结果)[。.!！?？]?",
+                facets[-1],
+            )
+        ):
+            return facets[:-1]
+        return facets
 
     def _build(
         self,
