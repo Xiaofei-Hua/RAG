@@ -262,3 +262,17 @@ def test_cancellation_never_starts_legacy_attempt(monkeypatch, model_factory):
 
     asyncio.run(cancel_request())
     assert len(seen) == 1
+
+
+def test_failed_quality_candidates_remain_opt_in(monkeypatch, model_factory):
+    from models.llm_models import bind_task_policy
+
+    for key in (
+        "CONTROL_LLM_NO_THINK_ENABLED",
+        "FAST_LLM_NO_THINK_ENABLED",
+        "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    model = model_factory(completion)
+    for purpose in ("intent", "grade", "fast"):
+        assert bind_task_policy(model, purpose, source=model) is model

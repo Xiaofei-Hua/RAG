@@ -85,3 +85,32 @@ def test_failed_attempts_cannot_disappear_from_latency_summary():
     assert report["latency_all_observed_ms"]["p95"] == 60000
     assert report["checked_body_observed"] == 1 and report["checked_body_missing"] == 1
     assert report["first_checked_body_ms"]["p95"] == 80
+
+
+def test_fast_benchmark_uses_own_runtime_and_matching_retrieval_budget(monkeypatch, tmp_path):
+    import asyncio
+
+    import pytest
+
+    import scripts.run_acceptance as acceptance
+
+    class BeforeServerStart(Exception):
+        pass
+
+    def inspect_start(command, **kwargs):
+        assert command[2] == "scripts.acceptance_runtime"
+        assert kwargs["env"]["RETRIEVAL_CANDIDATE_FUNNEL_ENABLED"] == "false"
+        assert kwargs["env"]["FAST_LLM_NO_THINK_ENABLED"] == "true"
+        assert kwargs["env"]["OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED"] == "false"
+        raise BeforeServerStart
+
+    monkeypatch.setattr(acceptance.subprocess, "Popen", inspect_start)
+    args = SimpleNamespace(
+        model="test",
+        embedding="test",
+        reranker="test",
+        control_call_experiment=True,
+        fast_no_think=True,
+    )
+    with pytest.raises(BeforeServerStart):
+        asyncio.run(acceptance.measure_scenario(args, tmp_path, "fast", 4))

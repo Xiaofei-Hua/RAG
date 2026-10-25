@@ -158,3 +158,10 @@ def test_classifier_unavailability_is_not_zero_or_general_chat(asynchronous):
     )
     assert result.confidence is None
     assert result.force_rag is True
+
+
+def test_joint_planning_remains_opt_in_after_quality_regression(monkeypatch):
+    monkeypatch.delenv("RAG_QUERY_PLANNING_ENABLED", raising=False)
+    monkeypatch.delenv("RAG_DIRECT_RETRIEVAL_ENABLED", raising=False)
+    result = make_agent().execute(context())
+    assert result.messages[0].tool_calls[0]["id"] == "legacy"
