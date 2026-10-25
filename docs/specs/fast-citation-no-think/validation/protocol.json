@@ -81,5 +81,14 @@
     "Fast semantic judge remains unexecuted; independent Agent review is not external human blind review"
   ],
   "common_code_fix": "All four arms include the Fast-only valid evidence-number source-check fix; A means legacy prompt and reasoning configuration, not byte-identical 0df4d53 code.",
-  "implementation_commit": "db47353"
+  "implementation_commit": "db47353",
+  "development_revision": {
+    "used": 1,
+    "prompt_version": 2,
+    "reason": "first F pilot omitted runtime basis from a maintenance interval; all three independent reviews rejected full quality gate",
+    "original_reports": "data/performance-runs/fast-citation-pilot-{A,N,P,F}/acceptance.json",
+    "new_pilot_reports": "data/performance-runs/fast-citation-v2-pilot-{A,N,P,F}/acceptance.json",
+    "heldout_calls_before_revision": 0,
+    "further_prompt_tuning": false
+  }
 }

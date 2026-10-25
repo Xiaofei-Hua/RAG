@@ -2,7 +2,7 @@
 
 ## Evidence and Approved Decisions
 
-v3，2026-10-25，基线`0df4d53`。上轮Fast相同6题、单/四并发下，关闭思考的两条采购价格拒答均省略正文引用，而来源卡和事实保持。原回答引用证据1及“说明书没有提供采购价格”，候选只说资料未提及。原始结果保留于`data/performance-runs/control-call-cost-fast-{A,F}-pilot/acceptance.json`。
+v4，2026-10-25，基线`0df4d53`。上轮Fast相同6题、单/四并发下，关闭思考的两条采购价格拒答均省略正文引用，而来源卡和事实保持。原回答引用证据1及“说明书没有提供采购价格”，候选只说资料未提及。原始结果保留于`data/performance-runs/control-call-cost-fast-{A,F}-pilot/acceptance.json`。
 
 `DomainProfile.generate_system`只要求“每条依据标注来源”，未明确覆盖信息缺口；Fast直接复用该提示。`OutputGuardrail._check_source_references`仅在已有来源段落上匹配名称，缺少引用时放行。当前目标是补充这项生成契约，不把它扩成通用引用修复器或新增judge。提示不能数学保证所有未知输出；是否可默认采用由预先冻结的真实质量门槛决定。
 
@@ -18,7 +18,7 @@ H3：只改提示不一定解决所有引用遗漏；初测或留出验证失败
 
 ## Architecture and Data Flow
 
-在DomainProfile默认prompts新增`fast_citation_rules`，可由profile覆盖，内容只用于Fast。候选文字在真实测量前冻结：
+在DomainProfile默认prompts新增`fast_citation_rules`，可由profile覆盖，内容只用于Fast。首版候选文字在真实测量前冻结，保留如下；唯一开发修订见后文：
 
 > 快速回答引用要求：每条由资料支持的事实或结论，紧邻标注上下文中的[证据N]。资料明确说明未提供某项信息时，也要引用该说明所属证据。若资料只是未涉及所问信息，应说明“本次检索到的资料未给出该信息”，并列明核对范围及对应[证据N]，不能把缺失信息当作否定事实。仅引用实际相关的证据，不编造编号、来源或原文。保持用户要求的数值、条件、否定和比较结论完整。
 
@@ -39,6 +39,16 @@ H3：只改提示不一定解决所有引用遗漏；初测或留出验证失败
 defender在独立初审复现：`OutputGuardrail._check_source_references('额定压力为1.8 MPa。引用：[证据1]', ['晨星泵.txt'])`错误ESCALATE，因为现有来源段解析将“证据1”当成文件名。manager保留正文并追加升级提示；不是正文被丢弃。该路径与本次提示要求的格式直接相交，按最小边界修复。
 
 v3进一步限定为Fast：该入口sources与kept documents一一对应，而Thinking sources可能去重。Fast通过内部`numbered_evidence=True`传给输出检查，默认False保留其他模式原行为。在现有来源段引用列表中保留开闭定界符，仅精确`[证据N]`作1-based序号验证，`1 <= N <= len(sources)`为结构有效，不再按文件名匹配；越界编号、0及不合法编号仍不匹配，`《证据N》`和命名来源沿原规则。该局部检查不扩展为全文引用覆盖检查，不补引用、不推断语义、不提高grounding评分。补单元与Fast完整输出检查的合法/越界/书名号/命名来源/非Fast默认回归，保证None/degraded、PII及升级提示语义。这个已复现修复在所有四臂共同存在，计时对照的“旧策略”指旧提示/推理配置，报告明确此共同代码基线差异。
+
+## Development Revision v2
+
+首次四臂真实初测位于`data/performance-runs/fast-citation-pilot-{A,N,P,F}/acceptance.json`，24次实际生成全部完成且可比较。F的拒答已恢复正确证据1，但multi_claim省略“每运行120小时”的“运行”，A/N/P均保留。主Agent与两名独立评审一致判F未通过完整质量门槛；原关键词5/6的失败项却是语义正确的缺价措辞，两种判据分开保留。
+
+按预设最多一次开发阶段修订，将首版规则最后一句“保持用户要求的数值、条件、否定和比较结论完整。”替换为：
+
+> 逐项回答用户要求的参数和结论，不省略原文的单位、范围、适用条件或否定；周期必须保留原文给出的计时基准（如运行时间），不能只给数字；建议不能改成强制，比较需给出结论。
+
+这是通用的参数/限定保留规则，不包含题目实体、答案数值或来源名。其他提示、数据、条件和门槛不变；留出6题尚未调用。修订先经独立复核，再更新golden与实现，重新运行四臂开发初测。原失败结果全部保留；本次修订之后不得再按开发或留出答案继续调提示。
 
 ## Frozen Experiments and Promotion Gate
 

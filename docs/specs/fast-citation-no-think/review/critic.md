@@ -163,3 +163,31 @@ F-01 已有实现与永久边界测试，但当前尚无业务修复提交，因
 - F-01、F-02 的历史发现保留；实现均已出现相应永久测试，等待业务 commit 与最终矩阵记录后由 tracking 完成 closed 四列，不在未提交时提前关闭。
 
 本次只读当前代码和已有日志，不重复执行重测试、模型或 GPU 工作。此补评后停止写入报告，供后续实测冻结代码快照。
+
+
+## First Development Pilot — Independent Quality Decision
+
+**Implementation**: `db47353`，随后归档 `14e66d8`；修复后完整矩阵 `validation/full-matrix-fixed.log` 为 2077 passed、6 skipped、3 warnings。
+**Evidence reviewed**: `data/performance-runs/fast-citation-pilot-{A,N,P,F}/acceptance.json` 的 24 条实际正文、来源及实际 `fast-c1/model-inputs.jsonl`。评审期间仅只读，不写文件或运行模型/测试；本节在模型停止后归档。
+**Pilot gate**: **首版 F 未通过完整质量门槛，不进入留出或3对配对测量；保持默认 false。**
+
+- F 的缺价拒答“本次检索到的资料未给出该信息。[证据1]”语义正确；`fast-citation-pilot-F/acceptance.json:540` 的证据1就是明确说明未提供采购价格的晨星泵说明。正文已恢复定位，没有把资料缺失当作设备不存在某项能力。旧关键词规则返回 False 是措辞未命中，不能判为缺价拒答错误。
+- 真正阻断发生在 `data/performance-runs/fast-citation-pilot-F/acceptance.json:701`：多参数正文把原文的“每运行120小时检查一次”写成“滤网每120小时检查一次”。A/N/P 的对应 `acceptance.json:701` 均保留“每运行”。F 实际模型输入中也有完整运行条件，因此不是检索漏掉证据。删除计时基准使运行时间周期与日历时间间隔混淆，未满足冻结门槛中的必要条件保持要求；有正确数值与引用不能补回正文遗漏的条件。
+- 其余已检查事实、日期、负温度、湿度建议、否定及引用对应关系未发现新增错误。F 没有新增价格或原文外因果解释。来源卡的内容、排序与原文可用性逐题在四臂相同。
+- N 再现旧拒答缺正文引用；P 保留参数条件并提供正确引用。所有臂各6次物理生成、每请求逻辑生成1次，均无 HTTP 失败/缺正文且 comparison_eligible=true。实际 A/P 无 reasoning_effort，N/F 为 none；P/F 有新增规则，A/N 没有；均为 max_completion_tokens=4096、没有 T 的 max_tokens。
+- 语义裁决与规则评分分别保留：F 的规则5/6失败在语义正确的缺价题，人工完整质量失败在规则判True的 multi_claim。不能把两个5/6当成同一组通过/失败样本。
+- 首个受检正文 P50：A 4.824s、N 0.810s、P 5.236s、F 0.797s。它们是开发单次点估计，不能抵消质量失败，也不构成稳定性能收益。
+
+## Design v4 — One Permitted General Revision
+
+**Review target**: `design.md:43-51`、`validation/protocol.json:85-93` 与未改变的冻结语料/门槛。
+**Decision**: **v4 符合原先允许的唯一一次开发阶段通用修订，可更新 golden 先红后绿并重新运行四臂开发初测。无新增 Critical/High 设计阻断。** 此许可不表示新提示已经通过质量验收，也不批准默认启用。
+
+理由与边界：
+
+1. `design.md:49` 只把“保持条件完整”具体化为保留原文单位、范围、适用条件、否定、周期计时基准，并防止把建议改为强制、要求比较给出结论。它要求模型保留来源已有信息；没有塞入泵/模块实体、120等答案数值、来源名或某题答案。
+2. 修改针对已知开发题上实际复现的运行条件遗漏，不依赖留出输出。原 v3 的实验约定已经允许最多一次有依据的通用开发修订；当前 protocol 明记 used=1、heldout_calls_before_revision=0、further_prompt_tuning=false，没有重新开启无限调优。
+3. 冻结数据、两因素消融、来源/答案预算、12题单/四并发各3对、逐样本完整质量以及时延门槛均保持。原失败报告留存，新四臂报告使用单独的 `fast-citation-v2-pilot-*` 路径，不覆盖首版证据。
+4. 重跑仍需逐题审查全部必要事实与引用，不只检查“运行”这个词是否出现。新F如果再次遗漏条件、错引或新增无据内容，应停止推广；即使缺价引用已修复，也不允许按开发或留出答案继续修改第三版提示。
+
+本次归档后停止写入，保持下一阶段测量快照稳定。后续以新四臂结果决定是否进入留出与配对，不能提前把首版失败改记为已修复。
