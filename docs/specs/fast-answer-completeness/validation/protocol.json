@@ -1,0 +1,29 @@
+{
+  "baseline_model": "qwen3.5:9b",
+  "legacy_model": "qwen3:14b",
+  "development_cases": 6,
+  "holdout_cases": 12,
+  "main_attempts": 216,
+  "concurrencies": [
+    1,
+    4
+  ],
+  "pairs": [
+    [
+      "A",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "A"
+    ],
+    [
+      "A",
+      "candidate"
+    ]
+  ],
+  "passes_per_run": 1,
+  "candidate_selection": "Use existing F if Stage1 F passes all dev completeness+citation. Else frozen C/R/CR dev-only selection in design v2.",
+  "defaults": "All optimization flags remain false; model default changes independently.",
+  "compatibility": "control intent/grade A, one real Thinking tool/retrieval loop, F raw response none verification; separate from main timings."
+}
