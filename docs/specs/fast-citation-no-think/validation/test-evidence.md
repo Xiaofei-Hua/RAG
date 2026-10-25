@@ -42,3 +42,7 @@ PATH=/home/outsiderzz/.local/bin:$PATH uv run --frozen --no-sync \
 ## Remaining Conditional Gate
 
 以上证明实现与现有回归通过，不证明真实模型总能遵从引用规则。真实四臂/配对、独立质量审阅及默认提升后的测试将在实际完成后另行记录；当前两个Fast开关仍默认false。
+
+## Development Prompt Revision
+
+首版真实F虽恢复引用，但遗漏运行小时限定，按协议使用唯一一次通用提示修订。v4已获独立许可后，更新golden先产生`prompt-v2-red.log`的1 failed；只修改Fast专用规则末句，再运行`tests/unit/test_fast_citation_prompt.py tests/unit/test_domain_profile.py tests/e2e/test_control_policy_e2e.py -q`，`prompt-v2-green.log`为**64 passed，14.64s**。该定向结果不加到此前全量矩阵计数，最终默认裁决后再完成最终矩阵。

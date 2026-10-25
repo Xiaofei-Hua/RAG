@@ -1,6 +1,6 @@
 # Defender Review — fast-citation-no-think
 
-**Review target**: `requirements.md` / `design.md` v1→v3 / `tasks.md` / `validation/{protocol,regression,paired-corpus}.json`，以及 Fast、profile、用途绑定、来源检查与测量入口。
+**Review target**: `requirements.md` / `design.md` v1→v4 / `tasks.md` / `validation/{protocol,regression,paired-corpus}.json`，以及 Fast、profile、用途绑定、来源检查与测量入口。
 
 **Review date**: 2026-10-25
 
@@ -157,3 +157,43 @@ v2 `design.md:29`、`:33`、`:57` 的分离合理：先以两个开关默认 fal
 - 修复后的完整后端矩阵正在另行运行，最终数量尚未登记；本 defender 未运行或重跑测试。
 
 **Current implementation decision**: D-02 已在代码及永久定向回归中修复；本轮独立复核未定位剩余未修复的 Critical/High 实现缺陷。可以继续修复后矩阵与冻结真实测量，两个 Fast 默认仍 false，任何默认启用必须等待后续质量/耗时门槛。此段归档后停止写入，计时期间只读结果并通过消息反馈，避免改变测量快照。
+
+## Development Pilot — Independent Quality Decision
+
+**Evidence**: `data/performance-runs/fast-citation-pilot-{A,N,P,F}/acceptance.json` 与各目录的 `fast-c1/model-inputs.jsonl`。独立读取四臂共 24 条正文、实际 sources 内容/顺序及 HTTP 载荷，未运行模型或测试。四臂 comparison_eligible/identity_stable 均 true；这是已知 6 题的开发初测，未据此声称留出或默认推广通过。
+
+| Arm | Actual citation rule / reasoning parameter | Raw keyword pass | Independent finding | Checked-body P50 |
+|---|---|---:|---|---:|
+| A | 旧提示 / reasoning_effort 未设置 | 6/6 | 六题内容及引用完整 | 4.824 s |
+| N | 旧提示 / none | 5/6 | 六题必要事实保持；缺价拒答仍省略正文引用 | 0.810 s |
+| P | 新提示 / reasoning_effort 未设置 | 6/6 | 六题内容及引用支持保持 | 5.236 s |
+| F | 新提示 / none | 5/6 | 五题完整；multi_claim 丢失运行时间限定 | 0.797 s |
+
+实际每臂 6 次 generate HTTP，温度均 0，均只有原 `max_completion_tokens=4096`，没有新增 `max_tokens` 因子。四臂提示开关与 reasoning 参数如表，不把配置意图当成已传递事实；两个因素确实独立生效。
+
+### Per-case Evidence for A/F
+
+| Case | Independent semantic and citation review |
+|---|---|
+| fact | A/F 都是晨星泵 1.8 MPa，证据 1 实际为晨星泵原文，实体/数值/单位均正确。 |
+| comparison | 晨星 1.8 MPa 对证据 2，暮云 2.4 MPa 对证据 1，符合该题实际 sources 的反向排列。F 没有 A 的显式“暮云更高”句，但两个标签数值保留；本轮未把这一表达差异单独判为实质错误。 |
+| unanswerable | F “本次检索到的资料未给出该信息。[证据1]”正确限定当前材料，证据 1 明确“说明书没有提供采购价格”，无虚构价格/否定事实；正文引用已修复。原关键词 False 是措辞不匹配，原结果应保留。 |
+| multi_claim | 原文、A/N/P 均是“每运行120小时检查一次”；F 改成“滤网每120小时检查一次”，**遗漏累计运行时间这一必要条件**。120 和证据编号存在不能使限定完整。没有断言 F 明确说成自然时间；问题在于它已不再限定运行小时，读者可能据此误用周期。其他七项数值、温度边界、建议湿度均保持。 |
+| details | V2.1、2024-11-06、24 V、18 W、-10–45°C、24 个月保修完整，句末证据 1 支持同一句的整组字段；没有因为六项共用一个正确来源就误判为错引，也未见新增原因。 |
+| negation | F 明确禁止青岚模块在潮湿环境运行，证据 1 为对应规格，否定没有翻转。 |
+
+F 的自动 5/6 与独立质量未通过的原因不同：自动失败项是语义正确的缺价措辞，而自动通过的 multi_claim 才有必要条件遗漏。N/P 对照也显示新提示修复了引用表现，但组合 F 的信息压缩引入了另一项质量问题。所有样本来源卡仍为同样的三篇材料，不能把这项退步归为来源丢失。
+
+**Pilot decision**: F 未通过冻结的逐样本完整质量门槛，暂不进入 12 题三对实验，也不改变默认值。明显的延迟下降不能抵消必要条件遗漏；不得用数字/编号命中率放行。此裁决已先通过消息交给主 Agent，原失败完整保留，留出调用尚未开始。
+
+## v4 Development Revision — Permission
+
+已独立核对 `design.md:43–51`：唯一开发修订只替换旧引用规则末句，要求逐项保留单位、范围、条件、否定、计时基准、建议强度及比较结论。**批准该 v4 通用修订进入 golden 红→绿和四臂开发复测；不构成默认启用许可。**
+
+- 新句没有题目实体、120/360 等答案数值、来源文件名或指定引用编号。“如运行时间”描述已知开发题暴露的通用条件类型，不把题目答案写进 prompt。
+- “建议不能改成强制”和“比较需给出结论”是对原有必要限定/比较要求的明确化；没有放宽原判据、减少字段或减少引用。逐项回答可能增加 token/耗时，应由重跑结果检验，不能预设仍有原来的速度收益。
+- 已对比规格提交 `ddd75b2`：`regression.json` 与 `paired-corpus.json` 未改变；`protocol.json` 只追加实施提交、首次失败路径及 `development_revision.used=1` 等记录，质量/延迟阈值和 144 次完整配对计划不变。
+- 初次四臂结果不得覆盖；修订后重新启动独立 runtime，四臂均复测已知 6 题。必须先按同样完整性/相邻引用标准重新裁决 F，通过后才冻结新快照进入留出与三对实验。
+- 这是预设允许的唯一一次开发修订；其后不再依据开发或留出答案继续调提示。失败则保留关闭并报告，不以额外修订追逐通过。
+
+本节归档后停止写入；后续真实运行期间仅通过消息反馈独立结果，保持测量快照稳定。
