@@ -148,3 +148,73 @@ E关闭消息逐字不变、坏模板旧路径、一次HTTP、PII/引用/None和
 - 独立比较冻结输入的全部 30 个 case：query、formatted_context、evidence、manual、original_payload 均与 `actual-inputs-v1.json` 相同；再以当前模板、profile 加载时原有人工纠错规则和冻结 E1 规则用纯 stdlib 重建，对原 E1 真实 model-inputs 的 system/human 分别得到 30/30 逐字相等；保存的 `evidence-v2-input-replay-check.json` 同时显示 7 道英语问题获得英语提示，其余通用。冻结 manifest 仍为 E1/E2、E2/E1 两遍 120 计划槽；准备失败保留 null，不能用历史结果替补。
 - 全后端 `readiness-backend-matrix.log` 为 2305 passed/6 skipped/4 warnings/480.98s，完成于最后围栏两行修订前；修订后使用上述 70 项定向验证，不能声称最终版本又重跑了完整矩阵。v2 输入的 manifest 指针也已改为 `development-manifest-v2.json`。
 - 所有模型效果仍 pending；需在 GPU 恢复后执行被冻结对照并按原要求人工审核。候选 60/60 且无逐项退步才可选择，再冻结新的 12 题及 504 次端到端验证。当前不授默认、质量/性能资格或第 3/4 步实施许可。
+
+
+## E v3 / v3.1 Request-specific Comparison Guidance — Design Review
+
+**Review date**: 2026-10-25。按完整 critic 模式重新加载 `docs/specs/prompts/critic.md`、`core/AGENTS.md`、`tests/AGENTS.md`，审阅 REQ-008、design v3/v3.1、tasks 及当前 E2 代码。复现仅通过 AST 隔离执行原 `typed_comparison` 纯函数；未调用模型、GPU、pytest，未修改业务或测试文件。
+
+**Summary**: Critical 0；High 1（F-04，已接受设计替代，实施待验证）；Medium 0；Low 1（F-05，来源署名已修订）。v3.1 设计准入通过，可进入已授权红绿；不把设计缓解或提示命中当作实际质量通过。
+
+**praise (non-blocking)**: E2/E1 全部 120 槽均已保留，两臂各44/60且E2更慢，设计没有用英语改善抵消新增无据事实，也未授予失败候选资格。删除非比较请求中的比较/适用范围栏目，对应已观察的额外比较和范围断言；保留数值关系与同条件表现的区别，对应英文单位题遗漏。新的固定文字不包含实体、数值或答案，不增加生成后补写、检索/模型调用或单位解释器。
+
+[PoT 原论文](https://arxiv.org/abs/2211.12588)及[单样本实现](https://github.com/TIGER-AI-Lab/Program-of-Thoughts/blob/main/run_gsm8k_zs.py)实际依赖生成程序和外部执行，不能替当前提示证明计算或证据归属正确。[格式限制论文](https://arxiv.org/abs/2408.02442)与[.txt 回应](https://blog.dottxt.ai/say-what-you-mean.html)确有不同结论，回应明确批评提示差异及第二模型解析。当前设计只取任务表达与实验归因的启发，不迁移模型效果或执行代码，范围合理。
+
+### F-04 — 解析候选不等于明确肯定的单属性比较请求
+
+**issue (blocking until bounded selection is recorded, must-fix)**
+
+- **id**: F-04
+- **severity**: High。按 critic §2，Fast 生成热路径的边界请求语义未闭合：比较提示会与用户明确否定或引用解释请求冲突，触及 REQ-008 及 core §3 的生成/输出边界。触发可由纯解析确定，不依赖模型偶然出错。
+- **location**: 初版 `design.md:80,93`；`core/retrieval/comparison.py:29-55`；拟新增 E 请求内提示选择。
+- **symptom**: 实际隔离执行原函数，`不要比较甲设备和乙设备的额定压力，只报告甲设备的数值。` 返回两对象/额定压力；`请解释“比较甲设备和乙设备的额定压力”这个短语，不要进行实际比较。` 也返回候选；`比较甲设备和乙设备的额定压力与额定功率，并分别给出数值。` 返回包含两属性的字符串。若只判断非 None，前两类会收到“本题明确要求比较”，第三类不满足设计声称的单属性前提。
+- **impact**: 本轮本要减少非比较污染，却在可复现的否定/引用边界重新强塞比较任务；输出可能回答未要求或明确禁止的内容，单纯分支命中计数不能证明任务识别正确。
+- **root_cause**: 共享 `typed_comparison` 是语法候选提取器，中文使用 re.search，未判断指令极性、引用层级或属性并列。
+- **recommendation**: 保持共享检索解析器不变，只在本次 prompt 层增加保守适用入口。仅明确位于开头的肯定比较命令（或受限单位处理前置分句）才继续；引号/反引号、明确否定、并列属性、未知或异常只用基底。原问题完整保留，不扩大为通用意图识别、不输出计算结论。
+- **verification**: 永久固化上述否定/引用/多属性真实复现；增加中英文多属性、普通中英比较与带单位前置句/不同静压的正控。实际缓存链先非比较后比较及相反顺序、并发交错均须只在适用请求增加文字；原问题、E off、坏key/异常回退、三入口一次调用及PII/引用/None契约继续回归。
+- **status**: open。父任务接受最小替代并落盘 v3.1，独立 defender 已核验并接受设计替代；仅设计准入通过，实现、红绿、提交和真实效果均 pending，不标 closed。
+
+### F-05 — 复现回应的作者身份应与原论文作者区分
+
+**nitpick (non-blocking, corrected in design)**
+
+- **id**: F-05
+- **severity**: Low。仅研究文档的来源署名，不触及运行热路径，按 critic §2 属文档准确性。
+- **location**: `design.md:74` 的 Say What You Mean 来源文字。
+- **symptom**: 初版称“原作者复现实验”；实际[回应页面](https://blog.dottxt.ai/say-what-you-mean.html)署名 Will Kurt，与 Let Me Speak Freely 的 Tam 等作者不同。
+- **impact**: 会把独立复现/争议误读为原论文作者自证，降低研究结论的可审查性；不影响代码行为。
+- **root_cause**: 将原始回应作者与被回应论文作者混写。
+- **recommendation**: 明确“.txt作者Will Kurt的复现/回应”，保留原论文和回应两方链接，不以任一方结论替代本机实验。
+- **verification**: 已重新读取设计第74行，现为“.txt作者Will Kurt的复现/回应Say What You Mean”；与页面署名及论文作者列表相符。
+- **status**: open；文档已按建议修正并由critic复核，等待常规归档，无编码阻断。
+
+### Revised Design Admission and Remaining Evidence
+
+已复读 `design.md:106-117`：新 `core.prompts.answer_task.comparison_instruction_applicable` 仅选择固定指令；明确肯定位置、受限单位前置、引号/否定/并列属性保守回退均已落盘。它不改共享检索候选、原上下文或终态，也不读manual/expected。复杂合法表达和带引号设备名可能失去可选提醒，但原问题仍完整交给基底；该覆盖成本比注入与请求矛盾的强提示更符合 REQ-008。F-04 的本次复现已在设计层缓解，无新增未缓解 C/H，可进入红绿。
+
+设计保持一次模型调用，DomainProfile 是两项文字的单一来源；请求内只生成语言常量和条件文字，不存入单例缓存或shared_state。坏profile回旧模板、选择器异常仅移除可选比较文字，不能同时丢失原问题/证据/语言要求。未知分数和缺值仍是 None，不可用不变成零。新增 key 的格式验证及真实缓存链并发测试要证明这一点，不能只测孤立helper。
+
+v3 同时更换基底并加入条件选择，因此 E2/E3 两遍120可判定整体策略是否改善，不能单独归因于“门控”“符号”或某个句子；本轮不要求为此扩成多臂模型实验。低于1ms是本地提示选择预算，需与实际生成/受检正文成本分开记录，不意味着总延迟降低。E2 临时覆盖必须重现冻结v2消息，不能随新模板污染对照。
+
+E3必须60/60且逐项无退步；英文正文、完整关系/单位/条件、缺项范围、引用及每个附加断言仍逐条审核。关系符号出现不是自动通过，条件不同也不是免答记录大小的理由。准备失败/中断保留None和原槽，必要重跑另命名不拼接。只有开发通过后才创建新的12题留出及504正式对照；性能资格仍以同轮9F为基准，不能以胜过较慢E2替代原门槛。当前不授默认推广、第3步调度或第4步生产分段发布资格。
+
+
+## E v3.1 Implementation Review
+
+**Review date**: 2026-10-25。独立只读 `answer_task.py`、`fast_mode.py`、DomainProfile、selector/prompt/三入口/HTTP E2E 与 golden；使用 AST 隔离执行纯 CPU helper 和 stdlib 输入重建，未运行模型、GPU 或 pytest。只追加本报告。
+
+**Decision**: F-04 本次已复现边界均已有最小实现和永久回归，未发现其他未缓解 Critical/High。实施准入通过，可以按原流程完成最终矩阵、冻结输入后执行候选实验；F-04 的提交/完整验证闭环及真实质量仍待归档，不在此标 closed。
+
+初版实现已正确回退引号、明确否定、非命令开头和并列属性，18 项纯 helper 对照全部符合。但本 critic 又复现同链无引号元语言输入：`比较甲设备和乙设备的额定压力这句话是什么意思？`、`比较甲设备和乙设备的额定压力；这里只解释这条指令的含义。` 仍返回 True。二者是解释句/指令的请求，不能据开头的“比较”注入“本题明确要求比较”。此残留归并 F-04，不另造重复 finding。
+
+父任务已把两例永久固化，并在 `core/prompts/answer_task.py:13-14` 增加“这/那/该＋句话/个句子/条指令/个短语”保守回退，设计同步披露合法复杂比较可能失去可选提醒的成本。不改变共享 `typed_comparison` 或推断真实意图。critic 再次独立纯执行确认两例 False、全部20项正负控符合预期；修后原30实际问题仍仅13比较命中、17非比较不命中。
+
+请求内选择符合边界：helper 只读原 question，压缩空白的 text/command 仅用于判断，模型收到的原问题不变。它只返回 bool，不读取context/manual、抽取答案或进行换算。`_get_prompt` 在当前 render 填固定指导文本与语言，复制 values；缓存保存模板而非第一次请求的选择。比较解析异常只清空可选指导，语言/证据/原问题继续保留；两项profile缺失/无效则沿原旧模板回退。E off 不校验新key、不改变原消息。代码不新增模型、检索、shared_state 或输出后补结论。
+
+已核对真实缓存链的顺序/并发交错、异常回退与原问题保留断言；三入口与 JSON/SSE MockTransport 继续核对一次生成/一次 HTTP、原 none/预算字段、PII、引用及未知分数。两份文字与 golden 一致；这些证据证明接线/隔离/降级，不证明模型遵循比较要求或没有附加事实。prompt key 为固定指令，格式验证不把用户文本拼入系统模板。
+
+保存红绿证据分阶段记录：`evidence-v3-red.log` 为36 failed/104 passed；小修前 `evidence-v3-green.log` 为174 passed/1 warning/10.09s；新增元语言 `evidence-v3-metalanguage-red.log` 为2 failed/18 passed，修后 `evidence-v3-metalanguage-green.log` 为60 passed/1 warning/2.20s。最后60项覆盖helper和缓存prompt，不冒称最终版本重新通过完整后端矩阵。
+
+critic 使用当前模板、原 profile 人工纠错附加规则、冻结 `evidence-rules-v2.txt` 和当前语言helper，独立重建旧 E2 的30个真实请求，system/human均逐字相等；与保存的 `evidence-v3-input-replay.json` 一致。该文件的900次 warm 纯helper中位0.003694ms、最大0.02369ms只说明选择器本身成本，不含冷导入、模型或受检发布时间，不推导端到端收益。
+
+真实120尚未开始，本轮只具备实施准入。E3仍须60/60及逐项无退步，随后新留出/正式504与同轮9F性能门槛独立裁决；当前默认保持关闭，第3/4步不获提前实施资格。

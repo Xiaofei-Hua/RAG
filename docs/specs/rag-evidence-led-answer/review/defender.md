@@ -185,3 +185,84 @@ D-03同链最后两条修复复核后，才可冻结实施进入GPU恢复后的�
 准确测试范围：`readiness-backend-matrix.log`为2305 passed、6 skipped、4 warnings、480.98s，完成于最后围栏两行修订之前。围栏永久回归先2 failed/32 passed，随后`evidence-v2-language-final-green.log`为70 passed、1 warning、2.13s，覆盖语言helper与缓存prompt；本defender只另执行纯helper13例，没有重跑pytest或全矩阵。不能将较早矩阵表述为含最后修订的再次完整执行。
 
 单源规则、每请求无状态绑定、缓存顺序/并发、正常off/坏模板回退、三入口一次生成与HTTP原护栏的前述复核结论保持。当前仅允许在GPU环境恢复且满足冻结manifest条件后执行既定E1/E2开发；准备失败留槽、E2全60合格及逐项不退步、选定后新12留出、504正式对照及默认off不变。未运行模型、未创建新留出、未修改业务代码。
+
+## E v3 Independent Design Review
+
+**Review date**: 2026-10-25。已重新读取`docs/specs/prompts/defender.md`、`core/AGENTS.md`、`tests/AGENTS.md`以及REQ-008、design v3/v3.1和tasks；独立检查现有E2的`_get_prompt`、DomainProfile、typed parser及缓存/golden/HTTP测试。除AST隔离执行既有纯正则提取函数外，没有运行测试、真实模型或修改实现。本节评审准入范围为v3.1提示策略，不授予实际回答质量、默认或第3/4步资格。
+
+### Evidence, Strategy and Cost
+
+本defender已全文审阅恢复后的非比较34组、68个实际样本：E1与E2均26/34。独立critic的比较子集两臂各18/26，合计均44/60；两轮同臂重复正文由各自真实记录映射确认。E2的manual与英语通过，仍被附加错误事实否决：晨星45摄氏度与暮云50摄氏度被说相同、实际三来源被排他概括成一个设备、已有电压值却宣布数值关系未知。细项保存在`data/eval/readiness-recovery-20261025/quality-v2-defender.json`和`quality-v2-critic.json`。因此删去所有问题固定套用的比较槽，保留证据/限定/语言且只对明确任务加关系提示，针对的是本轮实测错误；不需要新增修复生成或放宽完整性标准。
+
+独立核对[Wenhu Chen主页](https://wenhuchen.github.io/)、[PoT原论文](https://arxiv.org/abs/2211.12588)与[单样本实现](https://raw.githubusercontent.com/TIGER-AI-Lab/Program-of-Thoughts/main/run_gsm8k_zs.py)：其关键机制确有模型生成程序及外部执行，当前策略并未实现该机制。因此仅把分离计算对象和结论关系作为本地假设可接受，不能借论文结果声称本策略获得确定性计算或同等收益。
+
+也核对[Let Me Speak Freely原论文](https://arxiv.org/abs/2408.02442)、[作者代码与后续更新](https://github.com/appier-research/structure-gen)和[Will Kurt的回应](https://blog.dottxt.ai/say-what-you-mean.html)。后者质疑提示不同和二次模型解析带来的归因；该争议支持本轮保留同实际输入、原始全文和人工语义审阅，不能推出所有结构限制必然有利或有害。本次将无条件槽改为条件指导及缩短基底是组合策略；E2/E3两臂不是“门控一个因子”的纯消融，不应分别量化门控、删槽或关系符号的独立贡献。
+
+成本核对：按design:88-93待冻结文字，英语目标下E2规则288字符、E3非比较177、E3比较320；通用语言目标下分别310、199、342。也就是非比较少111字符，比较分支反多32字符。这是字符诊断而非token计数或速度证明。`metrics-development-v2.json`实际首受检正文E1 P50/P95为1522/3747ms，E2为2385/5073ms；两臂usage均缺60条，必须保持unknown。design:95的本地处理小于1ms是待验证预算，不是已测SLA；后续仍应分别观察两分支输出长度与实际延迟，不能因为规则更短或移除槽位预称总体提速。
+
+### Findings and Adjudication
+
+| ID | Severity | Location | Symptom / impact | Root cause | Recommendation | Verification | Status |
+|---|---|---|---|---|---|---|---|
+| D-04 / critic F-04，同一根因 | High | 初版`design.md:80,93`；`core/retrieval/comparison.py:29-55` | “不要比较”、引用短语解释及多属性输入也触发“本题明确要求比较”，直接违背原问题并重引入非比较污染 | 中文使用非锚定`re.search`；返回attribute字符串不证明单属性，更不证明肯定命令 | 在提示选择层添加有界肯定位置与否决条件；不修改共享检索parser，未知只用基底 | 独立AST纯函数复现4负例、2正常/单位前置正控；永久回归及实现待完成 | defended-with-alternative；v3.1设计已落盘，允许红绿，未closed |
+| critic F-05 | Low | 初版`design.md:74`研究署名 | “原作者复现实验”容易把外部回应作者误作原论文作者 | 引用标签不准确 | 明写“.txt作者Will Kurt的复现/回应” | 原文章页首署名Will Kurt，论文作者名单不含该人；design:74已改 | accepted；文档修订已核验，无编码阻断 |
+
+### D-04 / F-04 Five-step Decision
+
+1. **Fact**: 在收到critic正式发现前，独立读取`comparison.py:32-55`已识别提取与命令判定的差距。随后仅抽取原函数AST、注入stdlib `re`执行：`不要比较甲设备和乙设备的额定压力，只报告甲设备的数值。`返回两设备与`额定压力`；`请解释“比较甲设备和乙设备的额定压力”这个短语，不要进行实际比较。`返回两设备与`额定压力”这个短语`。中文`额定压力和额定流量`及英文`voltage and power`也都返回非None。由此确认critic事实，不依赖其权威或模型猜测。
+2. **Trigger**: 初版design:80把任一非None用作附加design:93强指令的唯一条件。前两题实际要求不比较或解释短语，却被追加肯定比较；后两题不满足REQ-008的单属性前提。属于E启用后的可达新增路径，已有retrieval witness并未在此判断原请求意图。
+3. **Cost versus impact**: High成立，原用户否定会被系统新增任务冲突覆盖。采用只控制可选提示的窄选择器成本低，不需要第二模型、通用NLU、实体识别或单位解释器，也不必改变已有检索行为。
+4. **Scope**: 这是本设计“非比较不附比较任务”和保留原问题的直接边界。不是借机修共享typed的所有语法，也不要求覆盖所有合法语言表达；保守退基底仍能把完整原问题送给原单次模型。
+5. **Alternative**: 已复读`design.md:106-117`。新增`core.prompts.answer_task.comparison_instruction_applicable`只接收原question，先拒绝引号/反引号、明确否定及非肯定命令位置；只允许有界单位处理前置分句，原typed提取后再拒绝并列属性。正常中文/英文比较和实际单位前置题仍为正控。异常只退基底，语言/证据指导与完整原问题保留，不读context/manual、不回填设备或数值，不改共享parser。替代恰好处理已复现触发，不宣称普适意图证明。故设计决策为**defended-with-alternative**，准入实现红→绿；永久回归、独立实施核验、修复commit与tracking四列尚未具备，不标closed。
+
+F-05同样按五步核验：署名事实为真、错误归属在原标签可触发、纠正成本只是一处文字、属于本轮研究证据范围、准确标注外部回应作者即为充分修正。当前design:74已采用该文本，不需要额外研究或另立工作项。
+
+### Hot-path and Validation Boundaries
+
+`design.md:82-85,99`保留DomainProfile单源、每次render计算当前语言/比较值、缓存只存模板。实现需沿用真实`_get_chain`的顺序与并发交错回归，覆盖比较、非比较、未知、异常，不能只各建新模板；两个新占位必须完成静态验证，缺key/坏模板按现有旧模板回退。E关闭应验证整个消息逐字原样。三入口及JSON/SSE均应维持一次HTTP、原/no_think、引用/PII、预算和Fast `None/judged=0/degraded`合同。选择器返回不适用只意味着不加可选指导，不能变成回答质量0或禁止正常生成。
+
+v3.1只读原问题，不触碰主体witness、0.35阈值、候选池、检索终态、changed retry、裁剪/publication、shared_state、API及持久化。新规则说“有可确证同维度数值时”是模型任务条件，并不代表程序已验证证据归属、换算或共同工况；出现关系符号仍需逐句审阅，其他属性、物理规律或整体性能不得因此补入。默认E关闭，C/E组合继续不授资格。
+
+认可`design.md:101`的同期E2/E3→E3/E2两遍120计划：同30实际上下文/来源编号、T0、none、引用/R/typed、旧预算字段及C/global/judge预算关闭。首调用前冻结最终文字、选择器和manifest，并验证E2实际完整消息仍逐字重现旧输入；profile新增key不得暗改对照。保留每臂独立进程、16token预热及全部失败/unknown槽，原manual、全局附加事实/引用和英语正文硬门槛不变。不以最近一次成功答复替换失败、不用二次模型补结论。E3全60严格通过且逐题不退步后才可选择并创建新的12盲留出，后续504对照仍对同轮9F判断默认性能；不能用慢E2的改善替代该资格。
+
+当前QA恢复run已停止且其原report保留，这不授予Thinking验收。运行身份的临时输出排除修复由主流程处理，本设计不扩展为通用快照/一致性工作；重新运行前应冻结实际源码和实验身份。设计v3.1已无剩余已识别Critical/High阻断，允许已授权的最小实现及红绿；真实模型效果、最终矩阵、默认与第3/4步仍pending。没有创建新留出或更改任何质量门槛。
+
+已交叉读取正式`review/critic.md:153-199`：F-04/F-05与上述独立事实和裁决一致，tracking状态仍可保持open；本节的design admitted仅说明替代方案已写明，不等于实施完成或真实验收。
+
+## E v3.1 Independent Implementation Review
+
+**Review date**: 2026-10-25。独立复读`core/prompts/answer_task.py`、`core/fast_mode.py:244-336`、DomainProfile、永久selector回归、prompt/golden、三入口和HTTP E2E；再交叉核验正式`review/critic.md:202-220`。没有执行pytest、模型或GPU任务。纯CPU核对只从当前源码AST载入既有typed与新selector函数，未改实现、测试或实验数据。
+
+### F-04 / D-04 Final Bounded Implementation
+
+初版31行selector已按v3.1在提示层拒绝引号、明确否定、非肯定命令开头及并列属性，只允许有限单位处理前置句。独立8项正负例全部符合；当时实际30个问题也只选13比较、17非比较。不过，critic随后报告的两条无引号元语言输入仍能命中，不能用原8项通过为此辩护。
+
+对此同链续项按五步裁决：
+
+1. **Fact**: 独立纯执行确认`比较甲设备和乙设备的额定压力这句话是什么意思？`及`比较甲设备和乙设备的额定压力；这里只解释这条指令的含义。`原返回True；typed前者attribute为`额定压力这句话是什么意思`，后者为`额定压力`。critic事实成立，属于已批准解释/转述回退边界。
+2. **Trigger**: 问题以比较开头、无引号、没有既有否定线索，故通过命令位置并获得“本题明确要求比较”。原问题实际解释短语/指令，强提示与任务不同；不是单纯解析召回不足。
+3. **Cost versus impact**: 仍为F-04/D-04同一High链。两行保守否决可处理已复现输入，不应重新扩充共享检索parser或构建意图分类系统。
+4. **Scope**: `design.md:112,119`已将此类解释请求及覆盖成本写明；只撤掉可选提示，原问题和基底不变。普通“比较…并解释比较结果”应继续作为正例，不能对所有“解释”字样一律禁止。
+5. **Alternative and verification**: 当前`answer_task.py:13-14`只针对“这/那/该＋句话/个句子/条指令/个短语”退False。独立重查前8项、两条新负例及普通解释比较结果正例，共11/11符合，未改期望。两条新例已进入永久测试并先红后绿。新正则不会输出实际任务、实体或数值，覆盖较复杂合法比较的损失已披露，不宣称穷尽元语言理解。
+
+**Decision**: F-04/D-04本次已复现问题标 **implemented / targeted verified**，无剩余已识别Critical/High实施阻断；可以继续主流程完整矩阵和冻结后的真实实验。tracking可保持open；提交、最终矩阵和真实效果尚未由本节证明，不标closed。
+
+### Prompt Binding, Fallback and Calls
+
+新helper只接收question；空白压缩、前置句删除均为局部匹配变量，未写回送模型的原问题。两个对象和attribute由现有typed语法候选提供，原检索parser/witness、阈值、候选池和终态没有修改。helper只返回可选指导是否适用，不进行换算、排序答案、证据抽取或缺项判定。
+
+`_get_prompt:252-266`仅在E启用时要求两项profile文字非空，并以无参数format检查固定比较文字；`278-295`验证两个动态占位。缺项、未知占位或非法格式均落现有`_stream_prompt, False`，没有增加外抛路径。E关闭时不读取或验证新key，完整off消息仍由golden对照原路径。此处bool用于选择提示，不是grounding分数，不将不可用写为0。
+
+`render:307-327`分别计算当前请求的language与comparison，selector异常只留下空比较文字并记录异常类型，不影响原问题、context、证据基底和已计算语言。最终复制values后绑定，不修改调用者字典。缓存保存静态rules和Runnable；语言/比较值均为每次局部变量，未写单例或shared_state。`test_fast_answer_contract.py:221-265`真实复用同一`_get_chain`并交替、并发处理比较/非比较/未知语言，验证文字只出现在适用请求；异常回退同时核对原问题仍出现两次，保留原R重读。
+
+独立AST常量检查证明DomainProfile的基底/比较文字、两份冻结v3规则、golden及design待冻结文字逐字一致；没有在helper或模板中放设备、答案、题号或expected。`test_fast_citation_prompt.py:66-166`在E=true/C=false下覆盖同步、异步和stream的比较及非比较分支，断言一次generate、预算正常关闭、正文引用、PII清理及Fast grounding为None/judged0/degraded。`test_control_policy_e2e.py:13-168`经client与真实SDK MockTransport覆盖JSON/SSE一次HTTP、none/原预算字段和护栏；该现有交叉矩阵中C=true，验证独立组合接线，不能据此把C+E授予真实质量资格。没有生成后补写、额外检索或第二次模型调用。
+
+### Saved Checks, Actual Inputs and Cost
+
+准确保存范围：`data/eval/readiness-recovery-20261025/evidence-v3-red.log`为36 failed/104 passed；`evidence-v3-green.log`为174 passed/1 warning/10.09s。随后新增元语言红为2 failed/18 passed/1.58s，修订后`evidence-v3-metalanguage-green.log`为60 passed/1 warning/2.20s，覆盖helper和缓存prompt。174项结果先于最后两行修订，不能冒称最终版本已重跑全后端矩阵；本defender只读这些日志，未并发重跑测试。
+
+最终两行修订后，独立再对实际30个冻结问题执行纯selector：13个comparison题为True、17个非比较为False，无不符。按该最终helper做900次暖CPU调用：比较390次P50/P95/max约0.00459/0.01078/0.02633ms；非比较510次约0.00210/0.00426/0.02288ms。该局部测量不含模块冷导入、LangChain render、检索、推理或受检发布时间，只验证有限输入上的选择成本，没有普适时延承诺。前述非比较少111字符、比较多32字符的提示成本限定仍成立，必须由真实输出决定总收益。
+
+`evidence-v3-input-replay.json`保存E2原30次system/human逐字一致；本defender读取该结果并核对`run_answer_contract_probe.py:47-56`确按E1/E2显式加载v1/v2冻结文本。`development-inputs-v3.json`原继承的baseline_rules_path误写v1并未被该probe消费，没有发现实际对照载荷错误；首次模型调用前已改为v2，当前字段与manifest一致。此项为已修正的实验描述，不另升为业务High。
+
+已读取v3 manifest：同30实际输入，E2/E3→E3/E2、120计划生成、4次原16token预热、每臂独立进程、T0/none/引用/R/typed、C与全局/judge预算关闭，全部失败/unknown槽保留。E2通过临时profile覆盖固定旧规则；E3使用生产单源。没有把manual送入提示或使用理想检索文档替换实际context。真实调用尚未据本节授予通过，E3仍需60/60且逐项不退步，之后才可创建新12留出并执行504正式对照；默认、Thinking及第3/4步资格均不变。
