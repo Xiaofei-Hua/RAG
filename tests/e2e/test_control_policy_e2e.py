@@ -10,21 +10,34 @@ from langchain_openai import ChatOpenAI
 from core.fast_mode import fast_generate_async as real_fast_generate_async
 
 
+@pytest.mark.parametrize("evidence_led", [False, True])
 @pytest.mark.parametrize("model_name", ["qwen3:14b", "qwen3.5:9b"])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("citation_rules", [False, True])
-@pytest.mark.parametrize("missing_information", [False, True])
+@pytest.mark.parametrize(
+    "missing_information,comparison", [(False, False), (True, False), (False, True)]
+)
 def test_fast_policy_reaches_model_and_keeps_output_checks(
-    client, monkeypatch, streaming, citation_rules, missing_information, model_name
+    client,
+    monkeypatch,
+    streaming,
+    citation_rules,
+    missing_information,
+    model_name,
+    comparison,
+    evidence_led,
 ):
     import core.fast_mode as fast
 
+    monkeypatch.setenv("FAST_EVIDENCE_LED_ANSWER_ENABLED", str(evidence_led).lower())
     monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "true")
     monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", "true")
     monkeypatch.setenv("FAST_QUERY_REREAD_ENABLED", "true")
     monkeypatch.setenv("FAST_CITATION_PROMPT_ENABLED", str(citation_rules).lower())
     seen = []
     fact = "本次资料未提供采购价格" if missing_information else "额定电压为24 V"
+    if comparison:
+        fact = "青岚模块的额定电压24 V高于白沙模块的12 V"
     answer = fact + "。引用：[证据1]。联系电话18512345678。"
 
     def handle(request):
@@ -82,7 +95,9 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
             return_value=(
                 [
                     Document(
-                        page_content="额定电压24 V。未提供采购价格。",
+                        page_content="青岚模块额定电压24 V。白沙模块额定电压12 V。"
+                        if comparison
+                        else "额定电压24 V。未提供采购价格。",
                         metadata={"source": "module.txt"},
                     )
                 ],
@@ -94,7 +109,9 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
         response = client.post(
             "/api/chat/stream" if streaming else "/api/chat",
             json={
-                "message": "青岚模块采购价格是多少？"
+                "message": "比较青岚模块和白沙模块的额定电压。"
+                if comparison
+                else "青岚模块采购价格是多少？"
                 if missing_information
                 else "青岚模块额定电压是多少？",
                 "mode": "fast",
@@ -123,8 +140,20 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
         assert len(seen) == 1
         assert seen[0]["model"] == model_name
         assert seen[0]["reasoning_effort"] == "none"
-        assert "先用简短结论" in seen[0]["messages"][0]["content"]
+        from core.prompts.domain_profile import get_active_profile
+
+        assert (
+            get_active_profile().prompts["fast_answer_contract"]
+            in seen[0]["messages"][0]["content"]
+        ) is comparison
         assert "请再次阅读原始问题" in seen[0]["messages"][1]["content"]
+        if evidence_led:
+            assert (
+                get_active_profile()
+                .prompts["fast_evidence_led_rules"]
+                .format(fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言")
+                in seen[0]["messages"][1]["content"]
+            )
         assert "max_tokens" not in seen[0]
         assert ("快速回答引用要求" in seen[0]["messages"][0]["content"]) is citation_rules
     finally:

@@ -20,6 +20,7 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
 
 from core import request_budget as work
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
@@ -248,6 +249,7 @@ def _get_prompt(_llm: BaseChatModel):
             ("fast_citation_rules", "FAST_CITATION_PROMPT_ENABLED"),
             ("fast_answer_contract", "FAST_ANSWER_CONTRACT_ENABLED"),
             ("fast_query_reread", "FAST_QUERY_REREAD_ENABLED"),
+            ("fast_evidence_led_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
         )
     }
     if not any(enabled.values()):
@@ -261,16 +263,55 @@ def _get_prompt(_llm: BaseChatModel):
             return _stream_prompt, False
         system = profile.prompts["generate_system"]
         human = profile.prompts["generate_human"].rstrip()
-        for key in ("fast_citation_rules", "fast_answer_contract"):
+        for key in ("fast_citation_rules",):
             if key in rules:
                 system += "\n\n" + rules[key]
-        if "fast_query_reread" in rules:
-            human += "\n\n" + rules["fast_query_reread"]
+        for key in ("fast_query_reread", "fast_evidence_led_rules"):
+            if key in rules:
+                human += "\n\n" + rules[key]
         prompt = ChatPromptTemplate.from_messages(
             [("system", system), ("human", human + "\n\n/no_think")]
         )
-        prompt.format_messages(question="", context="")
-        return prompt, enabled["fast_citation_rules"]
+        prompt.format_messages(question="", context="", fast_response_language="")
+        contract_enabled = "fast_answer_contract" in rules
+        evidence_enabled = "fast_evidence_led_rules" in rules
+        if not contract_enabled and not evidence_enabled:
+            return prompt, enabled["fast_citation_rules"]
+        guided = prompt
+        if contract_enabled:
+            guided = ChatPromptTemplate.from_messages(
+                [
+                    ("system", system + "\n\n" + rules["fast_answer_contract"]),
+                    ("human", human + "\n\n/no_think"),
+                ]
+            )
+            guided.format_messages(question="", context="", fast_response_language="")
+
+        def render(values):
+            selected = prompt
+            if contract_enabled:
+                try:
+                    from core.retrieval.comparison import condition_guidance_needed
+
+                    if condition_guidance_needed(values["question"], values["context"]):
+                        selected = guided
+                except Exception as exc:
+                    log.warning("Fast condition guidance unavailable: {}", type(exc).__name__)
+            if evidence_enabled:
+                language = "原问题明确指定的语言；未指定时用原问题的主要语言"
+                try:
+                    from core.prompts.answer_language import answer_language_hint
+
+                    language = answer_language_hint(values["question"]) or language
+                except Exception as exc:
+                    log.warning("Fast language hint unavailable: {}", type(exc).__name__)
+                values = {**values, "fast_response_language": language}
+            return selected.invoke(values)
+
+        async def arender(values):
+            return render(values)
+
+        return RunnableLambda(render, afunc=arender), enabled["fast_citation_rules"]
     except Exception as exc:
         log.warning("Fast answer prompt unavailable: {}", type(exc).__name__)
         return _stream_prompt, False

@@ -84,6 +84,10 @@ def comparison_witness(
     terms = _attribute_terms(attribute)
     if not terms:
         return False
+    return any(_owned_attribute_clauses(content, anchor, attribute, peers, terms))
+
+
+def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
     chinese = bool(re.search(r"[\u4e00-\u9fff]", attribute))
     subjects = sorted(set((anchor, *peers)), key=len, reverse=True)
     patterns = {
@@ -116,7 +120,8 @@ def comparison_witness(
             start = re.sub(r"^(?:the|a|an)\s+", "", clause)
             field_led = any(start.startswith(term) for term in terms) or bool(
                 re.match(
-                    r"(?:允许|测试|输入|在|当|额定|标称|满载|轻载|空载|连续|最大|最小|"
+                    r"(?:启动输入功率\s*(?=为|是|:|：|[+−-]?\d)|"
+                    r"允许|测试|输入|在|当|额定|标称|满载|轻载|空载|连续|最大|最小|"
                     r"本(?:记录|说明|文档|资料)|未提供|未给出|未记录|没有|不包含)",
                     start,
                 )
@@ -149,5 +154,41 @@ def comparison_witness(
             words = {_singular(word) for word in re.findall(r"[a-z0-9]+", clause)}
             supported = all(term in words for term in terms)
         if supported:
-            return True
-    return False
+            yield clause
+
+
+def condition_guidance_needed(query: str, context: str) -> bool:
+    """Select the condition reminder only for two attributed numeric records."""
+    parsed = typed_comparison(query)
+    if parsed is None or re.search(
+        r"(?:相同|同一|同等)[^，,。；;！？!?]{0,16}(?:条件|工况|下|时)"
+        r"|\b(?:under|at|in)\s+(?:the\s+)?(?:same|identical)\b",
+        query,
+        re.IGNORECASE,
+    ):
+        return False
+    anchors, attribute = parsed
+    terms = _attribute_terms(attribute)
+    if not terms:
+        return False
+    chinese = bool(re.search(r"[\u4e00-\u9fff]", attribute))
+    separator = r"\s*(?:的)?\s*" if chinese else r"\s+"
+    phrase = separator.join(re.escape(term) for term in terms)
+    numeric = re.compile(
+        phrase + r"\s*(?:范围)?\s*(?:(?:为|是|:|：|=|is|are)\s*)?" r"(?:(?:零下|负)\s*)?[+−-]?\d",
+        re.IGNORECASE,
+    )
+    for anchor in anchors:
+        for clause in _owned_attribute_clauses(context, anchor, attribute, anchors, terms):
+            if re.search(r"未提供|未给出|未记录|没有|不包含|\b(?:not|no|missing)\b", clause):
+                continue
+            normalized = (
+                clause
+                if chinese
+                else re.sub(r"[a-z0-9]+", lambda match: _singular(match[0]), clause)
+            )
+            if numeric.search(normalized):
+                break
+        else:
+            return False
+    return True

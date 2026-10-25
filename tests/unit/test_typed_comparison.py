@@ -230,3 +230,30 @@ def test_legacy_reservoir_return_limit_remains_bounded(monkeypatch):
         include_corrections=False,
     )
     assert calls and max(calls) <= 200
+
+
+@pytest.mark.parametrize(
+    "middle,expected",
+    [
+        ("启动输入功率为1100 W", True),
+        ("启动输入功率：1100 W", True),
+        ("启动输入功率1100 W", True),
+        ("启动测试乙设备的输入功率为100 W", False),
+        ("启动测试丙设备的输入功率为100 W", False),
+        ("启动输入功率参考丙设备", False),
+    ],
+)
+def test_direct_startup_field_does_not_inherit_third_party_absence(middle, expected):
+    from core.retrieval.comparison import comparison_witness
+
+    content = f"甲设备规格。{middle}。额定加热功率未提供。"
+    assert comparison_witness(content, "甲设备", "额定加热功率", ("甲设备", "乙设备")) is expected
+
+
+def test_actual_explicit_absence_after_startup_input_power():
+    from core.retrieval.comparison import comparison_witness
+
+    content = (
+        "芦原加热器测试记录。启动输入功率为1100 W。本记录未提供额定加热功率。测试时供电为220 V。"
+    )
+    assert comparison_witness(content, "芦原加热器", "额定加热功率", ("海岑加热器", "芦原加热器"))

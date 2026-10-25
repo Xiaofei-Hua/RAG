@@ -64,13 +64,23 @@ def test_citation_prompt_disabled_or_construction_failed(citation_profile, monke
 
 
 @pytest.mark.parametrize("mode", ["sync", "async", "stream"])
-@pytest.mark.parametrize("answer_contract", [False, True])
+@pytest.mark.parametrize(
+    "answer_contract,comparison,evidence_led",
+    [
+        (False, False, False),
+        (True, False, False),
+        (True, True, False),
+        (False, False, True),
+        (False, True, True),
+    ],
+)
 def test_fast_citation_rules_reach_all_generation_entries(
-    citation_profile, monkeypatch, mode, answer_contract
+    citation_profile, monkeypatch, mode, answer_contract, comparison, evidence_led
 ):
     import core.fast_mode as fast
     from core import request_budget as work
 
+    monkeypatch.setenv("FAST_EVIDENCE_LED_ANSWER_ENABLED", str(evidence_led).lower())
     monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", str(answer_contract).lower())
     monkeypatch.setenv("FAST_QUERY_REREAD_ENABLED", str(answer_contract).lower())
     seen = []
@@ -80,10 +90,22 @@ def test_fast_citation_rules_reach_all_generation_entries(
         Document(page_content="本设备未提供采购价格。", metadata={"source": "manual.txt"}),
     ]
 
+    if comparison:
+        documents = [
+            Document(
+                page_content="青岚模块额定电压24 V。白沙模块额定电压12 V。",
+                metadata={"source": "compare.txt"},
+            )
+        ]
+
     def generate(prompt):
         seen.append(prompt.to_messages())
         budgets.append(work.current_budget())
-        return AIMessage(content="本设备资料未提供采购价格。引用：[证据2]。电话18512345678。")
+        return AIMessage(
+            content="青岚模块额定电压24 V高于白沙模块12 V。[证据1]。电话18512345678。"
+            if comparison
+            else "本设备资料未提供采购价格。引用：[证据2]。电话18512345678。"
+        )
 
     monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "false")
     monkeypatch.setattr("models.llm_models.get_llm", lambda: RunnableLambda(generate))
@@ -93,7 +115,7 @@ def test_fast_citation_rules_reach_all_generation_entries(
     monkeypatch.setattr(
         fast, "_prepare_documents", lambda docs: (fast._format_context(docs), docs, None)
     )
-    query = "本设备采购价格是多少？"
+    query = "比较青岚模块和白沙模块的额定电压。" if comparison else "本设备采购价格是多少？"
     assert work.current_budget() is None
     if mode == "sync":
         result = fast.fast_generate(query)
@@ -120,10 +142,21 @@ def test_fast_citation_rules_reach_all_generation_entries(
     assert cost["first_checked_body_ms"] is not None
     assert citation_profile.prompts["fast_citation_rules"] in seen[0][0].content
     if answer_contract:
-        assert citation_profile.prompts["fast_answer_contract"] in seen[0][0].content
+        assert (
+            citation_profile.prompts["fast_answer_contract"] in seen[0][0].content
+        ) is comparison
         assert seen[0][1].content.count(query) == 2
-    assert query in seen[0][1].content and "[证据2] 来源=manual.txt" in seen[0][1].content
-    assert "[证据2]" in answer and "18512345678" not in answer
+    if evidence_led:
+        assert (
+            citation_profile.prompts["fast_evidence_led_rules"].format(
+                fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言"
+            )
+            in seen[0][1].content
+        )
+    assert query in seen[0][1].content
+    source = "[证据1] 来源=compare.txt" if comparison else "[证据2] 来源=manual.txt"
+    assert source in seen[0][1].content
+    assert ("[证据1]" if comparison else "[证据2]") in answer and "18512345678" not in answer
     assert validation["action"] != "escalate"
     assert validation["grounding"]["raw_score"] is None
     assert validation["grounding"]["judged"] == 0
