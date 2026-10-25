@@ -52,7 +52,7 @@ intent_retrieval_query：chat边界唯一生产，Agent只读；primitive str|No
 2. 真实提供方短控制：冻结分类、相关/无关/明确未给信息、计算/换算/混合、比较、桥接问题；相同权重/温度，A与用途候选轮换，观察真实参数、思考输出、结构完整、判定及token/耗时。失败完整保存。
 3. 真实端到端：复用acceptance/public_qa的隔离存储与scope代理，既有公开题作回归，不称新盲测；固定公开development子集包含先前已失败的比较/桥接，以及中文事实和有/无答案，另加入未用于提示调优的独立详细控制。参考答案不得进入模型输入。
 4. 先A默认、P仅联合规划、C仅控制无思考、F仅Fast显式无思考。每次仅一个本地模型测量任务，使用相同GPU设备、索引、证据预算/生成配置/核验配置。候选出现实质质量退步停止推广，保留默认off；通过者再做组合及AB/BA重复（至少3个配对轮次，单并发及四并发；二并发可作补充诊断）。重复问题单列，应用缓存每变体隔离，provider缓存未清空需明示。
-5. 复用现有HTTP调用抓取与request_cost/profile。JSON用于质量逐题对照，SSE记录客户端首个非空受检正文和完整完成时间；两者口径不能混为TTFT。官方F1/EM辅助，自由长答案由人工核对必要事实、限定、引用及新增无据内容；missing/unknown不得计正确拒答。超时保留计划分母。
+5. 复用现有HTTP调用抓取与request_cost/profile。JSON用于质量逐题对照，SSE记录客户端首个非空受检正文和完整完成时间；两者口径不能混为TTFT。官方F1/EM辅助，自由长答案由主Agent及独立评审Agent逐题核对必要事实、限定、引用及新增无据内容，不称外部真人盲审；missing/unknown不得计正确拒答。超时保留计划分母。
 6. 没有业务集时以公开+合成控制给出有限结论，不承诺未知问题绝对等价或直接默认推广。测试不得与计时共享GPU/争用CPU；独立评审仅审代码/落盘结果。
 
 ## Review, Delivery, and Rollback
@@ -71,3 +71,11 @@ intent_retrieval_query：chat边界唯一生产，Agent只读；primitive str|No
 - 当前input before-hook只做BLOCK，并未脱敏HumanMessage；不宣称其会脱敏联合查询。本轮沿现有输入/输出PII契约，correction_original_question继续既有脱敏；不扩展为输入安全重构。
 
 测量同时报告联合计划实际应用次数及Agent回退次数；仅逻辑调用减少不能替代物理HTTP或质量收益。采用固定无正文的应用日志/技能metadata计数，避免引入新的跨请求可变状态。
+
+## Final Experiment Decision
+
+2026-10-25：[真实结果](results.md)、[独立评审闭环](review/tracking.md)、[测试证据](validation/test-evidence.md)已归档。P减少物理调用但出现错误拒答；C控制调用更便宜，但端到端仍有新增无据关系；F事实保留而正文来源定位减弱；T缺长输出完整性证据。因此四个开关全部默认false，不修改业务部署配置。
+
+按预设条件，未通过质量门槛的候选停止重复和组合；没有可进入至少3对AB/BA的候选。单轮pilot的延迟变化只作描述，不宣称稳定收益。没有按失败题继续调答案提示、放宽质量门槛或实施第3、4步。
+
+按新增Research When Progress Stalls规范，已在结果文档记录LLMCompiler与IRCoT的论文/作者实现、适用限制和下一步最小实验建议。本轮验证否定了“通用改写即可保持质量”的当前方案；依赖保留与原问题约束分离仍是待验证方向，没有据外部论文直接启用新策略。
