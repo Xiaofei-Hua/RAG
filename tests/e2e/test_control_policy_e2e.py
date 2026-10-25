@@ -20,6 +20,8 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
     import core.fast_mode as fast
 
     monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "true")
+    monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", "true")
+    monkeypatch.setenv("FAST_QUERY_REREAD_ENABLED", "true")
     monkeypatch.setenv("FAST_CITATION_PROMPT_ENABLED", str(citation_rules).lower())
     seen = []
     fact = "本次资料未提供采购价格" if missing_information else "额定电压为24 V"
@@ -121,6 +123,8 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
         assert len(seen) == 1
         assert seen[0]["model"] == model_name
         assert seen[0]["reasoning_effort"] == "none"
+        assert "先用简短结论" in seen[0]["messages"][0]["content"]
+        assert "请再次阅读原始问题" in seen[0]["messages"][1]["content"]
         assert "max_tokens" not in seen[0]
         assert ("快速回答引用要求" in seen[0]["messages"][0]["content"]) is citation_rules
     finally:

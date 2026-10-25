@@ -57,6 +57,8 @@ class RetrievalPlan:
     use_visual: bool = False
     degraded: bool = False
     scope_fingerprint: str = ""
+    facet_anchors: tuple[str, ...] = ()
+    facet_attribute: str = ""
 
     @property
     def fingerprint(self) -> str:
@@ -137,12 +139,27 @@ class RetrievalPlanner:
                 facets = comparison_facets(query)
                 if facets:
                     query_type = QueryType.COMPARISON
+            typed = None
+            if _flag("RETRIEVAL_TYPED_COMPARISON_ENABLED") and query_type in {
+                QueryType.SEMANTIC,
+                QueryType.COMPARISON,
+                QueryType.EXACT,
+            }:
+                from core.retrieval.comparison import typed_comparison
+
+                typed = typed_comparison(query)
+                if typed:
+                    anchors, attribute = typed
+                    facets = tuple(f"{anchor} {attribute}" for anchor in anchors)
+                    query_type = QueryType.COMPARISON
             plan = self._build(
                 query_type,
                 facets,
                 max(1, min(int(final_k), 200)),
                 channel_health,
             )
+            if typed:
+                plan = replace(plan, facet_anchors=typed[0], facet_attribute=typed[1])
             return apply_channel_health(plan, channel_health)
         except Exception as exc:
             log.warning(f"Retrieval planner degraded to safe default: {type(exc).__name__}")

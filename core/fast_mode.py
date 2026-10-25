@@ -242,25 +242,37 @@ _stream_prompt = ChatPromptTemplate.from_messages(
 
 def _get_prompt(_llm: BaseChatModel):
     """Build Fast rules and report whether the candidate template is usable."""
-    if os.getenv("FAST_CITATION_PROMPT_ENABLED", "false").lower() != "true":
+    enabled = {
+        key: os.getenv(flag, "false").lower() == "true"
+        for key, flag in (
+            ("fast_citation_rules", "FAST_CITATION_PROMPT_ENABLED"),
+            ("fast_answer_contract", "FAST_ANSWER_CONTRACT_ENABLED"),
+            ("fast_query_reread", "FAST_QUERY_REREAD_ENABLED"),
+        )
+    }
+    if not any(enabled.values()):
         return _stream_prompt, False
     try:
         from core.prompts.domain_profile import get_active_profile
 
         profile = get_active_profile()
-        rules = profile.prompts.get("fast_citation_rules")
-        if not isinstance(rules, str) or not rules.strip():
+        rules = {key: profile.prompts.get(key) for key, active in enabled.items() if active}
+        if any(not isinstance(rule, str) or not rule.strip() for rule in rules.values()):
             return _stream_prompt, False
+        system = profile.prompts["generate_system"]
+        human = profile.prompts["generate_human"].rstrip()
+        for key in ("fast_citation_rules", "fast_answer_contract"):
+            if key in rules:
+                system += "\n\n" + rules[key]
+        if "fast_query_reread" in rules:
+            human += "\n\n" + rules["fast_query_reread"]
         prompt = ChatPromptTemplate.from_messages(
-            [
-                ("system", profile.prompts["generate_system"] + "\n\n" + rules),
-                ("human", profile.prompts["generate_human"].rstrip() + "\n\n/no_think"),
-            ]
+            [("system", system), ("human", human + "\n\n/no_think")]
         )
         prompt.format_messages(question="", context="")
-        return prompt, True
+        return prompt, enabled["fast_citation_rules"]
     except Exception as exc:
-        log.warning("Fast citation prompt unavailable: {}", type(exc).__name__)
+        log.warning("Fast answer prompt unavailable: {}", type(exc).__name__)
         return _stream_prompt, False
 
 

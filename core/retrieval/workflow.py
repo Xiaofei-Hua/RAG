@@ -376,10 +376,18 @@ class RetrievalWorkflow:
         retry_identity: str,
     ) -> _RetrievalBatch:
         if plan.facets:
-            facet_plan = replace(plan, facets=(), query_transform=None)
+            facet_plan = replace(
+                plan,
+                facets=(),
+                facet_anchors=(),
+                facet_attribute="",
+                query_transform=None,
+                final_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.final_k,
+                selection_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.selection_k,
+            )
             combined: list[Document] = []
             executions = ()
-            for facet in plan.facets:
+            for index, facet in enumerate(plan.facets):
                 batch = self._call_retriever(
                     facet,
                     filter_expr,
@@ -391,7 +399,14 @@ class RetrievalWorkflow:
                     from core.retrieval.coverage import facet_id, mark_facet
 
                     combined.append(
-                        mark_facet(document, facet_id(facet, plan.scope_fingerprint), facet)
+                        mark_facet(
+                            document,
+                            facet_id(facet, plan.scope_fingerprint),
+                            facet,
+                            anchor=plan.facet_anchors[index] if plan.facet_anchors else "",
+                            attribute=plan.facet_attribute,
+                            peers=plan.facet_anchors,
+                        )
                     )
             from core.retrieval.selector import select_evidence
 
@@ -470,7 +485,15 @@ class RetrievalWorkflow:
         retry_identity: str,
     ) -> _RetrievalBatch:
         if plan.facets:
-            facet_plan = replace(plan, facets=(), query_transform=None)
+            facet_plan = replace(
+                plan,
+                facets=(),
+                facet_anchors=(),
+                facet_attribute="",
+                query_transform=None,
+                final_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.final_k,
+                selection_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.selection_k,
+            )
             gathered = await asyncio.gather(
                 *(
                     self._call_aretriever(
@@ -485,7 +508,7 @@ class RetrievalWorkflow:
             )
             combined: list[Document] = []
             executions = ()
-            for facet, result in zip(plan.facets, gathered):
+            for index, (facet, result) in enumerate(zip(plan.facets, gathered)):
                 if isinstance(result, Exception):
                     result = self._failed_batch(retry_identity, result)
                 executions += result.executions
@@ -493,7 +516,14 @@ class RetrievalWorkflow:
                     from core.retrieval.coverage import facet_id, mark_facet
 
                     combined.append(
-                        mark_facet(document, facet_id(facet, plan.scope_fingerprint), facet)
+                        mark_facet(
+                            document,
+                            facet_id(facet, plan.scope_fingerprint),
+                            facet,
+                            anchor=plan.facet_anchors[index] if plan.facet_anchors else "",
+                            attribute=plan.facet_attribute,
+                            peers=plan.facet_anchors,
+                        )
                     )
             from core.retrieval.selector import select_evidence
 

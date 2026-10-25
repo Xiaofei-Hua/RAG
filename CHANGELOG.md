@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Comparison answer experiments
+
+- 可选的两实体共同属性检索与归属校验，修复比较缺方/假覆盖；快速回答新增单次结论约束和问题重读实验开关，均默认关闭，等待真实质量与留出验证。
+
 ### Changed — Default local model (`fast-answer-completeness`)
 
 - `[breaking]` 未设置 `LLM_MODEL` 时，应用、部署示例和常用真实评测默认模型从 `qwen3:14b` 改为 `qwen3.5:9b`。显式环境变量和评测 `--model` 继续覆盖默认；已有部署修改模型配置并重启后生效，回滚可显式设置旧模型。历史14B实验记录保留，不作为9B质量结论。

@@ -25,9 +25,24 @@ def evidence_relevance(document: Document) -> float | None:
     return None
 
 
-def mark_facet(document: Document, identity: str, facet: str) -> Document:
+def mark_facet(
+    document: Document,
+    identity: str,
+    facet: str,
+    *,
+    anchor: str = "",
+    attribute: str = "",
+    peers: tuple[str, ...] = (),
+) -> Document:
     content = document.page_content
     complete = 0 < len(content) <= 4000
+    if complete and anchor:
+        try:
+            from core.retrieval.comparison import comparison_witness
+
+            complete = comparison_witness(content, anchor, attribute, peers)
+        except Exception:
+            complete = False
     return Document(
         page_content=content,
         metadata={

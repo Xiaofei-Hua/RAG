@@ -5,6 +5,9 @@ FLAGS = {
     "control_no_think": "CONTROL_LLM_NO_THINK_ENABLED",
     "fast_no_think": "FAST_LLM_NO_THINK_ENABLED",
     "fast_citation_prompt": "FAST_CITATION_PROMPT_ENABLED",
+    "typed_comparison": "RETRIEVAL_TYPED_COMPARISON_ENABLED",
+    "answer_contract": "FAST_ANSWER_CONTRACT_ENABLED",
+    "query_reread": "FAST_QUERY_REREAD_ENABLED",
     "token_limit_compat": "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
 }
 

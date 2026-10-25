@@ -3,6 +3,7 @@ from __future__ import annotations
 import uuid
 from types import SimpleNamespace
 
+import pytest
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage
 
@@ -117,8 +118,9 @@ def test_invalid_filter_is_terminal_across_thinking_fast_and_mcp(monkeypatch):
     assert mcp["diagnostics"]["filter_kind"] == "invalid"
 
 
+@pytest.mark.parametrize("typed", [False, True])
 def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidation(
-    client, monkeypatch
+    client, monkeypatch, typed
 ):
     import api.routers.documents as documents_router
     import core.retrieval.bm25_retriever as bm25_module
@@ -134,6 +136,8 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
             self.documents = []
 
         def add_documents(self, documents):
+            for document in documents:
+                document.metadata["grade_score"] = 0.95
             self.documents.extend(documents)
             return {
                 "inserted": len(documents),
@@ -176,7 +180,7 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
             matches = [
                 document
                 for document in self.documents
-                if query.lower() in document.page_content.lower()
+                if all(term in document.page_content.lower() for term in query.lower().split())
                 and (allowed_source is None or document.metadata.get("source") == allowed_source)
             ]
             return [
@@ -184,7 +188,11 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
                     id=index + 1,
                     text=document.page_content,
                     score=0.95 - index * 0.01,
-                    metadata={**document.metadata, "score": 0.95 - index * 0.01},
+                    metadata={
+                        **document.metadata,
+                        "score": 0.95 - index * 0.01,
+                        "rerank_probability": 0.95,
+                    },
                 )
                 for index, document in enumerate(matches[:top_k])
             ]
@@ -192,6 +200,7 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
         def close(self):
             return None
 
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", str(typed).lower())
     token = f"ragbench{uuid.uuid4().hex[:10]}"
     filename = f"retrieval_{token}.md"
     manager = MemoryDenseManager()
@@ -223,7 +232,7 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
             files={
                 "file": (
                     filename,
-                    f"# Cache contract\n\n{token} is visible after indexing.".encode(),
+                    f"# Cache contract\n\n{token} is visible after indexing.\n甲设备额定压力12 MPa。乙设备额定压力9 MPa。".encode(),
                     "text/markdown",
                 )
             },
@@ -245,6 +254,21 @@ def test_documents_route_populates_dense_sparse_and_hybrid_with_cache_invalidati
         excluded = retriever.retrieve(token, top_k=4, filter_expr='source == "another-tenant.md"')
         assert allowed and all(doc.metadata["source"] == filename for doc in allowed)
         assert excluded == []
+        if typed:
+            from core.retrieval.workflow import RetrievalWorkflow
+
+            result = RetrievalWorkflow(retriever=retriever).retrieve(
+                "比较甲设备和乙设备的额定压力，并分别给出数值。",
+                final_k=3,
+                filter_expr=f'source == "{filename}"',
+                include_corrections=False,
+            )
+            assert result.should_generate
+            assert result.diagnostics["plan"]["facet_count"] == 2
+            assert not result.diagnostics["facet_coverage"]["missing"]
+            assert result.documents and all(
+                d.metadata["source"] == filename for d in result.documents
+            )
     finally:
         retriever.close()
         get_retrieval_cache().clear()

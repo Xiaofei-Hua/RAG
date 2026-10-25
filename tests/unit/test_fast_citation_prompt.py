@@ -64,10 +64,15 @@ def test_citation_prompt_disabled_or_construction_failed(citation_profile, monke
 
 
 @pytest.mark.parametrize("mode", ["sync", "async", "stream"])
-def test_fast_citation_rules_reach_all_generation_entries(citation_profile, monkeypatch, mode):
+@pytest.mark.parametrize("answer_contract", [False, True])
+def test_fast_citation_rules_reach_all_generation_entries(
+    citation_profile, monkeypatch, mode, answer_contract
+):
     import core.fast_mode as fast
     from core import request_budget as work
 
+    monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", str(answer_contract).lower())
+    monkeypatch.setenv("FAST_QUERY_REREAD_ENABLED", str(answer_contract).lower())
     seen = []
     budgets = []
     documents = [
@@ -113,7 +118,10 @@ def test_fast_citation_rules_reach_all_generation_entries(citation_profile, monk
     assert work.current_budget() is None
     assert cost["operations"]["generate"]["started"] == 1
     assert cost["first_checked_body_ms"] is not None
-    assert seen[0][0].content.endswith(citation_profile.prompts["fast_citation_rules"])
+    assert citation_profile.prompts["fast_citation_rules"] in seen[0][0].content
+    if answer_contract:
+        assert citation_profile.prompts["fast_answer_contract"] in seen[0][0].content
+        assert seen[0][1].content.count(query) == 2
     assert query in seen[0][1].content and "[证据2] 来源=manual.txt" in seen[0][1].content
     assert "[证据2]" in answer and "18512345678" not in answer
     assert validation["action"] != "escalate"

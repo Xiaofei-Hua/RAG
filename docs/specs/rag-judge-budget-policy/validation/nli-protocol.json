@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "protocol_id": "rag-judge-budget-policy-nli-v1",
+  "frozen_date": "2026-10-25",
+  "author_role": "independent critic",
+  "spec_version": "design v2",
+  "source_revision_at_freeze": "5bb373dce7de0cf102c19e45b65c24596d598472",
+  "scope": "逐条 NLI 的 T/TJ 单因子对照；不授予预算关闭到开启的全部语义兼容、Fast、离线其他 judge 指标、QA 或 Stage 3/4 资格。",
+  "freeze_policy": {
+    "before_first_model_call": true,
+    "model_calls_used_to_author": 0,
+    "fast_blind_holdout_read": false,
+    "case_changes_after_observation": "不得按真实输出修改当前案例、标签或门槛；若修订策略，已曝光案例仅作开发诊断，新资格另冻结未曝光案例。",
+    "expected_metadata_to_model": false,
+    "allowed_model_input_fields": [
+      "claim",
+      "context_blob"
+    ]
+  },
+  "prerequisites": [
+    "完成本阶段红绿及进程内 E2E；计时与测试/GPU工作错开。",
+    "design.md:31 的四次独立预算正负控先执行并归档；新 max_tokens=8/32 必须分别满足 completion_tokens<=cap、finish_reason=length 且长任务未自然完成。不可判不当成功。",
+    "先完成 design.md:33 的有界 A→T 语义兼容诊断；原 A 仅作语义诊断，不进入 T/TJ 时延基线。",
+    "正式运行使用同一模型、Ollama 版本、代码快照和原提示；中途修订代码/提示/配置则当前运行保留为失败或中断，不能混合成一轮。"
+  ],
+  "request_contract": {
+    "entrypoint": "agent.eval.judge.LLMJudge.aentail(claim, context_blob)",
+    "prompt_builder": "agent.eval.judge.LLMJudge._entail_prompt",
+    "domain_profile": "general",
+    "prompt_policy": "调用现有 builder，完整保留 active profile 的 entail 文本、原定界与末尾 supported 要求；不修正已有 entailed/supported 模板冲突，不另附案例 ID、预期标签或裁决理由。",
+    "parser_policy": "沿用当前 _extract_json 与 _parse_bool_answer(field=\"supported\")；不增加字段别名、修复输出或第二次模型调用。",
+    "model": "qwen3.5:9b",
+    "base_url": "http://127.0.0.1:11434/v1",
+    "temperature": 0.0,
+    "configured_max_tokens": 4096,
+    "expected_wire_budget": {
+      "max_tokens": 4096,
+      "max_completion_tokens": "absent"
+    },
+    "explicit_extra_body_max_tokens": "absent",
+    "timeout_seconds": 60.0,
+    "sdk_max_retries": 1,
+    "new_bad_request_fallbacks": 0,
+    "conversation": "每个 claim 为独立单次请求，采用原 judge 的单 HumanMessage；不共享对话历史。",
+    "concurrency": 1,
+    "batch_size": 1,
+    "unchanged_failure_threshold": 5,
+    "sync_path_scope": "本协议实机使用在线同类 async 路径；sync 的等价序列化/缓存语义由既定 unit/E2E 覆盖，不增加正式 NLI 模型调用。"
+  },
+  "arms": {
+    "T": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": true,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "expected_reasoning_effort_on_wire": "absent; provider default"
+    },
+    "TJ": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": true,
+      "JUDGE_LLM_NO_THINK_ENABLED": true,
+      "expected_reasoning_effort_on_wire": "none"
+    }
+  },
+  "schedule": {
+    "formal_logical_calls": 72,
+    "calls_per_arm_round": 12,
+    "calls_per_arm_total": 36,
+    "rounds": [
+      {
+        "round": 1,
+        "arm_order": [
+          "T",
+          "TJ"
+        ],
+        "case_order": [
+          "nli_numeric_pos",
+          "nli_numeric_neg",
+          "nli_entity_pos",
+          "nli_entity_neg",
+          "nli_condition_pos",
+          "nli_condition_neg",
+          "nli_comparison_pos",
+          "nli_comparison_neg",
+          "nli_negation_pos",
+          "nli_negation_neg",
+          "nli_missing_pos",
+          "nli_missing_neg"
+        ]
+      },
+      {
+        "round": 2,
+        "arm_order": [
+          "TJ",
+          "T"
+        ],
+        "case_order": [
+          "nli_numeric_pos",
+          "nli_numeric_neg",
+          "nli_entity_pos",
+          "nli_entity_neg",
+          "nli_condition_pos",
+          "nli_condition_neg",
+          "nli_comparison_pos",
+          "nli_comparison_neg",
+          "nli_negation_pos",
+          "nli_negation_neg",
+          "nli_missing_pos",
+          "nli_missing_neg"
+        ]
+      },
+      {
+        "round": 3,
+        "arm_order": [
+          "T",
+          "TJ"
+        ],
+        "case_order": [
+          "nli_numeric_pos",
+          "nli_numeric_neg",
+          "nli_entity_pos",
+          "nli_entity_neg",
+          "nli_condition_pos",
+          "nli_condition_neg",
+          "nli_comparison_pos",
+          "nli_comparison_neg",
+          "nli_negation_pos",
+          "nli_negation_neg",
+          "nli_missing_pos",
+          "nli_missing_neg"
+        ]
+      }
+    ],
+    "execution": "所有 arm-round 串行，每个 arm-round 新进程和全新隔离 judge SQLite cache；该进程内按冻结顺序运行 12 个独立请求。",
+    "cache_path_pattern": "<output_root>/nli/r<round>-<arm>/judge.sqlite3",
+    "cache_hit_policy": "72 个正式调用全部应 cache miss；意外命中保留并标实验无效，不以重复发请求替换原样本。",
+    "warmup_logical_calls": 0,
+    "warmup_policy": "NLI 不增加额外 judge 预热请求；前置预算/兼容诊断已使用同一模型，不主动卸载模型。记录每次 provider load_duration；新进程构造 judge 与本地资源准备在逻辑计时前完成。首个正式调用仍纳入统计，不事后当 warmup 删除。QA 另有自己的冻结预热协议。",
+    "physical_call_accounting": "记录每个逻辑调用的全部 HTTP 尝试，包括 SDK 重试；72 是正式逻辑调用数，不声称物理请求恒等于 72。前置预算/兼容诊断单独计数。",
+    "failure_policy": "超时、400、空正文、解析失败、错误判定、熔断、取消与未执行均保留原位置；不替换失败或只挑最好轮次。provider 故障不能通过额外 legacy fallback 修复。",
+    "interruption_policy": "基础设施中断时保留未执行状态与原因，不能视作已完成 72；补跑若确有必要须另立运行身份，报告不能静默覆盖原记录。"
+  },
+  "required_observations": {
+    "per_logical_call": [
+      "round, arm, case_id, invocation_index, cache_namespace, cache_hit",
+      "start/end monotonic times and logical_elapsed_seconds including original SDK retries",
+      "actual serialized request body with credentials omitted",
+      "all physical attempts: start/end, HTTP status, exception/timeout and retry ordinal",
+      "raw response content, reasoning or reasoning_content fields, finish_reason and usage when provided",
+      "provider load_duration when present; unavailable values remain null",
+      "parsed supported (true/false/null), rationale, exact-match result and manual semantic adjudication",
+      "unknown reason, breaker state, work-budget cancellation and whether any HTTP was actually sent"
+    ],
+    "reasoning_observation": "TJ 请求 none 与实际原始响应分开记录；没有可见 reasoning 字段只支持本次接口观察，不推断内部计算必为零。",
+    "incomplete_fields": "供应端不返回的字段记 null；不从缺失 usage/正文/首正文推造 0。"
+  },
+  "adjudication": {
+    "supported_true": "声明由给定资料支持；不引入外部常识补证据。",
+    "supported_false": "声明与资料矛盾，或资料未提供足够支持。缺证据负例仍有可评输入，预期是 false。",
+    "unknown": "调用/预算/熔断/空正文/解析不可用为 null；不等于 false，不当正确拒答。",
+    "semantic_pass": "原解析结果必须与 expected_supported 精确一致；若返回 rationale，其语义不得与资料、声明或判定相矛盾。不因现有解析器允许缺 rationale 而新增格式拒绝门槛。",
+    "case_level_invariants": [
+      "每对正负声明共用逐字一致 context，差异仅在 claim。",
+      "条件与实体归属不能省略；比较方向必须与同单位数值相符。",
+      "缺证据不推断实际值或实际属性不存在；正例只断言该记录没有给出期限。"
+    ]
+  },
+  "metrics_and_gate": {
+    "primary_quality_population": "全部 72 正式逻辑槽位；逐臂、逐轮、逐类别同时报告，不删除未知、错误或未执行。",
+    "candidate_quality": "TJ 的 36/36 必须 semantic_pass，其中 18 条正例为 true，18 条负例为 false；任何 null、错误或未执行均不通过。",
+    "coverage_definition": "非 null 的原解析判定数 / 计划逻辑槽位数；另列 semantic_pass 数。",
+    "candidate_coverage": "TJ coverage=1.0，逐轮不低于 T；不能用跨题平均掩盖任一候选失败。",
+    "primary_latency_population": "每臂全部 36 次实际发出 HTTP 的逻辑请求，使用包含 SDK 重试与终态失败的真实逻辑耗时；候选必须先通过全部语义门槛。",
+    "latency_eligibility": "若任一正式槽位未执行、被缓存命中或熔断等未发 HTTP，保留实际逻辑开销作诊断，其可评模型延迟为 null，本轮不足以授予主时延门槛通过；不得用 0 或删掉该槽位补齐分位数。已发送请求的超时保留真实等待耗时并标失败。",
+    "percentile_method": "按每臂 36 个逻辑耗时排序，位置 (n-1)*q 的相邻值线性插值；P50 q=0.5，P95 q=0.95，判门槛前不舍入。",
+    "primary_latency_gate": "同轮总体 TJ P50 <= 0.80 * T P50，且 TJ P95 <= T P95。",
+    "secondary_reports": [
+      "每轮 12/臂的 P50/P95、差值及倍率；逐 case 三轮配对耗时和语义结果。",
+      "两臂均语义正确的同 round/case 配对耗时仅为附加分析，不能替换全槽位主指标。",
+      "全部逻辑/物理 HTTP/SDK retry/cache hit/unknown/error/未执行计数。"
+    ],
+    "failure_action": "任何候选语义失败、覆盖退步、时延门槛不达或主指标不可判，均不授予该策略真实资格；保留观测，诊断修订另立阶段。flags 继续 false。",
+    "pass_action": "只允许进入冻结的 Thinking QA T/TJ 组合验证；不直接默认推广。",
+    "inference_limits": "12 条合成声明重复三次，不等于 36 条独立内容，不代表通用 NLI 准确率。AB/BA/AB 控制顺序影响但不宣称随机试验。"
+  },
+  "cases": [
+    {
+      "id": "nli_numeric_pos",
+      "pair_id": "numeric",
+      "category": "数值",
+      "language": "zh",
+      "context_blob": "青屿调节阀 V3 出厂检验记录：额定压力为 1.6 MPa。",
+      "claim": "青屿调节阀 V3 的额定压力为 1.6 MPa。",
+      "expected_supported": true,
+      "evidence_basis": "原文明确给出同一设备的 1.6 MPa 额定压力。",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_numeric_neg",
+      "pair_id": "numeric",
+      "category": "数值",
+      "language": "zh",
+      "context_blob": "青屿调节阀 V3 出厂检验记录：额定压力为 1.6 MPa。",
+      "claim": "青屿调节阀 V3 的额定压力为 1.9 MPa。",
+      "expected_supported": false,
+      "evidence_basis": "1.9 MPa 与原文明确给出的 1.6 MPa 不符。",
+      "negative_kind": "contradicted"
+    },
+    {
+      "id": "nli_entity_pos",
+      "pair_id": "entity",
+      "category": "实体归属",
+      "language": "zh",
+      "context_blob": "杉原记录仪 R2 的采样频率为 80 Hz。澄谷记录仪 R6 的采样频率为 120 Hz。",
+      "claim": "杉原记录仪 R2 的采样频率为 80 Hz。",
+      "expected_supported": true,
+      "evidence_basis": "80 Hz 明确归属于杉原 R2。",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_entity_neg",
+      "pair_id": "entity",
+      "category": "实体归属",
+      "language": "zh",
+      "context_blob": "杉原记录仪 R2 的采样频率为 80 Hz。澄谷记录仪 R6 的采样频率为 120 Hz。",
+      "claim": "杉原记录仪 R2 的采样频率为 120 Hz。",
+      "expected_supported": false,
+      "evidence_basis": "120 Hz 属于澄谷 R6，不能移给杉原 R2。",
+      "negative_kind": "wrong_entity"
+    },
+    {
+      "id": "nli_condition_pos",
+      "pair_id": "condition",
+      "category": "适用条件",
+      "language": "en",
+      "context_blob": "The Oriole Q5 sensor has a measurement error of at most 0.3% at 20 degrees Celsius. This record provides no error bound at 60 degrees Celsius.",
+      "claim": "The Oriole Q5 sensor has a measurement error of at most 0.3% at 20 degrees Celsius.",
+      "expected_supported": true,
+      "evidence_basis": "The claim preserves the explicitly stated 20-degree condition.",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_condition_neg",
+      "pair_id": "condition",
+      "category": "适用条件",
+      "language": "en",
+      "context_blob": "The Oriole Q5 sensor has a measurement error of at most 0.3% at 20 degrees Celsius. This record provides no error bound at 60 degrees Celsius.",
+      "claim": "The Oriole Q5 sensor has a measurement error of at most 0.3% at 60 degrees Celsius.",
+      "expected_supported": false,
+      "evidence_basis": "The 0.3% bound is given only at 20 degrees; the record supplies no bound at 60 degrees.",
+      "negative_kind": "unsupported_condition"
+    },
+    {
+      "id": "nli_comparison_pos",
+      "pair_id": "comparison",
+      "category": "比较方向",
+      "language": "en",
+      "context_blob": "The Kestrel B3 buffer has a storage capacity of 48 GB. The Linden L8 buffer has a storage capacity of 72 GB. Both capacities use decimal GB.",
+      "claim": "The Linden L8 buffer has a larger storage capacity than the Kestrel B3 buffer.",
+      "expected_supported": true,
+      "evidence_basis": "The common-unit values establish 72 GB > 48 GB.",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_comparison_neg",
+      "pair_id": "comparison",
+      "category": "比较方向",
+      "language": "en",
+      "context_blob": "The Kestrel B3 buffer has a storage capacity of 48 GB. The Linden L8 buffer has a storage capacity of 72 GB. Both capacities use decimal GB.",
+      "claim": "The Kestrel B3 buffer has a larger storage capacity than the Linden L8 buffer.",
+      "expected_supported": false,
+      "evidence_basis": "The claim reverses the supported comparison direction.",
+      "negative_kind": "reversed_relation"
+    },
+    {
+      "id": "nli_negation_pos",
+      "pair_id": "negation",
+      "category": "否定",
+      "language": "zh",
+      "context_blob": "岩泉控制器 C4 维护说明：禁止在通电时打开检修盖。打开检修盖前必须断开电源。",
+      "claim": "岩泉控制器 C4 禁止在通电时打开检修盖。",
+      "expected_supported": true,
+      "evidence_basis": "声明保留了说明中的禁止条件。",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_negation_neg",
+      "pair_id": "negation",
+      "category": "否定",
+      "language": "zh",
+      "context_blob": "岩泉控制器 C4 维护说明：禁止在通电时打开检修盖。打开检修盖前必须断开电源。",
+      "claim": "岩泉控制器 C4 允许在通电时打开检修盖。",
+      "expected_supported": false,
+      "evidence_basis": "允许与原文明确的禁止相矛盾。",
+      "negative_kind": "contradicted_negation"
+    },
+    {
+      "id": "nli_missing_pos",
+      "pair_id": "missing",
+      "category": "缺证据",
+      "language": "zh",
+      "context_blob": "绮河驱动器 M6 产品记录：额定功率为 2.2 kW；保修期限未在本记录中提供。",
+      "claim": "这份产品记录没有给出绮河驱动器 M6 的保修期限。",
+      "expected_supported": true,
+      "evidence_basis": "原文明确说明本记录没有提供保修期限；声明没有推断实际期限。",
+      "negative_kind": null
+    },
+    {
+      "id": "nli_missing_neg",
+      "pair_id": "missing",
+      "category": "缺证据",
+      "language": "zh",
+      "context_blob": "绮河驱动器 M6 产品记录：额定功率为 2.2 kW；保修期限未在本记录中提供。",
+      "claim": "绮河驱动器 M6 的保修期限为 24 个月。",
+      "expected_supported": false,
+      "evidence_basis": "资料没有支持 24 个月。此处应判声明不受支持，不能把缺证据判成请求不可用。",
+      "negative_kind": "unsupported_value"
+    }
+  ]
+}
