@@ -47,6 +47,16 @@ class IntentResult(BaseModel):
     retrieval_only: bool | None = Field(
         default=None, description="Whether retrieval alone suffices without utility tools"
     )
+    retrieval_query: str | None = Field(default=None, description="Optional first retrieval query")
+
+    @field_validator("retrieval_query", mode="before")
+    @classmethod
+    def bounded_retrieval_query(cls, value):
+        """Discard malformed optional plans without discarding the intent."""
+        if not isinstance(value, str):
+            return None
+        value = value.strip()
+        return value if 0 < len(value) <= 2000 else None
 
     @field_validator("retrieval_only", mode="before")
     @classmethod
@@ -108,12 +118,18 @@ class IntentClassifier:
         """Get the classification chain (lazy initialization)."""
         if self._chain is None:
             template = INTENT_CLASSIFICATION_PROMPT
-            if os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() == "true":
+            planning = os.getenv("RAG_QUERY_PLANNING_ENABLED", "false").lower() == "true"
+            if planning or os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() == "true":
                 from core.prompts.domain_profile import get_active_profile
 
-                template += get_active_profile().prompts["intent_retrieval_decision"]
+                key = "intent_query_plan" if planning else "intent_retrieval_decision"
+                template += get_active_profile().prompts[key]
             prompt = ChatPromptTemplate.from_template(template)
             structured_llm = self.llm.with_structured_output(IntentResult, method="json_mode")
+            from models.llm_models import bind_task_policy
+
+            purpose = "planning" if planning else "intent"
+            structured_llm = bind_task_policy(structured_llm, purpose, source=self.llm)
             self._chain = prompt | structured_llm
         return self._chain
 
@@ -198,13 +214,14 @@ class IntentClassifier:
                         f"Intent classification failed, using fallback: {self.config.fallback_intent}"
                     )
                     return IntentResult(
-                        intent=self.config.fallback_intent,
-                        confidence=0.0,
-                        reasoning=f"Classification failed: {str(e)}",
+                        intent=IntentType.RAG_QUERY,
+                        confidence=None,
+                        force_rag=True,
+                        reasoning="Conservative route: classification unavailable",
                         suggested_action="Proceed with fallback handling",
                     )
 
-        return IntentResult(intent=self.config.fallback_intent, confidence=0.0)
+        return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
 
     async def aclassify(self, query: str) -> IntentResult:
         """
@@ -256,13 +273,14 @@ class IntentClassifier:
                         f"Intent classification failed, using fallback: {self.config.fallback_intent}"
                     )
                     return IntentResult(
-                        intent=self.config.fallback_intent,
-                        confidence=0.0,
-                        reasoning=f"Classification failed: {str(e)}",
+                        intent=IntentType.RAG_QUERY,
+                        confidence=None,
+                        force_rag=True,
+                        reasoning="Conservative route: classification unavailable",
                         suggested_action="Proceed with fallback handling",
                     )
 
-        return IntentResult(intent=self.config.fallback_intent, confidence=0.0)
+        return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
 
 
 # Module-level classifier instance (lazy loaded)

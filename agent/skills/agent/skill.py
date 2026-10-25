@@ -288,9 +288,18 @@ class AgentSkill(BaseSkill):
         """Reuse a confirmed first-turn retrieval decision without another model call."""
         from utils.env_utils import LOW_INTENT_THRESHOLD
 
+        planning = os.getenv("RAG_QUERY_PLANNING_ENABLED", "false").lower() == "true"
+        query = context.shared_state.get("intent_retrieval_query") if planning else context.question
+        if planning and (
+            context.shared_state.get("intent_retrieval_only") is not True
+            or context.shared_state.get("relevant_memories")
+            or not isinstance(query, str)
+            or not 0 < len(query.strip()) <= 2000
+        ):
+            return None
         confidence = context.shared_state.get("intent_confidence")
         if (
-            os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() != "true"
+            (not planning and os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() != "true")
             or context.shared_state.get("intent") != "rag_query"
             or type(confidence) not in (int, float)
             or not math.isfinite(confidence)
@@ -319,6 +328,8 @@ class AgentSkill(BaseSkill):
                 name = "rag_retriever"
             else:
                 return None
+            if planning:
+                log.info("Query plan applied: first retrieval uses intent plan")
             return SkillResult(
                 status=SkillStatus.SUCCESS,
                 messages=[
@@ -328,12 +339,12 @@ class AgentSkill(BaseSkill):
                             {
                                 "id": "retrieval-" + uuid.uuid4().hex,
                                 "name": name,
-                                "args": {"query": context.question},
+                                "args": {"query": query.strip() if planning else query},
                             }
                         ],
                     )
                 ],
-                metadata={"direct_retrieval": True},
+                metadata={"direct_retrieval": True, "query_plan_applied": planning},
             )
         except Exception as exc:
             log.warning(

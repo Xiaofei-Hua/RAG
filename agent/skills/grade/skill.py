@@ -66,6 +66,9 @@ class GradeSkill(BaseSkill):
         """Get the grading chain (lazy, cached)."""
         if self._chain is None:
             llm_with_structured = self.llm.with_structured_output(method="json_mode")
+            from models.llm_models import bind_task_policy
+
+            llm_with_structured = bind_task_policy(llm_with_structured, "grade", source=self.llm)
             prompt = ChatPromptTemplate.from_messages(
                 [
                     ("system", self._skill_config.grade_system_prompt),

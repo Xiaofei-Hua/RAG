@@ -929,6 +929,7 @@ async def chat(
                     "intent_confidence": intent_result.confidence,
                     "intent": intent_val,
                     "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
+                    "intent_retrieval_query": getattr(intent_result, "retrieval_query", None),
                 },
                 history=rag_history,
             )
@@ -1514,6 +1515,7 @@ async def chat_stream(
                         "intent_confidence": intent_result.confidence,
                         "intent": intent_val,
                         "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
+                        "intent_retrieval_query": getattr(intent_result, "retrieval_query", None),
                     },
                     history=rag_history,
                 ):

@@ -7,6 +7,12 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Control call experiments (`control-call-cost`)
+
+- 默认关闭的 `RAG_QUERY_PLANNING_ENABLED` 将首次纯检索查询规划合入意图调用，保留查询改写、多轮/记忆回退与原核验链。内部新增 `shared_state.intent_retrieval_query`，调用方无需提供；每请求重置，关闭开关恢复原路径。
+- 默认关闭的 `CONTROL_LLM_NO_THINK_ENABLED` / `FAST_LLM_NO_THINK_ENABLED` 分别实验独立意图/相关性判断和 Fast 的提供方无思考参数；仅适用于本地 Ollama 11434/v1。独立的 `OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED` 沿用当前 token 额度修正字段映射，不能与关闭思考混淆归因。修改配置后重启。
+- `[breaking]` 意图模型不可用时置信度从 0 改为 `None` 并保守进入 RAG，避免误走普通聊天。消费者须保留未知值，不能填 0；失败时不再采用自定义 `fallback_intent` 路由。
+
 ### Fixed — Cross-facet evidence selection (`reasoning-cost-quality`)
 
 - Thinking 检索合并不同方面后，不再用混合 min-max 相对分数误删当前方面已获支持的证据。原绝对相关性门槛、正文 witness、scope、grade、逐条 grounding 和最终覆盖检查保持不变。

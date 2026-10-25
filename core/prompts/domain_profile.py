@@ -92,6 +92,13 @@ def _general_defaults() -> dict[str, Any]:
                 "需要计算表达式、执行数值运算、单位换算、其他工具，或检索后还需计算/换算的混合任务，必须为 false；判断不确定也为 false。"
                 "比较资料中明确给出的日期或属性可为 true，但算差值、比例、总量或换算单位为 false。不要执行任务，只作分类。"
             ),
+            "intent_query_plan": (
+                "\n\n同时完成首次知识库检索规划，返回 retrieval_only（JSON布尔值）和 retrieval_query（字符串或null）。"
+                "仅在 intent=rag_query 且只需检索资料时 retrieval_only=true，并把原问题改写成适合检索的一条查询。"
+                "保留所有实体、关系、数值、日期、比较双方、否定与必要限定；不得编造答案、事实或未知的中间实体。"
+                "计算、换算、检索后计算等混合任务或不确定需求，返回 retrieval_only=false、retrieval_query=null。"
+                "只输出规划，不执行任务。"
+            ),
             "agent_system": (
                 "你是知识库问答助手。面对用户问题,必须先调用 rag_retriever 工具检索知识库,"
                 "基于检索结果回答。不要凭自身知识直接回答。"

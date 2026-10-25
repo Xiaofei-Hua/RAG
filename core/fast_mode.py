@@ -222,13 +222,15 @@ def _get_chain(llm: BaseChatModel):
     """Build the generate chain (cached across calls)."""
     global _chain
     if _chain is None:
+        from models.llm_models import bind_task_policy
+
         prompt = ChatPromptTemplate.from_messages(
             [
                 ("system", GENERATE_SYSTEM_PROMPT),
                 ("human", _FAST_HUMAN_PROMPT),
             ]
         )
-        _chain = prompt | llm | StrOutputParser()
+        _chain = prompt | bind_task_policy(llm, "fast", source=llm) | StrOutputParser()
     return _chain
 
 
@@ -422,10 +424,10 @@ async def fast_generate_stream(
         return
 
     # --- Stream generate ---
-    from models.llm_models import get_llm
+    from models.llm_models import bind_task_policy, get_llm
 
     llm = get_llm()
-    chain = _stream_prompt | llm
+    chain = _stream_prompt | bind_task_policy(llm, "fast", source=llm)
 
     t1 = time.perf_counter()
     parser = IncrementalThinkFilter()

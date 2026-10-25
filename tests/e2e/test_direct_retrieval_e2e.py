@@ -7,15 +7,17 @@ from langchain_core.documents import Document
 
 
 @pytest.mark.parametrize("comparison", [False, True])
+@pytest.mark.parametrize("joint_plan", [False, True])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("supported", [True, None])
 def test_direct_route_keeps_grade_grounding_and_output_receipt(
-    client, monkeypatch, supported, streaming, comparison
+    client, monkeypatch, supported, streaming, comparison, joint_plan
 ):
     from agent.harness.orchestrator import AgentHarness, HarnessConfig
     from core.retrieval.workflow import RetrievalWorkflow
 
-    monkeypatch.setenv("RAG_DIRECT_RETRIEVAL_ENABLED", "true")
+    monkeypatch.setenv("RAG_DIRECT_RETRIEVAL_ENABLED", str(not joint_plan).lower())
+    monkeypatch.setenv("RAG_QUERY_PLANNING_ENABLED", str(joint_plan).lower())
     monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
     monkeypatch.setenv("RETRIEVAL_COMPARISON_FACETS_ENABLED", str(comparison).lower())
     events = []
@@ -25,7 +27,14 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
         "core.intent.classifier.get_intent_classifier",
         lambda: SimpleNamespace(
             aclassify=AsyncMock(
-                return_value=IntentResult(intent="rag_query", confidence=0.9, retrieval_only=True)
+                return_value=IntentResult(
+                    intent="rag_query",
+                    confidence=0.9,
+                    retrieval_only=True,
+                    retrieval_query="Who was born earlier, Ada Vale or Ben Rowe?"
+                    if comparison
+                    else "甲乙设备 保养周期",
+                )
             )
         ),
     )
@@ -123,6 +132,8 @@ def test_direct_route_keeps_grade_grounding_and_output_receipt(
         assert sum(e[0] == "grade" for e in events) == 1
         assert sum(e[0] == "generate" for e in events) == 1
         assert sum(e[0] == "judge" for e in events) == 2
+        if joint_plan and not comparison:
+            assert next(e[1] for e in events if e[0] == "retrieve") == "甲乙设备 保养周期"
         grounding = body["metadata"]["answer_validation"]["grounding"]
         assert grounding["total"] == 2
         assert grounding["judged"] == (2 if supported else 0)

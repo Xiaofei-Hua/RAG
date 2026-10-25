@@ -153,6 +153,7 @@ def _build_request_shared_state(
         "intent": None,
         "intent_confidence": None,
         "intent_retrieval_only": None,
+        "intent_retrieval_query": None,
         "fallback_general_chat": False,
     }
     for key, value in (shared_state or {}).items():

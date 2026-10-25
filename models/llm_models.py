@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from urllib.parse import urlparse
 
 from langchain_core.caches import InMemoryCache
 from langchain_core.language_models import BaseChatModel
@@ -134,6 +135,51 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
         log.debug("LLM instance created successfully")
 
     return _llm_instance
+
+
+def bind_task_policy(runnable, purpose: str, *, source):
+    """Apply opt-in local Ollama options after structured-output construction."""
+    if purpose not in {"intent", "grade", "fast"}:
+        return runnable
+    flag = "FAST_LLM_NO_THINK_ENABLED" if purpose == "fast" else "CONTROL_LLM_NO_THINK_ENABLED"
+    no_think = os.getenv(flag, "false").lower() == "true"
+    token_compat = os.getenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true"
+    if not (no_think or token_compat):
+        return runnable
+    try:
+        endpoint = urlparse(str(getattr(source, "openai_api_base", "")))
+        if (
+            endpoint.scheme != "http"
+            or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or endpoint.port != 11434
+            or endpoint.path.rstrip("/") != "/v1"
+        ):
+            return runnable
+        from langchain_core.runnables import RunnableLambda
+        from openai import BadRequestError
+
+        from core import request_budget as work
+
+        options = {"reasoning_effort": "none"} if no_think else {}
+        limit = getattr(source, "max_tokens", None)
+        if token_compat and type(limit) is int and limit > 0:
+            body = dict(getattr(source, "extra_body", None) or {})
+            body.setdefault("max_tokens", limit)
+            options["extra_body"] = body
+        if not options:
+            return runnable
+
+        def active_input(value):
+            work.check_active()
+            return value
+
+        legacy = RunnableLambda(active_input) | runnable
+        return runnable.bind(**options).with_fallbacks(
+            [legacy], exceptions_to_handle=(BadRequestError,)
+        )
+    except Exception as exc:
+        log.warning("Task model policy unavailable: {}", type(exc).__name__)
+        return runnable
 
 
 def get_web_search_tool(config: WebSearchConfig | None = None):
