@@ -9,7 +9,7 @@ starting from 0.1.0.
 
 ### Fixed — Fast citation generation (`fast-citation-no-think`)
 
-- 可选 `FAST_CITATION_PROMPT_ENABLED` 在 Fast 单次生成中明确事实及信息缺口的正文引用要求，保持实际证据编号、原问题和输出检查；实验期默认关闭。
+- 可选 `FAST_CITATION_PROMPT_ENABLED` 在 Fast 单次生成中明确事实及信息缺口的正文引用要求，保持实际证据编号、原问题和输出检查；真实多轮诊断恢复引用但仍遗漏比较结论，该开关与 `FAST_LLM_NO_THINK_ENABLED` 继续默认关闭。
 - Fast 来源段中的合法 `[证据N]` 按实际保留证据序列核对，避免被当作不存在的文件名误报；越界编号及命名来源继续原检查，Thinking 默认检查不变。
 
 ### Added — Control call experiments (`control-call-cost`)

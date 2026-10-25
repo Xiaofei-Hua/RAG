@@ -121,5 +121,16 @@
     "planned_attempts": 72,
     "purpose": "repeatability and latency diagnosis only; cannot reverse the pilot failure or permit promotion",
     "prompt_tuning": false
+  },
+  "prompt_v2_implementation_commit": "438b187",
+  "diagnostic_pre_run_commit": "a52d602",
+  "final_decision": {
+    "diagnostic_attempts": 72,
+    "heldout_calls": 0,
+    "candidate_citation_support": "36/36",
+    "candidate_completeness": "30/36",
+    "quality_gate_passed": false,
+    "defaults_enabled": false,
+    "report": "results.md"
   }
 }

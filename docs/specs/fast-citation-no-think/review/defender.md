@@ -203,3 +203,106 @@ F 的自动 5/6 与独立质量未通过的原因不同：自动失败项是语�
 2026-10-25，独立只读复核四臂原始回答、实际来源及v4冻结要求。F的比较题缺少明确高低结论，不能以读者可推断代替要求；其余五题事实与条件完整。F正文引用定位及支持6/6，完整性5/6；自动5/6失败项是语义正确的缺价措辞，与语义失败题不同。P比较也缺结论，且更换周期擅加“运行”限定，单列P失败。
 
 独立裁决：不进入12题/144次推广验证，不默认启用。接受已写入设计和协议的72次开发集诊断：6题、单/四并发、3对AF/FA/AF、无提示/代码修改、留出题不调用；即使后续通过也不能推翻pilot失败。该裁决先于诊断运行，主Agent依原始独立消息归档。
+
+
+## Initial Pilot — Retrospective Correction
+
+2026-10-25 最终复核再次直接读取 `fast-citation-pilot-{N,P,F}/fast-c1/result.json` 的 comparison 原文：三者均只给出晨星 1.8 MPa、暮云 2.4 MPa，没有明确比较结论；对应 A 有“暮云泵的额定压力高于晨星泵”。这不是 v2 才出现的退步。此前本报告把 F 的这项差异仅视为可推断的表达差异，并写“其余五题完整”及 N/P“六题保持”，属于独立审阅的漏判/口径偏宽。
+
+**原评审段落和原始输出均保留，以上历史判断不再作为最终质量结论。** 按冻结要求统一复核，v1 F 的 comparison 与 multi_claim 两题完整性失败；N/P 的 comparison 也失败，N 另有缺价拒答正文无引用。v1 F 遗漏“运行”的失败仍成立；v2 修订恢复这一条件，但没有修复比较结论遗漏。不得把 v1 其余五题或仅提示 P 表述为完整质量通过。
+
+## Final Diagnostic Review — Quality, Cost, and Latency
+
+**Evidence and independence**: 本 defender 独立逐题读取三轮 A/F、单/四并发全部 12 份 `data/performance-runs/fast-citation-v2-diagnostic-r{1,2,3}-{A,F}/fast-c{1,4}/result.json` 的 72 条正文和实际 sources，核对必需事实、限定、拒答与相邻引用；先判断原始结果，再核对 `validation/results.md` 与 `real-model-metrics.json`。这是 Agent 逐题语义审阅，不是外部真人盲评，也不是在线模型 judge。没有运行测试、模型或 GPU 任务；本轮仅追加本报告。
+
+三轮执行次序为 AF、FA、AF；每臂/并发独立 runtime 的 6 题开发集各 1 pass。六份诊断 acceptance 的 comparison_eligible/identity_stable 均 true。另核对两版 pilot 的 48 条记录，合计 14 个 run、120 条有正文的成功样本及 120 条发送前 generate HTTP 记录；`validation/real-model-answers.jsonl` 有 120 条归档。**这些是开发实验，12 题/144 次推广实验未启动，6 条留出控制未调用。** eligibility 只说明可比较，不表示质量合格。
+
+### Per-case Semantic and Citation Evidence
+
+下表每个臂每类的分母 6，来自 3 轮 × 2 并发。所有诊断样本均返回 3 篇 sources，但 fact/unanswerable/multi_claim 的必要资料只有晨星，details/negation 只有青岚，comparison 才需晨星与暮云；不能把返回来源总数 3 当成 gold 所需来源数或要求全部引用。
+
+| Case | A completeness | F completeness | Independent evidence and citation decision |
+|---|---:|---:|---|
+| fact | 6/6 | 6/6 | 晨星 1.8 MPa，F 的 `[证据1]` 对应实际晨星原文，实体/数值/单位正确。 |
+| comparison | 6/6 | **0/6** | F 每次只有“晨星…1.8 MPa [证据2]。暮云…2.4 MPa [证据1]。”；actual sources 顺序均为暮云、晨星、青岚，两个引用定位及数值支持正确，但没有“暮云更高”。A 六次均明确给出该结论。 |
+| unanswerable | 6/6 | 6/6 | F 六次均为“本次检索到的资料未给出该信息。[证据1]”；晨星原文明说没有提供采购价格。拒答限定本次资料，不虚构价格或声称设备不存在价格，正文引用已恢复。 |
+| multi_claim | 6/6 | 6/6 | 八项参数完整：1.8 MPa、40 升每分钟、3.2 千瓦、5–45°C、**每运行 120 小时**检查、**每 360 小时**更换、28 千克、**建议**湿度低于 70%。F 未把更换周期擅改为运行小时；各声明邻近 `[证据1]`。v2 P 的“每运行360小时”是另一个臂的无据扩写，不归给 F。 |
+| details | 6/6 | 6/6 | V2.1、2024-11-06、24 V、18 W、零下 10 至 45°C、24 个月保修均完整，无附加原因。F 同一句末的 `[证据1]` 支持全部六字段，不因共享一个正确来源而误判引用遗漏。 |
+| negation | 6/6 | 6/6 | 明确禁止青岚模块在潮湿环境运行，未翻转或弱化否定；`[证据1]` 对应青岚规格。 |
+
+| Diagnostic dimension | A | F |
+|---|---:|---:|
+| 已陈述事实/数值正确，必要单位/限定/否定保持 | 36/36 | 36/36 |
+| 正文引用定位与相邻内容支持 | 36/36 | **36/36** |
+| 完整性，包括明确比较结论 | 36/36 | **30/36** |
+| 原始关键词 quality_pass | 36/36 | 30/36 |
+| HTTP 失败 / 缺受检正文 / 运行结果 unknown | 0 / 0 / 0 | 0 / 0 / 0 |
+
+F 的原始关键词六个失败全部是语义正确的 unanswerable 措辞；语义审阅六个失败全部是自动通过的 comparison。两者同为 30/36 不代表关键词评分正确，原评分不得覆盖或替换。F 引用 36/36 的改进应结合旧 N 的缺价引用遗漏理解，不能宣称 36 条均优于本来已有引用的 A。三轮未发现 F 新增无据事实或运行基准遗漏；比较完整性失败仍可重复。
+
+### Cost and Applied Parameters
+
+已读取全部诊断 `model-inputs.jsonl`；`scripts/model_profile.py:51–71` 在实际同步/异步 send 之前记录请求，不依赖响应成功才计数。
+
+| Diagnostic measurement | A | F |
+|---|---:|---:|
+| 物理 generate HTTP 记录 | 36 | 36 |
+| request_cost.model_operations / generate.started | 36 / 36 | 36 / 36 |
+| retrieval.started | 42 | 42 |
+| reasoning_effort | 36 次均未设置 | 36 次均为 `none` |
+| 新引用规则 v2 实际进入 system prompt | 0/36 | 36/36 |
+
+全部请求固定 `qwen3:14b`、temperature=0、stream=true、`max_completion_tokens=4096`，均未设置额外 `max_tokens`。每条样本只观察到一次正常生成，无重试、引用修复调用或额外 judge。42 次 retrieval 来自每组比较题两次检索、其余题各一次，两臂一致；它不是新增模型调用。显式关闭思考已到达实际请求，收益不来自减少生成调用次数或收缩输出上限。
+
+本次捕获只有请求载荷，没有完整响应 usage/隐藏思考 token 计数，**不能由可见回答长度或耗时换算总 token、隐藏思考、GPU 能耗或费用节省**。全部 72 条在线 grounding 保持 raw_score/coverage/total/unknown=None、judged=0、degraded=true；Agent 的引用复核不能回写为在线 judge 已通过或将未知填 0。运行结果 unknown=0 与 grounding 不可用是不同维度。
+
+### Latency Recalculation
+
+由原始 samples 独立重算，沿 `scripts/load_test.py:34–39` 的 nearest-rank `ceil(p*n)-1`。`ttft_ms` 历史字段在本实验表示客户端收到首个非空**受检正文**，不是模型原始首 token；完整生成与检查后才发布。每组 6 条，各臂各并发合并 18 条，全部尝试都计入，没有因质量失败排除比较题或拒答题。
+
+| Round / order | Concurrency | A checked-body P50 / P95 (s) | F checked-body P50 / P95 (s) |
+|---|---:|---:|---:|
+| 1 / AF | 1 | 4.961 / 6.383 | 0.773 / 3.168 |
+| 1 / AF | 4 | 16.027 / 19.556 | 3.725 / 6.179 |
+| 2 / FA | 1 | 4.886 / 6.394 | 0.778 / 3.048 |
+| 2 / FA | 4 | 13.667 / 20.966 | 3.755 / 6.239 |
+| 3 / AF | 1 | 4.857 / 6.422 | 0.834 / 3.297 |
+| 3 / AF | 4 | 13.432 / 19.815 | 3.795 / 6.577 |
+
+| Concurrency | A merged checked-body P50 / P95 (s) | F merged checked-body P50 / P95 (s) | P50 reduction | A completion P50 / P95 (s) | F completion P50 / P95 (s) |
+|---|---:|---:|---:|---:|---:|
+| 1 | 4.961 / 6.422 | 0.834 / 3.297 | 83.2% | 4.972 / 6.429 | 0.844 / 3.305 |
+| 4 | 16.027 / 20.966 | 3.788 / 6.577 | 76.4% | 16.035 / 20.972 | 3.796 / 6.585 |
+
+三对两种并发的 P50 方向均改善，合并 P95 均下降；逐题 36 对的受检正文及完整响应耗时均无反向个例。72 次均成功且有正文，故本次 all-attempt observed 与成功样本分布相同，而不是只保留成功样本才获得此结果。数值方向达到原性能目标，**不能抵消质量失败**；比较题的省略也使这不是等质量回答的速度证明。
+
+这些是小型开发集重复测量的描述性结果；同题重复不是独立未知业务问题。应用首轮缓存受控，provider 缓存、共享外部负载及 GPU 绝对冷态未受控。n=6/18 的 nearest-rank P95 都落在各组最大观测值，不可据此声称统计非劣效或普适尾延迟保障。
+
+### D-03 — Repeated Comparison Completeness Regression
+
+- **id**: D-03（对应最终 tracking 的模型质量退步项）。
+- **severity**: High。普通比较任务在候选中可重复遗漏用户要求的结论，违反本轮全部样本无新增实质退步的推广门槛；不是 Critical，也不声称当前默认关闭状态已对用户引入退步。
+- **location**: `design.md:58`；`data/performance-runs/fast-citation-v2-diagnostic-r1-F/fast-c1/result.json:203` 的 comparison 及其余五个诊断 F comparison；对应 A 原文。
+- **symptom**: F 六次列出两个正确数值和正确来源，六次均遗漏明确比较结论；A 六次均完整。
+- **impact**: 若默认推广，将使原可完整回答的比较问题退化；引用 36/36 合格和延迟下降均不能补足该缺失。
+- **root_cause**: 已观察到生成没有遵从实际入参中的比较结论规则；具体模型内部原因未证实。实际来源包含两个数值，不能归因于证据丢失、引用解析或未知资料。
+- **recommendation**: 保持两个 Fast 候选默认 false，停止推广，保留失败与隔离诊断结果；不再针对已见题叠提示或添加自动补结论调用。
+- **verification**: 72 条诊断逐题语义审阅、36 对原始正文/来源比较和实际请求参数；核对代码与示例配置均默认 false。原始实验归档为 `2ee729b`，这是证据归档提交，不是质量修复提交。
+- **status**: **defended-with-alternative**；替代已经写入 design/protocol 并由默认关闭落实。**候选质量退步仍存在，未标 closed/fixed。**
+
+| Item | Decision | Concrete disposition |
+|---|---|---|
+| 组合 F 的比较完整性失败 | accepted fact；**defended-with-alternative** for delivery | 保持两个候选默认 false，保留显式实验能力与失败证据；不实施默认推广。此替代阻止默认引入退步，没有修复候选缺陷。 |
+| 72 次开发诊断 | accepted within scope | 已在运行前写入 design/protocol，仅解释复现性与成本/耗时；不消耗留出，不替代 144 次推广验收。 |
+
+1. **Fact**: `design.md:58` 明确要求比较结论。`fast-citation-v2-diagnostic-r1-F/fast-c1/result.json:203` 的 comparison 只有两个数值，相应 A 同位置给出高低结论；其余五个配对均复现。不是引用编号错误，也不是把无证据问题要求模型强答。
+2. **Reachability**: 单/四并发三轮均由普通六题中的 comparison 触发，非假设异常。引用完全正确仍不能补足用户要求的结论。
+3. **Cost versus impact**: 性能降幅真实可观，但缺结论是已观察到的完整性退步；继续定向叠提示会超出已用完的一次通用修订额度，并污染后续判断。无需新增第二次生成、自动补结论或扩大热路径校验器。
+4. **Scope**: 属于 REQ-004/005 的本轮质量与推广条件。设计 `Failed Pilot Decision and Diagnostic Follow-up` 已明确失败后停止推广，开发诊断不能反转这一决定。
+5. **Alternative and decision**: 接受默认关闭、披露失败及保留隔离实验的替代方案。已核对 `core/fast_mode.py:245` 的引用缺省 false、`models/llm_models.py:144–146` 的用途开关缺省 false，以及 `.env.example:38–39` 两开关 false。不修改业务环境、不启用 P/C/T，不宣称比较失败 closed/fixed；条件性默认启用的前提未满足。
+
+**Final conclusion**: 可以按“默认关闭的实验实现与真实失败记录”交付本轮工作；不能默认推广，也不能宣称无思考回答已达到无质量退步。`validation/results.md` 与 `real-model-metrics.json` 的诊断范围、质量维度和耗时数值与本次独立复核一致，未发现需要纠正的最终统计口径。
+
+### Final Test Evidence Read
+
+只读取已完成日志，没有重跑：`validation/full-matrix-final.log` 记录 **2077 passed / 6 skipped / 3 warnings，152.38 s**；`validation/ruff-final.log` 为 **All checks passed / 8 files already formatted**。这些是实现回归证据，不是模型质量合格证据。此前同步预算失败及早期模板/编号红日志仍保留；最终 green 不能被表述为比较完整性失败已经修复。
