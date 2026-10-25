@@ -1,0 +1,34 @@
+{
+  "purpose": "Bounded A-to-T semantic diagnosis, not latency qualification or replacement for NLI/QA.",
+  "control_cases": "Original task-controls.json 8 intent + 6 grade, T actual run; archived control-A is semantic comparator only.",
+  "additional_cases": [
+    {
+      "id": "calculator_roundtrip",
+      "query": "请调用calculator计算128乘以37，并报告工具返回的结果。",
+      "tool": "agent.mcp.tools_registry.UtilityToolsServer.calculate",
+      "required": [
+        "One actual calculator call",
+        "Execute returned expression through the real safe calculator",
+        "Matching tool_call_id in ToolMessage",
+        "Final answer preserves actual result 4736"
+      ],
+      "max_logical_calls_per_arm": 2
+    },
+    {
+      "id": "long_eight_parameters",
+      "frozen_case": "rag-readiness-foundations/validation/prompt-development.json:multi_claim",
+      "template": "Original Fast _stream_prompt, complete fixed evidence; no new citation/contract/reread/no-think policy",
+      "required": "Original 8 parameters with source support, original timing bases and recommendation qualifier",
+      "max_logical_calls_per_arm": 1
+    }
+  ],
+  "arm_order": [
+    "A",
+    "T"
+  ],
+  "warmup_per_arm": "Same native 16 token OK request, outside formal counters",
+  "factory": "create_custom_llm; model qwen3.5:9b temperature0 max_tokens4096 timeout60 retries1; only T global budget compatibility",
+  "fresh": "Each arm isolated process and storage; no output cache",
+  "on_failure": "Retain all requests, tool arguments/results, complete response including reasoning, errors and truncation. No repair model request.",
+  "formal_logical_calls": "14 previous T controls + at most 6 additional (3 per arm); SDK retries counted separately."
+}
