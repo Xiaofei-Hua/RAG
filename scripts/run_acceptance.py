@@ -446,7 +446,7 @@ async def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--model", default="qwen3:14b")
+    parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--embedding", default=str(ROOT / "models/local_models/bge-m3"))
     parser.add_argument(
         "--reranker", default=str(ROOT / "models/local_models/reranker/bge-reranker-v2-m3")

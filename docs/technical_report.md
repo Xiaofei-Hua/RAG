@@ -4,6 +4,8 @@
 > 文档同步日期：2026-07-17；LLM 延迟表为 2026-05-27 历史基线，检索 benchmark 为 2026-07-16/17 隔离复测
 > 领域 profile：本报告的实测数据在可选示例 aviation_phm profile（`DOMAIN_PROFILE=aviation_phm`）下采集；平台本身领域无关，默认 `general`，可按 `DOMAIN_PROFILE` + `data/profiles/*.yaml` 切换/新增领域。
 
+> 当前默认模型已于2026-10-25切换为 `qwen3.5:9b`。下文Qwen3-14B规格、配置及延迟仍描述历史基线，不代表新模型结果。新部署使用 `LLM_MODEL=qwen3.5:9b`；新模型不保证支持旧 `/no_think` 文本开关，无思考实验使用API控制并保持默认关闭。当前验证见 [fast-answer-completeness](specs/fast-answer-completeness/design.md)。
+
 ---
 
 ## 1. 系统概述

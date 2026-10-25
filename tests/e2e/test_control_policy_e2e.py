@@ -10,11 +10,12 @@ from langchain_openai import ChatOpenAI
 from core.fast_mode import fast_generate_async as real_fast_generate_async
 
 
+@pytest.mark.parametrize("model_name", ["qwen3:14b", "qwen3.5:9b"])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("citation_rules", [False, True])
 @pytest.mark.parametrize("missing_information", [False, True])
 def test_fast_policy_reaches_model_and_keeps_output_checks(
-    client, monkeypatch, streaming, citation_rules, missing_information
+    client, monkeypatch, streaming, citation_rules, missing_information, model_name
 ):
     import core.fast_mode as fast
 
@@ -27,7 +28,7 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
     def handle(request):
         body = json.loads(request.content)
         seen.append(body)
-        metadata = {"id": "test", "model": "qwen3:14b", "created": 0}
+        metadata = {"id": "test", "model": model_name, "created": 0}
         if body.get("stream"):
             row = metadata | {
                 "object": "chat.completion.chunk",
@@ -61,7 +62,7 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
     sync = httpx.Client(transport=httpx.MockTransport(handle))
     asynchronous = httpx.AsyncClient(transport=httpx.MockTransport(handle))
     llm = ChatOpenAI(
-        model="qwen3:14b",
+        model=model_name,
         base_url="http://127.0.0.1:11434/v1",
         api_key="test-only",
         max_tokens=4096,
@@ -118,6 +119,7 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
         assert grounding["judged"] == 0
         assert grounding["reason"] == "fast_mode"
         assert len(seen) == 1
+        assert seen[0]["model"] == model_name
         assert seen[0]["reasoning_effort"] == "none"
         assert "max_tokens" not in seen[0]
         assert ("快速回答引用要求" in seen[0]["messages"][0]["content"]) is citation_rules

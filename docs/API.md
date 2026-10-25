@@ -1298,7 +1298,7 @@ GET /api/admin/config
     "fingerprint": "a1b2c3d4e5f6"
   },
   "llm": {
-    "model": "qwen3:14b",
+    "model": "qwen3.5:9b",
     "temperature": 0.0,
     "max_tokens": 4096,
     "timeout": 60.0,

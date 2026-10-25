@@ -12,13 +12,13 @@ from core import request_budget as work
 def model_factory():
     clients = []
 
-    def make(handler, base_url="http://127.0.0.1:11434/v1"):
+    def make(handler, base_url="http://127.0.0.1:11434/v1", model_name="qwen3:14b"):
         transport = httpx.MockTransport(handler)
         sync = httpx.Client(transport=transport)
         asynchronous = httpx.AsyncClient(transport=transport)
         clients.extend([sync, asynchronous])
         return ChatOpenAI(
-            model="qwen3:14b",
+            model=model_name,
             api_key="test-only",
             base_url=base_url,
             max_tokens=4096,
@@ -184,8 +184,11 @@ def test_other_endpoints_and_disabled_policies_preserve_original(monkeypatch, mo
     assert bind_task_policy(other, "grade", source=other) is other
 
 
+@pytest.mark.parametrize("model_name", ["qwen3:14b", "qwen3.5:9b"])
 @pytest.mark.parametrize("asynchronous", [False, True])
-def test_actual_intent_and_grade_chains_keep_policy(monkeypatch, model_factory, asynchronous):
+def test_actual_intent_and_grade_chains_keep_policy(
+    monkeypatch, model_factory, asynchronous, model_name
+):
     from agent.skills.grade.skill import GradeSkill
     from core.intent.classifier import IntentClassifier
 
@@ -196,7 +199,7 @@ def test_actual_intent_and_grade_chains_keep_policy(monkeypatch, model_factory, 
         seen.append(json.loads(request.content))
         return completion(request)
 
-    model = model_factory(handler)
+    model = model_factory(handler, model_name=model_name)
     classifier = IntentClassifier(model)
     result = (
         asyncio.run(classifier.aclassify("青岚模块额定电压"))
@@ -208,6 +211,7 @@ def test_actual_intent_and_grade_chains_keep_policy(monkeypatch, model_factory, 
     payload = {"question": "青岚模块额定电压", "context": "额定电压24V"}
     result = asyncio.run(chain.ainvoke(payload)) if asynchronous else chain.invoke(payload)
     assert result["binary_score"] == "yes"
+    assert all(row["model"] == model_name for row in seen)
     assert len(seen) == 2
     assert all(body.get("reasoning_effort") == "none" for body in seen)
 

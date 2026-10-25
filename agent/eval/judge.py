@@ -372,9 +372,9 @@ class LLMJudge:
         try:
             from utils.env_utils import LLM_MODEL
 
-            return LLM_MODEL or "qwen3:14b"
+            return LLM_MODEL or "qwen3.5:9b"
         except Exception:
-            return "qwen3:14b"
+            return "qwen3.5:9b"
 
     @property
     def available(self) -> bool:

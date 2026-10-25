@@ -148,6 +148,7 @@ def main():
         "--fixture", type=Path, default=ROOT / "tests/fixtures/grounding_public_controls.json"
     )
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument("--batch-sizes", type=int, nargs="+", choices=[1, 2, 4], default=[1, 4, 2])
     parser.add_argument("--repeats", type=int, default=2)
     args = parser.parse_args()
@@ -157,7 +158,7 @@ def main():
     root = create_run_root(args.output)
     environment = runtime_environment(
         root,
-        "qwen3:14b",
+        args.model,
         ROOT / "models/local_models/bge-m3",
         ROOT / "models/local_models/reranker/bge-reranker-v2-m3",
     )

@@ -166,7 +166,7 @@ if __name__ == "__main__":
         type=Path,
         default=ROOT / "docs/specs/control-call-cost/validation/task-controls.json",
     )
-    parser.add_argument("--model", default="qwen3:14b")
+    parser.add_argument("--model", default="qwen3.5:9b")
     parser.add_argument(
         "--variants", nargs="+", choices=["A", "P", "C", "T"], default=["A", "P", "C", "T"]
     )

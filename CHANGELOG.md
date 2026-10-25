@@ -7,6 +7,11 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Changed — Default local model (`fast-answer-completeness`)
+
+- `[breaking]` 未设置 `LLM_MODEL` 时，应用、部署示例和常用真实评测默认模型从 `qwen3:14b` 改为 `qwen3.5:9b`。显式环境变量和评测 `--model` 继续覆盖默认；已有部署修改模型配置并重启后生效，回滚可显式设置旧模型。历史14B实验记录保留，不作为9B质量结论。
+- Qwen3.5不保证识别旧 `/no_think` 软开关；原无思考、引用提示、联合规划等性能实验继续默认关闭，模型迁移不会自动启用实验。
+
 ### Fixed — Fast citation generation (`fast-citation-no-think`)
 
 - 可选 `FAST_CITATION_PROMPT_ENABLED` 在 Fast 单次生成中明确事实及信息缺口的正文引用要求，保持实际证据编号、原问题和输出检查；真实多轮诊断恢复引用但仍遗漏比较结论，该开关与 `FAST_LLM_NO_THINK_ENABLED` 继续默认关闭。
