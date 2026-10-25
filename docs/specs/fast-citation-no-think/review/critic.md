@@ -1,0 +1,113 @@
+# Critic Report — fast-citation-no-think
+
+**Review target**: `docs/specs/fast-citation-no-think/{requirements,design,tasks}.md` v1；随后复核 v2/v3 与 `validation/{protocol,regression,paired-corpus}.json`
+**Review mode**: 完整 critic（Fast 生成热路径；不扩展 FMEA/STRIDE）
+**Review date**: 2026-10-25
+**Baseline**: `0df4d53`
+**Independence**: 独立阅读规范、设计、现有 Fast/模型/证据/护栏/测量代码与旧失败证据；未读取本轮 defender 报告。初审后收到主 Agent 转达的具体复现线索，再独立调用真实护栏作离线核验。未运行真实模型、GPU 或重测试，未修改业务代码、测试、分支或根 AGENTS.md。
+
+## Summary
+
+- Critical: 0
+- High: 1（交叉复核后确认的来源编号误报；v3 已给出仅限 Fast 的最小缓解，待实现与永久测试）
+- Medium: 0
+- Low: 0
+- **Design gate: v3 可进入编码，无剩余设计阻断。** 允许实现默认关闭的提示与独立测量因子；不允许在真实质量与重复计时验收之前实施默认启用。
+- 这项批准不是“提示能保证引用正确”的结论。设计提出可失败的经验性修复，并把实际正文质量作为默认启用的必要条件；失败保持关闭也属于本轮的有效实验结果。
+
+## Findings
+
+v1 首次独立阅读未识别出阻断，之后对主 Agent 转达的具体引用格式独立复现，确认 F-01，并重新核对 v2。不能仅因 LLM 提示不提供数学保证，就把仍待实测的假设判成目标缺陷已复现；同样不能因为单元 mock 返回带编号正文，就宣告目标已修复。
+
+### F-01 — Recognize evidence indices before matching source filenames
+
+`issue (blocking, must-fix)`
+
+- **id**: F-01
+- **severity**: High。按 critic §2 High(a)，新提示采用的合法引用格式与既有输出检查的格式边界未闭合，直接触及生成/输出护栏热路径。实际结果是错误升级并追加警告，不是丢弃正文、泄露信息或出现不可降级安全失效，因此不定为 Critical。
+- **location**: `agent/guardrails/output_guardrails.py:232-264`；v1 `docs/specs/fast-citation-no-think/design.md:23,27`；v2 `design.md:39-41`；`core/fast_mode.py:66-77`。涉及 REQ-001/003、`core/AGENTS.md:69-70` 的输出检查和 Fast 未核验契约。
+- **symptom**: 本地真实静态检查输入 `额定压力为1.8 MPa。引用：[证据1]`、sources=`['晨星泵.txt']` 返回 ESCALATE/“回答引用了不存在的来源”；同一内容改为普通正文 `额定压力为1.8 MPa[证据1]。` 返回 ALLOW，`引用：《晨星泵.txt》` 也返回 ALLOW。真实 `GuardrailManager.finalize_output` 携带 Fast 的 None/degraded assessment 时，保留正文并追加“存在缺少依据支持的声明或引用，需要人工复核”提示。
+- **impact**: 新规则生成合法证据序号后，是否误报取决于正文是否出现“引用”等来源段标记。用户可能收到错误的引用失效提示，单元只检验规则进入模型或最终仍出现编号会漏检这项质量问题。
+- **root_cause**: 原检查将来源段中的括号内容统一作为文件名进行子串匹配，未区分系统生成的证据序号语法与命名来源。
+- **recommendation**: 按 v2 `design.md:41` 在既有来源段解析内识别精确 `[证据N]`，对 Fast 实际逐 kept document 传入的 sources 检查 1-based 范围；合法编号不按文件名匹配，0/越界/非法格式保持不匹配；命名来源仍按原规则。不要改成全文补引用、自动挂全部来源或提高 grounding 分数。所有实验臂共享该修复，使提示/无思考对照仍只有两个因素。
+- **verification**: 新永久单元覆盖合法 `[证据1]`、两份 kept documents 的 `[证据2]`、0/越界编号、合法与不存在的命名引用；Fast JSON/SSE 完整输出检查验证合法序号不触发额外升级提示，越界仍升级，None/degraded、PII 和单次生成保留。固定 synthetic 输出经真实 GuardrailManager 的回归可复现，无需调用模型。
+- **status**: open（v2 设计缓解已接受；尚无修复 commit/永久回归，不提前 closed）。
+
+**v2 review**: `design.md:25` 的 `(template, applied)` 明确成功应用条件，防止提示回退后仍自动无思考；`:39-41` 已准确说明错误升级但正文保留，并约定四臂共同修复。上述缓解足以进入编码。实施应只识别方括号证据语法，不把 `《证据1》` 这样的命名引用额外豁免。Fast 的 `core/fast_mode.py:68` 是逐 kept document 的列表；Thinking 的 `core/retrieval/evidence.py:361-365` 会去重来源名，再由 `agent/skills/generate/skill.py:224-228` 传入护栏，因此本轮不应声称一般来源名列表等于所有模式的证据序列，也无需扩大为 Thinking 映射改造。
+
+
+`praise (non-blocking)`
+
+### Citation Quality Targets the Observed Defect
+
+- 旧失败证据在 `data/performance-runs/control-call-cost-fast-F-pilot/acceptance.json:540` 与 `:1594`：正确的采购价格拒答缺正文引用；对应 A 的相同行号有证据1/说明书定位。新 `design.md:23` 明确要求明确缺失说明也引用其所属证据，直接覆盖该已复现差异。
+- `requirements.md:11` 与 `design.md:23` 区分“资料明确未给出”与“资料未涉及”。后者只限定本次核对资料范围，不能据此推导设备没有某项能力，也不能编造原文。这正是引用式拒答需要保持的语义边界。
+- `design.md:48` 要求逐事实支持、编号在 kept-set 内且与邻近内容对应，不以单一编号出现或来源卡存在代替引用质量；`paired-corpus.json:90-170` 覆盖隐式缺失、部分可答、多来源、负温度/否定、干扰实体、英文缺失。留出集及期望不进入模型输入的约定明确。
+- `agent/guardrails/output_guardrails.py:226-267` 仍是既有宽松来源名称检查；没有来源段落时直接允许。设计没有把它误称为新增引用完整性验证器，也没有用修改护栏来让无据编号伪装成通过。
+
+### Single Generation and Evidence Identity
+
+- 现有 `core/fast_mode.py:164-173` 通过 `prepare_evidence(token_budget=2048)` 返回 context 与 kept_documents；`core/retrieval/evidence.py:278-293` 按该 kept-set 依序构造真实 `[证据N]`；`:360-375` 返回同一集合。`design.md:27` 保持这些编号与来源顺序，避免以检索前集合替代实际提供给模型的证据。
+- `design.md:25` 使用一个共用提示构造方法，覆盖 `_get_chain`（现代码 `core/fast_mode.py:221-234`，sync/async 共用）及 SSE（`:426-438`）。保持旧 `_stream_prompt` 为关闭路径是合理的最小实现选择；不需要为了这个改动重写现有 monkeypatch 入口。
+- `requirements.md:12` 禁止增加修复生成或自动附上全部来源。一次业务生成不等于所有失败路径都恰好一次物理 HTTP：既有参数 400 回退仍在 `models/llm_models.py:172-178`，实验继续分别记录逻辑和物理次数。
+- `design.md:25` 不修改 Thinking 的 generate_system；新规则留在 DomainProfile 单一来源。`core/prompts/domain_profile.py:244-245` 已支持 prompts 的部分覆盖，新增可选 key 不需要新增持久化或共享状态。
+
+### Failure and Publication Boundaries
+
+- `design.md:33` 保留无规则的旧提示回退及 Fast 的 None/degraded；现有 `_finalize_answer` 在 `core/fast_mode.py:57-87` 保留未执行 judge 的事实。新引用不能被报告成语义核验通过。
+- `core/fast_mode.py:397-424` 的检索终态不进入生成；`:437-460` 仍收集完整正文后执行输出检查才发送。`design.md:27,33,55` 明确不改变这些行为，也不为缩短计时拆分发布。
+- 缺规则或构造失败时，默认无思考资格必须随实际引用策略失效。这个要求已由 `design.md:29,33,55` 的“有效启用规则”与回退测试共同约束；实施复核应检查实际应用结果，不能仅查看环境开关字符串。此处是已有设计要求的具体落实点，不是新增防御性功能。
+
+## Experiment Gate Review
+
+| Area | Evidence | Decision |
+|------|----------|----------|
+| 因子隔离 | `design.md:46`、`protocol.json:5-34` 的 A/N/P/F 四臂，只切新提示和 Fast 无思考 | 可辨认提示修复与无思考的边际作用；旧 N 的已知失败不否决新组合，但须保留。 |
+| 开发与留出边界 | `design.md:45,51`、`paired-corpus.json:173-177` | 先开发初测，最多一次有依据的通用修订；留出开始后不再据结果调提示。不宣称外部真人盲测。 |
+| 配对重复 | `design.md:47`、`protocol.json:36-59` | 12题×2并发×3对×2臂=144个配对样本，其中 F 72个；每臂新运行时、单 pass，AF/FA/AF 顺序已冻结。 |
+| 真实生成与缓存 | 同上；`scripts/run_acceptance.py:211-301` | 现 runner 可分别建新进程/存储并记录 SSE。不能把同一进程 passes=3 当成三次首轮生成；provider cache/共享负载限制已披露。 |
+| 完整质量 | `requirements.md:15`、`design.md:48`、`protocol.json:68,76` | 新 F 每个样本都须通过事实、必要限定、拒答和引用映射；unknown 不能冒充正确拒答。A 的缺陷不能豁免 F 的实质问题。 |
+| 时延与失败分母 | `design.md:49`、`protocol.json:69-74` | 单/四并发各自合并 P50 降幅≥20%，三对方向均改善，合并 P95 增幅≤5%；全尝试、不可用、缺正文和反向个例保留。不是只看成功子集。 |
+| 其他因素 | `design.md:50`、`protocol.json:60-66` | P/C/T、旧直派、comparison facets、funnel 明确 false；旧 token 预算、温度和设备固定。 |
+| 自动判分与语义审查 | `scripts/run_acceptance.py:70-105`、`design.md:48` | 原关键词不足以核对引用且对新拒答措辞可能误判；保留它作为辅助字段，推广以冻结的逐项语义审查为准。不得把脚本退出0当完整质量证明。 |
+
+初测若 F 失败，可以按预设修订规则处理；留出若失败，就停止推广并保留结果，不以继续重复或放宽词匹配掩盖失败。没有理由在编码前额外增加通用引用修复器、第二次模型调用或新 judge。
+
+## Conditional Default Review
+
+`requirements.md:15`、`design.md:29,57,61` 与 `protocol.json:77` 已约束为验证通过后的独立默认提交：本地 loopback Ollama:11434/v1、精确 qwen3:14b、general、有效启用的引用规则。未验证模型/提供方/profile 保持显式选择；关闭引用规则时，无思考未显式设置也退回旧策略。P/C/T 不随推广开启。
+
+实现与最终审阅应核对以下已授权边界：
+
+1. 资格来自实际使用的 LLM 和 active profile，与 `models/llm_models.py:150-157` 的实际 source 端点检查相容；不能由与实际对象不一致的环境标签单独决定。
+2. “规则有效且已应用”应覆盖实际提示构造成功；空白/缺失/构造失败回旧提示时，不自动进入原先已失败的旧提示+无思考组合。显式实验 true 的语义仍按设计保留。
+3. 关闭开关时走原提示、原预算、原接口；开关/profile 的进程缓存与重启约束保持明确。不得只把 SSE 改成新提示而漏掉 `_get_chain`，或反之。
+4. 默认资格和显式 false 测试只在真实验收通过、实施默认提交时启用；新默认不能污染 A/N/P/F 的显式因子配置。
+
+这些是对明确设计契约的验收解释，不额外要求模型权重签名、prompt 哈希白名单或新配置门禁。
+
+## Implementation Verification Checklist
+
+- 三入口的实际模型消息使用同一 system 规则、原问题与 kept context；关闭路径等价；golden 验证提示文字和编号，没有把期待答案塞入输入。
+- 成功调用只有一次业务生成；引用输出经真实 ChatOpenAI JSON/SSE 序列化与原输出检查保留。无证据/weak/conflict 终态没有新增生成。
+- 缺规则/构造失败回原提示，自动策略资格同步失效；Fast grounding 仍是 None/0 judged/degraded，PII 与检查失败安全正文保持。
+- 新 CLI 因子显式写 true/false，测量臂每次新运行时、passes=1；参考答案与 manual_required 只用于审阅。
+- 默认提交以全量真实质量、3对重复门槛和独立结果复核为前提；红绿、必要 E2E、Ruff、完整矩阵归档后交付。
+
+## Limits
+
+本次是设计审阅，没有运行候选模型，也没有宣布旧缺引用已修复。当前证据支持进入最小实现和预设实验，不支持立即默认启用或保证所有未知问题无退步。根 AGENTS.md 的外部改动保持原样；第3/4步不在本次范围内。
+
+
+## v2 Review Evidence
+
+离线执行仓库冻结环境中的真实 `OutputGuardrail._check_source_references` 与 `GuardrailManager.finalize_output`，使用合成的一条压力事实及一个来源名。结果如 F-01，未发送模型请求，未创建临时测试文件。此核验修正了初审未报告该格式交互的遗漏；v1 的其余依据与实验边界评审保留。v2 最终设计结论是可编码，但引用恢复、质量不退步和默认启用仍必须由后续真实验收证明。
+
+
+### Fast-only Index Contract Addendum
+
+接受后续最小设计收窄：仅 Fast 调用 `finalize_output` 时显式传 `numbered_evidence=True`，内部逐层传递且默认 False；只有该标记成立时才对成对方括号 `[证据N]` 验证序号范围。Thinking 的来源去重路径与原检查保持；`《证据N》` 仍走命名来源核对。这个内部布尔值声明现有 Fast 证据序列契约，不新增 REST 或 shared_state 字段。
+
+这比从 grounding.reason 隐式推断序列契约，或往文件名列表混入“证据N”别名更清楚，改动规模也仍是局部传递与判断。F-01 的实现回归应同时断言标记缺省时沿原检查、标记为 True 时合法编号不误报、0/越界仍升级、书名号引用仍按名称检查。无需扩大到 Thinking 证据映射。**设计门禁保持通过，F-01 等待修复和永久测试闭环。**
+
+**v3 final gate**: 已读取 `design.md:25,39-41` 的最终文字，包含成功应用标记、Fast-only 的内部参数、成对方括号边界和四臂共同修复基线。认可此最小方案，可提交规格并开始红测试→实现；F-01 保持 open，等待实现 commit 与永久回归证据。默认启用仍以预设真实验收通过为前提。

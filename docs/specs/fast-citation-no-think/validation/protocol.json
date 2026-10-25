@@ -1,0 +1,84 @@
+{
+  "baseline_commit": "0df4d53",
+  "model": "qwen3:14b",
+  "temperature": 0,
+  "variants": {
+    "A": {
+      "fast_no_think": false,
+      "fast_citation_prompt": false
+    },
+    "N": {
+      "fast_no_think": true,
+      "fast_citation_prompt": false
+    },
+    "P": {
+      "fast_no_think": false,
+      "fast_citation_prompt": true
+    },
+    "F": {
+      "fast_no_think": true,
+      "fast_citation_prompt": true
+    }
+  },
+  "pilot": {
+    "dataset": "regression.json",
+    "concurrencies": [
+      1
+    ],
+    "order": [
+      "A",
+      "N",
+      "P",
+      "F"
+    ],
+    "passes": 1
+  },
+  "paired": {
+    "dataset": "paired-corpus.json",
+    "concurrencies": [
+      1,
+      4
+    ],
+    "orders": [
+      [
+        "A",
+        "F"
+      ],
+      [
+        "F",
+        "A"
+      ],
+      [
+        "A",
+        "F"
+      ]
+    ],
+    "passes_per_fresh_runtime": 1,
+    "planned_attempts": 144
+  },
+  "isolation": "fresh owned runtime/storage/index/session per arm and concurrency; serial runs; identical short model warmup",
+  "fixed_off": [
+    "RAG_QUERY_PLANNING_ENABLED",
+    "CONTROL_LLM_NO_THINK_ENABLED",
+    "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
+    "RAG_DIRECT_RETRIEVAL_ENABLED",
+    "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED",
+    "RETRIEVAL_COMPARISON_FACETS_ENABLED"
+  ],
+  "quality_gate": "every candidate sample passes necessary facts/completeness/constraints/refusal/citation support and localization, no new regression vs paired baseline; unknown never treated as correct refusal or zero",
+  "latency_gate": {
+    "combined_p50_reduction_min": 0.2,
+    "per_pair_p50_direction": "all three pairs improve for each concurrency",
+    "combined_p95_regression_max": 0.05,
+    "metric": "first nonempty checked SSE body; all failures/unavailable/missing bodies retained",
+    "point_estimates_only": true
+  },
+  "stop": "no default promotion after substantive regression or unstable benefit; no holdout-driven prompt tuning; retain all raw attempts",
+  "promotion_scope": "only local loopback Ollama:11434/v1 qwen3:14b + general, and valid enabled citation rules; explicit false rolls back",
+  "limitations": [
+    "synthetic controls plus known regressions, not unknown business quality guarantee",
+    "provider cache and external shared load uncontrolled",
+    "Fast semantic judge remains unexecuted; independent Agent review is not external human blind review"
+  ],
+  "common_code_fix": "All four arms include the Fast-only valid evidence-number source-check fix; A means legacy prompt and reasoning configuration, not byte-identical 0df4d53 code."
+}

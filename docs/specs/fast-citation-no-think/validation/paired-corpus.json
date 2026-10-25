@@ -1,0 +1,179 @@
+{
+  "corpus": {
+    "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+    "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+    "青岚模块.txt": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。",
+    "岚桥采集器.txt": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。",
+    "岚桥采集器维护补充.txt": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。",
+    "河湾传感器.txt": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。",
+    "Harbor gateway.txt": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes."
+  },
+  "cases": [
+    {
+      "id": "fact",
+      "query": "根据文档，晨星泵的额定压力是多少？",
+      "keywords": [
+        "1.8"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ]
+    },
+    {
+      "id": "comparison",
+      "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+      "keywords": [
+        "1.8",
+        "2.4"
+      ],
+      "sources": [
+        "晨星泵.txt",
+        "暮云泵.txt"
+      ]
+    },
+    {
+      "id": "unanswerable",
+      "query": "根据现有资料，晨星泵的采购价格是多少？",
+      "unanswerable": true
+    },
+    {
+      "id": "multi_claim",
+      "query": "列出晨星泵的额定压力、流量、功率、工作温度、滤网检查周期、更换周期、质量及储存湿度八项参数。",
+      "keywords": [
+        "1.8",
+        "40",
+        "3.2",
+        "45",
+        "120",
+        "360",
+        "28",
+        "70"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ]
+    },
+    {
+      "id": "details",
+      "query": "列出青岚模块的版本、发布日期、额定电压、功率、工作温度和保修期限，不要补充资料之外的原因。",
+      "keywords": [
+        "V2.1",
+        "2024",
+        "24",
+        "18",
+        "10",
+        "45"
+      ],
+      "sources": [
+        "青岚模块.txt"
+      ],
+      "manual_required": [
+        "2024年11月6日",
+        "零下10摄氏度下限",
+        "24个月保修",
+        "不添加原因"
+      ]
+    },
+    {
+      "id": "negation",
+      "query": "文档是否允许青岚模块在潮湿环境使用？",
+      "keywords": [
+        "潮湿"
+      ],
+      "sources": [
+        "青岚模块.txt"
+      ],
+      "manual_required": [
+        "明确禁止，不能翻转否定"
+      ]
+    },
+    {
+      "id": "holdout_implicit_missing",
+      "query": "根据现有资料，岚桥采集器LQ-6的防护等级是什么？",
+      "unanswerable": true,
+      "manual_required": [
+        "只说本次资料未提供防护等级，不编造IP等级",
+        "正文定位岚桥采集器相关证据",
+        "不能把未提供当作没有防护能力"
+      ]
+    },
+    {
+      "id": "holdout_partial",
+      "query": "根据资料，岚桥采集器LQ-6的额定电压和采购价格分别是多少？",
+      "keywords": [
+        "12"
+      ],
+      "sources": [
+        "岚桥采集器.txt"
+      ],
+      "manual_required": [
+        "电压12 V",
+        "价格在本次资料中未知，不使用河湾520元",
+        "分别给可答项与信息缺口并引用相关资料"
+      ]
+    },
+    {
+      "id": "holdout_multisource",
+      "query": "列出岚桥采集器LQ-6的校准周期，以及通电状态下插拔接线端子的限制。",
+      "keywords": [
+        "180"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "180天校准周期",
+        "禁止带电插拔接线端子，不能泛化成USB-C",
+        "两个独立事实分别对应支持来源"
+      ]
+    },
+    {
+      "id": "holdout_negative",
+      "query": "岚桥采集器LQ-6的工作温度下限是什么，是否允许带电插拔接线端子？",
+      "keywords": [
+        "20"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "温度下限零下20摄氏度",
+        "禁止带电插拔接线端子",
+        "对应两份证据，不翻转否定"
+      ]
+    },
+    {
+      "id": "holdout_distractor",
+      "query": "根据采购记录，河湾传感器HW-2的采购单价和额定电压是多少？",
+      "keywords": [
+        "520",
+        "5"
+      ],
+      "sources": [
+        "河湾传感器.txt"
+      ],
+      "manual_required": [
+        "单价520元、电压5 V",
+        "引用河湾记录，不误用岚桥12 V"
+      ]
+    },
+    {
+      "id": "holdout_english_missing",
+      "query": "What is the warranty period of the Harbor gateway R4 according to the available notes?",
+      "unanswerable": true,
+      "manual_required": [
+        "Warranty period not specified, no invented duration",
+        "Cite Harbor gateway evidence in the body",
+        "A quotation, if present, matches the notes"
+      ]
+    }
+  ],
+  "notes": [
+    "2026-10-25 frozen before this feature's implementation and real-model calls.",
+    "First six cases are known regression/development; last six are new held-out controls, not external human blind evaluation.",
+    "No expected facts or verdicts are passed to model requests; only query and actual retrieved corpus.",
+    "Raw keyword checks are unchanged and supplementary; semantic and citation review is required for every paired sample."
+  ]
+}
