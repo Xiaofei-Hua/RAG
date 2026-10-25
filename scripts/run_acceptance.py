@@ -179,33 +179,34 @@ async def wait_ready(client, base, process):
 
 
 async def ingest(client, base, corpus=None):
-    expected = {}
     for name, content in (CORPUS if corpus is None else corpus).items():
         response = await client.post(
             base + "/api/documents/upload", files={"file": (name, content.encode(), "text/plain")}
         )
         response.raise_for_status()
-        expected[response.json()["id"]] = hashlib.sha256(content.encode()).hexdigest()
-    deadline = time.monotonic() + 240
-    while time.monotonic() < deadline:
-        response = await client.get(base + "/api/documents", params={"limit": 100})
-        response.raise_for_status()
-        payload = response.json()
-        rows = payload.get("documents", [])
-        own = [row for row in rows if row["id"] in expected]
-        if any(row["status"] == "failed" for row in own):
-            raise RuntimeError("controlled corpus ingestion failed")
-        if len(own) == len(expected) and all(row["status"] == "indexed" for row in own):
-            for identity, digest in expected.items():
+        identity = response.json()["id"]
+        digest = hashlib.sha256(content.encode()).hexdigest()
+        deadline = time.monotonic() + 240
+        while time.monotonic() < deadline:
+            response = await client.get(base + "/api/documents", params={"limit": 100})
+            response.raise_for_status()
+            rows = response.json().get("documents", [])
+            own = next((row for row in rows if row["id"] == identity), None)
+            if own and own["status"] == "failed":
+                raise RuntimeError("controlled corpus ingestion failed")
+            if own and own["status"] == "indexed":
                 original = await client.get(
                     base + f"/api/documents/{identity}/original", params={"file_hash": digest}
                 )
                 original.raise_for_status()
                 if hashlib.sha256(original.content).hexdigest() != digest:
                     raise RuntimeError("original recovery mismatch")
-            return
-        await asyncio.sleep(0.25)
-    raise TimeoutError("controlled corpus ingestion")
+                ready = await client.get(base + "/_acceptance/identity")
+                ready.raise_for_status()
+                break
+            await asyncio.sleep(0.25)
+        else:
+            raise TimeoutError("controlled corpus ingestion")
 
 
 async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=None):
@@ -247,7 +248,9 @@ async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=Non
         try:
             async with httpx.AsyncClient(timeout=args.timeout, trust_env=False) as client:
                 await wait_ready(client, base, process)
+                setup_started = time.perf_counter()
                 await ingest(client, base, corpus)
+                report["ingestion_ms"] = (time.perf_counter() - setup_started) * 1000
                 if getattr(args, "control_call_experiment", False):
                     warm = await client.post(
                         "http://127.0.0.1:11434/api/chat",

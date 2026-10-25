@@ -319,3 +319,119 @@ def test_final_identity_gate_keeps_report_on_unknown_or_changed(tmp_path, monkey
     report = json.loads((args.output / "acceptance.json").read_text())
     assert report["comparison_eligible"] is (variant == "known")
     assert result == (0 if variant == "known" else 1)
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_fixture_ingestion_waits_for_index_and_cleanup_before_next_upload(monkeypatch, failed):
+    from unittest.mock import AsyncMock
+
+    from scripts import run_acceptance as acceptance
+
+    corpus = {"one.txt": "first", "two.txt": "second"}
+    uploaded = []
+    polls = {}
+    events = []
+
+    def handler(request):
+        path = request.url.path
+        if request.method == "POST":
+            assert not uploaded or events[-1] == ("idle", uploaded[-1])
+            identity = str(len(uploaded) + 1)
+            uploaded.append(identity)
+            events.append(("upload", identity))
+            return httpx.Response(200, json={"id": identity})
+        if path == "/api/documents":
+            identity = uploaded[-1]
+            polls[identity] = polls.get(identity, 0) + 1
+            status = "processing" if polls[identity] == 1 else "failed" if failed else "indexed"
+            return httpx.Response(200, json={"documents": [{"id": identity, "status": status}]})
+        if path == "/_acceptance/identity":
+            events.append(("idle", uploaded[-1]))
+            return httpx.Response(200, json={})
+        identity = path.split("/")[-2]
+        events.append(("original", identity))
+        return httpx.Response(200, content=list(corpus.values())[int(identity) - 1].encode())
+
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            await acceptance.ingest(client, "http://test", corpus)
+
+    monkeypatch.setattr(acceptance.asyncio, "sleep", AsyncMock())
+    if failed:
+        with pytest.raises(RuntimeError, match="ingestion failed"):
+            asyncio.run(exercise())
+        assert uploaded == ["1"]
+    else:
+        asyncio.run(exercise())
+        assert events == [
+            ("upload", "1"),
+            ("original", "1"),
+            ("idle", "1"),
+            ("upload", "2"),
+            ("original", "2"),
+            ("idle", "2"),
+        ]
+
+
+@pytest.mark.parametrize("failed", [False, True])
+def test_setup_lock_includes_cleanup_and_identity_barrier(monkeypatch, failed):
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError
+    from threading import Event, Lock
+
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from scripts import acceptance_runtime as runtime
+
+    published, release, cleaned, second_started = Event(), Event(), Event(), Event()
+    order = []
+
+    def process(index):
+        order.append(("start", index))
+        try:
+            if index == 1:
+                published.set()
+                assert release.wait(2)
+                if failed:
+                    raise RuntimeError("setup failed")
+        finally:
+            order.append(("clean", index))
+            if index == 1:
+                cleaned.set()
+
+    lock = Lock()
+    wrapped = runtime.serialize_ingestion(process, lock)
+
+    def identity():
+        assert cleaned.is_set()
+        return {"ready": True}
+
+    monkeypatch.setattr(runtime, "loaded_identity", identity)
+    app = FastAPI()
+    runtime.install_identity_probe(app, preparation_lock=lock)
+
+    def second():
+        second_started.set()
+        wrapped(2)
+
+    with TestClient(app) as client, ThreadPoolExecutor(max_workers=3) as pool:
+        first = pool.submit(wrapped, 1)
+        assert published.wait(2)
+        next_job = pool.submit(second)
+        assert second_started.wait(2)
+        probe = pool.submit(client.get, "/_acceptance/identity")
+        try:
+            with pytest.raises(TimeoutError):
+                next_job.result(timeout=0.05)
+            with pytest.raises(TimeoutError):
+                probe.result(timeout=0.05)
+        finally:
+            release.set()
+        if failed:
+            with pytest.raises(RuntimeError, match="setup failed"):
+                first.result(timeout=2)
+        else:
+            first.result(timeout=2)
+        next_job.result(timeout=2)
+        assert probe.result(timeout=2).json() == {"ready": True}
+    assert order.index(("clean", 1)) < order.index(("start", 2))

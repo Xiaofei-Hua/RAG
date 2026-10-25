@@ -8,6 +8,8 @@ import json
 import os
 import sys
 import time
+from functools import wraps
+from threading import Lock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -157,14 +159,29 @@ def loaded_identity() -> dict:
     }
 
 
-def install_identity_probe(app) -> None:
+def serialize_ingestion(process, lock):
+    """Keep fixture publication and cleanup within one setup operation."""
+
+    @wraps(process)
+    def serialized(*args, **kwargs):
+        with lock:
+            return process(*args, **kwargs)
+
+    return serialized
+
+
+def install_identity_probe(app, *, preparation_lock=None) -> None:
     from fastapi.routing import APIRoute
+
+    def ready_identity():
+        if preparation_lock is None:
+            return loaded_identity()
+        with preparation_lock:
+            return loaded_identity()
 
     app.router.routes.insert(
         0,
-        APIRoute(
-            "/_acceptance/identity", loaded_identity, methods=["GET"], include_in_schema=False
-        ),
+        APIRoute("/_acceptance/identity", ready_identity, methods=["GET"], include_in_schema=False),
     )
 
 
@@ -291,8 +308,13 @@ def main():
         import uvicorn
 
         from api.main import app
+        from api.routers import documents
 
-        install_identity_probe(app)
+        preparation_lock = Lock()
+        documents._process_document = serialize_ingestion(
+            documents._process_document, preparation_lock
+        )
+        install_identity_probe(app, preparation_lock=preparation_lock)
         uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")
 
 

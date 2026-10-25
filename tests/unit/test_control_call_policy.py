@@ -280,3 +280,43 @@ def test_failed_quality_candidates_remain_opt_in(monkeypatch, model_factory):
     model = model_factory(completion)
     for purpose in ("intent", "grade", "fast"):
         assert bind_task_policy(model, purpose, source=model) is model
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_empty_content_with_reasoning_keeps_intent_unknown(
+    monkeypatch, model_factory, asynchronous
+):
+    from core.intent.classifier import IntentClassifier, IntentClassifierConfig
+
+    monkeypatch.setenv("CONTROL_LLM_NO_THINK_ENABLED", "false")
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(
+            200,
+            json={
+                "id": "empty-final",
+                "model": "qwen3.5:9b",
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {"role": "assistant", "content": "", "reasoning": "仍在分析"},
+                        "finish_reason": "stop",
+                    }
+                ],
+            },
+        )
+
+    classifier = IntentClassifier(
+        model_factory(handler, model_name="qwen3.5:9b"),
+        IntentClassifierConfig(max_retries=0),
+    )
+    result = (
+        asyncio.run(classifier.aclassify("青岚模块额定电压"))
+        if asynchronous
+        else classifier.classify("青岚模块额定电压")
+    )
+    assert result.confidence is None
+    assert result.force_rag is True
+    assert len(seen) == 1
