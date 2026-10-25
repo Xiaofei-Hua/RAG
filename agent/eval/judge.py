@@ -35,7 +35,7 @@ import os
 import re
 import sqlite3
 import threading
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import Any
 
 from core import request_budget as work
@@ -342,7 +342,19 @@ class LLMJudge:
         cache_path: str | None = None,
         failure_threshold: int = 5,
     ):
+        from models.llm_models import LLMConfig
+
         self._model_name = model_name
+        self._model_config = LLMConfig(model_name=self.model_name, temperature=0.0)
+        if os.getenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true":
+            self._model_config.ollama_token_limit_compat = True
+        self._no_think = os.getenv("JUDGE_LLM_NO_THINK_ENABLED", "false").lower() == "true"
+        policies = []
+        if self._no_think:
+            policies.append("judge-none")
+        if self._model_config.ollama_token_limit_compat:
+            policies.append(f"budget-compat:{self._model_config.max_tokens}")
+        self._cache_model_name = self.model_name + ("|" + "|".join(policies) if policies else "")
         self._cache = _VerdictCache(cache_path)
         self._failures = _FailureTracker(failure_threshold)
         self._llm = None  # lazy
@@ -352,10 +364,10 @@ class LLMJudge:
 
     def _get_llm(self):
         if self._llm is None:
-            from models.llm_models import create_custom_llm
+            from models.llm_models import bind_task_policy, create_custom_llm
 
-            # Dedicated judge instance at temperature 0 for determinism.
-            self._llm = create_custom_llm(temperature=0.0)
+            llm = create_custom_llm(**asdict(self._model_config))
+            self._llm = bind_task_policy(llm, "judge", source=llm, no_think=self._no_think)
         return self._llm
 
     def _get_embeddings(self):
@@ -397,7 +409,7 @@ class LLMJudge:
         if not self.available:
             return None
 
-        cached = self._cache.get(prompt, self.model_name)
+        cached = self._cache.get(prompt, self._cache_model_name)
         if cached is not None:
             try:
                 work.cache_hit("judge")
@@ -412,7 +424,7 @@ class LLMJudge:
             resp = work.run("judge", llm.invoke, [HumanMessage(content=prompt)])
             text = resp.content if hasattr(resp, "content") else str(resp)
             text = text or ""
-            self._cache.put(prompt, self.model_name, text)
+            self._cache.put(prompt, self._cache_model_name, text)
             self._failures.record_success()
             return text
         except work.BudgetExceeded:
@@ -431,7 +443,7 @@ class LLMJudge:
         if not self.available:
             return None
 
-        cached = self._cache.get(prompt, self.model_name)
+        cached = self._cache.get(prompt, self._cache_model_name)
         if cached is not None:
             try:
                 work.cache_hit("judge")
@@ -446,7 +458,7 @@ class LLMJudge:
             resp = await work.await_run("judge", llm.ainvoke, [HumanMessage(content=prompt)])
             text = resp.content if hasattr(resp, "content") else str(resp)
             text = text or ""
-            self._cache.put(prompt, self.model_name, text)
+            self._cache.put(prompt, self._cache_model_name, text)
             self._failures.record_success()
             return text
         except work.BudgetExceeded:

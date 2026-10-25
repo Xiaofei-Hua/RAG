@@ -1,0 +1,318 @@
+"""Real serialized requests and policy-isolated judge cache regressions."""
+
+import asyncio
+import json
+
+import httpx
+import pytest
+
+
+@pytest.fixture
+def wire(monkeypatch):
+    import models.llm_models as models
+    from agent.eval.judge import _VerdictCache
+
+    caches = []
+    initialize = _VerdictCache.__init__
+
+    def cache_init(cache, *args, **kwargs):
+        initialize(cache, *args, **kwargs)
+        caches.append(cache)
+
+    monkeypatch.setattr(_VerdictCache, "__init__", cache_init)
+    seen = []
+    replies = []
+    monkeypatch.setattr(models, "_llm_instance", None)
+    monkeypatch.setattr(models, "_llm_cache", False)
+
+    def response(request):
+        body = json.loads(request.content)
+        seen.append(body)
+        status, text = replies.pop(0) if replies else (200, '{"supported":true}')
+        if status != 200:
+            return httpx.Response(status, json={"error": {"message": text}}, request=request)
+        message = {"role": "assistant", "content": text}
+        if body.get("tools"):
+            message = {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [
+                    {
+                        "id": "call-retrieve",
+                        "type": "function",
+                        "function": {"name": "lookup", "arguments": '{"query":"压力"}'},
+                    }
+                ],
+            }
+        meta = {"id": "test", "created": 0, "model": body["model"]}
+        if body.get("stream"):
+            if message.get("tool_calls"):
+                message["tool_calls"][0]["index"] = 0
+            row = meta | {
+                "object": "chat.completion.chunk",
+                "choices": [
+                    {
+                        "index": 0,
+                        "delta": message,
+                        "finish_reason": "stop",
+                    }
+                ],
+            }
+            return httpx.Response(
+                200,
+                request=request,
+                headers={"content-type": "text/event-stream"},
+                text="data: " + json.dumps(row) + "\n\ndata: [DONE]\n\n",
+            )
+        return httpx.Response(
+            200,
+            request=request,
+            json=meta
+            | {
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": message,
+                        "finish_reason": "stop",
+                    }
+                ]
+            },
+        )
+
+    def send(client, request, **kwargs):
+        return response(request)
+
+    async def asend(client, request, **kwargs):
+        return response(request)
+
+    monkeypatch.setattr(httpx.Client, "send", send)
+    monkeypatch.setattr(httpx.AsyncClient, "send", asend)
+    yield seen, replies
+    for cache in caches:
+        cache.close()
+
+
+def make_model(factory, base="http://127.0.0.1:11434/v1"):
+    from models.llm_models import LLMConfig, create_custom_llm, get_llm
+
+    options = {
+        "model_name": "qwen3.5:9b",
+        "base_url": base,
+        "api_key": "test-only",
+        "max_tokens": 4096,
+        "max_retries": 0,
+    }
+    return get_llm(LLMConfig(**options)) if factory == "get" else create_custom_llm(**options)
+
+
+def invoke(model, mode):
+    if mode == "invoke":
+        return model.invoke("判断")
+    if mode == "ainvoke":
+        return asyncio.run(model.ainvoke("判断"))
+    if mode == "stream":
+        chunks = list(model.stream("判断"))
+    else:
+
+        async def collect():
+            return [chunk async for chunk in model.astream("判断")]
+
+        chunks = asyncio.run(collect())
+    combined = chunks[0]
+    for chunk in chunks[1:]:
+        combined = combined + chunk if not isinstance(combined, dict) else chunk
+    return combined
+
+
+@pytest.mark.parametrize("factory", ["get", "custom"])
+@pytest.mark.parametrize("mode", ["invoke", "ainvoke", "stream", "astream"])
+@pytest.mark.parametrize("contract", ["plain", "json", "tool"])
+def test_effective_limit_is_serialized_after_dynamic_binding(
+    monkeypatch, wire, factory, mode, contract
+):
+    from models.llm_models import bind_task_policy
+
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "true")
+    source = make_model(factory)
+    model = source
+    if contract == "json":
+        model = source.with_structured_output(method="json_mode")
+    elif contract == "tool":
+        model = source.bind_tools(
+            [
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "lookup",
+                        "description": "查找资料",
+                        "parameters": {
+                            "type": "object",
+                            "properties": {"query": {"type": "string"}},
+                            "required": ["query"],
+                        },
+                    },
+                }
+            ]
+        )
+    model = bind_task_policy(model, "fast", source=source).bind(max_tokens=8)
+    result = invoke(model, mode)
+    assert len(wire[0]) == 1
+    payload = wire[0][0]
+    assert payload["max_tokens"] == 8 and "max_completion_tokens" not in payload
+    assert payload["reasoning_effort"] == "none"
+    if contract == "json":
+        assert result["supported"] is True
+        assert payload["response_format"] == {"type": "json_object"}
+    elif contract == "tool":
+        assert result.tool_calls[0]["name"] == "lookup"
+    else:
+        assert "supported" in result.content
+
+
+@pytest.mark.parametrize("factory", ["get", "custom"])
+def test_explicit_provider_limit_keeps_precedence(monkeypatch, wire, factory):
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    make_model(factory).bind(max_tokens=32, extra_body={"max_tokens": 11}).invoke("判断")
+    assert wire[0][0]["max_tokens"] == 11
+    assert "max_completion_tokens" not in wire[0][0]
+
+
+@pytest.mark.parametrize(
+    "enabled,base",
+    [
+        (False, "http://127.0.0.1:11434/v1"),
+        (True, "https://example.test/v1"),
+        (True, "http://127.0.0.1:8000/v1"),
+    ],
+)
+def test_disabled_and_nonlocal_factories_keep_original_payload(monkeypatch, wire, enabled, base):
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", str(enabled).lower())
+    make_model("custom", base).invoke("判断")
+    assert wire[0][0]["max_completion_tokens"] == 4096
+    assert "max_tokens" not in wire[0][0]
+
+
+def frozen_judge(monkeypatch, path, cap):
+    import models.llm_models as models
+    from agent.eval.judge import LLMJudge
+
+    config = models.LLMConfig
+    with monkeypatch.context() as context:
+        context.setattr(
+            models, "LLMConfig", lambda **kwargs: config(**(kwargs | {"max_tokens": cap}))
+        )
+        return LLMJudge(cache_path=str(path))
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_budget_and_policy_are_frozen_and_separate_cached_unknown(
+    monkeypatch, wire, tmp_path, asynchronous
+):
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "true")
+    small = frozen_judge(monkeypatch, tmp_path / "judge.db", 8)
+    large = frozen_judge(monkeypatch, tmp_path / "judge.db", 4096)
+    repeated = frozen_judge(monkeypatch, tmp_path / "judge.db", 4096)
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false")
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "false")
+    wire[1].extend([(200, '{"sup'), (200, '{"supported":true}')])
+
+    def ask(judge):
+        args = ("额定压力为9 MPa。", "额定压力为9 MPa。")
+        return asyncio.run(judge.aentail(*args)) if asynchronous else judge.entail(*args)
+
+    assert ask(small) is None
+    assert ask(large).supported is True
+    assert ask(repeated).supported is True
+    assert [row["max_tokens"] for row in wire[0]] == [8, 4096]
+    assert all(row["reasoning_effort"] == "none" for row in wire[0])
+    assert small.model_name == large.model_name
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_judge_opt_in_400_has_no_extra_fallback(monkeypatch, wire, tmp_path, asynchronous):
+    from agent.eval.judge import LLMJudge
+
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "true")
+    wire[1].append((400, "unsupported option"))
+    judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+    args = ("额定压力9 MPa。", "额定压力9 MPa。")
+    result = asyncio.run(judge.aentail(*args)) if asynchronous else judge.entail(*args)
+    assert result is None
+    assert len(wire[0]) == 1
+    assert wire[0][0]["reasoning_effort"] == "none"
+
+
+@pytest.mark.parametrize(
+    "flag",
+    [
+        "JUDGE_LLM_NO_THINK_ENABLED",
+        "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
+        "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
+    ],
+)
+def test_policy_change_rechecks_same_prompt_then_reuses_own_cache(
+    monkeypatch, wire, tmp_path, flag
+):
+    from agent.eval.judge import LLMJudge
+
+    monkeypatch.setenv(flag, "false")
+    path = str(tmp_path / "policy.db")
+    original = LLMJudge(cache_path=path)
+    assert original.entail("额定压力9 MPa。", "额定压力9 MPa。").supported is True
+    monkeypatch.setenv(flag, "true")
+    candidate = LLMJudge(cache_path=path)
+    assert candidate.entail("额定压力9 MPa。", "额定压力9 MPa。").supported is True
+    repeated = LLMJudge(cache_path=path)
+    assert repeated.entail("额定压力9 MPa。", "额定压力9 MPa。").supported is True
+    assert len(wire[0]) == 2
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("nonlocal_endpoint", [False, True])
+def test_judge_only_budget_keeps_other_models_and_frozen_scope(
+    monkeypatch, wire, tmp_path, asynchronous, nonlocal_endpoint
+):
+    import models.llm_models as models
+    from agent.eval.judge import LLMJudge
+
+    base = "https://example.test/v1" if nonlocal_endpoint else "http://127.0.0.1:11434/v1"
+    monkeypatch.setattr(models, "OPENAI_BASE_URL", base)
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false")
+    monkeypatch.setenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "true")
+    judge = LLMJudge(model_name="qwen3:14b", cache_path=str(tmp_path / "scoped.db"))
+    monkeypatch.setenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "false")
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "false")
+    args = ("额定压力9 MPa。", "额定压力9 MPa。")
+    result = asyncio.run(judge.aentail(*args)) if asynchronous else judge.entail(*args)
+    assert result.supported is True
+    invoke(make_model("get", base), "ainvoke" if asynchronous else "invoke")
+    assert len(wire[0]) == 2
+    judged, plain = wire[0]
+    assert judged["model"] == "qwen3:14b"
+    assert plain["max_completion_tokens"] == 4096 and "max_tokens" not in plain
+    assert "reasoning_effort" not in plain
+    if nonlocal_endpoint:
+        assert judged["max_completion_tokens"] == 4096 and "max_tokens" not in judged
+        assert "reasoning_effort" not in judged
+    else:
+        assert judged["max_tokens"] == 4096 and "max_completion_tokens" not in judged
+        assert judged["reasoning_effort"] == "none"
+
+
+@pytest.mark.parametrize("no_think", [False, True])
+def test_global_and_judge_only_budgets_produce_same_judge_request(
+    monkeypatch, wire, tmp_path, no_think
+):
+    from agent.eval.judge import LLMJudge
+
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", str(no_think).lower())
+    for index, (global_flag, scoped_flag) in enumerate([(True, False), (False, True)]):
+        monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", str(global_flag).lower())
+        monkeypatch.setenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", str(scoped_flag).lower())
+        judge = LLMJudge(cache_path=str(tmp_path / f"same-{index}.db"))
+        assert judge.entail("额定压力9 MPa。", "额定压力9 MPa。").supported is True
+    assert len(wire[0]) == 2
+    assert wire[0][0] == wire[0][1]

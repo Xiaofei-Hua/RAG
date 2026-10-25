@@ -65,12 +65,17 @@ class LLMConfig:
     max_tokens: int = LLM_MAX_TOKENS
     timeout: float = LLM_TIMEOUT
     max_retries: int = LLM_MAX_RETRIES
+    ollama_token_limit_compat: bool | None = None
 
     # API settings
     api_key: str | None = None
     base_url: str | None = None
 
     def __post_init__(self):
+        if self.ollama_token_limit_compat is None:
+            self.ollama_token_limit_compat = (
+                os.getenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true"
+            )
         if self.api_key is None:
             self.api_key = OPENAI_API_KEY or "ollama"
         if self.base_url is None:
@@ -92,6 +97,36 @@ class WebSearchConfig:
 # =============================================================================
 # Model Factories
 # =============================================================================
+
+
+def _local_ollama(endpoint: str | None) -> bool:
+    try:
+        parsed = urlparse(str(endpoint or ""))
+        return (
+            parsed.scheme == "http"
+            and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+            and parsed.port == 11434
+            and parsed.path.rstrip("/") == "/v1"
+        )
+    except ValueError:
+        return False
+
+
+class _OllamaChatOpenAI(ChatOpenAI):
+    """Serialize the local provider limit after all invocation options merge."""
+
+    def _get_request_payload(self, input_, *, stop=None, **kwargs):
+        payload = super()._get_request_payload(input_, stop=stop, **kwargs)
+        if "max_completion_tokens" in payload:
+            payload["max_tokens"] = payload.pop("max_completion_tokens")
+        return payload
+
+
+def _model_class(config: LLMConfig):
+    if config.ollama_token_limit_compat and _local_ollama(config.base_url):
+        return _OllamaChatOpenAI
+    return ChatOpenAI
+
 
 # Global instances (lazy loaded)
 _llm_instance: BaseChatModel | None = None
@@ -121,7 +156,7 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
         log.info(f"Creating LLM instance: model={cfg.model_name}")
 
-        _llm_instance = ChatOpenAI(
+        _llm_instance = _model_class(cfg)(
             model=cfg.model_name,
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
@@ -137,23 +172,21 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
     return _llm_instance
 
 
-def bind_task_policy(runnable, purpose: str, *, source):
+def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = None):
     """Apply opt-in local Ollama options after structured-output construction."""
-    if purpose not in {"intent", "grade", "fast"}:
+    if purpose not in {"intent", "grade", "fast", "judge"}:
         return runnable
-    flag = "FAST_LLM_NO_THINK_ENABLED" if purpose == "fast" else "CONTROL_LLM_NO_THINK_ENABLED"
-    no_think = os.getenv(flag, "false").lower() == "true"
+    flag = {
+        "fast": "FAST_LLM_NO_THINK_ENABLED",
+        "judge": "JUDGE_LLM_NO_THINK_ENABLED",
+    }.get(purpose, "CONTROL_LLM_NO_THINK_ENABLED")
+    if no_think is None:
+        no_think = os.getenv(flag, "false").lower() == "true"
     token_compat = os.getenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true"
     if not (no_think or token_compat):
         return runnable
     try:
-        endpoint = urlparse(str(getattr(source, "openai_api_base", "")))
-        if (
-            endpoint.scheme != "http"
-            or endpoint.hostname not in {"localhost", "127.0.0.1", "::1"}
-            or endpoint.port != 11434
-            or endpoint.path.rstrip("/") != "/v1"
-        ):
+        if not _local_ollama(getattr(source, "openai_api_base", "")):
             return runnable
         from langchain_core.runnables import RunnableLambda
         from openai import BadRequestError
@@ -162,12 +195,20 @@ def bind_task_policy(runnable, purpose: str, *, source):
 
         options = {"reasoning_effort": "none"} if no_think else {}
         limit = getattr(source, "max_tokens", None)
-        if token_compat and type(limit) is int and limit > 0:
+        if (
+            token_compat
+            and purpose != "judge"
+            and not isinstance(source, _OllamaChatOpenAI)
+            and type(limit) is int
+            and limit > 0
+        ):
             body = dict(getattr(source, "extra_body", None) or {})
             body.setdefault("max_tokens", limit)
             options["extra_body"] = body
         if not options:
             return runnable
+        if purpose == "judge":
+            return runnable.bind(**options)
 
         def active_input(value):
             work.check_active()
@@ -253,7 +294,7 @@ def create_custom_llm(
     """
     config = LLMConfig(model_name=model_name, temperature=temperature, **kwargs)
 
-    return ChatOpenAI(
+    return _model_class(config)(
         model=config.model_name,
         temperature=config.temperature,
         max_tokens=config.max_tokens,
