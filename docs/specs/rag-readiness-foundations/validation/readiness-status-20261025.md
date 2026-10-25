@@ -33,3 +33,19 @@ Ollama日志在2026-10-25 19:56:12记录CUDA同步unknown error与runner退出�
 完整后端矩阵命令：PATH=/home/outsiderzz/.local/bin:$PATH uv run --frozen --no-sync pytest tests/unit/ tests/e2e/ tests/perf/ -q，2305 passed、6 skipped、4 warnings，480.98s。此后仅增加两行代码围栏语言回退及对应回归，相关语言/缓存提示70 passed。临时测量观察器11 passed。无前端或发布行为变更，无需本阶段Playwright。已有NVML/第三方弃用warning完整保留。
 
 GPU恢复后先按[开发v2协议](../../rag-evidence-led-answer/validation/development-manifest-v2.json)完成E1/E2两遍120槽；E2全60严格通过且逐项不退步后，才由独立评审创建新12题留出并完成504正式请求。Thinking按原36槽协议新目录重跑。通过后再做混合负载与完整段落重放，分别裁决3/4；失败则继续修订并保持关闭，不把希望推进当作已达标。
+
+## Authorized Recovery and Resumed Development
+
+用户明确允许重启Ubuntu-24.04后，已只终止并重新启动该实例。重启后监控工具仍报NVML错误，但直接CUDA初始化成功；PyTorch真实GPU矩阵运算结果正确（设备5070 Ti、sm_120支持），Ollama日志确认33/33层、KV与图计算在CUDA0，短native请求HTTP200。因而修正前述仅凭NVML判断失联的结论：当前计算链路已恢复，监控接口异常单列，不能把nvidia-smi作为唯一模型可用性门槛。
+
+[NVIDIA官方WSL指南](https://docs.nvidia.com/cuda/wsl-user-guide/)说明WSL使用Windows投射驱动、NVML功能有边界；本次可用性结论来自本机实际CUDA/Ollama调用，不用该一般说明替代实测，也未安装或升级驱动。
+
+WSL重启清空了/tmp，先前原始实验已在仓库归档。恢复诊断的第一次native响应因输出目录尚未重建未保存body，保留一次已发请求/响应未知记录；第二次原样16token健康调用完整保存，HTTP200、elapsed约291ms。两个健康调用均不作为冻结开发样本或其4次warmup。新的120开发输出使用data/eval/readiness-recovery-20261025持久目录，环境/HEAD/顺序在首次开发请求前保存execution-manifest.json；每臂仍独立进程及原16token warmup。无质量门槛、调用预算或默认开关改变。
+
+## Recovered Experiments and Next Candidate
+
+恢复GPU后E1/E2真实120已全部完成，独立实审均44/60；E2英语恢复但新增事实和范围错误，正文P50/P95从1522/3747ms增加到2385/5073ms。详见../../rag-evidence-led-answer/validation/development-v2-results.md，原始记录已归档；E2不启用，不开启新留出。
+
+Thinking恢复run前三场9请求已完成，第四场中断，余下全部保留None。运行输出改放持久目录后，现有验收指纹将其未忽略JSON也计作代码，导致前三场comparison_eligible=false；源代码/测试/HEAD未改。独立critic核实后按冻结协议保留旧run并中止，精确运行根加入本机git info/exclude，不改业务或指纹算法。旧false不改判、不与新run拼接；完整36另命名重跑。已有正文可作诊断，不能当正式合格对照。记录在../../rag-judge-budget-policy/validation/qa-recovered-interrupted-raw.tar.gz。
+
+v3按原问题选择比较提示的设计正在独立评审，第3/4步仍未取得推进资格。
