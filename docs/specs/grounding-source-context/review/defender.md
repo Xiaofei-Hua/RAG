@@ -83,3 +83,5 @@
 增加 6 条负控：错编号、存在但错配的来源名、越界编号、虚构来源、错误数值及未提供采购价却编造金额。8 个原事实/来源 true、6 个负控 false；引导 factual_claim=false/expected_supported=null 仅表示不预设 bool，不允许模型 unknown。15×2×3 共 90 计划逻辑调用，off/on、on/off、off/on，各 arm-round fresh process/cache；同 scoped budget+none/T0/4096/60s/retry1，零额外预热。90 是无重试时的预期物理 HTTP，重试与所有失败 attempts 另计。
 
 首调用前全部标签冻结；模型只接收原 claim 与 production helper 构造的 context，不发送预期/理由/旧判定。此协议只补输入身份的有界已暴露诊断，时延仅描述成本；通过后才进入另行冻结、两臂 source on 的新 QA36，默认及第 3/4 步门槛不变。
+
+协议首调用前，critic 已独立交叉核对 15 条标签/理由、3 个实际 Generate 输入、9 条原 claim/off context 及反序编号，未发现阻断；未更改协议。双评审一致允许按冻结协议执行来源诊断，尚无任何本协议真实模型结果。
