@@ -48,3 +48,40 @@ def test_stream_measurement_preserves_receipt_session_and_checked_body():
     assert sample.ok and sample.answer == "受检正文"
     assert sample.ttft_ms is not None and sample.ttft_ms <= sample.latency_ms
     assert sample.token_events == 1
+
+
+def test_probe_counts_attempts_without_responses_and_ignores_unparseable_capture():
+    import httpx
+    import pytest
+
+    from scripts.run_control_call_probe import capture_hooks
+
+    attempts = []
+
+    def handler(request):
+        if request.url.path == "/timeout":
+            raise httpx.ReadTimeout("unavailable", request=request)
+        return httpx.Response(502, text="not JSON")
+
+    with httpx.Client(
+        transport=httpx.MockTransport(handler), event_hooks=capture_hooks(attempts)
+    ) as client:
+        with pytest.raises(httpx.ReadTimeout):
+            client.post("http://test/timeout", json={"model": "test"})
+        response = client.post("http://test/invalid", json={"model": "test"})
+        assert response.status_code == 502
+    assert len(attempts) == 2
+    assert attempts[0]["status"] is None
+    assert attempts[0]["response"] is None
+    assert attempts[1]["status"] == 502
+    assert attempts[1]["response"] is None
+
+
+def test_failed_attempts_cannot_disappear_from_latency_summary():
+    from scripts.control_call_options import observed_latency_summary
+
+    report = observed_latency_summary([(True, 100, 80), (False, 60000, None)])
+    assert report["attempts"] == 2 and report["failed"] == 1
+    assert report["latency_all_observed_ms"]["p95"] == 60000
+    assert report["checked_body_observed"] == 1 and report["checked_body_missing"] == 1
+    assert report["first_checked_body_ms"]["p95"] == 80

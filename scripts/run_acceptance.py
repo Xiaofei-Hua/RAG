@@ -29,7 +29,11 @@ from scripts.acceptance_support import (
     validate_memory_report,
     weights_identity,
 )
-from scripts.control_call_options import add_policy_options, policy_environment
+from scripts.control_call_options import (
+    add_policy_options,
+    observed_latency_summary,
+    policy_environment,
+)
 from scripts.load_test import Sample, run_one
 from scripts.run_paired_benchmark import _worktree_fingerprint
 
@@ -281,6 +285,12 @@ async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=Non
                             else "repeated_pass",
                             "wall_ms": (time.perf_counter() - started) * 1000,
                             "summary": summarize_samples(samples, verdicts),
+                            "all_attempts": observed_latency_summary(
+                                [
+                                    (sample.ok, sample.latency_ms, sample.ttft_ms)
+                                    for sample in samples
+                                ]
+                            ),
                             "samples": [
                                 {"case_id": case["id"], "quality_pass": verdict, **asdict(sample)}
                                 for case, sample, verdict in zip(

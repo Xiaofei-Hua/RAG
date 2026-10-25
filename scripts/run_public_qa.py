@@ -19,7 +19,11 @@ import httpx
 
 from scripts.acceptance_runtime import runtime_environment
 from scripts.acceptance_support import create_run_root, percentile
-from scripts.control_call_options import add_policy_options, policy_environment
+from scripts.control_call_options import (
+    add_policy_options,
+    observed_latency_summary,
+    policy_environment,
+)
 from scripts.load_test import run_one
 from scripts.model_profile import summarize_spans
 from scripts.public_qa_metrics import score_response
@@ -104,6 +108,12 @@ def summarize(rows, *, planned_cases=None, passes=1):
         costs = [row["response"].get("metadata", {}).get("request_cost") or {} for row in samples]
         latencies = [row["latency_ms"] for row in samples if row["http_ok"]]
         result[name] = {
+            "all_attempts": observed_latency_summary(
+                [
+                    (row["http_ok"], row["latency_ms"], row.get("first_checked_body_ms"))
+                    for row in samples
+                ]
+            ),
             "planned": planned.get(name, len(samples)),
             "observed": len(samples),
             "unmeasured": max(0, planned.get(name, len(samples)) - len(samples)),

@@ -98,6 +98,9 @@ def _general_defaults() -> dict[str, Any]:
                 "保留所有实体、关系、数值、日期、比较双方、否定与必要限定；不得编造答案、事实或未知的中间实体。"
                 "计算、换算、检索后计算等混合任务或不确定需求，返回 retrieval_only=false、retrieval_query=null。"
                 "只输出规划，不执行任务。"
+                "最终JSON必须包含intent、confidence、reasoning、retrieval_only、retrieval_query五个字段，不得遗漏后两个字段。"
+                '完整格式替代前面的三字段示例：{{"intent": "...", "confidence": 0.9, "reasoning": "...", '
+                '"retrieval_only": true, "retrieval_query": "检索查询"}}；非纯检索时后两个字段分别为false和null。'
             ),
             "agent_system": (
                 "你是知识库问答助手。面对用户问题,必须先调用 rag_retriever 工具检索知识库,"

@@ -13,6 +13,31 @@ from scripts.acceptance_runtime import ROOT, configure, runtime_environment
 from scripts.control_call_options import policy_environment
 
 
+def capture_hooks(attempts):
+    """Count sends even when no response arrives; capture never changes the verdict."""
+
+    def request_started(request):
+        try:
+            payload = json.loads(request.content)
+        except (ValueError, UnicodeError):
+            payload = None
+        row = {"payload": payload, "status": None, "response": None}
+        attempts.append(row)
+        request.extensions["control_probe_attempt"] = row
+
+    def response_received(response):
+        row = response.request.extensions.get("control_probe_attempt")
+        if row is not None:
+            row["status"] = response.status_code
+            try:
+                response.read()
+                row["response"] = response.json()
+            except Exception:
+                pass
+
+    return {"request": [request_started], "response": [response_received]}
+
+
 def run(args):
     root = args.output.resolve()
     root.mkdir(parents=True, exist_ok=False)
@@ -45,16 +70,6 @@ def run(args):
     }
     attempts = []
 
-    def capture(response):
-        response.read()
-        attempts.append(
-            {
-                "payload": json.loads(response.request.content),
-                "status": response.status_code,
-                "response": response.json(),
-            }
-        )
-
     with httpx.Client(timeout=180, trust_env=False) as warm_client:
         warm = warm_client.post(
             "http://127.0.0.1:11434/api/chat",
@@ -71,7 +86,7 @@ def run(args):
             for key, value in warm.json().items()
             if key.endswith("duration") or key.endswith("count")
         }
-    with httpx.Client(event_hooks={"response": [capture]}, trust_env=False) as client:
+    with httpx.Client(event_hooks=capture_hooks(attempts), trust_env=False) as client:
         llm = ChatOpenAI(
             model=args.model,
             temperature=0,
@@ -84,6 +99,9 @@ def run(args):
         )
         for kind in ("intent", "grade"):
             variants = ["A", "P", "C", "T"] if kind == "intent" else ["A", "C", "T"]
+            variants = [variant for variant in variants if variant in args.variants]
+            if not variants:
+                continue
             for index, case in enumerate(controls[kind]):
                 shift = index % len(variants)
                 for variant in variants[shift:] + variants[:shift]:
@@ -149,4 +167,7 @@ if __name__ == "__main__":
         default=ROOT / "docs/specs/control-call-cost/validation/task-controls.json",
     )
     parser.add_argument("--model", default="qwen3:14b")
+    parser.add_argument(
+        "--variants", nargs="+", choices=["A", "P", "C", "T"], default=["A", "P", "C", "T"]
+    )
     raise SystemExit(run(parser.parse_args()))

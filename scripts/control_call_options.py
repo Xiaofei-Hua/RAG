@@ -15,3 +15,22 @@ def add_policy_options(parser):
 
 def policy_environment(args):
     return {key: str(bool(getattr(args, name, False))).lower() for name, key in FLAGS.items()}
+
+
+def observed_latency_summary(attempts):
+    """Keep failures and missing checked bodies visible alongside successful latency."""
+    from scripts.acceptance_support import percentile
+
+    latencies = [latency for _, latency, _ in attempts]
+    bodies = [body for _, _, body in attempts if body is not None]
+    return {
+        "attempts": len(attempts),
+        "failed": sum(not ok for ok, _, _ in attempts),
+        "latency_all_observed_ms": {
+            "p50": percentile(latencies, 0.5),
+            "p95": percentile(latencies, 0.95),
+        },
+        "checked_body_observed": len(bodies),
+        "checked_body_missing": len(attempts) - len(bodies),
+        "first_checked_body_ms": {"p50": percentile(bodies, 0.5), "p95": percentile(bodies, 0.95)},
+    }
