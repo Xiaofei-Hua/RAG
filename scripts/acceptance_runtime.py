@@ -9,8 +9,8 @@ import os
 import sys
 import time
 from functools import wraps
-from threading import Lock
 from pathlib import Path
+from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[1]
 
