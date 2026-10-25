@@ -90,5 +90,36 @@
     "new_pilot_reports": "data/performance-runs/fast-citation-v2-pilot-{A,N,P,F}/acceptance.json",
     "heldout_calls_before_revision": 0,
     "further_prompt_tuning": false
+  },
+  "pilot_v2_decision": {
+    "gate": "failed",
+    "reason": "candidate comparison omits the explicit comparison conclusion required by frozen v4",
+    "promotion": "not attempted; both defaults remain false",
+    "heldout_calls": 0
+  },
+  "diagnostic_followup": {
+    "dataset": "regression.json",
+    "concurrencies": [
+      1,
+      4
+    ],
+    "orders": [
+      [
+        "A",
+        "F"
+      ],
+      [
+        "F",
+        "A"
+      ],
+      [
+        "A",
+        "F"
+      ]
+    ],
+    "passes_per_fresh_runtime": 1,
+    "planned_attempts": 72,
+    "purpose": "repeatability and latency diagnosis only; cannot reverse the pilot failure or permit promotion",
+    "prompt_tuning": false
   }
 }

@@ -69,3 +69,15 @@ v3进一步限定为Fast：该入口sources与kept documents一一对应，而Th
 ## Rollback and Contract Impact
 
 显式`FAST_CITATION_PROMPT_ENABLED=false`与`FAST_LLM_NO_THINK_ENABLED=false`并重启回原Fast生成。其他模式和参数兼容策略不变；无迁移。新env/profile key向后兼容；若改变Fast默认值，在CHANGELOG标明[breaking]配置行为、原因和关闭方式。根AGENTS.md外部改动不提交。
+
+## Failed Pilot Decision and Diagnostic Follow-up
+
+2026-10-25，v2四臂初测完成后，F的multi_claim已保留运行时间，六题引用均能映射到实际相关来源；但comparison只列两数，未给出明确比较结论，未满足v4冻结完整性门槛。A明确给出暮云更高。此问题不能按“读者能推断”放行；唯一通用提示修订已经用完，后续不再调提示，不实施默认推广。P另把更换周期改成“每运行360小时”，原文未说明运行基准，单独记失败，不混入F。
+
+为完成用户要求的多轮质量与耗时对照，追加**诊断用途**的3对AF/FA/AF，使用原6题开发集、单/四并发、每臂新进程/存储/索引/会话、各1 pass，共72次尝试。保持全部模型、预算与其余开关不变，按原质量维度逐样本评审；诊断即使偶然全部通过也不能推翻本次pilot失败。原12题/144次推广实验不启动，6条留出题不调用。该分支不增加实现，不改变门槛，只在失败停止推广后保留可比较的多轮诊断结果；结果不得冠以留出验收通过。
+
+## Research After Repeated Quality Failures
+
+按根AGENTS.md §1.5，查阅[Tianyu Gao主页](https://gaotianyu.xyz/)、[ALCE论文](https://aclanthology.org/2023.emnlp-main.398/)及[官方评测实现](https://github.com/princeton-nlp/ALCE/blob/main/eval.py)。ALCE把内容正确性与引用质量分开评价；其实现另查逐句引用是否支持声明。迁移结论：本轮继续分别报告事实/限定完整性、引用定位和支持，不能以有编号或keyword命中替代答案质量；现有独立语义复核已发现这种分离的必要性。暂不在热路径增加大型NLI模型或额外修复调用。
+
+[Qwen3-14B官方模型卡](https://huggingface.co/Qwen/Qwen3-14B)区分模板级关闭思考与/no_think软指令，并给两种模式不同采样建议（无思考temperature=0.7、top_p=0.8；思考0.6、0.95，均top_k=20、min_p=0），且提示思考模式贪心解码可能退化。本轮仍固定当前应用的temperature=0，保证相对现状的可比性；这不是对官方推荐采样的评价。后续有依据的最小实验应把采样设置作为独立因子、多个随机重复，仍分别验收完整性与引用，而非继续给当前比较题补专项提示。采样是否改善本项目仅是待验证假设，本轮不改共享配置，也不把官方建议当作质量通过证据。
