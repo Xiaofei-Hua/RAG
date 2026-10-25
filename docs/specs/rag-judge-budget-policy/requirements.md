@@ -9,3 +9,5 @@
 - REQ-003: WHEN 策略变化，judge缓存 SHALL 区分配置策略，不能把旧配置答案当作新策略实测；失败与不可解析仍为None，真假/未知分开。
 - REQ-004: WHEN 验证，系统 SHALL 先做实际预算正负控，再对同题真假NLI做三轮T/T+J，记录实际参数、响应、调用数、耗时和核验覆盖；全量QA再验证真实工具路径。
 - REQ-005: WHEN 任一质量或覆盖指标退步，优化 SHALL 保持关闭，保留原失败，修订设计再试；不删除来源声明、不放宽字段解析或把None改0。
+
+- REQ-006: WHEN 仅核验用途预算实验开启，系统 SHALL 只为LLMJudge实例转换预算字段，保留intent/agent/grade/generate/rewrite原配置；全局预算已出现的截断回归不得随judge收益默认引入。

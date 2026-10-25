@@ -41,3 +41,36 @@ NLI协议在首个模型调用前由独立评审冻结精确原文和判据，�
 ## Test Matrix and Rollback
 
 定向unit+in-process E2E红绿、最终全后端/Ruff；本阶段不改生成/核验prompt，无golden内容变更。工厂输出HTTP golden契约保留，原None≠0、PII、工具配对/过滤与检查后发布不变量全部保持。新增策略失败不抛出热路径。全部flags初始false，不修改本机.env默认。回滚false并重启，旧默认model仍9B。用户AGENTS.md保持未暂存。
+
+## v3 Judge-scoped Budget
+
+真实兼容诊断已复现全局T的intent比较题新增4096 token截断/空正文，尽管真实calculator往返与八项长答未退步。故T全局不能默认启用。将输出上限修正限于本次已单独验证的judge用途，其他节点保持原思考/预算配置；不把未知安全降级误称质量合格。
+
+新增独立JUDGE_TOKEN_LIMIT_COMPAT_ENABLED=false。LLMJudge构造时冻结它：现有LLMConfig已解析全局T；本judge有效compat取现有值OR本用途开关，再作为显式bool传给create_custom_llm。全局T保持原有独立兼容开关，不撤销已授权实现；本用途false且全局false完全回原序列化。local端点约束仍由原工厂判断，非本地不被改。原有缓存命名空间按实际有效compat:cap，不按开关名字区分相同模型配置；J/no-think也继续独立。新增flag在隔离评测policy_environment统一显式设置，避免继承其他实验配置。
+
+没有变更judge本身的prompt、声明、parser、JSON格式、模型、温度、4096 cap、SDK重试/60s超时或batch/concurrency。新增门控的作用仅是缩小预算配置范围，不能以改scope名隐瞒任何实际参数变化。两工厂预算子类、judge policy与cache已有原实现测试继续回归；增加真实HTTP E2E断言同一进程judge发max_tokens而普通模型仍仅max_completion_tokens，构造后改env不串扰，外部端点/全部false保持，并断言显式judge model_name确实传给工厂（此前构造新配置同步修正了原只改标签的行为）。
+
+当前72次T/TJ NLI的judge请求正是本用途Tj/TjJ将发送的同配置载荷，因此允许继承该NLI结论的前提是完整72结果本身达标，且实际HTTP测试验证两种开关来源下judge消息和参数语义相同。此处不新建NLI提示或调优，不能把未完成/失败当通过；如载荷差异或NLI失败，另冻结诊断。本用途与全局T的区别必须由全QA实际捕获确认。NLI不代表离线answer_relevancy/context_precision已通过；这些任务继续关闭。
+
+Thinking QA v2在首个QA调用前从原validation/thinking-qa-protocol.json复制，原3题/19原文、人工项、工具配对、三轮36请求、c1与配置c4（实际最多3并发）、预热和完整coverage=1不变。唯一配置修订是两臂均全局T=false、judge用途Tj=true；候选仅多J=true。原v1保持未执行记录。默认不开typed/Fast候选/控制no-think/规划，避免混入未独立验收因素。保持实际调用/None/超时/预算终态，不只分析成功样本。即使NLI达标也只有QA通过后才获在线用途资格；不推论全局预算或离线judge任务通过。
+
+只在独立critic/defender设计通过后实现上述数行配置作用域及回归。收益指标仍是同质量下核验时间和受检首正文，新增scope选择没有模型调用或持久化成本；回滚本用途开关false并重建实例。源码默认全部false，本机.env不变。
+
+
+## QA Transport Observation
+
+QA尚未执行。现有acceptance输入采样只记录请求正文，不能提供协议已经要求的provider finish_reason/usage或截断内容。为满足原有观测范围，在tests/integration内使用临时控制器及runtime包装，归档后删除，不改业务/服务生产配置。
+
+控制器复用run_acceptance的上传、隔离runtime、会话、顺序、计时和原工具图，只将自己启动的scripts.acceptance_runtime子进程入口替换为测试包装入口；包装调用原runtime.main。原public input capture保留，再包装仅loopback /v1/chat/completions的httpx send结果：非流响应读已有body；流响应以原始字节逐块透传并收集副本，消费/关闭时记录completed/partial及实际HTTP状态、purpose、开始/结束时间、完整body，绝不改变字节、模型参数、调用顺序或重试。请求失败保留类型和耗时，不记录headers/密钥。36 QA、12 warmup不变，观测本身不调用模型。两个臂同样启用，落盘开销作为对照的共同测量成本，不能声称等于无采样的生产极限。
+
+采样代码用本地MockTransport验证同步/异步、普通JSON/分块SSE的字节透传、finish/usage记录、异常/提前关闭保留及非目标URL不采样。运行期间固定源码/配置，不在中途修prompt或调策略。此为原QA指标所需的观测，不是新增生产机制或泛化防御项目。
+
+观测实施补充：controller仅另采相同native warmup的状态/body，以保留真实HTTP500原因；不增加或重试warmup。每条响应同时保存原请求payload、唯一attempt_id和send时冻结的purpose/request_budget_start，不按不同日志行序配对。complete_body表示观察到原字节流EOF；若SDK收到[DONE]后提前close，则EOF可为false而已观察的finish/DONE单独解析，缺失字段仍unknown。10项本地透传回归已通过，正式QA开始后源码冻结。
+
+## Stream Arrival Observation for Readiness
+
+在既有临时原字节观察器内记录流式每个实际读取chunk的到达耗时、原字节长度与累计byte offset；不读提前、不等待额外chunk、不重新分片，接收时记时间后立即yield原bytes，保持取消/异常/close。完整body仍原样保存。非stream响应只保存整体接收，不冒充token到达时刻。此观测不新增API/模型调用、请求字段、生产依赖或发布行为。
+
+用途为后续实际输出离线重放：按原SSE数据解码正文，找出完整段落边界首次已到达的时间上界；同一个网络chunk内无法再细分token时刻，不用均匀字符速度估计。它只能测潜在等待收益，不能证明段落独立成立或授予第4步资格；仍需逐段引用/条件/否定与最终全文语义审核。第3步不能把这些客户端chunk间隔当成模型内部排队时间。
+
+原临时观察器mock回归补充sync/async首chunk即yield、offset/byte长度递增与取消时已到达部分保留；不新增面向假设故障的通用框架。当前E v2尚无真实调用，manifest在首调用前注明此测量修订；旧已执行实验的body和时序不回填伪造。
