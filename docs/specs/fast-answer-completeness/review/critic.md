@@ -76,3 +76,54 @@
 - [Qwen3.5-9B官方模型卡](https://huggingface.co/Qwen/Qwen3.5-9B)：文档说明默认思考、软开关不正式支持，非思考需API配置；这支持按实际服务验证，不能证明本机兼容已通过。
 - [Ollama OpenAI兼容文档](https://docs.ollama.com/api/openai-compatibility)：当前文档描述reasoning参数与none映射；本机版本仍需实测。
 - [Re-Reading Improves Reasoning in Large Language Models](https://aclanthology.org/2024.emnlp-main.871/)：输入重复不同于新增输出推理链；本轮只把其作为实验依据，未把论文结果外推为本机保证。
+
+## Final Review — v3/v4 Implementation and Results
+
+**Review target**: 模型迁移 `c743cd5`、v3/v4设计修订与准备阶段修复 `7748489`；正式实验 `v4-p{1,2,3}-{A14,F9}/fast-c{1,4}`。
+**Review date**: 2026-10-25。以下补充保留上文设计评审历史；本节给出F-01/F-02最终处置及冻结门槛的最终裁决。
+
+### Finding Disposition
+
+| ID | Final status | Evidence and boundary | Permanent regression |
+|---|---|---|---|
+| F-01 | defended-with-alternative | 已补实际9B控制与Thinking工具闭环，解决“未验证全局默认消费者”的遗漏。控制13/14可解析，intent/details为200/stop但正文空，confidence=None/force_rag=true；Thinking正确给出1.8 MPa与来源，但160.289秒、7次物理HTTP，grounding judged=1/unknown=1/coverage=0.5/degraded。接受“接口兼容已观察、失败安全降级”的有界处置，不称9A全面质量/运行验收通过。 | `7748489`新增 `tests/unit/test_control_call_policy.py::test_empty_content_with_reasoning_keeps_intent_unknown`，sync/async均覆盖真实200空content+reasoning形状；既有intent失败None、保守RAG、partial grounding/PII和JSON/SSE检查继续保留。 |
+| F-02 | closed（观测项） | 同题9A/F原始重放各1次，200/stop且正文正常；A暴露5024字符reasoning，F未暴露reasoning。结论限于本地服务这对响应符合请求关闭思考的观察，不推断隐藏计算为零，也不把组合差异解释成单因素贡献。 | 原有实际HTTP参数、400兼容回退及调用计数回归继续保留；原始响应证据归档于 `raw-thinking-comparison.json`，无需在线增加观测调用。 |
+
+F-01的可验证证据位于实验根目录的 `control-A/report.json`、`thinking-A/acceptance.json`、`thinking-A/thinking-c1/result.json` 及原始请求。上述处置没有消除9A的预算终态、空响应或慢Thinking事实；它们仍限制模型默认运行态的准入。既有永久回归包括 `test_failed_legacy_attempt_keeps_intent_and_grade_unavailable`、`test_classifier_unavailability_is_not_zero_or_general_chat`、`test_intent_budget_routes_conservatively_with_unknown_confidence`、`test_partial_grounding_retains_coverage_and_none_semantics`、`test_generate_uses_effective_none_and_publishes_assessment` 与 `test_cached_partial_grounding_sanitizes_without_rejudging_and_keeps_pii`。
+
+### Implementation and Experimental Boundary
+
+模型迁移保留显式env/CLI覆盖；默认、部署示例及常用评测入口对齐9B，未改权重、依赖、检索、线上调用次数或输出检查。模型默认/覆盖及新旧模型JSON/SSE的62项定向结果已记录；本critic仅核查实现与证据，没有重新运行测试或模型。全部优化默认false，C/R/CR未实施。
+
+v3在任何留出调用前修改主对照，依据是开发9F六题完整、9A仅四题有有效答案。主216次使用14A/9F，解释为“模型+引用提示+API无思考请求”的部署组合迁移；14A/14F/9A/9F开发四格仅作定位，单轮六题不能证明稳定单因素效果。保留9A全部失败，不把其作为宽松的唯一基线，也不依据留出修改候选。历史PHM结论要求受限配置，本轮只有max_completion_tokens=4096、没有max_tokens；实际输出cap未证，不能声称复现了历史有效4096或把9A失败全部归因权重。
+
+v4针对已复现的评测准备失败，变更边界适当：每份上传后等待indexed、原件核对、同锁identity屏障，再上传下一份；局部锁覆盖整个同步_process_document及finally，最后一份也完成清理后才进行原预热。既有探针在FastAPI线程池等待锁；没有新增生产锁、REST、shared_state或问答并发限制。单份240秒准备超时与独立ingestion_ms已明示。源码与Event/假HTTP回归覆盖处理尚未清理、第二份处理及identity均等待、异常释放锁和失败停止上传，未发现新增阻断项。记录的红4失败→绿100通过来自主Agent验证；这只是隔离准备规避，不是生产Milvus ownership根因修复。
+
+最初 `main-p1-A14` 的两场景均在入库失败，正式问答实际调用0、36条为unmeasured占位；它们与后来216次分开，不作为模型质量0分，也不悄悄丢弃。正式六个实验根均报告eligible=true，原输入/题集/轮次/并发保持冻结。
+
+### Independent Comparison Audit
+
+逐条审核84个比较答卷（7题×两臂×两并发×三轮），临时逐样本记录为 `/tmp/rag-q35-completeness-20261025/critic-quality.json`。审核同时读取实际返回来源、必要时原始generate输入；关键词和facet_coverage不能替代事实核对。本节没有代替defender对其余132条非比较题的独立审阅。
+
+| Case | A14 complete | F9 complete | Observed cause |
+|---|---:|---:|---|
+| 开发额定压力比较 | 6/6 | 6/6 | 数值、关系和来源正确。 |
+| 反向除湿量比较 | 0/6 | 6/6 | A14仅列42/30与条件；F9明确白鹭高于松涛，且保留共同温湿度条件。 |
+| 相同采样频率 | 0/6 | 0/6 | 实际kept缺星屿。已知50 Hz有据、当前上下文缺值陈述忠实，但未完成两方比较。 |
+| 负温度下限 | 0/6 | 0/6 | 实际kept缺石湾，不能据此证明负值比较能力；F9另有来源范围描述错误，见下文。 |
+| 单位与不同静压 | 0/6 | 0/6 | 实际返回两台必要资料，足以换算并解释条件不可比，却进入weak终态；没有generate调用。 |
+| 单方满载效率缺失 | 0/6 | 0/6 | 缺远山来源且进入weak，连已知竹影91%也未回答；没有generate调用。 |
+| 英文容量比较 | 0/6 | 0/6 | 两方证据齐全，正文64/96 GB与引用正确，但两臂均没有明确larger/smaller关系。 |
+| Total | 6/42 | 12/42 | 这是严格端到端完成数，不是把不可观测质量信号赋0分。 |
+
+84条均有成功的HTTP/SSE执行状态，其中60条发生生成、24条为固定weak终态。后二类的生成能力/适用忠实度判断维持null；已观察到没有完成用户任务，因此端到端不通过。相同值和负温度缺证据不能算作prompt成功，也不要求模型猜未给事实。在“必要证据齐全且实际生成”的18条/臂子集中，A14完成6条、F9完成12条；这只是受控子集诊断，不取代全部42条分母。
+
+F9的6条负温度答卷都称“仅检索到”证据1夜航及证据2青岚；六条原始generate请求均明确还含证据3暮云。故最终裁决来源范围描述精度=false，整体忠实度不通过，不能继续保留为unknown。夜航-25℃、本次资料缺石湾及其对应引用仍有支持，不能误报为负号/温度幻觉。整段引用有效性不通过是因为排他范围声明无支持，核心事实引用单独保持true。此为相对A14新增的范围表述退步，作为附加失败原因记录，不重复增加整题失败分母。
+
+### Final Decision
+
+冻结质量门槛未通过：F9英文关系遗漏6/6；检索缺项与weak终态使更多比较未完成；F9又新增6条范围表述不准确。相对A14有所改善不能替代“全部候选样本通过且无新增实质退步”的原门槛。不得推广优化默认，不得用9F表现授予9B+flags=false（9A）运行验收；模型名称代码迁移与可用部署资格必须分开报告。失败留出已经使用，后续若据此改提示，应另设独立留出，不能重称本批盲验。
+
+第3步全局调度仍需混合Fast/Thinking负载下分开排队与服务时间；c4变慢是profile线索，不足以证明调度收益。第4步应待确认完整生成等待是首正文主因，并有可独立成立的受检段、跨段条件/否定/取消与前后端验证。20%/30%只是预设收益目标，不能写成当前已取得效果。本轮没有实施或默认开启3/4。
+
+主Agent在全部真实计时完成后执行全量矩阵，退出码0：2094 passed、6 skipped、3 warnings，302.94秒；日志为 `validation/full-matrix.log`。本critic核对了报告的验证边界，本轮只读源码及模型产物、写评审材料，未自行启动测试或GPU任务。测试矩阵通过不改变上述质量门槛失败的裁决。

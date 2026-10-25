@@ -11,6 +11,7 @@ starting from 0.1.0.
 
 - `[breaking]` 未设置 `LLM_MODEL` 时，应用、部署示例和常用真实评测默认模型从 `qwen3:14b` 改为 `qwen3.5:9b`。显式环境变量和评测 `--model` 继续覆盖默认；已有部署修改模型配置并重启后生效，回滚可显式设置旧模型。历史14B实验记录保留，不作为9B质量结论。
 - Qwen3.5不保证识别旧 `/no_think` 软开关；原无思考、引用提示、联合规划等性能实验继续默认关闭，模型迁移不会自动启用实验。
+- 三轮真实对照与留出归档于 `docs/specs/fast-answer-completeness/validation/results.md`：9B引用/无思考组合缩短等待，但英文比较完整性及来源范围精度未达冻结质量门槛，维持关闭；9B全部实验关闭的运行组合也未验收通过。隔离评测等待每份文档处理和清理完成后才计时，避免已复现的准备阶段连接冲突，不改变生产检索并发。
 
 ### Fixed — Fast citation generation (`fast-citation-no-think`)
 

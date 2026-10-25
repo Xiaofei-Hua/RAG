@@ -1,0 +1,73 @@
+{
+  "purpose": "Reproduction commands derived from saved runner settings. Use fresh output paths; do not overwrite the archived original runs.",
+  "main_order": [
+    "v4-p1-A14",
+    "v4-p1-F9",
+    "v4-p2-F9",
+    "v4-p2-A14",
+    "v4-p3-A14",
+    "v4-p3-F9"
+  ],
+  "commands": [
+    {
+      "run": "legacy-A",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/legacy-A --model qwen3:14b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/development.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "q35-A",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/q35-A --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/development.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "q35-F",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/q35-F --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/development.json --skip-memory --control-call-experiment --fast-no-think --fast-citation-prompt"
+    },
+    {
+      "run": "legacy-F",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/legacy-F --model qwen3:14b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/development.json --skip-memory --control-call-experiment --fast-no-think --fast-citation-prompt"
+    },
+    {
+      "run": "v4-p1-A14",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p1-A14 --model qwen3:14b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "v4-p1-F9",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p1-F9 --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment --fast-no-think --fast-citation-prompt"
+    },
+    {
+      "run": "v4-p2-F9",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p2-F9 --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment --fast-no-think --fast-citation-prompt"
+    },
+    {
+      "run": "v4-p2-A14",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p2-A14 --model qwen3:14b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "v4-p3-A14",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p3-A14 --model qwen3:14b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "v4-p3-F9",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/v4-p3-F9 --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes fast --concurrencies 1 4 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/paired-corpus.json --skip-memory --control-call-experiment --fast-no-think --fast-citation-prompt"
+    },
+    {
+      "run": "thinking-A",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_acceptance --output /tmp/rag-q35-completeness-20261025/thinking-A --model qwen3.5:9b --embedding /home/outsiderzz/Projects/RAG/models/local_models/bge-m3 --reranker /home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3 --modes thinking --concurrencies 1 --passes 1 --timeout 240 --corpus /home/outsiderzz/Projects/RAG/docs/specs/fast-answer-completeness/validation/thinking-compatibility.json --skip-memory --control-call-experiment"
+    },
+    {
+      "run": "control-A",
+      "cwd": "/home/outsiderzz/Projects/RAG",
+      "command": "/home/outsiderzz/.local/bin/uv run --frozen --no-sync python -m scripts.run_control_call_probe --output /tmp/rag-q35-completeness-20261025/control-A --model qwen3.5:9b --variants A"
+    }
+  ]
+}
