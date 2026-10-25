@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "code_commit": "62b4bca",
+  "decision": "all experimental policies remain disabled; quality gates failed or long-output evidence incomplete",
+  "public": [
+    {
+      "variant": "A",
+      "concurrency": 4,
+      "planned": 12,
+      "all_attempts": {
+        "attempts": 12,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 113132.32622400005,
+          "p95": 180107.1257819999
+        },
+        "checked_body_observed": 12,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 113115.67103700008,
+          "p95": 180018.5981929999
+        }
+      },
+      "unknown": 2,
+      "physical_attempts": 91,
+      "physical_by_kind": {
+        "intent": 12,
+        "agent": 13,
+        "grade": 12,
+        "generate": 11,
+        "rewrite": 1,
+        "judge": 41,
+        "transform": 1
+      },
+      "grounding": {
+        "reported_answers": 9,
+        "unreported_answers": 3,
+        "total": 30,
+        "judged": 29,
+        "unknown": 1,
+        "coverage": 0.9666666666666667
+      },
+      "raw_report": "data/performance-runs/control-call-cost-public-A-pilot/report.json"
+    },
+    {
+      "variant": "P",
+      "concurrency": 4,
+      "planned": 12,
+      "all_attempts": {
+        "attempts": 12,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 77245.709133,
+          "p95": 180020.23795300012
+        },
+        "checked_body_observed": 12,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 77226.52420299983,
+          "p95": 180012.76812200013
+        }
+      },
+      "unknown": 3,
+      "physical_attempts": 72,
+      "physical_by_kind": {
+        "intent": 12,
+        "grade": 12,
+        "generate": 9,
+        "rewrite": 2,
+        "judge": 32,
+        "agent": 4,
+        "transform": 1
+      },
+      "grounding": {
+        "reported_answers": 7,
+        "unreported_answers": 5,
+        "total": 21,
+        "judged": 21,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "raw_report": "data/performance-runs/control-call-cost-public-P-pilot/report.json"
+    },
+    {
+      "variant": "C",
+      "concurrency": 4,
+      "planned": 12,
+      "all_attempts": {
+        "attempts": 12,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 80017.29996699987,
+          "p95": 152133.4025379997
+        },
+        "checked_body_observed": 12,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 80000.96505600004,
+          "p95": 152113.4224709999
+        }
+      },
+      "unknown": 1,
+      "physical_attempts": 90,
+      "physical_by_kind": {
+        "intent": 12,
+        "agent": 16,
+        "grade": 13,
+        "rewrite": 3,
+        "generate": 10,
+        "judge": 35,
+        "transform": 1
+      },
+      "grounding": {
+        "reported_answers": 10,
+        "unreported_answers": 2,
+        "total": 35,
+        "judged": 35,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "raw_report": "data/performance-runs/control-call-cost-public-C-pilot/report.json"
+    }
+  ],
+  "fast": [
+    {
+      "variant": "A",
+      "concurrency": 1,
+      "all_attempts": {
+        "attempts": 6,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 4661.001029999966,
+          "p95": 6103.654976999906
+        },
+        "checked_body_observed": 6,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 4653.089121999983,
+          "p95": 6097.0925519999355
+        }
+      },
+      "rule_pass": 6,
+      "semantic_primary_answer_pass": 6,
+      "inline_citation_missing": 0,
+      "physical_attempts": 6,
+      "raw_report": "data/performance-runs/control-call-cost-fast-A-pilot/acceptance.json",
+      "comparison_eligible": true
+    },
+    {
+      "variant": "A",
+      "concurrency": 4,
+      "all_attempts": {
+        "attempts": 6,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 14768.67795999999,
+          "p95": 19584.213822999915
+        },
+        "checked_body_observed": 6,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 14761.852886999917,
+          "p95": 19576.096431999984
+        }
+      },
+      "rule_pass": 6,
+      "semantic_primary_answer_pass": 6,
+      "inline_citation_missing": 0,
+      "physical_attempts": 6,
+      "raw_report": "data/performance-runs/control-call-cost-fast-A-pilot/acceptance.json",
+      "comparison_eligible": true
+    },
+    {
+      "variant": "F",
+      "concurrency": 1,
+      "all_attempts": {
+        "attempts": 6,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 772.0970550000175,
+          "p95": 3038.2099200000994
+        },
+        "checked_body_observed": 6,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 764.599311999973,
+          "p95": 3030.884103000062
+        }
+      },
+      "rule_pass": 5,
+      "semantic_primary_answer_pass": 6,
+      "inline_citation_missing": 1,
+      "physical_attempts": 6,
+      "raw_report": "data/performance-runs/control-call-cost-fast-F-pilot/acceptance.json",
+      "comparison_eligible": true
+    },
+    {
+      "variant": "F",
+      "concurrency": 4,
+      "all_attempts": {
+        "attempts": 6,
+        "failed": 0,
+        "latency_all_observed_ms": {
+          "p50": 4969.3101730000535,
+          "p95": 6750.072623999927
+        },
+        "checked_body_observed": 6,
+        "checked_body_missing": 0,
+        "first_checked_body_ms": {
+          "p50": 4962.764036000067,
+          "p95": 6741.986850999979
+        }
+      },
+      "rule_pass": 5,
+      "semantic_primary_answer_pass": 6,
+      "inline_citation_missing": 1,
+      "physical_attempts": 6,
+      "raw_report": "data/performance-runs/control-call-cost-fast-F-pilot/acceptance.json",
+      "comparison_eligible": true
+    }
+  ],
+  "probe": [
+    {
+      "prompt_revision": "v1",
+      "kind": "intent",
+      "variant": "A",
+      "rule_pass": 8,
+      "total": 8,
+      "median_ms": 6046.164419999996,
+      "physical_attempts": 8,
+      "reasoning_chars": 6015,
+      "finish_reasons": {
+        "stop": 8
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "intent",
+      "variant": "P",
+      "rule_pass": 0,
+      "total": 8,
+      "median_ms": 5566.252555500028,
+      "physical_attempts": 8,
+      "reasoning_chars": 4814,
+      "finish_reasons": {
+        "stop": 8
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "intent",
+      "variant": "C",
+      "rule_pass": 8,
+      "total": 8,
+      "median_ms": 905.6858694999903,
+      "physical_attempts": 8,
+      "reasoning_chars": 0,
+      "finish_reasons": {
+        "stop": 8
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "intent",
+      "variant": "T",
+      "rule_pass": 8,
+      "total": 8,
+      "median_ms": 5620.299517499972,
+      "physical_attempts": 8,
+      "reasoning_chars": 5242,
+      "finish_reasons": {
+        "stop": 8
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "grade",
+      "variant": "A",
+      "rule_pass": 6,
+      "total": 6,
+      "median_ms": 1803.9010005000478,
+      "physical_attempts": 6,
+      "reasoning_chars": 1389,
+      "finish_reasons": {
+        "stop": 6
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "grade",
+      "variant": "C",
+      "rule_pass": 6,
+      "total": 6,
+      "median_ms": 208.2972105000067,
+      "physical_attempts": 6,
+      "reasoning_chars": 0,
+      "finish_reasons": {
+        "stop": 6
+      }
+    },
+    {
+      "prompt_revision": "v1",
+      "kind": "grade",
+      "variant": "T",
+      "rule_pass": 6,
+      "total": 6,
+      "median_ms": 1755.7664134999982,
+      "physical_attempts": 6,
+      "reasoning_chars": 1536,
+      "finish_reasons": {
+        "stop": 6
+      }
+    },
+    {
+      "prompt_revision": "v2",
+      "kind": "intent",
+      "variant": "P",
+      "rule_pass": 8,
+      "total": 8,
+      "median_ms": 5834.712659500042,
+      "physical_attempts": 8
+    }
+  ]
+}
