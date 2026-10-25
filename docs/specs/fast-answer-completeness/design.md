@@ -2,7 +2,7 @@
 
 ## Decisions and Model Change
 
-v3，基线c005ec9。上轮qwen3:14b候选引用36/36正确，但比较完整性30/36，六次比较均缺明确关系。用户现要求改用qwen3.5:9b；该模型本地已存在（GGUF/Q4_K_M，约6.6GB，模型元数据支持completion/tools/thinking），不下载或更新已有权重。旧模型数据保留为历史，后续基线为新模型A，不将跨模型差异冒充提示消融。
+v4，基线c005ec9。上轮qwen3:14b候选引用36/36正确，但比较完整性30/36，六次比较均缺明确关系。用户现要求改用qwen3.5:9b；该模型本地已存在（GGUF/Q4_K_M，约6.6GB，模型元数据支持completion/tools/thinking），不下载或更新已有权重。旧模型数据保留为历史，后续基线为新模型A，不将跨模型差异冒充提示消融。
 
 本轮无需改变接口或数据模型。模型默认迁移与新提示候选分片实现；候选全保持显式opt-in。本机.env只改LLM_MODEL，不改业务数据、凭据或服务配置。运行中的服务不在本轮重启/部署范围，启动后读取新默认；隔离测试通过显式--model使用新模型。
 
@@ -79,3 +79,15 @@ v3主对照14A/9F是模型+引用提示+API无思考请求的部署组合迁移�
 ## Tests and Rollback
 
 先红再绿：模型默认+显式覆盖；若进入Stage 2则新增golden、独立开关与模板回退、三入口一次调用、实际HTTP参数、PII/None/degraded。进程内JSON/SSE使用client fixture，不依赖真实服务；完整unit/e2e/perf和Ruff在真实计时结束后执行，无前端变更无需Playwright。本机LLM_MODEL改回qwen3:14b并重启可恢复旧模型；所有优化false恢复原生成策略。默认模型改变在CHANGELOG标明[breaking]（未设置LLM_MODEL的行为及评测默认变化），显式旧值不迁移。用户已有AGENTS.md改动不纳入提交。
+
+## v4 — Evaluation Setup Ordering
+
+第一次216次主试验的首臂在两个并发场景均未进入问答：19份短文档后台并发入库复现Milvus连接关闭，结果均为unmeasured，实际问题模型调用0。原main-p1-A14目录及错误不删除，作为环境准备失败单独报告，不当质量0分、不计作36个真实模型样本。
+
+最小修正只在scripts/run_acceptance.py的ingest准备阶段：每次上传一份，轮询已上传项到indexed，核对本份原件，然后上传下一份；全部文档就绪才进入既有预热与计时。此处已有ready轮询保留，不加固定sleep测试、不改线上连接实现、不改语料或问题/检索/回答并发。原poll deadline为整批240秒，改为单份240秒以保留有界等待；本实验19份小文档须记录总准备耗时，不能将准备时间算进查询加速。失败立即停止本场景，重试仅在新的输出目录。
+
+新增测试用假HTTP响应控制“上传→processing→indexed→下一上传”顺序；旧代码先上传第二份会确定性失败，改后通过。并验证失败状态仍抛准备异常，使实际问答不开始。此项直接处理已复现的评测阻塞，旧PHM工作区连接owner修复留作独立合并，不借此扩展本轮业务改动。
+
+独立critic指出indexed先于业务finally中的close，不能单凭状态当成清理屏障。v4补足：仅隔离acceptance_runtime的main创建局部threading.Lock，以包装器覆盖原_process_document整个调用（含finally）。既有/_acceptance/identity探针可选接收同一锁，等待当前入库函数返回后再读身份；所有文档indexed后，控制器调用此既有探针作为最终清理屏障，再开始相同预热与计时。没有新REST、生产锁、shared_state或持久化；锁不进入正式问答。单元Event测试涵盖已发布但尚未清理、第二份未进入、identity未返回，以及原处理异常后锁释放。此为隔离准备的规避措施，不宣称业务Milvus根因已修复。
+
+Defender进一步核对到upload入口的重复检查也访问Milvus且不在后台锁内，因此最终顺序为每份indexed→原件核对→同锁identity屏障→下一次upload，最后一份也经过屏障后才预热。identity为同步函数，由FastAPI线程池等待threading.Lock，避免阻塞事件循环。两位独立评审认可该收口后可编码。
