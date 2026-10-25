@@ -90,7 +90,7 @@
 - **root_cause**: 将 helper + 两种 Guardrail API 覆盖等同于 Generate 入口覆盖，并以顺序 helper 调用替代请求交错测试。
 - **recommendation**: 在现有 source-context 单元文件中补一个实际 Generate.execute 的 on/off 参数化回归，记录生成 context 与 judge context，断言生成输入相同、on 来源映射正确、全部原 claims/调用数保留；再用同一 Generate 实例与有界 Event 交错两个 aexecute 请求，检查各请求各自来源、claims/调用数和 state 更新。无需改业务 helper、增加模型调用或新增通用并发框架。
 - **verification**: 同步新回归应能在仅撤回 execute 的 helper 接线时失败；正常实现下 on/off 完成预期载荷和原生成消息断言。交错用例以 Event/有界等待确认两请求已进入不同来源的生成/核验区间，再放行，断言无对方来源、各自原分母和一次逐 claim 判断。保持 existing []→None/unknown 断言。
-- **status**: accepted-by-defender；独立 defender 已核实撤回同步接线仍不被新测试捕获，接受最小回归方案。当前业务代码静态正确，回归补齐/执行与主 Agent 闭环仍待完成。
+- **status**: verified-by-test-test_execute_passes_current_source_context_to_judge；独立 defender 接受后，已补实际 execute on/off 和 Event 交错 aexecute 永久回归，独立复核见下。修复 commit 尚待主 Agent 提供，因此未标 closed。
 
 ### Observed Test Evidence
 
@@ -98,3 +98,22 @@
 - `data/eval/readiness-recovery-20261025/source-context-green.log`：120 passed，18.10s。
 - 以上日志已独立读取，仅代表实际覆盖；未运行额外测试，未将相关 120 绿称为完整后端矩阵或真实来源 NLI。
 - 当前实施层未见其他 Critical/High。F-01 补齐前不宣称实现验证全部完成；来源 NLI 与新 QA 36 的独立冻结准备可继续，默认/3/4 资格仍不授予。
+
+
+## F-01 Verification and Source Protocol Review
+
+**Review date**: 2026-10-25；只读复核与纯 CPU 字符串/AST renderer 核对，没有模型调用或 pytest 执行。
+
+- `test_execute_passes_current_source_context_to_judge` (`tests/unit/test_grounding_source_context.py:94–122`) 实际调用 Generate.execute，on/off 均核对原生成 context、完整 2 条 claims、来源载荷、两个判断及发布的 generation_evidence / retrieved_contexts / assessment。与原 helper-only 回归有实质区别。
+- `test_one_generate_instance_interleaves_without_source_or_claim_leaks` (`:125–178`) 在同一 Generate 实例上以 Event 令两个 aexecute 请求均进入生成后再放行；有界等待，不使用 sleep。各请求的 context、原 claims、两个判断、state 与无对方来源均明确断言。helper 仍无请求级实例状态。
+- 保存的 `source-context-entry-green.log` 为 **9 passed / 1.71s**；`source-context-sync-mutation-red.log` 为 **1 failed / 1 passed / 7 deselected / 1.64s**，失败准确落在 enabled=True 的来源载荷断言。当前 Generate `:225` 和 `:727` 两处均已恢复 helper 调用，未保留变异。
+- F-01 的缺失验证已补齐，无剩余实施阻断；commit 闭环待定。新增回归与先前 120 相关绿不代替完整后端矩阵、真实 NLI 或 QA。
+
+首调用前独立交叉复核 `validation/source-nli-protocol-v1.json`：
+
+1. 对照保存的实际 HTTP 文件，第 4/10/17 行 Generate human 与冻结 human 完全相同，现有 renderer 的纯函数重建等于其证据块。fact 的晨星1/暮云2、comparison 的暮云1/晨星2、multisource 的岚桥技术1/维护2均保留；各 case 的 kept-set 和裸正文与本次请求对应。
+2. 9 条原 claim（包括 Markdown 残留与纯引导）及 off context 均逐字匹配原 judge 请求，没有重新拆分或清理。
+3. 8 条事实/来源正例为 true 有实际支持。6 个 false 负控依次为错误证据2归属、现存但错配来源名、越界证据3、虚构来源、错误2.9 MPa、无据1000元；没有把无价格资料解释为现实价格不存在。
+4. 1 条引导 expected=null 表示不预设 true/false，仍要求真实返回可解析布尔并保留原分母；它不把模型不可用/null 视为通过。15×2×3=90 计划逻辑槽、原失败/未知保留、独立缓存和不拼接旧失败均符合设计。
+
+结论：实施复核与此来源 NLI 协议可进入冻结真实实验。只有实际逐条结果满足既定门槛后才允许另行冻结的新 QA 36；仍不授默认或第 3/4 步资格。
