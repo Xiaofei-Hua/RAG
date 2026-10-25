@@ -284,6 +284,10 @@ def main():
     elif args.memory:
         memory_measurement(root)
     else:
+        if os.environ.get("CONTROL_EXPERIMENT_CAPTURE") == "true":
+            from scripts.model_profile import install_public_input_capture
+
+            install_public_input_capture(root / "model-inputs.jsonl")
         import uvicorn
 
         from api.main import app

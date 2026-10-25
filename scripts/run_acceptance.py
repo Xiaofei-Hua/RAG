@@ -29,6 +29,7 @@ from scripts.acceptance_support import (
     validate_memory_report,
     weights_identity,
 )
+from scripts.control_call_options import add_policy_options, policy_environment
 from scripts.load_test import Sample, run_one
 from scripts.run_paired_benchmark import _worktree_fingerprint
 
@@ -173,9 +174,9 @@ async def wait_ready(client, base, process):
     raise TimeoutError("isolated server startup")
 
 
-async def ingest(client, base):
+async def ingest(client, base, corpus=None):
     expected = {}
-    for name, content in CORPUS.items():
+    for name, content in (CORPUS if corpus is None else corpus).items():
         response = await client.post(
             base + "/api/documents/upload", files={"file": (name, content.encode(), "text/plain")}
         )
@@ -203,9 +204,22 @@ async def ingest(client, base):
     raise TimeoutError("controlled corpus ingestion")
 
 
-async def measure_scenario(args, root, mode, concurrency):
+async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=None):
+    cases = CASES if cases is None else cases
     scenario = create_run_root(root / f"{mode}-c{concurrency}")
     environment = runtime_environment(scenario, args.model, args.embedding, args.reranker)
+    environment.update(policy_environment(args))
+    if getattr(args, "control_call_experiment", False):
+        environment.update(
+            {
+                "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+                "RAG_DIRECT_RETRIEVAL_ENABLED": "false",
+                "RETRIEVAL_COMPARISON_FACETS_ENABLED": "false",
+                "LLM_TEMPERATURE": "0",
+                "REQUEST_PROFILE_ENABLED": "true",
+                "CONTROL_EXPERIMENT_CAPTURE": "true",
+            }
+        )
     port = free_port()
     base = f"http://127.0.0.1:{port}"
     report = {"mode": mode, "concurrency": concurrency, "passes": []}
@@ -229,7 +243,23 @@ async def measure_scenario(args, root, mode, concurrency):
         try:
             async with httpx.AsyncClient(timeout=args.timeout, trust_env=False) as client:
                 await wait_ready(client, base, process)
-                await ingest(client, base)
+                await ingest(client, base, corpus)
+                if getattr(args, "control_call_experiment", False):
+                    warm = await client.post(
+                        "http://127.0.0.1:11434/api/chat",
+                        json={
+                            "model": args.model,
+                            "messages": [{"role": "user", "content": "只回复OK。/no_think"}],
+                            "stream": False,
+                            "options": {"temperature": 0, "num_predict": 16},
+                        },
+                    )
+                    warm.raise_for_status()
+                    report["warmup"] = {
+                        k: v
+                        for k, v in warm.json().items()
+                        if k.endswith("duration") or k.endswith("count")
+                    }
                 for iteration in range(args.passes):
                     semaphore = asyncio.Semaphore(concurrency)
                     started = time.perf_counter()
@@ -238,11 +268,11 @@ async def measure_scenario(args, root, mode, concurrency):
                             run_one(
                                 client, semaphore, base + "/api/chat/stream", case["query"], mode
                             )
-                            for case in CASES
+                            for case in cases
                         ]
                     )
                     verdicts = [
-                        quality(case, sample) for case, sample in zip(CASES, samples, strict=True)
+                        quality(case, sample) for case, sample in zip(cases, samples, strict=True)
                     ]
                     report["passes"].append(
                         {
@@ -254,7 +284,7 @@ async def measure_scenario(args, root, mode, concurrency):
                             "samples": [
                                 {"case_id": case["id"], "quality_pass": verdict, **asdict(sample)}
                                 for case, sample, verdict in zip(
-                                    CASES, samples, verdicts, strict=True
+                                    cases, samples, verdicts, strict=True
                                 )
                             ],
                         }
@@ -264,7 +294,7 @@ async def measure_scenario(args, root, mode, concurrency):
                     )
                     print(
                         f"{mode} concurrency={concurrency} pass={iteration + 1}: "
-                        f"{sum(verdict is True for verdict in verdicts)}/{len(CASES)} quality passes",
+                        f"{sum(verdict is True for verdict in verdicts)}/{len(cases)} quality passes",
                         flush=True,
                     )
                 report["loaded"] = (await client.get(base + "/_acceptance/identity")).json()
@@ -273,14 +303,14 @@ async def measure_scenario(args, root, mode, concurrency):
             report["error"] = type(exc).__name__
             report["server_exit_code"] = process.poll()
             for iteration in range(len(report["passes"]), args.passes):
-                samples = [Sample(False, 0, 0, None, 0, error=type(exc).__name__) for _ in CASES]
+                samples = [Sample(False, 0, 0, None, 0, error=type(exc).__name__) for _ in cases]
                 report["passes"].append(
                     {
                         "cache": "unmeasured",
-                        "summary": summarize_samples(samples, [None] * len(CASES)),
+                        "summary": summarize_samples(samples, [None] * len(cases)),
                         "samples": [
                             {"case_id": case["id"], "quality_pass": None, **asdict(sample)}
-                            for case, sample in zip(CASES, samples, strict=True)
+                            for case, sample in zip(cases, samples, strict=True)
                         ],
                     }
                 )
@@ -323,6 +353,10 @@ def measure_memory(args, root):
 
 async def run(args):
     root = create_run_root(args.output)
+    cases, corpus = CASES, CORPUS
+    if getattr(args, "corpus", None):
+        dataset = json.loads(args.corpus.read_text())
+        cases, corpus = dataset["cases"], dataset["corpus"]
     before = {
         "code": _worktree_fingerprint(),
         "ollama": ollama_identity(args.model),
@@ -334,7 +368,11 @@ async def run(args):
         "metric_semantics_version": 2,
         "before": before,
         "hardware_before": hardware(),
-        "dataset": {"cases": CASES, "corpus": CORPUS},
+        "dataset": {"cases": cases, "corpus": corpus},
+        "settings": {
+            key: str(value) if isinstance(value, Path) else value
+            for key, value in vars(args).items()
+        },
         "limits": [
             "controlled rules, not human business blind evaluation",
             "application-cache first pass; model/GPU cold state uncontrolled",
@@ -344,7 +382,9 @@ async def run(args):
     }
     for mode in args.modes:
         for concurrency in args.concurrencies:
-            report["scenarios"].append(await measure_scenario(args, root, mode, concurrency))
+            report["scenarios"].append(
+                await measure_scenario(args, root, mode, concurrency, cases, corpus)
+            )
             (root / "acceptance.json").write_text(json.dumps(report, ensure_ascii=False, indent=2))
     if not args.skip_memory:
         report["memory"] = measure_memory(args, root)
@@ -385,7 +425,7 @@ async def run(args):
         if report["comparison_eligible"]
         and (args.skip_memory or report["memory"]["summary"]["passed"])
         and all(
-            item["summary"]["quality_pass"] == len(CASES)
+            item["summary"]["quality_pass"] == len(cases)
             for scenario in report["scenarios"]
             for item in scenario["passes"]
         )
@@ -408,6 +448,9 @@ def main():
     parser.add_argument("--passes", type=int, default=2)
     parser.add_argument("--timeout", type=float, default=240)
     parser.add_argument("--skip-memory", action="store_true")
+    parser.add_argument("--control-call-experiment", action="store_true")
+    parser.add_argument("--corpus", type=Path)
+    add_policy_options(parser)
     args = parser.parse_args()
     if args.passes < 1 or any(value < 1 for value in args.concurrencies):
         parser.error("passes and concurrency must be positive")

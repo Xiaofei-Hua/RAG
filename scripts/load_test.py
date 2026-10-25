@@ -45,6 +45,8 @@ async def run_one(
     url: str,
     message: str,
     mode: str,
+    *,
+    session_id: str | None = None,
 ) -> Sample:
     async with semaphore:
         start = time.perf_counter()
@@ -58,7 +60,7 @@ async def run_one(
             async with client.stream(
                 "POST",
                 url,
-                json={"message": message, "mode": mode, "session_id": uuid4().hex},
+                json={"message": message, "mode": mode, "session_id": session_id or uuid4().hex},
             ) as response:
                 status_code = response.status_code
                 async for line in response.aiter_lines():

@@ -19,6 +19,8 @@ import httpx
 
 from scripts.acceptance_runtime import runtime_environment
 from scripts.acceptance_support import create_run_root, percentile
+from scripts.control_call_options import add_policy_options, policy_environment
+from scripts.load_test import run_one
 from scripts.model_profile import summarize_spans
 from scripts.public_qa_metrics import score_response
 from scripts.run_acceptance import free_port, hardware, ollama_identity, stop_owned, wait_ready
@@ -192,6 +194,7 @@ async def run(args):
     environment["RETRIEVAL_CANDIDATE_FUNNEL_ENABLED"] = "false"
     environment["RAG_DIRECT_RETRIEVAL_ENABLED"] = str(args.direct_retrieval).lower()
     environment["RETRIEVAL_COMPARISON_FACETS_ENABLED"] = str(args.comparison_facets).lower()
+    environment.update(policy_environment(args))
     nltk_dir = ROOT / "data/performance-cache/nltk"
     import nltk
 
@@ -212,7 +215,9 @@ async def run(args):
         "limits": [
             "sampled public development corpus, not official leaderboard",
             "shared Ollama; application cache state is distinct from provider cache",
-            "HTTP JSON full-response latency; not streaming TTFT",
+            "SSE first nonempty checked body"
+            if getattr(args, "stream", False)
+            else "HTTP JSON full-response latency; not streaming TTFT",
         ],
     }
     output = root / "report.json"
@@ -274,21 +279,41 @@ async def run(args):
                             session = "public-" + uuid.uuid4().hex
                             start = time.perf_counter()
                             response, receipt, http_ok = {}, {}, False
+                            first_checked_body_ms = None
                             try:
-                                result = await client.post(
-                                    base + "/api/chat",
-                                    json={
-                                        "message": case["query"],
-                                        "mode": "thinking",
-                                        "session_id": session,
-                                    },
-                                )
-                                latency = (time.perf_counter() - start) * 1000
-                                result.raise_for_status()
-                                response = result.json()
-                                http_ok = isinstance(response.get("response"), str)
-                                if not http_ok:
-                                    response["error"] = "missing_answer"
+                                if getattr(args, "stream", False):
+                                    sample = await run_one(
+                                        client,
+                                        asyncio.Semaphore(1),
+                                        base + "/api/chat/stream",
+                                        case["query"],
+                                        "thinking",
+                                        session_id=session,
+                                    )
+                                    latency, http_ok = sample.latency_ms, sample.ok
+                                    first_checked_body_ms = sample.ttft_ms
+                                    response = {
+                                        "response": sample.answer,
+                                        "sources": sample.sources,
+                                        "metadata": sample.metadata,
+                                    }
+                                    if sample.error:
+                                        response["error"] = sample.error
+                                else:
+                                    result = await client.post(
+                                        base + "/api/chat",
+                                        json={
+                                            "message": case["query"],
+                                            "mode": "thinking",
+                                            "session_id": session,
+                                        },
+                                    )
+                                    latency = (time.perf_counter() - start) * 1000
+                                    result.raise_for_status()
+                                    response = result.json()
+                                    http_ok = isinstance(response.get("response"), str)
+                                    if not http_ok:
+                                        response["error"] = "missing_answer"
                                 receipt_response = await client.get(
                                     base + "/_benchmark/receipt/" + session
                                 )
@@ -307,6 +332,7 @@ async def run(args):
                                 else "repeated_pass",
                                 "http_ok": http_ok,
                                 "latency_ms": latency,
+                                "first_checked_body_ms": first_checked_body_ms,
                                 "response": response,
                                 "receipt": receipt,
                                 "scores": score_response(
@@ -354,6 +380,8 @@ def main():
     parser.add_argument("--batch-size", type=int, choices=[1, 2, 4], default=1)
     parser.add_argument("--direct-retrieval", action="store_true")
     parser.add_argument("--comparison-facets", action="store_true")
+    parser.add_argument("--stream", action="store_true")
+    add_policy_options(parser)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--passes", type=int, default=1)
     parser.add_argument("--limit", type=int, default=0)
