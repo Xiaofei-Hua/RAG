@@ -62,6 +62,7 @@ def test_candidate_prompt_golden(monkeypatch, citation, contract, reread):
         ("fast_answer_contract", "FAST_ANSWER_CONTRACT_ENABLED"),
         ("fast_query_reread", "FAST_QUERY_REREAD_ENABLED"),
         ("fast_evidence_led_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
+        ("fast_evidence_comparison_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
     ],
 )
 @pytest.mark.parametrize("value", [None, "", "{unavailable}", "{question:broken}"])
@@ -204,7 +205,11 @@ def test_evidence_led_prompt_golden_and_off_preserves_input(monkeypatch, reread)
     assert profile.prompts["fast_evidence_led_rules"] == golden["rules"]
     assert applied is True and current[0] == old[0]
     assert current[1].content == old[1].content.removesuffix("\n\n/no_think") + (
-        "\n\n" + golden["rules"].format(fast_response_language="英语") + "\n\n/no_think"
+        "\n\n"
+        + golden["rules"].format(
+            fast_response_language="英语", fast_comparison_guidance=golden["comparison_rules"]
+        )
+        + "\n\n/no_think"
     )
     assert current[1].content.count(values["context"]) == 1
     assert current[1].content.count(values["question"]) == 1 + reread
@@ -244,9 +249,17 @@ def test_cached_evidence_chain_keeps_language_request_scoped(monkeypatch):
 
     for output, target in zip(sequential + asyncio.run(collect()), targets * 4, strict=True):
         assert f"正文语言：{target}。" in output
+    reminder = DomainProfile.general().prompts["fast_evidence_comparison_rules"]
+    assert [reminder in output for output in sequential] == [True, False, False] * 2
+    assert [reminder in output for output in asyncio.run(collect())] == [True, False, False] * 2
 
     def unavailable(question):
         raise ValueError("language parser unavailable")
 
     monkeypatch.setattr("core.prompts.answer_language.answer_language_hint", unavailable)
     assert targets[2] in chain.invoke(values[0])
+
+    monkeypatch.setattr("core.prompts.answer_task.comparison_instruction_applicable", unavailable)
+    fallback = chain.invoke(values[0])
+    assert reminder not in fallback and targets[2] in fallback
+    assert fallback.count(questions[0]) == 2

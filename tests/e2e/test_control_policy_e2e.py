@@ -151,7 +151,14 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(
             assert (
                 get_active_profile()
                 .prompts["fast_evidence_led_rules"]
-                .format(fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言")
+                .format(
+                    fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言",
+                    fast_comparison_guidance=(
+                        get_active_profile().prompts["fast_evidence_comparison_rules"]
+                        if comparison
+                        else ""
+                    ),
+                )
                 in seen[0]["messages"][1]["content"]
             )
         assert "max_tokens" not in seen[0]

@@ -149,7 +149,10 @@ def test_fast_citation_rules_reach_all_generation_entries(
     if evidence_led:
         assert (
             citation_profile.prompts["fast_evidence_led_rules"].format(
-                fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言"
+                fast_response_language="原问题明确指定的语言；未指定时用原问题的主要语言",
+                fast_comparison_guidance=(
+                    citation_profile.prompts["fast_evidence_comparison_rules"] if comparison else ""
+                ),
             )
             in seen[0][1].content
         )

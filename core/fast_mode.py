@@ -250,6 +250,7 @@ def _get_prompt(_llm: BaseChatModel):
             ("fast_answer_contract", "FAST_ANSWER_CONTRACT_ENABLED"),
             ("fast_query_reread", "FAST_QUERY_REREAD_ENABLED"),
             ("fast_evidence_led_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
+            ("fast_evidence_comparison_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
         )
     }
     if not any(enabled.values()):
@@ -261,6 +262,8 @@ def _get_prompt(_llm: BaseChatModel):
         rules = {key: profile.prompts.get(key) for key, active in enabled.items() if active}
         if any(not isinstance(rule, str) or not rule.strip() for rule in rules.values()):
             return _stream_prompt, False
+        if "fast_evidence_comparison_rules" in rules:
+            rules["fast_evidence_comparison_rules"].format()
         system = profile.prompts["generate_system"]
         human = profile.prompts["generate_human"].rstrip()
         for key in ("fast_citation_rules",):
@@ -272,7 +275,9 @@ def _get_prompt(_llm: BaseChatModel):
         prompt = ChatPromptTemplate.from_messages(
             [("system", system), ("human", human + "\n\n/no_think")]
         )
-        prompt.format_messages(question="", context="", fast_response_language="")
+        prompt.format_messages(
+            question="", context="", fast_response_language="", fast_comparison_guidance=""
+        )
         contract_enabled = "fast_answer_contract" in rules
         evidence_enabled = "fast_evidence_led_rules" in rules
         if not contract_enabled and not evidence_enabled:
@@ -285,7 +290,9 @@ def _get_prompt(_llm: BaseChatModel):
                     ("human", human + "\n\n/no_think"),
                 ]
             )
-            guided.format_messages(question="", context="", fast_response_language="")
+            guided.format_messages(
+                question="", context="", fast_response_language="", fast_comparison_guidance=""
+            )
 
         def render(values):
             selected = prompt
@@ -305,7 +312,19 @@ def _get_prompt(_llm: BaseChatModel):
                     language = answer_language_hint(values["question"]) or language
                 except Exception as exc:
                     log.warning("Fast language hint unavailable: {}", type(exc).__name__)
-                values = {**values, "fast_response_language": language}
+                comparison = ""
+                try:
+                    from core.prompts.answer_task import comparison_instruction_applicable
+
+                    if comparison_instruction_applicable(values["question"]):
+                        comparison = rules["fast_evidence_comparison_rules"]
+                except Exception as exc:
+                    log.warning("Fast comparison instruction unavailable: {}", type(exc).__name__)
+                values = {
+                    **values,
+                    "fast_response_language": language,
+                    "fast_comparison_guidance": comparison,
+                }
             return selected.invoke(values)
 
         async def arender(values):
