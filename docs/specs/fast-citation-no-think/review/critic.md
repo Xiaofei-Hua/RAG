@@ -9,7 +9,7 @@
 ## Summary
 
 - Critical: 0
-- High: 1（交叉复核后确认的来源编号误报；v3 已给出仅限 Fast 的最小缓解，待实现与永久测试）
+- High: 2（F-01 为已处置的设计格式边界；F-02 为实现首轮复核发现的同步请求预算回归，状态见文末）
 - Medium: 0
 - Low: 0
 - **Design gate: v3 可进入编码，无剩余设计阻断。** 允许实现默认关闭的提示与独立测量因子；不允许在真实质量与重复计时验收之前实施默认启用。
@@ -111,3 +111,55 @@ v1 首次独立阅读未识别出阻断，之后对主 Agent 转达的具体引�
 这比从 grounding.reason 隐式推断序列契约，或往文件名列表混入“证据N”别名更清楚，改动规模也仍是局部传递与判断。F-01 的实现回归应同时断言标记缺省时沿原检查、标记为 True 时合法编号不误报、0/越界仍升级、书名号引用仍按名称检查。无需扩大到 Thinking 证据映射。**设计门禁保持通过，F-01 等待修复和永久测试闭环。**
 
 **v3 final gate**: 已读取 `design.md:25,39-41` 的最终文字，包含成功应用标记、Fast-only 的内部参数、成对方括号边界和四臂共同修复基线。认可此最小方案，可提交规格并开始红测试→实现；F-01 保持 open，等待实现 commit 与永久回归证据。默认启用仍以预设真实验收通过为前提。
+
+
+## Implementation Review — First Pass
+
+**Review date**: 2026-10-25
+**Review target**: 规格提交 `ddd75b2` 后的未提交业务/测试 diff；`test_fast_citation_prompt.py`、golden、扩展 JSON/SSE E2E 与既有红绿日志。
+**Conclusion**: 确认 **F-02 High 实现阻断**，须修复后再开始真实验收或交付。其余已检查边界未发现新的确定性缺陷。默认两个 Fast 开关均 false；此阶段的 `applied` 尚不接自动默认策略，符合分阶段设计，不据此报实现遗漏。
+
+### F-02 — Keep the request budget scope on the synchronous Fast entry
+
+`issue (blocking, must-fix)`
+
+- **id**: F-02
+- **severity**: High。按 critic §2 High(a) 与同步/异步对称不变量，公共同步入口的预算边界因 helper 插入而丢失；这是直接可复现的生成热路径回归，不是设想的外部故障。
+- **location**: 首轮实现 `core/fast_mode.py:243-268`（`@request_scope` 位于 `_get_prompt`，`fast_generate` 未装饰）；`core/request_scope.py:111-120`；`core/request_budget.py:185-192,205-210`。涉及 REQ-002/003、`agent/AGENTS.md:33,36` 与现有请求预算/成本契约。
+- **symptom**: 无外层 scope 时，将同步与异步 retrieve 替换为返回空文档的纯 stub，分别直接调用 Fast。真实执行得到 sync retrieve 的 `current_budget() is not None` 为 False、sync result.request_cost 为 None；async 对应两项均 True。对象也显示 `fast_generate.__wrapped__` 缺失，而 `_get_prompt.__wrapped__` 存在。这在新引用开关关闭时仍发生。
+- **impact**: 直接同步调用的检索、生成与输出检查不在同一请求预算内，`check_active` 在无预算时不检查，模型操作无法记账。即使走到 `_get_prompt`，它的临时 scope 也在返回模板时关闭，不能覆盖后续生成。异步/API 路径正确和正文相同不足以证明同步契约未变。
+- **root_cause**: 新 helper 被插入到原有 `@request_scope` 与 `fast_generate` 定义之间，装饰器绑定到了错误函数。
+- **recommendation**: 从 `_get_prompt` 上移除装饰器，把 `@request_scope` 放回 `fast_generate` 定义之前；提示 helper 保持纯构造。无需改预算模型或其他入口。
+- **verification**: 永久回归在无外层 scope 下调用真实 sync Fast，断言 retrieve 与一次 stub 模型生成看见同一非空预算，result.request_cost 有一次 generate 记录，请求结束后外部 current_budget 仍为 None。至少覆盖空证据终态成本，确保不会只验证带外层 API scope 的路径。新测试先红后绿，修复后重跑相应定向与最终矩阵，旧快照矩阵不能替代。
+- **status**: open（已通知主 Agent 并被接受；等待修复与永久回归证据）。
+
+### Implementation Boundaries Verified
+
+| Area | Evidence | Review result |
+|------|----------|---------------|
+| Prompt 单源与三个入口 | `core/prompts/domain_profile.py:55-62`、`core/fast_mode.py:223-230,244-265,449-454`；`tests/unit/test_fast_citation_prompt.py:23-37,66-111` | 引用规则集中在 profile；sync/async 复用链，SSE 也调用 `_get_prompt`；实际模型消息保留原问题、kept 编号，成功路径一次生成。F-02 是其预算作用域缺陷，不能被正文一致测试覆盖。 |
+| 无规则与坏模板 | `core/fast_mode.py:252-265`；`tests/unit/test_fast_citation_prompt.py:40-63` | 缺失/空白/非字符串规则和构造异常退回原 `_stream_prompt, False`。复核期间先前 input_variables 判断已改为 `format_messages(question='', context='')`，捕获格式说明符失败；`validation/template-red.log` 有对应红证据。 |
+| Fast-only 编号识别 | `core/fast_mode.py:67-77`、`agent/guardrails/manager.py:45-66`、`agent/guardrails/output_guardrails.py:227-278` | 只有 Fast 显式传 True，其他调用默认 False；保留分隔符并要求方括号成对，合法序号按 kept 来源列表范围核对，书名号仍走名称逻辑。 |
+| 越界不能被文件名巧合放行 | `agent/guardrails/output_guardrails.py:260-264`；`tests/unit/test_fast_citation_prompt.py:138-144` | 数字序号无论合法与否均结束该引用分支；如只有 `证据9.txt` 时 `[证据9]` 仍升级。已读 `index-boundary-red.log` 的 1 failed 与随后绿色日志。 |
+| 输出检查与未执行 judge | `tests/e2e/test_control_policy_e2e.py:13-124` | JSON/SSE、提示开关和有/无信息的交叉样本使用真实 ChatOpenAI+MockTransport；检查引用保留、不误升级、PII 脱敏、None/0 judged/fast_mode 不变，并断言实际 HTTP 只有一次及 T 未混入。 |
+| 测量因子 | `scripts/control_call_options.py:4-11`、`tests/unit/test_control_experiment.py:9-15` | 新提示 flag 独立且缺省 false，A/N/P/F 可显式设置，不受未来默认污染。 |
+
+### Evidence Limits
+
+读取 `citation-red.log`（29 failed、4 passed）、`citation-green-v2.log`（34 passed）、`index-boundary-red.log`（1 failed）及 `template-red.log`；没有重跑全量、真实模型或 GPU。F-02 仅用真实 Fast 同步/异步入口配空检索 stub 轻量复现，不创建测试文件，不发送模型请求。
+
+F-01 已有实现与永久边界测试，但当前尚无业务修复提交，因此不提前标 closed。新提示的真实引用行为仍未经模型验收；不得把这些 mock 正文和序列化测试写成引用质量已通过。
+
+
+## Implementation Re-review — Scope Fix Verified
+
+**Review target**: 主 Agent 修复 F-02 后的当前文件；在真实模型调用开始前完成。
+**Conclusion**: **F-02 的代码修复和永久回归成立；当前无剩余已知实现阻断。** 可在修复后完整矩阵通过并冻结快照后进入既定真实实验。默认开关仍 false；自动默认资格尚未实施，本结论不批准默认启用。
+
+- 当前 `core/fast_mode.py:243` 的 `_get_prompt` 已无请求 scope；`:267-268` 的 `@request_scope` 已恢复到同步 `fast_generate`。这直接恢复被误移的原预算边界，未扩展预算机制。
+- `tests/unit/test_fast_citation_prompt.py:66-122` 三入口回归现在从无外层 budget 开始，捕获真实生成期间的 budget，验证离开后关闭、外部绑定清理、`generate.started=1` 及首个受检正文时间存在。该测试能检出此前“正文正常但成本/预算丢失”。
+- `validation/sync-scope-red-v2.log` 为同步 1 failed、异步/SSE 2 passed；较早 red-v1 使用错误 `.closed` 属性的测试失败已保留且不作为业务缺陷证据。`validation/citation-green-v3.log` 为 **53 passed**，包含 request_budget 整文件及新增三入口断言。
+- 旧 `validation/full-matrix.log` 的 1 failed、2076 passed、6 skipped 同样失败于 `test_fast_legacy_retrieval_denial_is_safe_on_all_entries`，与 F-02 一致。它发生在修复前快照，不能算作修复后完整矩阵结果；主 Agent 将另跑最终矩阵。
+- F-01、F-02 的历史发现保留；实现均已出现相应永久测试，等待业务 commit 与最终矩阵记录后由 tracking 完成 closed 四列，不在未提交时提前关闭。
+
+本次只读当前代码和已有日志，不重复执行重测试、模型或 GPU 工作。此补评后停止写入报告，供后续实测冻结代码快照。

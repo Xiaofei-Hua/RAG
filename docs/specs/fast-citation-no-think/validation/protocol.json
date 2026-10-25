@@ -80,5 +80,6 @@
     "provider cache and external shared load uncontrolled",
     "Fast semantic judge remains unexecuted; independent Agent review is not external human blind review"
   ],
-  "common_code_fix": "All four arms include the Fast-only valid evidence-number source-check fix; A means legacy prompt and reasoning configuration, not byte-identical 0df4d53 code."
+  "common_code_fix": "All four arms include the Fast-only valid evidence-number source-check fix; A means legacy prompt and reasoning configuration, not byte-identical 0df4d53 code.",
+  "implementation_commit": "db47353"
 }
