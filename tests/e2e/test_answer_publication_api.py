@@ -607,6 +607,84 @@ def test_real_grounding_semantics_survive_publication(
     assert [message.content for message in history if message.type == "ai"] == [body]
 
 
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("source_context", [False, True])
+@pytest.mark.parametrize("correct_source", [False, True])
+def test_source_identity_reaches_judge_http_without_extra_claims_or_calls(
+    publication_chat, monkeypatch, tmp_path, streaming, source_context, correct_source
+):
+    import httpx
+    from langchain_openai import ChatOpenAI
+
+    from agent.eval.judge import LLMJudge
+    from agent.guardrails.grounding_guardrail import GroundingGuardrail
+
+    monkeypatch.setenv("GROUNDING_SOURCE_CONTEXT_ENABLED", str(source_context).lower())
+    seen = []
+    generated_contexts = []
+
+    def handle(request):
+        prompt = json.loads(request.content)["messages"][-1]["content"]
+        seen.append(prompt)
+        claim = prompt.split("<<<声明>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0]
+        verdict = correct_source if claim.startswith("依据") else True
+        return httpx.Response(
+            200,
+            json={
+                "id": "source-context",
+                "model": "test",
+                "created": 0,
+                "choices": [
+                    {
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps(
+                                {"supported": verdict, "rationale": "预设测试判定"}
+                            ),
+                        },
+                        "finish_reason": "stop",
+                    }
+                ],
+            },
+        )
+
+    transport = httpx.AsyncClient(transport=httpx.MockTransport(handle))
+    judge = LLMJudge(cache_path=str(tmp_path / "source-context.db"))
+    judge._llm = ChatOpenAI(
+        model="test",
+        base_url="http://127.0.0.1:11434/v1",
+        api_key="test-only",
+        http_async_client=transport,
+        max_retries=0,
+    )
+    guard = GroundingGuardrail(judge=judge)
+    monkeypatch.setattr("agent.guardrails.grounding_guardrail.acheck_grounding", guard.acheck)
+
+    async def chunks(values):
+        generated_contexts.append(values["context"])
+        source = "manual" if correct_source else "missing"
+        yield f"压力限制为99 MPa。\n依据：[证据1] 来源={source}"
+
+    publication_chat.harness.registry.get("generate")._chain = SimpleNamespace(astream=chunks)
+    try:
+        _, metadata, _ = exchange(publication_chat, "thinking", streaming, "source-context")
+        assert len(seen) == 2 and len(generated_contexts) == 1
+        assert "[证据1] 来源=manual" in generated_contexts[0]
+        for prompt in seen:
+            context = prompt.split("<<<检索内容>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0]
+            assert ("[证据1] 来源=manual" in context) is source_context
+            assert "压力限制为99 MPa。" in context
+        receipt = metadata["answer_validation"]["grounding"]
+        assert receipt["total"] == receipt["judged"] == 2
+        assert receipt["unknown"] == 0
+        assert receipt["raw_score"] == (1.0 if correct_source else 0.5)
+        assert metadata["request_cost"]["operations"]["judge"]["started"] == 2
+    finally:
+        judge.close()
+        asyncio.run(transport.aclose())
+
+
 @pytest.mark.parametrize("mode", ["thinking", "fast"])
 @pytest.mark.parametrize("streaming", [False, True])
 def test_missing_facet_after_context_budget_stops_generation(

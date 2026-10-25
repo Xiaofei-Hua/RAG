@@ -7,6 +7,11 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Grounding source context experiment
+
+- 新增默认关闭的 GROUNDING_SOURCE_CONTEXT_ENABLED；开启时将实际保留证据的原编号、来源和正文一起交给核验器，修复来源对应关系缺失的输入问题，调用数不增加。格式化失败沿原未知降级。
+- [breaking, opt-in] 开启上述开关后，shared_state.retrieved_contexts 包含原证据身份和定界；关闭即可恢复原裸正文列表。原生成输入与默认部署行为不变，真实质量仍待验收。
+
 ### Added — Comparison answer experiments
 
 - 可选的两实体共同属性检索与归属校验，修复比较缺方/假覆盖；快速回答新增单次结论约束和问题重读实验开关，均默认关闭，等待真实质量与留出验证。

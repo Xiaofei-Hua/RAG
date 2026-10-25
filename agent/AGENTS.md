@@ -41,7 +41,7 @@ agent/
 |----|--------|--------|------|
 | `retrieval_relevance` | `retrieve` | `generate`（置信度） | 召回文档平均相关性 |
 | `relevance_scores` | `retrieve` / `grade` | `generate`（置信度、refuse 判定） | 逐文档相关性分 |
-| `retrieved_contexts` | `retrieve` / `generate` | `generate` / output guardrail（grounding NLI） | 扁平化的检索文本；来源现含 graph 命中（`HybridRetriever` 三路 RRF 融合，`GRAPH_RAG_ENABLED` 开启时） |
+| `retrieved_contexts` | `retrieve` / `generate` | `generate` / output guardrail（grounding NLI） | 扁平化的检索文本；GROUNDING_SOURCE_CONTEXT_ENABLED下包含本次generation_evidence的原编号/来源与不可信定界，不含历史或已裁剪资料；来源现含 graph 命中（`HybridRetriever` 三路 RRF 融合，`GRAPH_RAG_ENABLED` 开启时） |
 | `sources` | `retrieve` / `generate` | output guardrail（来源核对） | 来源名列表 |
 | `retrieval_evidence` | `retrieve` | `grade` / `generate` / eval | sanitizer 后的原始结构化证据；strict-msgpack 基础类型，失败/空召回时写 `[]` 清旧值 |
 | `tool_evidence` | `tools` | `generate` | 本轮普通工具成功结果；primitive、score=None、工具名/调用 ID；请求和每轮 tools 整键清空 |

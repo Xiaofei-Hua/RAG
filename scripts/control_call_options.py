@@ -11,6 +11,7 @@ FLAGS = {
     "evidence_led_answer": "FAST_EVIDENCE_LED_ANSWER_ENABLED",
     "judge_no_think": "JUDGE_LLM_NO_THINK_ENABLED",
     "judge_token_limit_compat": "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
+    "grounding_source_context": "GROUNDING_SOURCE_CONTEXT_ENABLED",
     "token_limit_compat": "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
 }
 

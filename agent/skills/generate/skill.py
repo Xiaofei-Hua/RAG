@@ -12,6 +12,7 @@ Preserves Qwen3 thinking mode:
 
 from __future__ import annotations
 
+import os
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -221,7 +222,7 @@ class GenerateSkill(BaseSkill):
         # guardrail's semantic grounding (NLI) branch can see them. Without
         # this, the guardrail's hallucination ESCALATE/SANITIZE path is inert
         # (it reads shared_state["retrieved_contexts"]/["sources"]).
-        grounding_contexts = prepared["contexts"]
+        grounding_contexts = self._grounding_contexts(prepared)
         grounding_sources = prepared["sources"]
         shared_state["generation_evidence"] = prepared["evidence"]
         shared_state["retrieved_contexts"] = grounding_contexts
@@ -350,6 +351,21 @@ class GenerateSkill(BaseSkill):
                 "degraded": degraded,
             }
         return None if degraded else raw
+
+    @staticmethod
+    def _grounding_contexts(prepared: dict[str, Any]) -> list[str]:
+        """Use retained evidence identities without adding conversation history."""
+        if os.getenv(
+            "GROUNDING_SOURCE_CONTEXT_ENABLED", "false"
+        ).lower() != "true" or not prepared.get("evidence"):
+            return prepared["contexts"]
+        try:
+            from core.retrieval.evidence import render_untrusted_evidence
+
+            return [render_untrusted_evidence(prepared["evidence"])]
+        except Exception as exc:
+            log.warning("Grounding source context unavailable: {}", type(exc).__name__)
+            return []
 
     def _grounding_faithfulness(
         self, answer: str, contexts: list[str], shared_state: dict | None = None
@@ -708,7 +724,7 @@ class GenerateSkill(BaseSkill):
         # Publish retrieved contexts/sources into shared_state so the output
         # guardrail's semantic grounding (NLI) branch can see them (parity with
         # the sync execute path).
-        grounding_contexts = prepared["contexts"]
+        grounding_contexts = self._grounding_contexts(prepared)
         grounding_sources = prepared["sources"]
         shared_state["generation_evidence"] = prepared["evidence"]
         shared_state["retrieved_contexts"] = grounding_contexts
