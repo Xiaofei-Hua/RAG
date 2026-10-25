@@ -102,6 +102,7 @@ class OutputGuardrail:
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
         grounding_assessment: dict | None = None,
+        numbered_evidence: bool = False,
     ) -> GuardrailResult:
         """
         Verify the answer is grounded in the retrieved evidence.
@@ -192,7 +193,7 @@ class OutputGuardrail:
                     "Grounding check unavailable, falling back to regex: {}", type(e).__name__
                 )
 
-        result = self._check_source_references(answer, sources)
+        result = self._check_source_references(answer, sources, numbered_evidence=numbered_evidence)
         if assessment is not None:
             result.metadata["grounding"] = dict(assessment)
             if assessment.get("degraded") and result.action == GuardrailAction.ALLOW:
@@ -223,7 +224,9 @@ class OutputGuardrail:
         )
 
     @staticmethod
-    def _check_source_references(answer: str, sources: list[str] | None) -> GuardrailResult:
+    def _check_source_references(
+        answer: str, sources: list[str] | None, *, numbered_evidence: bool = False
+    ) -> GuardrailResult:
         # --- Mode 2: legacy regex check (fallback) ---
         # If no sources provided, we cannot verify -- allow through.
         if not sources:
@@ -246,11 +249,19 @@ class OutputGuardrail:
         mismatched = []
         # Extract potential source references (e.g. document names / IDs).
         # Simple heuristic: look for quoted strings or bracketed references.
-        cited_refs = re.findall(r"[《\[](.*?)[》\]]", source_section)
+        cited_refs = re.findall(r"([《\[])(.*?)([》\]])", source_section)
         if not cited_refs:
-            cited_refs = re.findall(r"来源[：:]\s*(.+?)(?:\n|$)", source_section)
+            cited_refs = [
+                ("", name, "") for name in re.findall(r"来源[：:]\s*(.+?)(?:\n|$)", source_section)
+            ]
 
-        for cited in cited_refs:
+        for opening, cited, closing in cited_refs:
+            if numbered_evidence and opening == "[" and closing == "]":
+                index = re.fullmatch(r"证据([0-9]+)", cited)
+                if index:
+                    if not 1 <= int(index[1]) <= len(sources):
+                        mismatched.append(cited)
+                    continue
             cited_lower = cited.strip().lower()
             if not any(cited_lower in src.lower() or src.lower() in cited_lower for src in sources):
                 mismatched.append(cited)
@@ -277,6 +288,7 @@ class OutputGuardrail:
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
         grounding_assessment: dict | None = None,
+        numbered_evidence: bool = False,
     ) -> GuardrailResult:
         """Run all output checks in sequence; return the most restrictive result."""
         # Priority order: BLOCK > ESCALATE > SANITIZE > ALLOW
@@ -289,6 +301,7 @@ class OutputGuardrail:
             contexts=contexts,
             cached_faith=cached_faith,
             grounding_assessment=grounding_assessment,
+            numbered_evidence=numbered_evidence,
         )
         grounding_metadata = result.metadata.get("grounding")
         if result.sanitized_content is not None:

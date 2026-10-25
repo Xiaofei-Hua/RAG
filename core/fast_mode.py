@@ -11,6 +11,7 @@ Fast mode (this module):       Retrieve → Generate                            
 
 from __future__ import annotations
 
+import os
 import time
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
@@ -66,6 +67,7 @@ def _finalize_answer(answer, documents):
         verdict = GuardrailManager().finalize_output(
             answer,
             sources=[str(doc.metadata.get("source", "")) for doc in documents],
+            numbered_evidence=True,
             grounding_assessment={
                 "raw_score": None,
                 "total": None,
@@ -224,12 +226,7 @@ def _get_chain(llm: BaseChatModel):
     if _chain is None:
         from models.llm_models import bind_task_policy
 
-        prompt = ChatPromptTemplate.from_messages(
-            [
-                ("system", GENERATE_SYSTEM_PROMPT),
-                ("human", _FAST_HUMAN_PROMPT),
-            ]
-        )
+        prompt, _ = _get_prompt(llm)
         _chain = prompt | bind_task_policy(llm, "fast", source=llm) | StrOutputParser()
     return _chain
 
@@ -241,6 +238,30 @@ _stream_prompt = ChatPromptTemplate.from_messages(
         ("human", _FAST_HUMAN_PROMPT),
     ]
 )
+
+
+def _get_prompt(_llm: BaseChatModel):
+    """Build Fast rules and report whether the candidate template is usable."""
+    if os.getenv("FAST_CITATION_PROMPT_ENABLED", "false").lower() != "true":
+        return _stream_prompt, False
+    try:
+        from core.prompts.domain_profile import get_active_profile
+
+        profile = get_active_profile()
+        rules = profile.prompts.get("fast_citation_rules")
+        if not isinstance(rules, str) or not rules.strip():
+            return _stream_prompt, False
+        prompt = ChatPromptTemplate.from_messages(
+            [
+                ("system", profile.prompts["generate_system"] + "\n\n" + rules),
+                ("human", profile.prompts["generate_human"].rstrip() + "\n\n/no_think"),
+            ]
+        )
+        prompt.format_messages(question="", context="")
+        return prompt, True
+    except Exception as exc:
+        log.warning("Fast citation prompt unavailable: {}", type(exc).__name__)
+        return _stream_prompt, False
 
 
 @request_scope
@@ -427,7 +448,8 @@ async def fast_generate_stream(
     from models.llm_models import bind_task_policy, get_llm
 
     llm = get_llm()
-    chain = _stream_prompt | bind_task_policy(llm, "fast", source=llm)
+    prompt, _ = _get_prompt(llm)
+    chain = prompt | bind_task_policy(llm, "fast", source=llm)
 
     t1 = time.perf_counter()
     parser = IncrementalThinkFilter()

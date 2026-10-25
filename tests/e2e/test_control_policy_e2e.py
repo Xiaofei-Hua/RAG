@@ -11,12 +11,18 @@ from core.fast_mode import fast_generate_async as real_fast_generate_async
 
 
 @pytest.mark.parametrize("streaming", [False, True])
-def test_fast_policy_reaches_model_and_keeps_output_checks(client, monkeypatch, streaming):
+@pytest.mark.parametrize("citation_rules", [False, True])
+@pytest.mark.parametrize("missing_information", [False, True])
+def test_fast_policy_reaches_model_and_keeps_output_checks(
+    client, monkeypatch, streaming, citation_rules, missing_information
+):
     import core.fast_mode as fast
 
     monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "true")
+    monkeypatch.setenv("FAST_CITATION_PROMPT_ENABLED", str(citation_rules).lower())
     seen = []
-    answer = "额定电压为24 V[证据1]。联系电话18512345678。"
+    fact = "本次资料未提供采购价格" if missing_information else "额定电压为24 V"
+    answer = fact + "。引用：[证据1]。联系电话18512345678。"
 
     def handle(request):
         body = json.loads(request.content)
@@ -71,7 +77,12 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(client, monkeypatch, 
         "_retrieve_async",
         AsyncMock(
             return_value=(
-                [Document(page_content="额定电压24 V。", metadata={"source": "module.txt"})],
+                [
+                    Document(
+                        page_content="额定电压24 V。未提供采购价格。",
+                        metadata={"source": "module.txt"},
+                    )
+                ],
                 None,
             )
         ),
@@ -80,7 +91,9 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(client, monkeypatch, 
         response = client.post(
             "/api/chat/stream" if streaming else "/api/chat",
             json={
-                "message": "青岚模块额定电压是多少？",
+                "message": "青岚模块采购价格是多少？"
+                if missing_information
+                else "青岚模块额定电压是多少？",
                 "mode": "fast",
                 "session_id": "policy-test",
             },
@@ -98,7 +111,8 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(client, monkeypatch, 
             body = response.json()
         public_answer = body["full_response"] if streaming else body["response"]
         assert "18512345678" not in public_answer
-        assert "24 V" in public_answer
+        assert fact in public_answer and "[证据1]" in public_answer
+        assert body["metadata"]["answer_validation"]["action"] != "escalate"
         grounding = body["metadata"]["answer_validation"]["grounding"]
         assert grounding["raw_score"] is None
         assert grounding["judged"] == 0
@@ -106,6 +120,7 @@ def test_fast_policy_reaches_model_and_keeps_output_checks(client, monkeypatch, 
         assert len(seen) == 1
         assert seen[0]["reasoning_effort"] == "none"
         assert "max_tokens" not in seen[0]
+        assert ("快速回答引用要求" in seen[0]["messages"][0]["content"]) is citation_rules
     finally:
         sync.close()
         asyncio.run(asynchronous.aclose())

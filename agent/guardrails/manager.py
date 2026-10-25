@@ -49,6 +49,7 @@ class GuardrailManager:
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
         grounding_assessment: dict | None = None,
+        numbered_evidence: bool = False,
     ) -> GuardrailResult:
         """Validate an agent response.  Returns the check result.
 
@@ -60,6 +61,8 @@ class GuardrailManager:
         options = {"contexts": contexts, "cached_faith": cached_faith}
         if grounding_assessment is not None:
             options["grounding_assessment"] = grounding_assessment
+        if numbered_evidence:
+            options["numbered_evidence"] = True
         return self._output.validate(answer, sources, **options)
 
     # ------------------------------------------------------------------

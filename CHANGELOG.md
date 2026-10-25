@@ -7,6 +7,11 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Fast citation generation (`fast-citation-no-think`)
+
+- 可选 `FAST_CITATION_PROMPT_ENABLED` 在 Fast 单次生成中明确事实及信息缺口的正文引用要求，保持实际证据编号、原问题和输出检查；实验期默认关闭。
+- Fast 来源段中的合法 `[证据N]` 按实际保留证据序列核对，避免被当作不存在的文件名误报；越界编号及命名来源继续原检查，Thinking 默认检查不变。
+
 ### Added — Control call experiments (`control-call-cost`)
 
 - 默认关闭的 `RAG_QUERY_PLANNING_ENABLED` 将首次纯检索查询规划合入意图调用，保留查询改写、多轮/记忆回退与原核验链。内部新增 `shared_state.intent_retrieval_query`，调用方无需提供；每请求重置，关闭开关恢复原路径。

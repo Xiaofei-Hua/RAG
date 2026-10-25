@@ -9,6 +9,7 @@ def test_experiment_flags_are_independent_and_defaults_stay_off():
         ("query_planning", "RAG_QUERY_PLANNING_ENABLED"),
         ("control_no_think", "CONTROL_LLM_NO_THINK_ENABLED"),
         ("fast_no_think", "FAST_LLM_NO_THINK_ENABLED"),
+        ("fast_citation_prompt", "FAST_CITATION_PROMPT_ENABLED"),
         ("token_limit_compat", "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED"),
     ]:
         settings = policy_environment(SimpleNamespace(**{attribute: True}))
