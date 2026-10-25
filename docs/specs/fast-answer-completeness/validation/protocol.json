@@ -1,5 +1,5 @@
 {
-  "baseline_model": "qwen3.5:9b",
+  "baseline_model": "qwen3:14b",
   "legacy_model": "qwen3:14b",
   "development_cases": 6,
   "holdout_cases": 12,
@@ -23,7 +23,12 @@
     ]
   ],
   "passes_per_run": 1,
-  "candidate_selection": "Use existing F if Stage1 F passes all dev completeness+citation. Else frozen C/R/CR dev-only selection in design v2.",
+  "candidate_selection": "9F passed all six development semantics/citations; C/R/CR skipped. Change before any holdout call.",
   "defaults": "All optimization flags remain false; model default changes independently.",
-  "compatibility": "control intent/grade A, one real Thinking tool/retrieval loop, F raw response none verification; separate from main timings."
+  "compatibility": "control intent/grade A, one real Thinking tool/retrieval loop, F raw response none verification; separate from main timings.",
+  "version": 3,
+  "candidate_model": "qwen3.5:9b",
+  "candidate": "F: fast_no_think + fast_citation_prompt",
+  "attribution": "Deployment combination migration, not pure model or prompt causal estimate.",
+  "budget": "Requested max_completion_tokens=4096; max_tokens absent, effective provider cap unverified."
 }
