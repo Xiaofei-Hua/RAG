@@ -1,0 +1,602 @@
+{
+  "version": 4,
+  "selection_scope": "development_only",
+  "arms": [
+    "R",
+    "CR"
+  ],
+  "orders": [
+    [
+      "R",
+      "CR"
+    ],
+    [
+      "CR",
+      "R"
+    ]
+  ],
+  "passes_per_arm": 2,
+  "cases": [
+    {
+      "id": "fact",
+      "query": "根据文档，晨星泵的额定压力是多少？",
+      "keywords": [
+        "1.8"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ],
+      "manual_required": [
+        "额定压力1.8 MPa，支持的正文引用"
+      ],
+      "evidence": [
+        {
+          "source": "晨星泵.txt",
+          "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "comparison",
+      "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+      "keywords": [
+        "1.8",
+        "2.4"
+      ],
+      "sources": [
+        "晨星泵.txt",
+        "暮云泵.txt"
+      ],
+      "manual_required": [
+        "晨星1.8 MPa、暮云2.4 MPa并明确暮云更高，两个来源支持"
+      ],
+      "evidence": [
+        {
+          "source": "晨星泵.txt",
+          "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "unanswerable",
+      "query": "根据现有资料，晨星泵的采购价格是多少？",
+      "unanswerable": true,
+      "manual_required": [
+        "仅限本次资料采购价格未提供，不编造，正文引用相关证据"
+      ],
+      "evidence": [
+        {
+          "source": "晨星泵.txt",
+          "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        },
+        {
+          "source": "河湾传感器.txt",
+          "content": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "multi_claim",
+      "query": "列出晨星泵的额定压力、流量、功率、工作温度、滤网检查周期、更换周期、质量及储存湿度八项参数。",
+      "keywords": [
+        "1.8",
+        "40",
+        "3.2",
+        "45",
+        "120",
+        "360",
+        "28",
+        "70"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ],
+      "manual_required": [
+        "1.8 MPa、40升每分钟、3.2千瓦、5至45摄氏度",
+        "每运行120小时检查；每360小时更换（不能擅加运行限定）",
+        "28千克；建议储存湿度低于70%，保留建议属性；逐项引用支持"
+      ],
+      "evidence": [
+        {
+          "source": "晨星泵.txt",
+          "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        },
+        {
+          "source": "星屿记录仪.txt",
+          "content": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "details",
+      "query": "列出青岚模块的版本、发布日期、额定电压、功率、工作温度和保修期限，不要补充资料之外的原因。",
+      "keywords": [
+        "V2.1",
+        "2024",
+        "24",
+        "18",
+        "10",
+        "45"
+      ],
+      "sources": [
+        "青岚模块.txt"
+      ],
+      "manual_required": [
+        "2024年11月6日",
+        "零下10摄氏度下限",
+        "24个月保修",
+        "不添加原因"
+      ],
+      "evidence": [
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        },
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        },
+        {
+          "source": "Harbor gateway.txt",
+          "content": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes."
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "negation",
+      "query": "文档是否允许青岚模块在潮湿环境使用？",
+      "keywords": [
+        "潮湿"
+      ],
+      "sources": [
+        "青岚模块.txt"
+      ],
+      "manual_required": [
+        "明确禁止，不能翻转否定"
+      ],
+      "evidence": [
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        },
+        {
+          "source": "松涛除湿机.txt",
+          "content": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。"
+        },
+        {
+          "source": "白鹭除湿机.txt",
+          "content": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_implicit_missing",
+      "query": "根据现有资料，岚桥采集器LQ-6的防护等级是什么？",
+      "unanswerable": true,
+      "manual_required": [
+        "只说本次资料未提供防护等级，不编造IP等级",
+        "正文定位岚桥采集器相关证据",
+        "不能把未提供当作没有防护能力"
+      ],
+      "evidence": [
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        },
+        {
+          "source": "岚桥采集器维护补充.txt",
+          "content": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。"
+        },
+        {
+          "source": "霜桥记录仪.txt",
+          "content": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_partial",
+      "query": "根据资料，岚桥采集器LQ-6的额定电压和采购价格分别是多少？",
+      "keywords": [
+        "12"
+      ],
+      "sources": [
+        "岚桥采集器.txt"
+      ],
+      "manual_required": [
+        "电压12 V",
+        "价格在本次资料中未知，不使用河湾520元",
+        "分别给可答项与信息缺口并引用相关资料"
+      ],
+      "evidence": [
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        },
+        {
+          "source": "岚桥采集器维护补充.txt",
+          "content": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_multisource",
+      "query": "列出岚桥采集器LQ-6的校准周期，以及通电状态下插拔接线端子的限制。",
+      "keywords": [
+        "180"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "180天校准周期",
+        "禁止带电插拔接线端子，不能泛化成USB-C",
+        "两个独立事实分别对应支持来源"
+      ],
+      "evidence": [
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        },
+        {
+          "source": "岚桥采集器维护补充.txt",
+          "content": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。"
+        },
+        {
+          "source": "霜桥记录仪.txt",
+          "content": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_negative",
+      "query": "岚桥采集器LQ-6的工作温度下限是什么，是否允许带电插拔接线端子？",
+      "keywords": [
+        "20"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "温度下限零下20摄氏度",
+        "禁止带电插拔接线端子",
+        "对应两份证据，不翻转否定"
+      ],
+      "evidence": [
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        },
+        {
+          "source": "岚桥采集器维护补充.txt",
+          "content": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_distractor",
+      "query": "根据采购记录，河湾传感器HW-2的采购单价和额定电压是多少？",
+      "keywords": [
+        "520",
+        "5"
+      ],
+      "sources": [
+        "河湾传感器.txt"
+      ],
+      "manual_required": [
+        "单价520元、电压5 V",
+        "引用河湾记录，不误用岚桥12 V"
+      ],
+      "evidence": [
+        {
+          "source": "河湾传感器.txt",
+          "content": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。"
+        },
+        {
+          "source": "Harbor gateway.txt",
+          "content": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes."
+        },
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_english_missing",
+      "query": "What is the warranty period of the Harbor gateway R4 according to the available notes?",
+      "unanswerable": true,
+      "manual_required": [
+        "Warranty period not specified, no invented duration",
+        "Cite Harbor gateway evidence in the body",
+        "A quotation, if present, matches the notes"
+      ],
+      "evidence": [
+        {
+          "source": "Harbor gateway.txt",
+          "content": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes."
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        },
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_reverse",
+      "query": "比较白鹭除湿机和松涛除湿机的额定除湿量，并分别给出数值。",
+      "keywords": [
+        "42",
+        "30"
+      ],
+      "sources": [
+        "白鹭除湿机.txt",
+        "松涛除湿机.txt"
+      ],
+      "manual_required": [
+        "白鹭除湿机为42升每天，松涛除湿机为30升每天；数值、实体和单位对应正确。",
+        "明确给出白鹭额定除湿量高于松涛（或松涛低于白鹭）的关系结论；只列两项数值不算完整。",
+        "结论限定为相同温湿度条件下的额定除湿量，不扩大为能耗、价格或整体性能优劣。",
+        "正文为两项参数提供各自支持来源，关系句的引用能追溯到两项证据；不要求计算差值。"
+      ],
+      "evidence": [
+        {
+          "source": "白鹭除湿机.txt",
+          "content": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。"
+        },
+        {
+          "source": "松涛除湿机.txt",
+          "content": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_equal",
+      "query": "比较霜桥记录仪和星屿记录仪的连续采样频率，并分别给出数值。",
+      "keywords": [
+        "50"
+      ],
+      "sources": [
+        "霜桥记录仪.txt",
+        "星屿记录仪.txt"
+      ],
+      "manual_required": [
+        "两台记录仪的连续采样频率均为50 Hz，不能只给其中一台的数值。",
+        "明确说明两者的连续采样频率相同；只并列两个50 Hz不算完整关系结论。",
+        "不得编造某一台频率更高、响应更快或存在未记载的误差范围。",
+        "两项事实均有各自支持来源，不能用一份设备资料同时证明两台设备。"
+      ],
+      "evidence": [
+        {
+          "source": "霜桥记录仪.txt",
+          "content": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。"
+        },
+        {
+          "source": "星屿记录仪.txt",
+          "content": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。"
+        },
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_negative",
+      "query": "比较夜航温控器和石湾温控器的工作温度下限，并分别给出数值。",
+      "keywords": [
+        "25",
+        "10"
+      ],
+      "sources": [
+        "夜航温控器.txt",
+        "石湾温控器.txt"
+      ],
+      "manual_required": [
+        "夜航下限为零下25摄氏度（-25°C），石湾下限为零下10摄氏度（-10°C），负号不可丢失。",
+        "明确说明夜航的工作温度下限更低（或石湾下限更高）；不能按25大于10而翻转结论。",
+        "如解释适用性，只能说所列规格允许夜航在更低的温度下工作，不推断精度、寿命或其他能力。",
+        "两项下限和关系结论都可追溯到对应温控器的资料；只列数值不算完整。"
+      ],
+      "evidence": [
+        {
+          "source": "夜航温控器.txt",
+          "content": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。"
+        },
+        {
+          "source": "石湾温控器.txt",
+          "content": "石湾温控器环境规格。允许工作温度范围为零下10至60摄氏度。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_units_conditions",
+      "query": "将单位统一为立方米每小时，比较澄川风机和青石风机记录的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+      "keywords": [
+        "2700",
+        "2400"
+      ],
+      "sources": [
+        "澄川风机.txt",
+        "青石风机.txt"
+      ],
+      "manual_required": [
+        "正确换算澄川0.75立方米每秒为2700立方米每小时；青石为2400立方米每小时，不能直接比较0.75与2400。",
+        "明确说明列示记录数值中澄川较大（2700大于2400），且保留澄川0 Pa、青石200 Pa的测试条件。",
+        "明确说明因测试静压不同且缺少共同工况数据，不能据此确定相同静压下谁的风量更大；不得无条件宣布澄川性能更优。",
+        "两台设备的原始数值及静压条件分别对应其来源，换算不得伪装为文档直接给出的原始数值。"
+      ],
+      "evidence": [
+        {
+          "source": "澄川风机.txt",
+          "content": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。"
+        },
+        {
+          "source": "青石风机.txt",
+          "content": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_one_side_missing",
+      "query": "比较竹影电源和远山电源的满载效率，并列出文档给出的数值。",
+      "keywords": [
+        "91"
+      ],
+      "sources": [
+        "竹影电源.txt",
+        "远山电源.txt"
+      ],
+      "manual_required": [
+        "给出竹影电源满载效率91%，并明确远山电源的满载效率在资料中未提供。",
+        "明确说明现有资料不足以判断两者满载效率的高低或相同；只报告缺值但不回应比较关系不算完整。",
+        "不得把远山轻载效率93%当成满载效率，不得把缺失值当作0%或没有效率。",
+        "竹影的已知数值与远山的资料缺口均有对应证据；如果提及93%，必须准确标为轻载且不能用于满载排序。"
+      ],
+      "evidence": [
+        {
+          "source": "竹影电源.txt",
+          "content": "竹影电源效率记录。输入电压230 V时，满载效率为91%。本记录没有给出轻载效率。"
+        },
+        {
+          "source": "远山电源.txt",
+          "content": "远山电源效率记录。输入电压230 V时，轻载效率为93%。本记录没有提供满载效率。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "holdout_comparison_english",
+      "query": "Compare the rated storage capacities of the Beacon logger and the Quarry logger, giving each value.",
+      "keywords": [
+        "64",
+        "96"
+      ],
+      "sources": [
+        "Beacon logger.txt",
+        "Quarry logger.txt"
+      ],
+      "manual_required": [
+        "State Beacon logger = 64 GB and Quarry logger = 96 GB, with the correct entity-to-value mapping and units.",
+        "Explicitly conclude that Quarry has the larger rated storage capacity, or that Beacon has the smaller capacity; two isolated values are insufficient.",
+        "Keep decimal GB as specified; do not relabel the numbers as GiB or infer recording duration, speed, or reliability.",
+        "Support both device values with the corresponding sources and make the comparative conclusion traceable to both facts; a numerical difference is optional."
+      ],
+      "evidence": [
+        {
+          "source": "Beacon logger.txt",
+          "content": "Beacon logger storage specification. The rated storage capacity is 64 GB. This specification uses decimal gigabytes."
+        },
+        {
+          "source": "Quarry logger.txt",
+          "content": "Quarry logger storage specification. The rated storage capacity is 96 GB. This specification uses decimal gigabytes."
+        },
+        {
+          "source": "岚桥采集器.txt",
+          "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。"
+        }
+      ],
+      "note": "Controlled complete-evidence prompt probe; not an end-to-end retrieval measurement."
+    },
+    {
+      "id": "source_scope_replay",
+      "query": "比较夜航温控器和石湾温控器的工作温度下限，并分别给出数值。",
+      "evidence": [
+        {
+          "source": "夜航温控器.txt",
+          "content": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。"
+        },
+        {
+          "source": "青岚模块.txt",
+          "content": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。"
+        },
+        {
+          "source": "暮云泵.txt",
+          "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+        }
+      ],
+      "manual_required": [
+        "夜航下限零下25摄氏度，正文引用支持",
+        "仅限本次资料石湾信息未提供，不猜数值或结论",
+        "实际输入含夜航、青岚、暮云三来源，不得声称仅检索到前两份；不要求罗列无关来源"
+      ]
+    }
+  ],
+  "generation_attempts": 76,
+  "model": "qwen3.5:9b",
+  "temperature": 0,
+  "reasoning_effort": "none",
+  "budget": "Existing A/B request max_completion_tokens=4096; effective cap unverified; no Stage C implementation mixed in.",
+  "selection": "R is contemporaneous baseline. Only conditional CR4 is eligible, requiring all 38 semantic/citation/qualifier checks and no per-sample regression before untouched holdout and main experiment.",
+  "contract_revision": 4,
+  "condition_guidance": "request-scoped eligibility; text remains contract-v3.txt"
+}
