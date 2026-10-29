@@ -1,0 +1,44 @@
+{
+  "I1": {
+    "logical": 96,
+    "factual_labels_correct": 90,
+    "nonpropositional": 6,
+    "unknown": 0,
+    "actual_model": 84,
+    "model_strict": 84,
+    "local": 12,
+    "physical_calls": 84,
+    "logical_ms": {
+      "0.5": 680.2373155005625,
+      "0.95": 894.7287362507268
+    },
+    "model_ms": {
+      "0.5": 688.3600115015724,
+      "0.95": 896.9074808492223
+    },
+    "prompt_tokens": 26235,
+    "completion_tokens": 3558,
+    "usage_missing": 0
+  },
+  "I4": {
+    "logical": 96,
+    "factual_labels_correct": 90,
+    "nonpropositional": 6,
+    "unknown": 0,
+    "actual_model": 84,
+    "model_strict": 84,
+    "local": 12,
+    "physical_calls": 84,
+    "logical_ms": {
+      "0.5": 701.2945870010299,
+      "0.95": 987.2097094985293
+    },
+    "model_ms": {
+      "0.5": 718.4033689991338,
+      "0.95": 992.9947810987869
+    },
+    "prompt_tokens": 32199,
+    "completion_tokens": 3675,
+    "usage_missing": 0
+  }
+}
