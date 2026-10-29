@@ -30,7 +30,7 @@
 - **root_cause**: 上下文溯源 payload 与实际 E3 生成 payload 的角色未在新协议中分开定义。
 - **recommendation**: 保留 original_payload 作为历史溯源，新增明确的 E3 冻结 wire 参考或直接复制其有效 payload。已保存的 `data/eval/readiness-recovery-20261025/evidence-development-v3-r1-E3/model-inputs.jsonl` 第 16/22 行分别对应中/英文题，均含实际 E3 基底和比较指令。首调用前用这两份作为 message/wire 基线；E3T 仅省略 reasoning_effort，禁止因新 arm 名未加入 E/R 分支而关闭其他提示。
 - **verification**: mock 捕获两臂完整序列化请求；messages、model、temperature、stream、旧 budget 字段逐项等于该真实 E3 参考，仅 E3 的 reasoning_effort=none 与 E3T 无此字段不同。把 CR4 original_payload 误作目标、或使 E3T 漏 E/R 的负控应失败。该检查是当前模式归因所必需，不新增哈希门槛。
-- **status**: open；已发主 Agent，待协议补定义。
+- **status**: verified-by-test-test_comparison_mode_probe_preserves_actual_e3_wire；协议已补实际 E3 完整载荷并经 mock 验证，详见末尾。
 
 ### F-02 — 同期基线缺正文时，成本中位比值的可判性尚未明确
 
@@ -43,7 +43,7 @@
 - **root_cause**: 原始留槽政策已定义，但继续路线所需的基线有效样本数未定义。
 - **recommendation**: 首调用前明确：每题两臂各有 3 个完整可用的受检正文时才可计算该题正式中位比值；不足则成本不可判、不据此推进。E3T 任一质量/覆盖/正文失败仍独立拒绝，所有已发生失败 elapsed 原样保留，仅已观测成功分位数可单列诊断，不能充当 2 倍门槛结果。
 - **verification**: 用本地 mock 槽位构造 E3 的 `[有效,None,有效]` 与 E3T 三个有效值，断言比值/门槛结果为不可判而非 pass；None 不转 0、不跨旧运行补值。完整三对样本则按同题各臂中位数比较，严格 `>2` 拒绝，与文档一致。
-- **status**: open；已发主 Agent，待协议补定义。
+- **status**: verified-by-test-test_mode_cost_requires_complete_same_run_observations；完整分母及严格 >2 边界已落盘并经 mock 验证，详见末尾。
 
 ## Mode, Cost and Failure Review
 
@@ -58,3 +58,12 @@
 ## Readiness Boundary
 
 两个问题全部恢复且成本可判、未超诊断预算，最多支持进一步设计请求级模式选择。生产缓存、三个 Fast 入口、未知/异常回退、非比较逐字不变均须另补设计及独立评审后实现。当前新规格不授权隐式启用路由，也不授权在正文后补关系或执行模型生成的计算代码。
+
+
+## Pre-call Clarification and Probe Verification
+
+已复读 design:31/33 及冻结协议新增 `actual_e3_payloads`、`original_payload_role`、`performance_gate`：两个实际 E3 payload 均与保存的 v3 r1-E3 第16/22条请求逐字段相同；CR4 original_payload 明确仅供上下文溯源。只有同题两臂各3个有效受检正文才可判成本，不能删除 None 或补入旧运行。
+
+只读核对临时 `run_answer_contract_probe.py`：E3T 保留 E/R 分支，只关闭 FAST_LLM_NO_THINK_ENABLED；warmup_calls=0 跳过 native 请求。`test_comparison_mode_probe_preserves_actual_e3_wire` 通过完整 mock HTTP 请求比较冻结载荷，仅 E3T 省略 reasoning_effort，且两条生成/无 warmup。`paired_mode_cost` 与永久前的临时验证覆盖 None→不可判、比值2不拒绝、2.01拒绝。
+
+保存的初次 `comparison-mode-mock.log` 为2 failed/11 passed（实际消息不一致被检查捕获），最终 `comparison-mode-mock-green-final.log` 为14 passed/2.05s，两个结果均保留；未把首次失败抹去，critic 未自行执行测试。F-01/F-02 均已落实，无剩余设计阻断。运行中的12槽仍须完整结束后独立审质量、模式与成本，不依据首题或部分结果提前裁决，不改冻结代码/HEAD。

@@ -47,3 +47,11 @@
 即使两题6个候选槽全部通过且中位成本不超过2倍，只能支持下一轮请求级路由设计。2倍是拒绝明显昂贵路线的预算，绝不是性能合格线；原60/60、全新12题、504正式、相对同期9F的P50/P95及混合负载/分段独立核验要求均不变。未观测到reasoning则模式原因未知，不能因臂名外推思考收益。
 
 本次仅写本报告。没有修改生产代码、协议、标签、默认或HEAD，也没有运行模型/测试。
+
+## Temporary Probe Verification
+
+随后只读核对主 Agent 的临时实现：E3T 已加入 E3 同一 reread/evidence 分支，仅关闭 FAST_LLM_NO_THINK_ENABLED；协议 warmup_calls=0 跳过 native 请求。新增 mock 实际截获两题两臂 wire，逐字段等于已存 actual_e3_payloads，仅 E3T 删除 reasoning_effort；断言恰两次HTTP、每题1次且无warmup文件。不是只比较 helper 文本。
+
+已读 `paired_mode_cost` 及新增回归：任一臂不是3项或含None，ratio=None/indeterminate；基线中位非正亦不可判；完整数据恰2倍通过诊断预算，2.01倍reject。该函数不授语义资格。
+
+保存日志 `comparison-mode-mock.log` 初版2 failed/11 passed；`comparison-mode-mock-green.log` 13 passed/2.06s；补成本缺失边界后 `comparison-mode-mock-green-final.log` 14 passed/2.05s。F-01/F-02 的本地验证已补齐，允许冻结12槽诊断；此处仍没有任何真实模式收益判断。本人只读取代码和既有日志，没有执行测试/模型或修改临时工具。
