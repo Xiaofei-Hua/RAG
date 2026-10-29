@@ -11,6 +11,7 @@ FLAGS = {
     "evidence_led_answer": "FAST_EVIDENCE_LED_ANSWER_ENABLED",
     "compact_evidence": "FAST_COMPACT_EVIDENCE_ENABLED",
     "numeric_comparison": "FAST_NUMERIC_COMPARISON_ENABLED",
+    "comparison_plan": "FAST_COMPARISON_PLAN_ENABLED",
     "judge_no_think": "JUDGE_LLM_NO_THINK_ENABLED",
     "judge_token_limit_compat": "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
     "grounding_source_context": "GROUNDING_SOURCE_CONTEXT_ENABLED",

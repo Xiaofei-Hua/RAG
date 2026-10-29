@@ -102,6 +102,46 @@ def _terminal_message(state: str, diagnostics=None) -> str:
     return get_active_profile().empty_context_message
 
 
+def _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms):
+    if os.getenv("FAST_COMPARISON_PLAN_ENABLED", "false").lower() != "true":
+        return None
+    started = time.perf_counter()
+    try:
+        work.check_active()
+        from core.prompts.domain_profile import DomainProfile, get_active_profile
+        from core.retrieval.comparison_plan import build_comparison_plan, render_comparison_plan
+        from core.retrieval.evidence import documents_to_evidence
+
+        profile = get_active_profile()
+        if (
+            profile.name != "general"
+            or profile.section_template
+            or profile.prompts != DomainProfile.general().prompts
+            or len(documents) != len(kept_documents)
+            or any(a.page_content != b.page_content for a, b in zip(documents, kept_documents))
+        ):
+            return None
+        plan = build_comparison_plan(query, documents_to_evidence(kept_documents))
+        if plan is None:
+            return None
+        answer = render_comparison_plan(plan)
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
+    except Exception as exc:
+        log.warning("Fast comparison delivery unavailable: {}", type(exc).__name__)
+        return None
+    verdict = _finalize_answer(answer, kept_documents)
+    return FastModeResult(
+        answer=verdict.sanitized_content,
+        sources=_docs_to_sources(kept_documents),
+        retrieval_count=len(kept_documents),
+        retrieval_time_ms=retrieval_ms,
+        generation_time_ms=(time.perf_counter() - started) * 1000,
+        answer_validation=verdict.metadata["answer_validation"],
+        retrieval_diagnostics=workflow_result.diagnostics if workflow_result is not None else None,
+    )
+
+
 def _retrieve_sync(query: str, top_k: int, filter_expr: str | None = None):
     from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
 
@@ -458,6 +498,10 @@ def fast_generate(
             generation_time_ms=0,
         )
 
+    planned = _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms)
+    if planned is not None:
+        return planned
+
     from models.llm_models import get_llm
 
     llm = get_llm()
@@ -576,6 +620,24 @@ async def fast_generate_stream(
         }
         return
 
+    planned = _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms)
+    if planned is not None:
+        yield {"type": "token", "content": planned.answer}
+        yield {
+            "type": "done",
+            "full_response": planned.answer,
+            "sources": planned.sources,
+            "processing_time_ms": retrieval_ms + planned.generation_time_ms,
+            "answer_validation": planned.answer_validation,
+            "request_cost": planned.request_cost,
+            **(
+                {"retrieval_diagnostics": planned.retrieval_diagnostics}
+                if planned.retrieval_diagnostics is not None
+                else {}
+            ),
+        }
+        return
+
     # --- Stream generate ---
     from models.llm_models import bind_task_policy, get_llm
 
@@ -675,6 +737,10 @@ async def fast_generate_async(
             retrieval_time_ms=retrieval_ms,
             generation_time_ms=0,
         )
+
+    planned = _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms)
+    if planned is not None:
+        return planned
 
     from models.llm_models import get_llm
 

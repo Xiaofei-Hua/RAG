@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Complete comparison delivery experiment
+
+- [breaking, opt-in] 新增默认关闭的 `FAST_COMPARISON_PLAN_ENABLED`：整问和完整证据均可确证的流量比较直接呈现原值、换算、引用、数值关系及静压限制，省去一次生成调用。其它问题保留原生成；预算、PII、检查后发布与未知核验分数保持。启用后调用数可能为0，模型时延不适用时应为None；关闭即可恢复旧路径，真实整体质量及留出通过前不默认启用。
+
 ### Added — Grounding source mapping experiment
 
 - 新增默认关闭的 `GROUNDING_SOURCE_MAPPING_ENABLED`，单条核验时直接用本次保留证据的元数据判断纯来源对应声明，减少模型调用。事实声明、混合语句和无法确定的来源继续原模型核验；声明覆盖率、未知降级和检查后发布保持不变，真实组合仍待验收。
