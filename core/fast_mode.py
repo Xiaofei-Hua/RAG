@@ -241,6 +241,21 @@ _stream_prompt = ChatPromptTemplate.from_messages(
 )
 
 
+def _prompt_values(question, context, kept_documents):
+    values = {"question": question, "context": context}
+    if all(
+        os.getenv(flag, "false").lower() == "true"
+        for flag in ("FAST_NUMERIC_COMPARISON_ENABLED", "FAST_EVIDENCE_LED_ANSWER_ENABLED")
+    ):
+        try:
+            from core.retrieval.evidence import documents_to_evidence
+
+            values["fast_kept_evidence"] = documents_to_evidence(kept_documents)
+        except Exception as exc:
+            log.warning("Fast numeric evidence unavailable: {}", type(exc).__name__)
+    return values
+
+
 def _get_prompt(_llm: BaseChatModel):
     """Build Fast rules and report whether the candidate template is usable."""
     enabled = {
@@ -278,6 +293,17 @@ def _get_prompt(_llm: BaseChatModel):
         prompt.format_messages(
             question="", context="", fast_response_language="", fast_comparison_guidance=""
         )
+        numeric_rules = None
+        if (
+            enabled["fast_evidence_led_rules"]
+            and os.getenv("FAST_NUMERIC_COMPARISON_ENABLED", "false").lower() == "true"
+        ):
+            try:
+                candidate = profile.prompts.get("fast_numeric_comparison_rules")
+                if isinstance(candidate, str) and candidate.strip():
+                    numeric_rules = candidate.format()
+            except Exception as exc:
+                log.warning("Fast numeric rules unavailable: {}", type(exc).__name__)
         contract_enabled = "fast_answer_contract" in rules
         evidence_enabled = "fast_evidence_led_rules" in rules
         if not contract_enabled and not evidence_enabled:
@@ -325,7 +351,25 @@ def _get_prompt(_llm: BaseChatModel):
                     "fast_response_language": language,
                     "fast_comparison_guidance": comparison,
                 }
-            return selected.invoke(values)
+            result = selected.invoke(values)
+            if numeric_rules and values.get("fast_kept_evidence"):
+                try:
+                    import json
+
+                    from core.retrieval.numeric_comparison import numeric_comparison
+
+                    derived = numeric_comparison(values["question"], values["fast_kept_evidence"])
+                    if derived is not None:
+                        result.messages[-1].content += (
+                            "\n\n"
+                            + numeric_rules
+                            + "\n<<<DERIVED_RECORD_VALUES>>>\n"
+                            + json.dumps(derived, ensure_ascii=False)
+                            + "\n<<<END_DERIVED_RECORD_VALUES>>>"
+                        )
+                except Exception as exc:
+                    log.warning("Fast numeric guidance unavailable: {}", type(exc).__name__)
+            return result
 
         async def arender(values):
             return render(values)
@@ -405,7 +449,7 @@ def fast_generate(
 
     t1 = time.perf_counter()
     try:
-        answer = work.run("generate", chain.invoke, {"question": query, "context": context})
+        answer = work.run("generate", chain.invoke, _prompt_values(query, context, kept_documents))
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
     answer = strip_think_tags(answer)
@@ -529,7 +573,7 @@ async def fast_generate_stream(
     yield {"type": "status", "message": "正在生成并核验回答..."}
     try:
         async for chunk in work.stream_run(
-            "generate", lambda: chain.astream({"question": query, "context": context})
+            "generate", lambda: chain.astream(_prompt_values(query, context, kept_documents))
         ):
             if hasattr(chunk, "content") and chunk.content:
                 public = parser.push(str(chunk.content))
@@ -621,7 +665,9 @@ async def fast_generate_async(
     t1 = time.perf_counter()
     try:
         answer = await work.await_run(
-            "generate", _get_chain(get_llm()).ainvoke, {"question": query, "context": context}
+            "generate",
+            _get_chain(get_llm()).ainvoke,
+            _prompt_values(query, context, kept_documents),
         )
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE

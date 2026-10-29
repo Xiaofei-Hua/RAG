@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Grounded numeric comparison experiment
+
+- 新增默认关闭的 `FAST_NUMERIC_COMPARISON_ENABLED`，在原有一次生成中提供有来源的精确记录值换算及大小关系，帮助回答明确比较结论。歧义、缺值或不能精确换算时回到原提示；原证据、工况限制与发布检查保持，真实质量及耗时仍待验收。
+
 ### Added — Single entailment contract experiment
 
 - 新增默认关闭的 JUDGE_SINGLE_CONTRACT_ENABLED；本地单条核验在同一次调用使用统一的 supported/rationale 提示和 JSON schema。其他评测请求保持原格式；格式不支持或解析失败仍返回未知，不额外调用模型补写。真实效果待多轮验证。

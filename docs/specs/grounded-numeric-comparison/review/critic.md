@@ -1,7 +1,7 @@
 # Critic Report — grounded-numeric-comparison
 
-**Review target**: requirements.md / design.md / tasks.md，含 Design Review Repairs（2026-10-25）。  
-**Review mode**: 完整 critic；生成热路径和不可信证据数据边界。  
+**Review target**: requirements.md / design.md / tasks.md，含 Design Review Repairs（2026-10-25）。
+**Review mode**: 完整 critic；生成热路径和不可信证据数据边界。
 **Reviewer**: 独立 critic，未修改业务/测试、未调用模型或运行 pytest。
 
 ## Summary
@@ -61,3 +61,74 @@ praise (non-blocking): 设计明确当前瓶颈是子问遗漏而非算术错误
 | Elevation of privilege | 无新增工具执行、代码生成执行、REST 或权限面。 |
 
 设计级缓解已足以开始红绿。两项 High 的真实实现和永久回归仍须按 tracking 四列闭环；本文未声称源代码或真实模型资格已通过。
+
+## Implementation Review — 2026-10-29
+
+**Review target**: `core/retrieval/numeric_comparison.py`、Fast三入口 `_prompt_values`/每请求render、DomainProfile可选规则、单元golden及实际ChatOpenAI MockTransport E2E。
+**Review boundary**: 只写本critic报告；读现有日志并执行小型无网络纯helper复现，未运行pytest/真实模型、未修改业务代码、未提交。
+
+### Initial Implementation Decision
+
+首次复核新增High F-03，并复开原High F-01；F-02的精度替代已实现且有永久回归。F-01/F-03未完成前不冻结E4真实120槽。以下保留首次复现和修复复核过程；后续准入以末尾Final Verification为准。
+
+### F-01 — Implementation continuation: unowned numeric lists still lose later values
+
+- **id**: F-01（原发现的同根因实施续评，不新建编号）
+- **severity**: High，critic §2 High(a)，生成热路径仍可把本应None的同字段多值变成确定关系；触及REQ-002/003。默认关闭减小暴露，但不能使候选通过。
+- **label**: issue (blocking, must-fix)
+- **location**: `core/retrieval/numeric_comparison.py` 的整文 `_AMBIGUOUS` veto；`core/retrieval/comparison.py::_owned_attribute_clauses` 的既有标点/and切句行为（不要求修改共享helper）。
+- **symptom**: 原问题 `Compare the nominal flow rates of A and B, express both in m³/h.`，A正文 `A nominal flow rates are 1 m³/s, 2 m³/s.` 或 `...1 m³/s and 2 m³/s.`，B正文 `B nominal flow rate is 5000 m³/h.`。首次实际helper复现均产生A3600 < B5000；第二记录7200被丢弃，可能给相反大小关系。首修and/comma已None，但把同一续列分隔改为分号或换行仍复现3600 < 5000。
+- **impact**: 单次生成得到无依据的确定关系，本可保留的多记录歧义被辅助数据掩盖；原or/±测试通过不足以关闭该同根因问题。
+- **root_cause**: 预切句veto只覆盖部分数值连接标志，既有归属切句仍可丢弃其他分隔后的无主语数值。
+- **recommendation**: 仅在numeric helper的相关整文veto中覆盖既有切句分隔符后的标量续列；不要改共享归属算法或扩大单位库。命中令整次None，另有clean同主体记录也不能覆盖。显式第二主体的字段仍须可独立归属。
+- **verification**: 永久回归覆盖and/comma/分号/换行续列及clean+ambiguous资料；对照 `A nominal flow rate is 1 m³/s and B nominal flow rate is 5000 m³/h.` 和原两题golden应保留正确辅助。None返回后原E3消息逐字保持，不追加0或相等。
+- **status**: verified-by-test-test_unowned_numeric_continuation_cannot_be_lost；已复读最终整文veto、永久5种续列回归和49 passed日志，当前工作区修复已验证；fix commit/tracking仍由主线补齐，不提前标closed。
+
+### F-03 — Target unit matching accepts an unsupported compound unit fragment
+
+- **id**: F-03
+- **severity**: High，critic §2 High(a)，新辅助在目标量纲/单位边界上未安全回退；涉及生成热路径及REQ-001/003，不是显示拼写问题。
+- **label**: issue (blocking, must-fix)
+- **location**: `core/retrieval/numeric_comparison.py` 的 `_UNIT` / `_TARGET_UNIT` 及target提取。
+- **symptom**: 同一A/B输入，将问题目标改为 `cm³/h`，helper仍生成m³/h的3600/5000；改为 `m³/s²`，A1m³/s与B7200m³/h得到m³/s的1/2。首次helper复现明确超出所支持的目标单位而未回退。首修已拒绝cm、s²与hourly；独立defender再复现 `kg/m³/h` 和 `m³/s⁻²` 仍截为支持单位，当前边界确未排除前置/与后置⁻。
+- **impact**: 不兼容量纲或不同尺度的请求会收到与原问题不一致的派生数值/单位，违反只在明确m³/s、m³/h目标下构造关系的范围。
+- **root_cause**: 从任意位置寻找支持单位的子串/前缀，没有完整的目标单位token边界。
+- **recommendation**: 只强化目标单位前后边界，遇支持字符串嵌于SI前缀、复合量纲/指数、单词片段时整体None；不增加未知单位换算，不引入通用单位解析器。原中英目标单位和相邻正常问题标点仍保持支持。
+- **verification**: 永久回归cm³/h、m³/s²、hourly、kg/m³/h、m³/s⁻²均None，原m³/s与m³/h及两题真实golden仍通过；None走原E3，引用与原证据不变。
+- **status**: verified-by-test-test_target_unit_must_match_the_complete_unit；已复读最终完整单位边界、永久5种拒绝回归和49 passed日志，当前工作区修复已验证；fix commit/tracking仍由主线补齐，不提前标closed。
+
+### Verified Boundaries and F-02
+
+`praise (non-blocking)`：实现没有把本次目标改称算术错误修复。数值关系仅作为有来源的单次生成辅助，规则继续要求解释原工况、标明换算是派生值，并禁止从记录值顺序推断同工况/整体性能。
+
+| Boundary | Evidence and conclusion |
+|---|---|
+| F-02 precision | 所有乘/除均在localcontext中trap Inexact，输出format f，不normalize；长小数乘3600与不能有限表示的除法永久测试为None。无换算时Decimal构造/比较不经舍入；零/负值/相等按数学含义保留。F-02实现已核对，不伪称未提交修复为closed commit。 |
+| Ownership | 只遍历本次kept正文；不读source文件名当实体，不取history。所问属性须在实体归属字段且数字/单位结构明确；缺方、多候选、未知单位/负控返回None。F-01所述续列是已明确的例外待修。 |
+| Kept scope / citations | 三入口先_prepare_documents，再coverage/publication/非空检查，再传同一kept_documents到_prompt_values；helper只从该集合enumerate 1-based引用，既不复用检索原候选也不缓存记录。反序证据golden和HTTP测试验证引用[2,1]。 |
+| Request isolation | _get_prompt只闭包规则/模板，每次selected.invoke得到本次消息，再局部追加本次primitive数据；交错async测试用Event证明3600与7200不串题。辅助不是模板首题缓存。 |
+| Off / fallback | 只有numeric和E3两flag同时on才附加kept；off返回原question/context两个键。numeric规则缺失/格式化失败不替换原E3；helper异常或None不追加标题/空段。单位/多值不适用仍应走该相同回退。 |
+| Prompt trust | 额外实体/属性/数值只在JSON数据定界内；规则要求忽略数据中的指令，保留原正文/证据与工况。没有模型代码执行、二次补写、输出模板接管或新权限面。 |
+| Generation / publication | 实际ChatOpenAI+MockTransport覆盖sync/async/stream/JSON/SSE × flag on/off，均一次HTTP、原context保留、none仍在实际payload，PII被处理后发布/持久化。Fast grounding依旧raw_score=None、judged=0、degraded，不把辅助当judge分数。 |
+| Cost | 没有新增模型/检索调用或候选预算；helper无jieba初始化，最多两条结果。<1ms和真实端到端收益仍待测，不能把代码形态和mock通过当作性能证据。 |
+
+### Evidence Ledger
+
+- `numeric-comparison-red.log`: **28 failed**（新helper/_prompt_values缺失）；`numeric-comparison-green-first.log`: **102 passed, 1 warning**（相关单元矩阵）。
+- `numeric-http-green.log`: 首版fixture相关 **7 failed, 3 passed**，保留；`numeric-http-green-final.log`: **10 passed**。
+- `numeric-review-red.log`: 本次and/comma及目标单位 **5 failed, 1 passed, 28 deselected**；首修 `numeric-review-green-final.log`: **44 passed**。之后纯helper分号/换行复现证明该绿不能视为所有F-01边界已闭合。
+- 本critic未另跑pytest。上述纯函数复现仅导入现有numeric helper并传合成文本，没有真实模型、服务请求或新增业务/测试文件。
+
+真实E3/E4 120、新12留出及504正式均未执行。本报告不给默认、质量收益、第3/4步或新留出资格；修复后仍须按原冻结方案独立验收。
+
+### Final Verification — 2026-10-29
+
+已按主Agent要求**只读**最终helper、永久测试和 `numeric-review-boundaries-green-final.log`，没有再运行测试或模型。最终结果为 **49 passed in 3.36s**，覆盖numeric单元与三入口/JSON/SSE实际HTTP mock。
+
+- F-01：整文veto现覆盖连接词及既有切句标点/换行之后的无主语数值。and、逗号、分号、换行、句点五类永久负例及clean+ambiguous都None；显式`and B nominal flow rate...`正控、两道实际单位/工况golden和反序引用仍通过。共享归属helper未改。
+- F-02：所有单位转换乘/除仍trap Inexact，长小数与非有限除法拒绝；原有限转换、零、负值和等值及原工况数据保留。没有增加Decimal全局状态或normalize。
+- F-03：目标匹配现要求明确左边界与单位后的终止/标点，cm³/h、m³/s²、hourly、kg/m³/h、m³/s⁻²五类不再截断为支持单位；原支持单位golden通过。不增加单位或一般表达式求值。
+
+**最终实施裁决：当前工作区没有剩余已复现的算法/接口阻断，可继续稳定版本验证和E3/E4 120槽协议冻结准备。** 本轮新F-03及复开F-01均已通过永久回归验证；F-02也有实现/测试证据。三个High的正式closed仍须主线按仓库tracking补入修复commit、验证和永久回归四列，不能把工作区验证写成已提交闭环。
+
+默认仍为OFF。全后端矩阵和Ruff须在最终稳定版本按原流程收尾；<1ms helper预算、原120生成的遗漏修复/完整质量及实际耗时、未曝光12题和504正式都尚未授予。特别是提供正确可追溯数值数据只证明候选输入正确，不能保证模型正文一定写出比较关系，也不能推断同工况优劣。第3/4步资格继续独立。
