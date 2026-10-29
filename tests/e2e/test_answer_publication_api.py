@@ -113,6 +113,46 @@ def exchange(fixture, mode, streaming, session):
 
 
 @pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("only_headings", [False, True])
+def test_structural_headings_preserve_body_and_real_check_receipt(
+    publication_chat, monkeypatch, tmp_path, streaming, only_headings
+):
+    from agent.eval.judge import LLMJudge
+    from agent.guardrails.grounding_guardrail import GroundingGuardrail
+
+    monkeypatch.setenv("GROUNDING_STRUCTURAL_HEADINGS_ENABLED", "true")
+    invoke = AsyncMock(return_value=AIMessage(content='{"supported":true,"rationale":"支持"}'))
+    judge = LLMJudge(cache_path=str(tmp_path / "headings.db"))
+    judge._llm = SimpleNamespace(ainvoke=invoke)
+    guard = GroundingGuardrail(judge=judge)
+    monkeypatch.setattr("agent.guardrails.grounding_guardrail.acheck_grounding", guard.acheck)
+    raw = "**原文依据：**\n### 回答"
+    if not only_headings:
+        raw += "\n压力限制为99 MPa。[证据1]"
+
+    async def chunks(_values):
+        yield raw
+
+    publication_chat.harness.registry.get("generate")._chain = SimpleNamespace(astream=chunks)
+    session = f"heading-{streaming}-{only_headings}"
+    try:
+        answer, metadata, _ = exchange(publication_chat, "thinking", streaming, session)
+        assert raw in answer
+        receipt = metadata["answer_validation"]["grounding"]
+        count = 0 if only_headings else 2
+        assert receipt["total"] == receipt["judged"] == count
+        assert receipt["unknown"] == 0
+        assert receipt["raw_score"] == (None if only_headings else 1.0)
+        assert receipt["degraded"] is only_headings
+        assert invoke.await_count == count
+        assert metadata["request_cost"]["operations"].get("judge", {}).get("started", 0) == count
+        history = asyncio.run(publication_chat.memory.get_messages(session))
+        assert [message.content for message in history if message.type == "ai"] == [answer]
+    finally:
+        judge.close()
+
+
+@pytest.mark.parametrize("streaming", [False, True])
 def test_shared_final_generation_preserves_checked_api(publication_chat, monkeypatch, streaming):
     import httpx
     from langchain_openai import ChatOpenAI

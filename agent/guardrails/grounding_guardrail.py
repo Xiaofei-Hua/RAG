@@ -16,10 +16,37 @@ from __future__ import annotations
 
 import asyncio
 import os
+import re
 
 from utils.log_utils import log
 
 __all__ = ["GroundingResult", "GroundingGuardrail", "check_grounding"]
+
+
+def _strip_structural_headings(answer: str) -> str:
+    labels = {"原文依据", "回答", "结论", "evidence", "answer", "conclusion"}
+    kept = []
+    for line in answer.split("\n"):
+        match = re.fullmatch(r"#{1,6}[ \t]+(.+)|\*\*(.+)\*\*", line.strip())
+        if match:
+            label = (match[1] or match[2]).strip()
+            if label.endswith((":", "：")):
+                label = label[:-1].rstrip()
+            if label.casefold() in labels:
+                continue
+        kept.append(line)
+    return "\n".join(kept)
+
+
+def _online_claims(answer: str) -> list[str]:
+    from agent.eval.judge import split_claims
+
+    if os.getenv("GROUNDING_STRUCTURAL_HEADINGS_ENABLED", "false").lower() == "true":
+        try:
+            answer = _strip_structural_headings(answer)
+        except Exception as exc:
+            log.debug("Structural heading filter unavailable: {}", type(exc).__name__)
+    return split_claims(answer)
 
 
 class GroundingResult:
@@ -129,17 +156,13 @@ class GroundingGuardrail:
     @staticmethod
     def _unavailable(answer: str, reason: str) -> GroundingResult:
         try:
-            from agent.eval.judge import split_claims
-
-            total = len(split_claims(answer))
+            total = len(_online_claims(answer))
         except Exception:
             total = 0
         return GroundingResult(None, total=total, judged=0, degraded=True, reason=reason)
 
     def _prepare(self, answer: str, contexts: list[str]):
-        from agent.eval.judge import split_claims
-
-        claims = split_claims(answer)
+        claims = _online_claims(answer)
         if not claims:
             return GroundingResult(None, degraded=True, reason="no_verifiable_claims")
         if not any(c.strip() for c in contexts):

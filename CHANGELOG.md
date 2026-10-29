@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Structural heading grounding experiment
+
+- [breaking, opt-in] 新增默认关闭的 `GROUNDING_STRUCTURAL_HEADINGS_ENABLED`：在线核验仅跳过独立的有限纯结构标题，含事实的标题继续核验；正文和离线分句不变。启用后 `total/judged` 只计保留声明，纯标题答案为 `None/degraded`，不伪造支持分数。关闭恢复原行为；真实质量、耗时和留出未验收前不默认启用。
+
 ### Added — Shared final-generation experiment
 
 - [breaking, opt-in] 新增默认关闭的 DEEP_EVIDENCE_LED_GENERATION_ENABLED：标准general本地最终生成复用完整引用、证据作答及比较结论规则，单独关闭该用途的思考；同步SDK、异步与降级使用同一构造器，保留各入口原预算、核验与检查后发布。定制模板/外部provider回旧路径。启停后重启实例；关闭恢复旧策略。真实全链路质量、耗时与留出未验收前不默认启用。

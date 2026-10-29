@@ -17,6 +17,7 @@ FLAGS = {
     "judge_token_limit_compat": "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
     "grounding_source_context": "GROUNDING_SOURCE_CONTEXT_ENABLED",
     "grounding_source_mapping": "GROUNDING_SOURCE_MAPPING_ENABLED",
+    "grounding_structural_headings": "GROUNDING_STRUCTURAL_HEADINGS_ENABLED",
     "judge_single_contract": "JUDGE_SINGLE_CONTRACT_ENABLED",
     "token_limit_compat": "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
 }
