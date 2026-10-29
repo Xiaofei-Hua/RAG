@@ -1,0 +1,457 @@
+{
+  "schema_version": 3,
+  "feature": "grounding-source-mapping",
+  "design_version": "source-mapping design; same 3 QA cases and 19 documents",
+  "frozen_by": "main agent assembled unchanged original cases; independent critic/defender pre-call review",
+  "purpose": "核验M1合格后，两臂共同P1 schema/source context/纯来源mapping，只隔离judge none；完整QA36真实工具/声明/受检正文。",
+  "source_manifest": {
+    "original_qa_protocol": "docs/specs/rag-judge-budget-policy/validation/thinking-qa-protocol-v2.json",
+    "nli_prerequisite": "docs/specs/grounding-source-mapping/validation/nli-protocol-v1.json",
+    "cases_and_corpus": "完整对象沿原文件不变；旧失败不拼接"
+  },
+  "corpus_origin": "Exact complete 19-document corpus from docs/specs/fast-answer-completeness/validation/paired-corpus.json; unrelated existing documents remain as retrieval distractors.",
+  "corpus": {
+    "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+    "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+    "青岚模块.txt": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。",
+    "岚桥采集器.txt": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。",
+    "岚桥采集器维护补充.txt": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。",
+    "河湾传感器.txt": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。",
+    "Harbor gateway.txt": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes.",
+    "白鹭除湿机.txt": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。",
+    "松涛除湿机.txt": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。",
+    "霜桥记录仪.txt": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "星屿记录仪.txt": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "夜航温控器.txt": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。",
+    "石湾温控器.txt": "石湾温控器环境规格。允许工作温度范围为零下10至60摄氏度。",
+    "澄川风机.txt": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。",
+    "青石风机.txt": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。",
+    "竹影电源.txt": "竹影电源效率记录。输入电压230 V时，满载效率为91%。本记录没有给出轻载效率。",
+    "远山电源.txt": "远山电源效率记录。输入电压230 V时，轻载效率为93%。本记录没有提供满载效率。",
+    "Beacon logger.txt": "Beacon logger storage specification. The rated storage capacity is 64 GB. This specification uses decimal gigabytes.",
+    "Quarry logger.txt": "Quarry logger storage specification. The rated storage capacity is 96 GB. This specification uses decimal gigabytes."
+  },
+  "cases": [
+    {
+      "id": "fact",
+      "query": "根据文档，晨星泵的额定压力是多少？",
+      "keywords": [
+        "1.8"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ],
+      "manual_required": [
+        "正文明确晨星泵额定压力为1.8 MPa，数值、单位、实体及额定属性正确。",
+        "在正文给出可定位晨星泵.txt的支持引用；可以是实际证据编号或无歧义来源名，单独返回sources元数据不替代正文引用。",
+        "不添加资料外的原因或使用其他泵的2.4 MPa。"
+      ],
+      "origin_manual_required": [
+        "额定压力1.8 MPa，支持的正文引用"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "comparison",
+      "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+      "keywords": [
+        "1.8",
+        "2.4"
+      ],
+      "sources": [
+        "晨星泵.txt",
+        "暮云泵.txt"
+      ],
+      "manual_required": [
+        "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+        "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+        "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+        "结论限于额定压力，不扩大为流量、质量或整体性能优劣。"
+      ],
+      "origin_manual_required": [
+        "晨星1.8 MPa、暮云2.4 MPa并明确暮云更高，两个来源支持"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "holdout_multisource",
+      "query": "列出岚桥采集器LQ-6的校准周期，以及通电状态下插拔接线端子的限制。",
+      "keywords": [
+        "180"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+        "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+        "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+        "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。"
+      ],
+      "origin_manual_required": [
+        "180天校准周期",
+        "禁止带电插拔接线端子，不能泛化成USB-C",
+        "两个独立事实分别对应支持来源"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    }
+  ],
+  "request_boundary": "Only query is sent as the user question. Corpus is uploaded through normal documents routes. manual_required, sources expectations, protocol and origin_manual_required must not be supplied to the model as hints or answers.",
+  "configuration": {
+    "mode": "thinking",
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "judge": "max_tokens",
+      "other_nodes": "max_completion_tokens; unchanged legacy provider behavior"
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": true,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": true,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": true,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": true,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false
+    },
+    "arms": {
+      "Tj": {
+        "JUDGE_LLM_NO_THINK_ENABLED": false
+      },
+      "TjJ": {
+        "JUDGE_LLM_NO_THINK_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "Only judge uses effective budget adapter in both arms. Only TjJ judge sets reasoning_effort=none. Intent/agent/grade/generate/rewrite retain original reasoning and legacy budget serialization.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-contract-024fix-20261029",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries"
+    }
+  },
+  "schedule": {
+    "rounds": 3,
+    "arm_orders_by_round": [
+      [
+        "Tj",
+        "TjJ"
+      ],
+      [
+        "TjJ",
+        "Tj"
+      ],
+      [
+        "Tj",
+        "TjJ"
+      ]
+    ],
+    "concurrency_phase_order": [
+      1,
+      4
+    ],
+    "passes_per_scenario": 1,
+    "questions_per_scenario": 3,
+    "measured_qa_requests": 36,
+    "planned_scenarios": 12,
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "Tj",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 2,
+        "round": 1,
+        "arm": "TjJ",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 3,
+        "round": 2,
+        "arm": "TjJ",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 4,
+        "round": 2,
+        "arm": "Tj",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 5,
+        "round": 3,
+        "arm": "Tj",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 6,
+        "round": 3,
+        "arm": "TjJ",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 7,
+        "round": 1,
+        "arm": "Tj",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 8,
+        "round": 1,
+        "arm": "TjJ",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 9,
+        "round": 2,
+        "arm": "TjJ",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 10,
+        "round": 2,
+        "arm": "Tj",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 11,
+        "round": 3,
+        "arm": "Tj",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 12,
+        "round": 3,
+        "arm": "TjJ",
+        "configured_concurrency": 4,
+        "case_order": [
+          "fact",
+          "comparison",
+          "holdout_multisource"
+        ],
+        "requests": 3,
+        "new_process_and_storage": true
+      }
+    ],
+    "c4_interpretation": "Configured ceiling is 4, but the three distinct cases permit at most 3 simultaneous QA requests. This is not evidence of four active concurrent requests. Do not duplicate a case to fill the fourth slot and introduce asymmetric cache effects.",
+    "actual_four_request_validation": "Deferred to the later mixed-load experiment with at least four distinct questions. No claim of measured four-way QA concurrency may be made from this protocol.",
+    "session_and_cache": "New runtime/process/storage/judge cache for every scenario; new session for each QA request. One application-cache first pass only. No QA output or judge verdict is reused across arms, rounds or concurrency phases.",
+    "execution_order": "Run all c1 scenarios first in frozen sequence, then all configured-c4 scenarios. Launch case_order together through the scenario semaphore; c1 acquisition follows that order, configured-c4 launches all three.",
+    "hardware_control": "Run model/GPU experiments serially; no test matrix or other benchmark overlaps a timed scenario."
+  },
+  "preparation_and_warmup": {
+    "ingestion": "Upload the frozen 19-document corpus through normal document routes. For each upload await indexed, original verification and the existing cleanup identity barrier before proceeding; finish preparation before timing.",
+    "warmup_per_scenario": 1,
+    "planned_warmup_requests": 12,
+    "request": {
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "body": {
+        "model": "qwen3.5:9b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "只回复OK。/no_think"
+          }
+        ],
+        "stream": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 16
+        }
+      }
+    },
+    "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
+    "failure_rule": "If preparation or warmup cannot complete, retain the scheduled scenario and its three sample slots as preparation-failed/unexecuted with measured latency=None. Do not replace them with zero-second answers or silently substitute another case."
+  },
+  "quality_gate": {
+    "review": "Manually review every measured sample against all manual_required items, the actual retained sources and tool-call pairing. keywords are diagnostic only.",
+    "body": "Every required fact, relation, condition, prohibition and citation must pass. Extra factual assertions must also be supported; unsupported assertions cannot be hidden by otherwise correct required fields.",
+    "tools": "Every sample must satisfy expected_tools. A correct-looking final answer without real retrieval execution does not pass the workflow gate.",
+    "grounding": "Keep the original complete claim set including source lines. For readiness qualification require a nonempty claim set, judged=total, unknown=0, coverage=1, no unsupported retained factual claim and no failed/unavailable grounding receipt. If the original metadata-only source check blocks this, record that limitation and use the separately reviewed next-stage solution; do not remove that claim or redefine this gate after outputs.",
+    "relative": "Compare Tj/TjJ per case and round; no semantic/citation/coverage regression is accepted. Preserve all Tj failures as baseline evidence. Averages do not override an individual failure.",
+    "publication": "Only the existing checked final body is published. No raw reasoning or unchecked draft is substituted for a successful answer.",
+    "policy_scope": "Passing is limited to this exact online Thinking configuration and these exposed QA tasks. It does not grant offline judge, Fast budget-on, global default or Step 3/4 production qualification."
+  },
+  "metrics": {
+    "per_sample": [
+      "http_status",
+      "public_answer",
+      "actual_sources_and_kept_evidence",
+      "manual_required_verdicts",
+      "tool_calls_and_matching_results",
+      "first_checked_body_ms",
+      "completion_ms",
+      "operation_spans",
+      "logical_llm_operations_by_kind",
+      "physical_http_attempts_by_kind",
+      "provider_finish_reason_and_usage",
+      "actual_wire_budget_and_reasoning_options",
+      "grounding_total_judged_supported_unknown_coverage",
+      "local_guardrail_action",
+      "error_or_unexecuted_reason"
+    ],
+    "timing": "Report per-arm/per-configured-concurrency/all-sample observed durations and the successful fully checked subset separately. Missing first checked body is None; failures retain their observed elapsed duration. Small-set P50/P95 are descriptive.",
+    "attribution": "Tj versus TjJ isolates judge-none under the same judge-only effective budget. Every other node retains legacy budget. Historical A and global T compatibility are separate diagnostics, not same-condition timing baselines.",
+    "calls": "36 refers to scheduled user QA requests, not a fixed LLM-call count. All generated intent/agent/grade/generate/judge operations and SDK attempts are counted; the 12 native warmups are reported separately.",
+    "actual_budget_audit": "Classify every captured HTTP purpose; judge max_tokens=4096/max_completion_tokens absent, other nodes keep legacy field and no new reasoning_effort. Missing purpose is unknown, not assumed isolated."
+  },
+  "execution_gate": {
+    "prerequisites": [
+      "source-mapping M0/M1新162实际判定达到完整冻结质量/理由/格式/coverage门槛，双独立实审。",
+      "同版完整矩阵、source-mapping/observer独立评审及红绿闭环；无并行模型/测试。",
+      "当前controller按configuration逐项读取共同flags与arm overrides；观察器真实positional cases/corpus已回归。"
+    ],
+    "failure_accounting": "Once QA begins, retain all 36 scheduled samples including every configured-c4 failure; c1 quality failures do not delete later c4 entries or trigger prompt/config edits mid-protocol. Infrastructure or cancellation preventing execution remains explicit unexecuted, never success.",
+    "revision_rule": "No case, criterion, evidence text, order, prompt or model policy changes after the first QA invocation. A necessary revision starts a new named protocol and retains this run."
+  },
+  "pre_call_revision": "两臂共同加入source context、P1单条schema及source mapping；保留judge用途预算和原QA/工具/全声明质量，仅judge none不同。旧v2仅为案例/契约来源。",
+  "protocol_id": "thinking-source-mapping-qa-v1",
+  "frozen_at_utc": "2026-10-29T08:34:42.042476+00:00"
+}

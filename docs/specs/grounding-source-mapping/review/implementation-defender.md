@@ -51,3 +51,11 @@ Generate同步/异步只在开关on时传本次generation_evidence；off仍原�
 该证据粒度与现有集成回归相称，**若完整162逐槽审阅满足冻结的事实/具体理由/覆盖/无退步及实际模型strict门槛，足以授下一轮QA36实验资格**，无需新增一次真实guardrail探针来重复这些27题。它不证明真实生成会输出多少可分流来源行，也不证明其他事实和intro都能通过在线核验；这些正是后续QA36完整正文、实际kept、全部claims/收据/工具往返与调用时延要回答的问题。
 
 现阶段没有真实M0/M1结果，未授QA或默认启用。原P1/P3失败不重写，已暴露27题三轮重复不算留出。Fast新12/正式504及第3/4步保持独立资格，默认OFF。
+
+## Final Implementation Adjudication
+
+独立结论形成后完整复读[implementation-critic.md](implementation-critic.md)：双方对helper适用域、实际元数据、原预算/分母/取消、Generate与输出复用及位置参数修复的事实判断一致；critic没有新增finding。无Critical/High/Medium/Low遗留实施阻断。
+
+随后只读新增稳定日志：unit＋进程内E2E为2453 passed、6 skipped、3 warnings / 343.18s；Ruff check通过。完整临时transport回归已扩至26 passed / 3.34s，包含两份新协议选项2红→绿。历史206相关结果仍保留，不混成同一次执行。矩阵中既有测试触及宿主模型的记录不算正式/预热；按原计划与计时实验互斥并处理驻留。
+
+QA控制器现已改为读取协议configuration的common_flags与arm overrides，全部其余FLAGS显式false；上文“旧控制器尚未接通”是独立初审时状态，已被新实现及26项transport证据解除。详见[首调用前裁决](../validation/pre-call-defender.md)。**完成本轮归档并冻结最终版本后，可以执行既定M0/M1 162逻辑实验；QA36仍须其真实完整质量通过。**
