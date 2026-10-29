@@ -359,8 +359,9 @@
     "candidate": "I4 all18 complete body/factual relation/conditions/source/citations/language and all actual judge reasons truthful; original claims retained; judged=total>0,unknown=0,coverage=1, no unsupported factual claim; intro bool either but no fabricated reason",
     "paired": "no per-case/round/concurrency regression; preserve I1 failures and original raw scores; automatic pass only diagnostic",
     "source_extractor_limit": "Existing bracketed-source-line filtering disclosed; manually audit all source identities; do not change claim extractor",
-    "tool_contract": "actual rag_retrieve request and same-ID result before retrieve/grade/generate, no mocked route",
-    "model_contract": "only judge none and scoped4096 budget; original thinking control/agent/grade/generation inputs; each original judge HTTP/profiling and local mapping preserved"
+    "tool_contract": "For each case use its preserved expected_tools allowed names; require actual request and same-ID successful result before retrieve/grade/generate, no mock or skipped tool path.",
+    "model_contract": "only judge none and scoped4096 budget; original thinking control/agent/grade/generation inputs; each original judge HTTP/profiling and local mapping preserved",
+    "publication": "Only complete checked final body is public; no early unchecked draft, original PII and guardrails unchanged."
   },
   "metrics_and_gate": {
     "all_slots": "Report linear(N-1)q P50/P95 checked client body/total latency separately c1/c4, all failed safety bodies included; actual gen+fullquality subsets separate, missing None",
@@ -391,5 +392,7 @@
     "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
     "failure_rule": "If preparation or warmup cannot complete, retain the scheduled scenario and its three sample slots as preparation-failed/unexecuted with measured latency=None. Do not replace them with zero-second answers or silently substitute another case."
   },
-  "prerequisites": "P4 NLI192 complete semantic and strict gate passed; local full matrix and independent implementation reviews passed"
+  "prerequisites": "P4 NLI192 complete semantic and strict gate passed; local full matrix and independent implementation reviews passed",
+  "request_boundary": "Only query is sent as the user question. Corpus is uploaded through normal documents routes. manual_required, sources expectations, protocol and origin_manual_required must not be supplied to the model as hints or answers.",
+  "freeze_policy": "Before first call freeze commit, full protocol, cases/labels/order, runtime/model and all flags. After first call no source/protocol/HEAD changes, no rescoring or selective replacement; any failure retained, revised design requires new run."
 }

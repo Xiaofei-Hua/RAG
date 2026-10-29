@@ -1,3 +1,3 @@
 # Tracking
 
-独立critic与defender并行设计评审均0 C/H/M/L；实际理由缺陷、192分账及不删claim契约已确认。设计准入通过，红绿已实施；后续完整矩阵、实施评审及真实实验仍待。
+独立critic与defender设计及实施均0 C/H/M/L。修复71e7b7a；golden与HTTP/SSE断言9红/8绿→161绿，完整矩阵2482 passed/6 skipped，Ruff通过。原claim/分母/None与关闭路径保持。192及后续36、新留出尚待，默认off。
