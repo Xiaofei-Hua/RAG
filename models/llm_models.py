@@ -174,10 +174,11 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
 def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = None):
     """Apply opt-in local Ollama options after structured-output construction."""
-    if purpose not in {"intent", "grade", "fast", "judge"}:
+    if purpose not in {"intent", "grade", "fast", "judge", "generate"}:
         return runnable
     flag = {
         "fast": "FAST_LLM_NO_THINK_ENABLED",
+        "generate": "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
         "judge": "JUDGE_LLM_NO_THINK_ENABLED",
     }.get(purpose, "CONTROL_LLM_NO_THINK_ENABLED")
     if no_think is None:

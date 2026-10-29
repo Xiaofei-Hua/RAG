@@ -4,6 +4,7 @@ FLAGS = {
     "query_planning": "RAG_QUERY_PLANNING_ENABLED",
     "control_no_think": "CONTROL_LLM_NO_THINK_ENABLED",
     "fast_no_think": "FAST_LLM_NO_THINK_ENABLED",
+    "deep_shared_generation": "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
     "fast_citation_prompt": "FAST_CITATION_PROMPT_ENABLED",
     "typed_comparison": "RETRIEVAL_TYPED_COMPARISON_ENABLED",
     "answer_contract": "FAST_ANSWER_CONTRACT_ENABLED",

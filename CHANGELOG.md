@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Shared final-generation experiment
+
+- [breaking, opt-in] 新增默认关闭的 DEEP_EVIDENCE_LED_GENERATION_ENABLED：标准general本地最终生成复用完整引用、证据作答及比较结论规则，单独关闭该用途的思考；同步SDK、异步与降级使用同一构造器，保留各入口原预算、核验与检查后发布。定制模板/外部provider回旧路径。启停后重启实例；关闭恢复旧策略。真实全链路质量、耗时与留出未验收前不默认启用。
+
 ### Added — Complete comparison delivery experiment
 
 - [breaking, opt-in] 新增默认关闭的 `FAST_COMPARISON_PLAN_ENABLED`：整问和完整证据均可确证的流量比较直接呈现原值、换算、引用、数值关系及静压限制，省去一次生成调用。其它问题保留原生成；预算、PII、检查后发布与未知核验分数保持。启用后调用数可能为0，模型时延不适用时应为None；关闭即可恢复旧路径，真实整体质量及留出通过前不默认启用。

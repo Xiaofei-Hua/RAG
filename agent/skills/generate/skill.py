@@ -113,14 +113,60 @@ class GenerateSkill(BaseSkill):
     def chain(self):
         """Get the generation chain (lazy, cached)."""
         if self._chain is None:
-            prompt = ChatPromptTemplate.from_messages(
-                [
-                    ("system", self._skill_config.system_prompt),
-                    ("human", self._skill_config.human_prompt),
-                ]
-            )
-            self._chain = prompt | self.llm | StrOutputParser()
+            self._chain = self._build_generation_chain()
         return self._chain
+
+    def _generation_prompt(self, *, endpoint=None):
+        """Select shared rules only for the qualified local generation entry."""
+        config = self._skill_config
+        legacy = ChatPromptTemplate.from_messages(
+            [("system", config.system_prompt), ("human", config.human_prompt)]
+        )
+        if os.getenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "false").lower() != "true":
+            return legacy, False
+        try:
+            from core.prompts.domain_profile import DomainProfile
+            from core.prompts.evidence_answer import build_evidence_answer_prompt
+            from models.llm_models import _local_ollama
+
+            if endpoint is None:
+                endpoint = getattr(self.llm, "openai_api_base", "")
+            if not _local_ollama(endpoint):
+                return legacy, False
+            profile = get_active_profile()
+            enabled = {
+                "fast_citation_rules": True,
+                "fast_query_reread": True,
+                "fast_evidence_led_rules": True,
+                "fast_evidence_comparison_rules": True,
+                "fast_answer_contract": False,
+            }
+            defaults = DomainProfile.general().prompts
+            keys = ["generate_system", "generate_human", *(k for k, v in enabled.items() if v)]
+            if (
+                profile.name != "general"
+                or profile.section_template
+                or any(profile.prompts.get(k) != defaults[k] for k in keys)
+                or config.system_prompt != profile.prompts["generate_system"]
+                or config.human_prompt != profile.prompts["generate_human"]
+            ):
+                return legacy, False
+            return build_evidence_answer_prompt(
+                enabled=enabled, compact=False, numeric=False, fallback=legacy
+            )
+        except Exception as exc:
+            log.warning("Shared generation prompt unavailable: {}", type(exc).__name__)
+            return legacy, False
+
+    def _build_generation_chain(self, *, no_think=None):
+        """Build a request-local fallback without changing the cached policy."""
+        prompt, shared = self._generation_prompt()
+        llm = self.llm
+        if shared and no_think is not False:
+            from models.llm_models import bind_task_policy
+
+            llm = bind_task_policy(llm, "generate", source=llm, no_think=True)
+        return prompt | llm | StrOutputParser()
 
     def execute(self, context: SkillContext) -> SkillResult:
         """Execute the generate skill synchronously."""
@@ -854,8 +900,9 @@ class GenerateSkill(BaseSkill):
 
         Returns (content, reasoning) tuple.
         """
+        shared = False
         try:
-            from openai import OpenAI
+            from openai import BadRequestError, OpenAI
 
             from utils.env_utils import (
                 LLM_MODEL,
@@ -872,6 +919,13 @@ class GenerateSkill(BaseSkill):
 
             system_msg = self._skill_config.system_prompt
             human_msg = self._skill_config.human_prompt.format(question=question, context=context)
+            prompt, shared = self._generation_prompt(
+                endpoint=OPENAI_BASE_URL or "http://localhost:11434/v1"
+            )
+            if shared:
+                rendered = prompt.invoke({"question": question, "context": context}).to_messages()
+                system_msg, human_msg = rendered[0].content, rendered[-1].content
+            options = {"reasoning_effort": "none"} if shared else {}
 
             resp = work.run(
                 "generate",
@@ -884,6 +938,7 @@ class GenerateSkill(BaseSkill):
                 temperature=LLM_TEMPERATURE,
                 max_tokens=self._skill_config.max_generation_tokens,
                 timeout=LLM_TIMEOUT,
+                **options,
             )
 
             msg = resp.choices[0].message
@@ -911,6 +966,7 @@ class GenerateSkill(BaseSkill):
                     temperature=LLM_TEMPERATURE,
                     max_tokens=self._skill_config.max_generation_tokens,
                     timeout=LLM_TIMEOUT,
+                    **options,
                 )
                 msg2 = resp2.choices[0].message
                 new_content = (msg2.content or "").strip()
@@ -947,9 +1003,12 @@ class GenerateSkill(BaseSkill):
                 "Direct OpenAI call failed, falling back to LangChain: {}",
                 type(exc).__name__,
             )
-            answer = work.run(
-                "generate", self.chain.invoke, {"question": question, "context": context}
+            chain = (
+                self._build_generation_chain(no_think=False)
+                if shared and isinstance(exc, BadRequestError)
+                else self.chain
             )
+            answer = work.run("generate", chain.invoke, {"question": question, "context": context})
             return answer, ""
 
     async def _ainvoke_with_reasoning(self, question: str, context: str) -> tuple:

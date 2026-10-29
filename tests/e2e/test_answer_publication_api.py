@@ -112,6 +112,67 @@ def exchange(fixture, mode, streaming, session):
     return tokens, done["metadata"], response.text
 
 
+@pytest.mark.parametrize("streaming", [False, True])
+def test_shared_final_generation_preserves_checked_api(publication_chat, monkeypatch, streaming):
+    import httpx
+    from langchain_openai import ChatOpenAI
+
+    from agent.guardrails.grounding_guardrail import GroundingResult
+
+    monkeypatch.setenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "true")
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false")
+    seen = []
+
+    def handle(request):
+        body = json.loads(request.content)
+        seen.append(body)
+        row = {
+            "id": "shared-api",
+            "model": "qwen3.5:9b",
+            "created": 0,
+            "object": "chat.completion.chunk",
+            "choices": [
+                {
+                    "index": 0,
+                    "delta": {"content": "压力为99 MPa。[证据1] 联系 user@example.com。"},
+                    "finish_reason": "stop",
+                }
+            ],
+        }
+        return httpx.Response(200, text="data: " + json.dumps(row) + "\n\ndata: [DONE]\n\n")
+
+    transport = httpx.MockTransport(handle)
+    sync = httpx.Client(transport=transport)
+    asynchronous = httpx.AsyncClient(transport=transport)
+    skill = publication_chat.harness.registry.get("generate")
+    skill._chain = None
+    skill._llm = ChatOpenAI(
+        model="qwen3.5:9b",
+        base_url="http://127.0.0.1:11434/v1",
+        api_key="test-only",
+        max_tokens=4096,
+        max_retries=0,
+        http_client=sync,
+        http_async_client=asynchronous,
+    )
+    publication_chat.judge.return_value = GroundingResult(None, total=1, judged=0, degraded=True)
+    try:
+        answer, metadata, _ = exchange(publication_chat, "thinking", streaming, "shared-api")
+        assert "99 MPa" in answer and "[证据1]" in answer
+        assert "user@example.com" not in answer
+        assert publication_chat.judge.await_count == 1
+        assert metadata["answer_validation"]["grounding"]["raw_score"] is None
+        assert len(seen) == 1
+        assert seen[0]["reasoning_effort"] == "none"
+        assert seen[0]["max_completion_tokens"] == 4096
+        assert "max_tokens" not in seen[0]
+        assert "请再次阅读原始问题" in seen[0]["messages"][-1]["content"]
+        assert metadata["request_cost"]["operations"]["generate"]["started"] == 1
+    finally:
+        sync.close()
+        asyncio.run(asynchronous.aclose())
+
+
 def test_http_thinking_grade_uses_explicit_json_contract(publication_chat, monkeypatch):
     from types import MethodType
 
