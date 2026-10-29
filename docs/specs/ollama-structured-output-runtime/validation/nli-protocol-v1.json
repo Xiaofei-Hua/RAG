@@ -293,7 +293,7 @@
     "cache_hit_policy": "162计划逻辑调用均应cache miss；意外命中保留并标本槽不能用于本次真实调用资格，不替换重发。",
     "warmup_logical_calls": 0,
     "warmup_physical_http_calls": 0,
-    "warmup_policy": "复用已热服务，不卸载模型、不发native/judge额外预热；首个正式槽不能事后删为预热。",
+    "warmup_policy": "新隔离0.31.2服务初始无驻留模型；不发额外native/judge预热。首个正式槽承担实际加载成本并全量保留，不事后删为预热；旧服务若有驻留仅无推理卸载，不计模型推理。其余三轮顺序和两臂预算不变。",
     "physical_call_accounting": "162为计划aentail调用；原SDK retry1不变，所有physical attempts含失败/重试另计，不把物理计数强制截为162。",
     "failure_policy": "超时/HTTP失败/空正文/格式或解析失败/熔断/取消/未执行全保留原槽。None不是false，不算正确拒答，禁止自由文本fallback或另发模型修复。",
     "interruption_policy": "基础设施故障保留原run及所有剩余槽状态；重跑须新身份，不能覆盖或拼接成功三轮。"
