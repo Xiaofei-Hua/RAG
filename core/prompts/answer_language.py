@@ -20,7 +20,7 @@ _UNRESOLVED_REQUEST = re.compile(
 )
 _ENGLISH_MAIN = re.compile(
     r"(?:please\s+)?(?:"
-    r"(?:what|which|who|where|when|why|how)\s+"
+    r"(?:what|which|who|where|when|why|how(?:\s+long)?)\s+"
     r"(?:is|are|was|were|do|does|did|can|could|would|will|should|has|have)\b|"
     r"(?:can|could|would|will)\s+you\b|"
     r"(?:compare|list|describe|explain)\s+(?:the|how|why|whether)\b)",

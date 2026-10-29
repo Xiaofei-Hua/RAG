@@ -9,6 +9,7 @@ FLAGS = {
     "answer_contract": "FAST_ANSWER_CONTRACT_ENABLED",
     "query_reread": "FAST_QUERY_REREAD_ENABLED",
     "evidence_led_answer": "FAST_EVIDENCE_LED_ANSWER_ENABLED",
+    "compact_evidence": "FAST_COMPACT_EVIDENCE_ENABLED",
     "numeric_comparison": "FAST_NUMERIC_COMPARISON_ENABLED",
     "judge_no_think": "JUDGE_LLM_NO_THINK_ENABLED",
     "judge_token_limit_compat": "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",

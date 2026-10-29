@@ -118,9 +118,18 @@ def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
             owner = subject
         elif owner is not None:
             start = re.sub(r"^(?:the|a|an)\s+", "", clause)
+            if owner == anchor and start.startswith("固件版本"):
+                versions = re.findall(
+                    r"(?<![a-z0-9_])v\d+(?:\.\d+)*(?![a-z0-9_.])", anchor.casefold()
+                )
+                if len(versions) == 1:
+                    assigned = re.fullmatch(r"固件版本\s*(?:为|是|:|：)\s*(v\d+(?:\.\d+)*)", start)
+                    if assigned is None or assigned[1] != versions[0]:
+                        owner = None
+                        continue
             field_led = any(start.startswith(term) for term in terms) or bool(
                 re.match(
-                    r"(?:启动输入功率\s*(?=为|是|:|：|[+−-]?\d)|"
+                    r"(?:(?:启动输入功率|硬件型号|固件版本|待机输入功率)\s*(?=为|是|:|：|[+−-]?\d)|"
                     r"允许|测试|输入|在|当|额定|标称|满载|轻载|空载|连续|最大|最小|"
                     r"本(?:记录|说明|文档|资料)|未提供|未给出|未记录|没有|不包含)",
                     start,

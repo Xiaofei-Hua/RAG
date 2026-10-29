@@ -277,6 +277,22 @@ def _get_prompt(_llm: BaseChatModel):
         rules = {key: profile.prompts.get(key) for key, active in enabled.items() if active}
         if any(not isinstance(rule, str) or not rule.strip() for rule in rules.values()):
             return _stream_prompt, False
+        if (
+            enabled["fast_evidence_led_rules"]
+            and os.getenv("FAST_COMPACT_EVIDENCE_ENABLED", "false").lower() == "true"
+        ):
+            try:
+                candidate = profile.prompts.get("fast_compact_evidence_rules")
+                if isinstance(candidate, str) and candidate.strip():
+                    candidate.format(
+                        question="",
+                        context="",
+                        fast_response_language="",
+                        fast_comparison_guidance="",
+                    )
+                    rules["fast_evidence_led_rules"] = candidate
+            except Exception as exc:
+                log.warning("Fast compact rules unavailable: {}", type(exc).__name__)
         if "fast_evidence_comparison_rules" in rules:
             rules["fast_evidence_comparison_rules"].format()
         system = profile.prompts["generate_system"]
