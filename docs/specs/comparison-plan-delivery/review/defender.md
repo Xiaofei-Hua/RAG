@@ -45,3 +45,9 @@ v2 可进入红绿实现：**0 Critical，2 High 均为 defended-with-alternativ
 ## Scope and Final Design Clearance
 
 无新增范围外 finding。通用 evidence 行为、旧 numeric、检索策略、Thinking 解码及调度均保持独立。v2 的两项替代已落设计且有明确回归安排，足以进入实现；实验前仍按原任务完成红绿、实施复核和冻结协议。新开关默认 false，原温度 24 槽及历史失败不回写。
+
+## Frozen Diagnostic Protocol Follow-up
+
+已只读核对 `validation/diagnostic-protocol-v1.json`：六个完整 case/manual 与 57 项 corpus 和原 E8 诊断逐对象相同；两臂除新 plan flag 外相同，顺序 E8/E10、E10/E8、E8/E10，共 36 API 与 6 原短预热。预期 E8 18 次生成、E10 15 次生成加三次 Cobalt 零生成，与 v2 一致；这是预期，实际调用/重试必须照录，不能预填 33 次实际成功。
+
+候选 18/18 全文、无配对退步、全 18 槽线性 P50/P95≤1.10、缺测 None 以及零生成适用题收益均保留；旧 baseline 失败不降低候选标准。首调用仍待原红绿/矩阵/Ruff/独立实施复核及冻结，没有新增协议 finding。已正式复读 critic 报告，F-01/F-02 的替代裁决与上述独立分析一致，仍未 closed。
