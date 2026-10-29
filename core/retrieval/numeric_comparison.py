@@ -104,11 +104,17 @@ def _build(question, evidence):
             return None
         records.append(candidates[0])
     left, right = (Decimal(record["converted_value"]) for record in records)
+    relation = ">" if left > right else "<" if left < right else "="
     return {
         "attribute": attribute,
         "unit": target,
-        "relation": ">" if left > right else "<" if left < right else "=",
+        "relation": relation,
         "records": records,
+        "record_value_relation": f" {relation} ".join(
+            f"{record['entity']}: {record['converted_value']} {target} "
+            f"[证据{record['source_number']}]"
+            for record in records
+        ),
     }
 
 

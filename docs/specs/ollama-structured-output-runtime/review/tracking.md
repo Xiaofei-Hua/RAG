@@ -7,3 +7,9 @@
 | Preparation amendment | Medium | defended-with-alternative | 宿主*:11434真实占用→专用netns；不回宿主，进程先于namespace回滚 | 两位独立评审补充意见已接受 | design resolved |
 
 无Critical/High设计遗留。新版本真实162尚未执行，不能据此宣称质量合格、进入QA或默认迁移。
+
+## Runtime Results and Backport
+
+0.31.2的162槽完整执行及双独立全文审阅已完成，P1虽81/81格式正确，事实仅69/78并有逐槽退步，不获QA资格。原结果完整保留。
+
+F-03（Medium）已澄清：回移重编同源原生runner，不是保留原发行binary。critic-backport/defender-backport独立设计与实施评审已归档；上游两Qwen格式红→单行路由回移后绿，构建成功且隔离健康版本正确。实际GPU层加载与真实质量待首正式槽/162验证，不提前closed质量项。只获既定实验资格，默认关闭。

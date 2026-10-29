@@ -29,11 +29,15 @@ def test_actual_unit_conditions_golden():
         assert value is not None
         assert value["relation"] == case["relation"]
         assert value["unit"] == "m³/h"
+        assert value["record_value_relation"] == case["record_value_relation"]
         assert [x["converted_value"] for x in value["records"]] == case["values"]
         assert [x["source_number"] for x in value["records"]] == case["sources"]
         reversed_value = calculate(case["question"], list(reversed(case["evidence"])))
         assert reversed_value["relation"] == value["relation"]
         assert [x["source_number"] for x in reversed_value["records"]] == [2, 3]
+        assert reversed_value["record_value_relation"] == case["record_value_relation"].replace(
+            "[证据1]", "[证据3]"
+        )
 
 
 @pytest.mark.parametrize("a,b,relation", [("0", "0", "="), ("1", "3500", ">"), ("-1", "0", "<")])
@@ -216,3 +220,16 @@ def test_explicit_second_subject_is_not_an_ambiguous_value_list():
 def test_target_unit_must_match_the_complete_unit(unit):
     docs = evidence("A nominal flow rate is 1 m³/s.", "B nominal flow rate is 7200 m³/h.")
     assert calculate(EN.replace("m³/h", unit), docs) is None
+
+
+@pytest.mark.parametrize(
+    "a,b,expected",
+    [
+        ("0", "0", "甲风机: 0 m³/h [证据2] = 乙风机: 0 m³/h [证据1]"),
+        ("1", "3500", "甲风机: 3600 m³/h [证据2] > 乙风机: 3500 m³/h [证据1]"),
+        ("-1", "0", "甲风机: -3600 m³/h [证据2] < 乙风机: 0 m³/h [证据1]"),
+    ],
+)
+def test_record_expression_binds_exact_value_owner_and_source(a, b, expected):
+    value = calculate(CN, evidence(f"乙风机标称风量为{b}m³/h。", f"甲风机标称风量为{a}m³/s。"))
+    assert value["record_value_relation"] == expected

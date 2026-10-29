@@ -23,7 +23,8 @@
     "sources": [
       2,
       1
-    ]
+    ],
+    "record_value_relation": "澄川风机: 2700.00 m³/h [证据2] > 青石风机: 2400 m³/h [证据1]"
   },
   {
     "question": "Compare the recorded airflow rates of the Cedar fan and the Birch fan, express both in cubic metres per hour, and state whether these records establish which fan has greater airflow at the same static pressure.",
@@ -49,6 +50,7 @@
     "sources": [
       2,
       1
-    ]
+    ],
+    "record_value_relation": "Cedar fan: 1800.0 m³/h [证据2] < Birch fan: 2100 m³/h [证据1]"
   }
 ]

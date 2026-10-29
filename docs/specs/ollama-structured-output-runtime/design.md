@@ -33,3 +33,13 @@ F-02：新服务启动会fixBlobs/prune，故禁用prune并用只读bind模型�
 ## Preparation Record
 
 2026-10-29：首尝试受home遍历权限阻止，第二次改为/tmp两处只读bind后受宿主*:11434监听占用阻止。两次均未推理；两端健康读取均返回0.24.0及空驻留模型，不能计作候选成功。保留日志及临时IPv6 runner验证记录，撤回不再需要的IPv6分支。两位独立评审接受上文专用仅lo命名空间的最小替代，服务本身仍runuser降权为ollama；WSL root入口仅处理隔离资源和降权。显存仍全局共享，整轮模型互斥要求不变。
+
+## Minimal Backport Alternative
+
+新版NLI的格式81/81但事实69/78、Fast非适用同wire题新增版本/型号混淆，暂不整体升级。P2证据前提提示设计已经独立评审，仅保留未编码；先隔离运行时因素。官方[#15901](https://github.com/ollama/ollama/pull/15901)只将forceImmediate从gemma4专名改为builtinParser非nil且HasThinkingSupport、req.Think显式false。已核对0.24 routes.go相同结构及parser接口，无需移入新的llama-server路径。采用该最小修复的假设是恢复原引擎原提示的格式约束，避免为全新引擎的其他行为同时修改多个业务提示；效果仍须实测。
+
+官方[0.24构建说明](https://github.com/ollama/ollama/blob/v0.24.0/docs/development.md)及go.mod要求Go1.26.0、CGO和C/C++工具。本机已有gcc/cmake/ninja，Go缺失；下载固定官方Go1.26.0 linux-amd64到忽略实验目录，不系统安装或升级其他依赖。官方v0.24.0完整源解压至tests/integration/_ollama_runtime_build/（本机精确忽略，不提交vendor树），使临时上游测试仍位于tests子树。保留源码来源、实际单点diff、构建命令/日志/二进制版本，不新增全库哈希门禁。
+
+保持v0.24.0源码的原生引擎路径和当前同版本GPU推理库，不把0.31.2库混入链接/搜索路径。StartRunner通过os.Executable启动自身，所以go build会重建包含CGO的同源runner，产物不是原发行二进制；不能宣称二进制或跨构建输出恒等。先审阅并运行上游#15901扩展qwen3.5的mock回归在原代码上的红结果，应用路由单点再绿；Think=true、无format与现有gemma4路径继续上游回归。实际服务仍独立仅lo netns、ollama用户、readonly原模型挂载、NOPRUNE/NO_CLOUD；实验release目录只放构建产物与明确同版库路径。若构建必须替换推理组件或改变模型模板，应停在新设计阶段，不能称单点回移。
+
+保持原应用P1提示/schema/4096/none，新增27×2×3冻结阶段中的对照两臂仍只差single契约；未修补0.24原失败保留单列。全部真实HTTP/原始JSON/标签和rationale实审，格式81/81、事实78/78及逐槽不退步不变。若原生精确组合不能通过才回到P2设计。候选正式Fast/QA也必须使用最终回移组合，原0.24数值对照只隔离算法方向，不自动授部署资格。回滚仅停止/移除本次实验资源，系统原服务与实际.env保持。
