@@ -31,3 +31,7 @@ F-01 的 `test_rejected_sdk_option_is_not_reintroduced_by_fallback` 与 `test_le
 ## Cross Review
 
 已正式复读 `review/implementation-critic.md`。其 0 新发现、F-01 实施状态、Fast 提取与 golden 等价、红证据排除范围及 348/Ruff 结论均与本人独立核对一致，无需额外修订或新增门禁。真实 QA 与未揭留出仍待原计划，默认保持关闭。
+
+## Final Closure
+
+后续只读确认 `deep-shared-final-local/matrix.log` 完整矩阵 **2542 passed / 6 skipped / 3 既有 warnings / 252.67s**，修复已提交 `5bd13f8`。结合前述实际请求验证与永久回归，tracking 的 F-01 四列齐，现可 `closed`；先前 pending 为当时状态，保留历史。无新增实施阻断，可依独立 QA 协议冻结 36＋6，真实效果仍待本轮结果，不新增模型预检。

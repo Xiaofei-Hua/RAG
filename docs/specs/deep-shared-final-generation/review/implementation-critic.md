@@ -32,3 +32,7 @@
 ## F-01 Closure State
 
 设计状态维持 `defended-with-alternative`；实现与永久回归已可核实。对应测试为 `test_rejected_sdk_option_is_not_reintroduced_by_fallback`、`test_length_retry_rejection_uses_the_same_local_fallback`、`test_regular_sdk_failure_keeps_candidate_rules` 与 `test_expired_rejected_request_does_not_call_fallback`。修复 commit 和最终矩阵证据补齐后由 tracking 完成四列闭环。
+
+## Final Closure Verification
+
+随后只读复核 `matrix.log`：**2542 passed、6 skipped、3 warnings，252.67s**；第三方 warning 原样保留。已确认修复提交 `5bd13f8e0ea4fc2ab76df87155e99ab383209eda` 及 tracking 的提交、验证、永久回归和状态列。F-01 可按已归档证据标记 `closed`，前文待补是当时状态；当前没有实施阻断，可冻结真实 QA。真实质量/性能及默认资格仍未授予。
