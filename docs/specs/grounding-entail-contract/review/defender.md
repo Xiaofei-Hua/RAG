@@ -93,3 +93,13 @@ F-03 的五步裁决：事实由当前 helper 与冻结协议直接证实；输�
 ### Freeze Decision
 
 业务实现未发现新增 Critical/High，可冻结当前业务代码。首调用前仍需完成 F-03 离线观察的最小修复及已有稳定版本测试矩阵，再按原162槽协议执行；本段不授予真实语义、格式或质量通过结论。全部实验开关维持默认关闭，NLI通过也只允许另行冻结的新QA36，不授 Fast、混合队列或第3/4步资格。没有新增范围外问题或额外防御门禁。
+
+## F-03 Correction Verification and Final Admission — 2026-10-29
+
+本次仍为只读复核，没有运行 tests 或 models。`run_judge_policy_probe.py:31–56` 已补齐 `raw_json_parse_status`、`strict_schema_valid`、`raw_format_failure_reason`：原文缺失为 missing/None，直接 json.loads 失败为 decode_error/None，合法 JSON 再按完整两键与实际 bool/str 类型判断 true/false。没有预先去围栏、修尾逗号或转换字符串布尔；失败原因单列。`:59–60,123–124` 保留的 `raw_schema_valid` 与新 strict 字段同义，不再把解码失败与 schema 不符合并。
+
+`test_qa_transport_probe.py:304–335` 保留两臂单一因子差异，并覆盖缺失、损坏 JSON、尾逗号、字符串布尔、合法 JSON 标量及合格对象。已读取 `entail-contract-observation-red.log` 的2失败与 `entail-contract-observation-green.log` 的16通过；失败分别直接证明旧 helper 的 False/None 混淆及新观察函数尚缺失。原生产 parser、模型请求、案例、标签和通过门槛均未改，F-03 的最小修复已验证。
+
+已读取 `entail-contract-matrix-20261029.log`：unit/e2e/perf **2376 passed、6 skipped、3 warnings，314.21s**。警告来自 SWIG 与 jieba/pkg_resources；此记录不表述为零警告或全无外部调用。主 Agent 已报告并核对 pytest 进程发出的3次既有 Ollama 请求：它们属于本次正式实验之前的测试活动，必须在实验运行记录中单列，不充作正式162槽或协议预热，不从正式结果补扣槽。沿协议复用当前服务并记录模型加载状态，无需人为卸载或另发预热调用。
+
+**Final decision**: F-03 已落实且独立复读通过；新增 Critical/High 为0，现无剩余实施或协议阻断。允许冻结当前业务/探针版本并执行原定162槽；实验期间按已定协议串行运行，不并行 pytest、不改代码或输入标签。该准入仅允许取得组合效果证据，不能宣称 P1 的81格式/覆盖与78语义已通过。全部相关开关仍默认关闭；真实结果全部保留并按全文语义审阅，合格后才另行开展新QA36，后续范围资格仍独立。
