@@ -40,6 +40,15 @@ def test_actual_unit_conditions_golden():
         )
 
 
+def test_conversion_attribution_prompt_golden():
+    from core.prompts.domain_profile import DomainProfile
+
+    golden = json.loads(
+        (Path(__file__).parents[1] / "fixtures/numeric_conversion_prompt.json").read_text()
+    )
+    assert DomainProfile.general().prompts["fast_numeric_comparison_rules"] == golden["rules"]
+
+
 @pytest.mark.parametrize("a,b,relation", [("0", "0", "="), ("1", "3500", ">"), ("-1", "0", "<")])
 def test_exact_scalars_and_source_order(a, b, relation):
     value = calculate(CN, evidence(f"乙风机标称风量为{b}m³/h。", f"甲风机标称风量为{a}m3/s。"))

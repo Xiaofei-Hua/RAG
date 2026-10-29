@@ -139,6 +139,7 @@ def test_numeric_data_reaches_one_http_and_checked_publication(
         human = seen[0]["messages"][-1]["content"]
         assert expected_context in human
         assert ("<<<DERIVED_RECORD_VALUES>>>" in human) is enabled
+        assert ("须在正文明确说明换算结果及对应的原文数值和单位" in human) is enabled
         if enabled:
             derived = json.loads(
                 human.split("<<<DERIVED_RECORD_VALUES>>>\n", 1)[1].split(
