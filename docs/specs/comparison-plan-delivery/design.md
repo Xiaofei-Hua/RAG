@@ -52,3 +52,6 @@ stream适用分支只发布最终sanitized正文，之后done与非流一致；�
 
 ## Design Review Revisions v2
 F-01改为实际绕过的生成约束资格，默认loaded general正控与定制prompt负控；F-02仅新分支对本次准备前后文本完整性作必要资格判断，不扩通用sanitizer、不改变旧裁剪行为。High设计裁决与永久测试待review/tracking闭环。
+
+## Broad Regression Protocol
+36诊断已独立PASS（E10 18/18、E8 15/18，0退步；全组checked P50比0.74043/P95比1.02194）。下一步冻结development-protocol-v1：原42完整题/manual/57语料不变，E8/E10一配对轮共84API、2原短预热，仅广覆盖质量回归。原6题已三轮，广回归不为重复量而机械扩至168；这不替代同轮9F/c1/c4三轮性能门槛。候选42/42整题且无配对退步才可揭示已独立冻结12新题，并按三轮对照验证。所有0/1调用、不可用None、全槽位及不适用题保留。代码1edbf40保持，协议在首调前独立复核。
