@@ -6,3 +6,7 @@
 | F-02 | High | REQ-003/004 | defended-with-alternative | v2原/kept正文完整资格 | 1edbf40 | 同上，真实_prepare_documents链回退通过 | tests/unit/test_comparison_plan.py::test_preparation_cannot_hide_condition_tail | closed |
 
 两方独立设计评审已归档，无Critical及未处置High，可进入红绿；实现/永久回归已闭环；不授默认或真实质量资格。
+
+## Full Fallback Revision
+
+两份独立full-fallback评审均无Critical/High/Medium。F-03（Low，继承baseline标签）已修正为E6 full，保留历史compact84失败；静态复读可闭环，不新增测试。下一84槽只撤回compact，生产代码不变，原质量及新留出/正式性能门槛保持。

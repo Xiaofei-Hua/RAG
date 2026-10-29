@@ -55,3 +55,10 @@ F-01改为实际绕过的生成约束资格，默认loaded general正控与定�
 
 ## Broad Regression Protocol
 36诊断已独立PASS（E10 18/18、E8 15/18，0退步；全组checked P50比0.74043/P95比1.02194）。下一步冻结development-protocol-v1：原42完整题/manual/57语料不变，E8/E10一配对轮共84API、2原短预热，仅广覆盖质量回归。原6题已三轮，广回归不为重复量而机械扩至168；这不替代同轮9F/c1/c4三轮性能门槛。候选42/42整题且无配对退步才可揭示已独立冻结12新题，并按三轮对照验证。所有0/1调用、不可用None、全槽位及不适用题保留。代码1edbf40保持，协议在首调前独立复核。
+
+## Full Fallback After Broad Results
+84广回归实际E10 37/42/E8 34/42，三个计划答案完整且39回退实际输入/正文/kept相同；五项共同失败来自compact回退：双缺项错误开头、扫描条件遗漏、两处版本遗漏、检查建议性遗漏。因此不揭示新12、不把程序比较的成功外推到compact策略。
+
+下一E11保留已有ComparisonPlan，FAST_COMPACT_EVIDENCE_ENABLED=false，恢复现有完整evidence_led规则，不新增提示句、不改源/阈值/计算/生产代码。对照E6为已有冻结full规则与旧numeric短规则；E11使用当前生产numeric规则，但三项有derived数据的题均走计划0调用，39回退均没有derived数据，因此应与E6完整actualpayload相同。该事实须在实际记录逐条确认，不能把未实测匹配当证明。
+
+full-fallback-protocol-v1沿原42/57/全部manual、两臂一配对轮84API/2预热，E11全部42整题且无退步才能揭新12；时延全组描述并保留原正式性能门槛。42曝光回归先筛掉已知失败，三轮新留出与最终9F/c1/c4仍后续，不为每次config重复已通过全代码矩阵。默认保持false；不再叠加prompt修复紧凑文本。
