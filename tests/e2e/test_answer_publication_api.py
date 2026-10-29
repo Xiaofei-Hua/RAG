@@ -578,12 +578,13 @@ def test_batch_judge_cost_and_coverage_reach_json_sse_and_history(
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("answer,expected", [("谢谢。", None), ("北京是中国的首都。", 0.0)])
 def test_real_grounding_semantics_survive_publication(
-    publication_chat, monkeypatch, streaming, answer, expected
+    publication_chat, monkeypatch, streaming, answer, expected, tmp_path, request
 ):
     from agent.eval.judge import LLMJudge
     from agent.guardrails.grounding_guardrail import GroundingGuardrail
 
-    judge = LLMJudge.__new__(LLMJudge)
+    judge = LLMJudge(cache_path=str(tmp_path / "real-semantics.db"))
+    request.addfinalizer(judge.close)
 
     async def verdict(_prompt):
         return '{"supported":"false"}'
@@ -610,8 +611,15 @@ def test_real_grounding_semantics_survive_publication(
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("source_context", [False, True])
 @pytest.mark.parametrize("correct_source", [False, True])
+@pytest.mark.parametrize("single_contract", [False, True])
 def test_source_identity_reaches_judge_http_without_extra_claims_or_calls(
-    publication_chat, monkeypatch, tmp_path, streaming, source_context, correct_source
+    publication_chat,
+    monkeypatch,
+    tmp_path,
+    streaming,
+    source_context,
+    correct_source,
+    single_contract,
 ):
     import httpx
     from langchain_openai import ChatOpenAI
@@ -620,11 +628,16 @@ def test_source_identity_reaches_judge_http_without_extra_claims_or_calls(
     from agent.guardrails.grounding_guardrail import GroundingGuardrail
 
     monkeypatch.setenv("GROUNDING_SOURCE_CONTEXT_ENABLED", str(source_context).lower())
+    monkeypatch.setenv("JUDGE_SINGLE_CONTRACT_ENABLED", str(single_contract).lower())
     seen = []
     generated_contexts = []
 
     def handle(request):
-        prompt = json.loads(request.content)["messages"][-1]["content"]
+        payload = json.loads(request.content)
+        assert ("response_format" in payload) is single_contract
+        if single_contract:
+            assert payload["response_format"]["type"] == "json_schema"
+        prompt = payload["messages"][-1]["content"]
         seen.append(prompt)
         claim = prompt.split("<<<声明>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0]
         verdict = correct_source if claim.startswith("依据") else True

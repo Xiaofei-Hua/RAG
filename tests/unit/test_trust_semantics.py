@@ -26,8 +26,11 @@ from agent.guardrails.grounding_guardrail import GroundingGuardrail, GroundingRe
         ("unsupported", None),
     ],
 )
-def test_structured_verdict_types_agree_across_consumers(monkeypatch, value, expected):
-    judge = LLMJudge.__new__(LLMJudge)
+def test_structured_verdict_types_agree_across_consumers(
+    monkeypatch, value, expected, tmp_path, request
+):
+    judge = LLMJudge(cache_path=str(tmp_path / "types.db"))
+    request.addfinalizer(judge.close)
     for field in ("supported", "relevant"):
         text = json.dumps({field: value, "answer": True, "rationale": "evidence"})
         monkeypatch.setattr(judge, "_ask", lambda _prompt: text)

@@ -12,6 +12,7 @@ FLAGS = {
     "judge_no_think": "JUDGE_LLM_NO_THINK_ENABLED",
     "judge_token_limit_compat": "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
     "grounding_source_context": "GROUNDING_SOURCE_CONTEXT_ENABLED",
+    "judge_single_contract": "JUDGE_SINGLE_CONTRACT_ENABLED",
     "token_limit_compat": "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
 }
 

@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Single entailment contract experiment
+
+- 新增默认关闭的 JUDGE_SINGLE_CONTRACT_ENABLED；本地单条核验在同一次调用使用统一的 supported/rationale 提示和 JSON schema。其他评测请求保持原格式；格式不支持或解析失败仍返回未知，不额外调用模型补写。真实效果待多轮验证。
+
 ### Added — Grounding source context experiment
 
 - 新增默认关闭的 GROUNDING_SOURCE_CONTEXT_ENABLED；开启时将实际保留证据的原编号、来源和正文一起交给核验器，修复来源对应关系缺失的输入问题，调用数不增加。格式化失败沿原未知降级。
