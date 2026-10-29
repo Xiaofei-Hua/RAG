@@ -1,0 +1,326 @@
+[
+  {
+    "scenario": "r1-I1-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 40249.4294370008,
+    "client_latency_ms": 40265.95250600076,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I1-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 180046.09856599927,
+    "client_latency_ms": 180053.9058960021,
+    "original_auto_quality": null,
+    "final_body": "本次请求未能在服务限额内完成，请缩小问题范围后重试。"
+  },
+  {
+    "scenario": "r1-I1-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 114520.40745400154,
+    "client_latency_ms": 114537.54632599885,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关信息如下：\n\n1.  **校准周期**：180 天。\n    *   依据：[证据1] 来源=岚桥采集器.txt\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子，应先断开外部供电，再拆卸端子。\n    *   依据：[证据2] 来源=岚桥采集器维护补充.txt\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I4-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 37000.52458600112,
+    "client_latency_ms": 37017.07154600081,
+    "original_auto_quality": true,
+    "final_body": "根据上下文，晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I4-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 51891.59954299976,
+    "client_latency_ms": 51906.958439001755,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I4-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 112374.22251200042,
+    "client_latency_ms": 112391.07386500109,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I4-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 38114.152349000506,
+    "client_latency_ms": 38129.750030999276,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I4-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 51630.51736600028,
+    "client_latency_ms": 51650.250973001675,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I4-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 53281.08964799685,
+    "client_latency_ms": 53297.24028700002,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关信息如下：\n\n1.  **校准周期**：180 天。\n    *   依据：[证据1] 来源=岚桥采集器.txt\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子，应先断开外部供电，再拆卸端子。\n    *   依据：[证据2] 来源=岚桥采集器维护补充.txt\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 39925.65953899975,
+    "client_latency_ms": 39944.65521999882,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 51942.62082500063,
+    "client_latency_ms": 51959.94476700071,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 47081.561068000156,
+    "client_latency_ms": 47098.12045199942,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 37342.365199001506,
+    "client_latency_ms": 37359.95904500305,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 52166.90409600051,
+    "client_latency_ms": 52188.476268998784,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，来源为 [证据2]。\n暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 50386.727970999345,
+    "client_latency_ms": 50405.91349999886,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关事实如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子，应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I4-c1",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 40012.035379000736,
+    "client_latency_ms": 40031.81193899945,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I4-c1",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 51965.45274800155,
+    "client_latency_ms": 51981.74003999884,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I4-c1",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 50675.28313599905,
+    "client_latency_ms": 50726.72502400019,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I1-c4",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 142113.86707999918,
+    "client_latency_ms": 142220.04293400096,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I1-c4",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 146640.87814199956,
+    "client_latency_ms": 146657.22500899938,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I1-c4",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 145875.32980000105,
+    "client_latency_ms": 145894.47174000088,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r1-I4-c4",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 180040.97626499788,
+    "client_latency_ms": 180048.72877399976,
+    "original_auto_quality": null,
+    "final_body": "本次请求未能在服务限额内完成，请缩小问题范围后重试。"
+  },
+  {
+    "scenario": "r1-I4-c4",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 180047.68802800027,
+    "client_latency_ms": 180054.09995600348,
+    "original_auto_quality": null,
+    "final_body": "本次请求未能在服务限额内完成，请缩小问题范围后重试。"
+  },
+  {
+    "scenario": "r1-I4-c4",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 180054.6077910003,
+    "client_latency_ms": 180060.56464399808,
+    "original_auto_quality": null,
+    "final_body": "本次请求未能在服务限额内完成，请缩小问题范围后重试。"
+  },
+  {
+    "scenario": "r2-I4-c4",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 127303.72797499876,
+    "client_latency_ms": 127323.34350200108,
+    "original_auto_quality": true,
+    "final_body": "根据上下文，晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I4-c4",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 128637.40880499972,
+    "client_latency_ms": 128657.54277700034,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，来源：[证据1]。\n晨星泵的额定压力为 1.8 MPa，来源：[证据2]。\n比较结果：暮云泵的额定压力（2.4 MPa）高于晨星泵（1.8 MPa）。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I4-c4",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 127876.18827900224,
+    "client_latency_ms": 127892.79424100096,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关事实如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子，应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c4",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 137533.63113199885,
+    "client_latency_ms": 137553.69199099732,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c4",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 139396.545702999,
+    "client_latency_ms": 139412.822737002,
+    "original_auto_quality": true,
+    "final_body": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r2-I1-c4",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 138634.14359200033,
+    "client_latency_ms": 138740.62452400176,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c4",
+    "case_id": "fact",
+    "status": "final_received",
+    "client_ttft_ms": 129693.12125600118,
+    "client_latency_ms": 129712.2669829987,
+    "original_auto_quality": true,
+    "final_body": "晨星泵的额定压力为1.8 MPa。\n依据：[证据1] 来源=晨星泵.txt。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c4",
+    "case_id": "comparison",
+    "status": "final_received",
+    "client_ttft_ms": 130352.03555699991,
+    "client_latency_ms": 130372.7674010006,
+    "original_auto_quality": true,
+    "final_body": "暮云泵额定压力为 2.4 MPa，依据来源：[证据1]。\n晨星泵额定压力为 1.8 MPa，依据来源：[证据2]。\n比较结果：暮云泵的额定压力（2.4 MPa）高于晨星泵（1.8 MPa）。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I1-c4",
+    "case_id": "holdout_multisource",
+    "status": "final_received",
+    "client_ttft_ms": 131480.92322400043,
+    "client_latency_ms": 131501.62642899886,
+    "original_auto_quality": true,
+    "final_body": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。"
+  },
+  {
+    "scenario": "r3-I4-c4",
+    "case_id": "fact",
+    "status": "interrupted_no_final",
+    "client_ttft_ms": null,
+    "client_latency_ms": null,
+    "original_auto_quality": null,
+    "final_body": null
+  },
+  {
+    "scenario": "r3-I4-c4",
+    "case_id": "comparison",
+    "status": "interrupted_no_final",
+    "client_ttft_ms": null,
+    "client_latency_ms": null,
+    "original_auto_quality": null,
+    "final_body": null
+  },
+  {
+    "scenario": "r3-I4-c4",
+    "case_id": "holdout_multisource",
+    "status": "interrupted_no_final",
+    "client_ttft_ms": null,
+    "client_latency_ms": null,
+    "original_auto_quality": null,
+    "final_body": null
+  }
+]

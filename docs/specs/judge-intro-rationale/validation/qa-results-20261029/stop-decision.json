@@ -1,0 +1,8 @@
+{
+  "stopped_at_utc": "2026-10-29T12:04:41.878496+00:00",
+  "reason": "User requested refocus on root bottlenecks; candidate already failed all18 gate at r1-I4-c4. Stop further broad execution, retain every planned slot and all actual failures, mark unexecuted None. No qualification or splicing.",
+  "completed_scenarios_before_stop": 11,
+  "controller_pids": [
+    204295
+  ]
+}
