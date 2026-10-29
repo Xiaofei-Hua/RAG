@@ -60,3 +60,19 @@ F-03 Medium（2026-10-29）：观测探针严格对齐已冻结协议，分别�
 先独立critic/defender评审。保存旧P1指令为冻结fixture；永久golden先红再改profile，并跑原single/schema/cache/HTTP E2E相关矩阵及最终稳定后端矩阵。临时probe只对P1覆盖旧指令，P2用生产新指令；其他两臂wire字段一致，真实原claim/context不改且不发送期望值。原27×2×3=162新身份P1/P2、P2/P1、P1/P2，两个臂source+schema+judge预算+none相同，0额外预热，GPU驻留/冷启动原样记录。原81格式/覆盖、78事实、全部rationale及逐槽不退步门槛不改；失败保留不选好轮。
 
 现有27是暴露回归。全通过后才能另冻结新QA36；端到端工具/全文/coverage及后续留出仍须验证，不能用本轮过拟合代替。快速E3/E4独立实验可先执行，默认始终false，第3/4条件仍未满足。
+
+## Revision P3: Complete Rationale
+
+最终原生0.24单点回移上的P1三轮162已完整结束：候选标签78/78、原始JSON81/81，但虚构来源负例三次理由都止于文件名，只有24个输出token且finish=stop；不是预算截断，也不能把合法字符串当作完整理由。原P0混用引号产生无效JSON；语法约束纠正外层结构，却没有保证一句理由的语义完成。首调用实际33/33层GPU，保留原生引擎。
+
+沿已调研工程师的[官方修复讨论](https://github.com/ollama/ollama/pull/15901)核对：该修复只保证think=false时格式约束生效；[官方结构化输出文档](https://docs.ollama.com/capabilities/structured-outputs)也要求在提示中说明期望响应。来源只支持格式与任务语义需要分别表达，不证明本改动一定有效。前述ALCE的资料蕴含方法仍保持，不引入另一个核验模型或外部知识。
+
+本阶段不实施为新版引擎保留的P2。P3仅在原P1的entail_single常量末尾追加：
+
+“rationale须用一句完整的话先说明支持或不支持的具体依据，再按需补充原文名称；不要只复述声明。”
+
+不含案例实体/数值/文件名，不修改schema字段与顺序、后缀提示、parser、bool、原claim/context、cache机制、批量路径或分母；当前cache含完整prompt自然隔离。只新增一项通用表达要求，不在答案后拼理由、不额外调用、不强迫true/false，不增加最短长度或正则门禁。原模型/none/T0/4096/60s/retry1保持，输入约数十字符的成本及实际输出长度如实计入。
+
+先独立critic/defender设计评审。保存原P1提示，golden先红后仅改可选profile；运行原single/default/local/cache/实际HTTP及来源JSON/SSE进程内E2E。临时探针P1只覆盖保存的旧提示，P3用生产新提示，两臂source/schema/judge预算/none一致；完整HTTP mock证实只差新增句子，原资料只出现一次。
+
+首调用前冻结原27完整case、原门槛及P1/P3、P3/P1、P1/P3三轮162，0额外预热。最终同一隔离backport；候选78事实全对、81严格格式/覆盖、全部理由全文审阅、逐项不退步后才能QA36。基线理由残缺仍保留为失败；新留出不提前使用；任何失败不修改本轮标签、抽除困难声明或选成功轮。无前端/状态/API/安全边界变化，默认关闭并可通过原开关回滚。

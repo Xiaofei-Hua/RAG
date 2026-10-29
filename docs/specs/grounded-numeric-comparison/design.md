@@ -85,3 +85,7 @@ left_entity: left_value left_unit [证据left_number] <|>|= right_entity: right_
 先独立critic/defender审阅。golden红绿核对完整两侧绑定、逆序证据序号、零/负/相等、单位及None；旧三入口/HTTP/缓存交错回归继续。E4基线冻结原规则及实际wire，临时probe使用旧规则并移除新增字段以准确重放；E5为生产新实现，模拟HTTP必须验证E4消息等于旧实际payload，E5只在有派生数据时变化，manual不发给模型。
 
 先冻结原中英两道单位/条件题的最小12槽诊断：E4/E5、E5/E4、E4/E5，每臂每轮2题、独立进程，原16token预热每臂一次共6，最终隔离0.24.0-format-backport原生引擎/同权重/none/T0/4096旧字段/60s/retry1。全部答案及到达时序保留。E5六槽必须按原完整人工要求全过，才能进入同30的两轮120开发，不以小诊断替代全60、新独立12留出或最终504。最终修补运行时组合仍须重新完整资格验证。若诊断失败，保持关闭，不追加通用结论或降低门槛。
+
+## Full E5 Development Comparison
+
+若两题三轮E5六槽完整通过，按validation/expression-development-v1.json在同一最终backport运行原30题两轮E3/E5、E5/E3，共120生成与4次原native预热。E3为无数值辅助的同期基线，E5为已审核完整绑定组合；这是组合效果，不把字段/提示效应分开归因。原完整case/manual/language/额外事实/60全过/逐项不退步保持。历史E4纯函数成本仅保留为历史来源，不冒充E5测量。新12留出继续未创建。

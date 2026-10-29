@@ -54,3 +54,31 @@ P2先留作已审设计，暂不编码。当前优先固定旧推理路径再验
 ## Remaining Qualification
 
 设计阶段未见新C/H阻断，F-03澄清后可在v2结束后进入构建验证。真实162格式81/81、覆盖、78事实与所有理由及逐槽不退步都不变；失败不从字符串猜bool、不移出分母。最终QA/Fast、新留出与正式完整流程仍使用最终候选组合，默认持续OFF；P2只在后续证据支持重新选择该路径时实施。
+
+## Implementation Review — 2026-10-29
+
+本节保留上述设计历史。critic仅只读实际源码、下载归档中的原文件、mock红绿、构建/启动记录及当前进程和挂载状态；未编译、运行测试或调用模型，未修改业务代码、运行时或HEAD。
+
+**裁决：没有新增Critical/High或实施阻断，可冻结该隔离回移构建进入原计划真实实验。此为实验资格，尚未取得真实格式、事实、QA/Fast或默认启用资格。** F-03所要求的构建身份澄清已落实；完整模型GPU加载及最终质量仍由原正式实验验证，不提前宣称完成。
+
+### Patch and Regression Evidence
+
+已将实际server/routes.go与ollama-v0.24.0.tar.gz内原文件逐行比较：生产差异确实仅forceImmediate条件一行，由gemma4专名判断改为builtinParser非空且HasThinkingSupport，保留显式think=false。与上游#15901的修复机制一致，没有迁入0.31.2推理引擎、修改模板、生产parser、应用schema或增加模型重试。
+
+实际TestChatFormatWithThinkFalse扩展gemma4、qwen3.5、qwen3-thinking三种parser，mock断言首次且唯一completion收到原format。format-red.log中gemma4通过，后两者因format为空失败；format-green.log中三者通过，并包含既有思考、无思考、流式及structured-output restart控制的通过记录。相邻TestChatWithPromptEndingInThinkTag、TestGenerateUnload、TestGenerateWithImages函数体与原归档一致；按函数段出现的前者差异仅属后继测试注释，不是偷偷修改控制行为。上述mock证明约束传递修复，不证明模型JSON或事实质量。
+
+### Build and Isolation Evidence
+
+证据集中在data/eval/readiness-recovery-20261025/runtime-ollama024-backport。build-configuration.json保留固定v0.24.0源码、隔离Go1.26.0及构建缓存路径；build-result.json记录go build成功和0.24.0-format-backport独立版本。源树只在tests/integration/_ollama_runtime_build/下，实际git check-ignore指向该精确本机忽略项；没有把上游源码树作为应用交付。
+
+server.log记录127.0.0.1:11434的新版本，当前可执行文件启动runner --ollama-engine，GPU发现为RTX 5070 Ti、CUDA compute12.0、libdirs=ollama,cuda_v13。只读进程记录确认PID55983为runuser包装，实际serve PID55984属于ollama用户。release、同版/usr/local/lib/ollama库及原模型树在实验/tmp目录的三处挂载均为ro；server-pid.json记录专用rag-contract-024fix-20261029命名空间、NOPRUNE/NO_CLOUD和旧隔离0.31.2退出回收。没有全局升级或原资产写入要求。
+
+health-before-inference.json确认版本为0.24.0-format-backport、models为空。它与GPU发现记录只证明新服务、原生runner路径和可见GPU库；尚不能证明qwen3.5完整加载或生成合格。启动时available为3.8/15.9 GiB，已向主线指出仍须按既有首槽前互斥要求卸载宿主驻留；主线确认在冻结后处理。正式首槽保存实际模型GPU加载即可，不为此增加模型预检。
+
+F-03的精确结论是“同v0.24源码原生引擎路径及同版GPU库的隔离重建”，不是“原发行runner二进制完全不变”。原设计的退出完整进程、删除专用namespace、再卸载实验挂载仍是撤回路径；不覆盖原systemd服务或模型目录。
+
+### Experiment Boundary
+
+nli-protocol-backport-v1.json沿原27完整case、两臂契约、标签、格式/事实及rationale门槛，三轮162且无预热，P2提示尚未实施。既有旧0.24及0.31.2失败继续保留，不拼成功槽。格式通过不能取代78事实及理由实审，也不能将unknown变0或根据理由猜bool。
+
+E5最小诊断可直接在最终backport运行时让两臂共用该构建，仍为12次生成加6次预热；无需先在原发行版重复诊断。它与NLI须串行，整个正式阶段冻结源码、HEAD及运行时。全模型加载、NLI、QA/Fast、留出和最终组合收益全部待真实验证，默认保持OFF。

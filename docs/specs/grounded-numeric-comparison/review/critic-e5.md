@@ -55,3 +55,34 @@ E5是“完整绑定字段＋更明确的可选规则”的组合候选。实验
 原设计的golden红绿需核对两侧实体/转换值/单位/符号/引用实际绑定，包含反序证据编号、零/负/相等及None；沿现有三入口、HTTP、缓存交错和最终检查回归即可。首调用前冻结旧E4重放与E5实际变化范围，诊断期间保持代码/HEAD及运行时不变。
 
 本报告没有要求额外模型预检、更多诊断题或修改原门槛。当前实现尚未审过，真实E5也未调用；若仍遗漏或引入工况/事实错误，继续关闭并保留失败，不能事后拼比较句或跳过全量质量流程。
+
+## Implementation Review — 2026-10-29
+
+本节接续并保留上述设计时状态。只读审查实际生产diff、helper/renderer、永久测试、临时probe、冻结payload及主线日志；critic没有执行测试、性能测量或模型调用，没有改业务代码或HEAD。
+
+**裁决：新增Critical/High/Medium/Low均为0；E5实现可冻结进入原定实验。当前仅获得实验资格，真实遗漏修复、逐题不退步、耗时及新留出质量均待证。默认继续关闭。**
+
+### Implementation and Evidence
+
+生产diff只将已有Decimal比较结果保存为relation，并从同一records构造record_value_relation，另更新可选profile规则。未修改数值解析、全篇歧义否决、单位边界、Inexact处理或适用判定。字符串沿原实体顺序使用converted_value、目标单位及本次source_number，保留精确十进制表示；反序证据、零、负数、相等均有永久断言。新增字符串不是新的证据或条件推断，不重新计算，不使None变0。
+
+现有_prompt_values、逐请求render、三入口及最终检查路径没有变化。只有当前kept产生非None结果时，比较式才进入同一不可信JSON数据段；未在模型输出后追加比较结论。关闭、缺资料、异常和不适用沿原E3降级；同chain交错请求仍使用各自输入，没有新增共享状态。规则明确要求比较式及引用，同时保留工况解释、换算与原文的区分，不能从记录大小推出共同工况或整体优劣。真实模型是否遵循这些要求仍由正文实审决定。
+
+主线红绿记录位于data/eval/readiness-recovery-20261025：
+
+| Evidence | Read-only review |
+|---|---|
+| numeric-e5-red.log | 原实现缺record_value_relation，golden及零/负/相等三例共4失败；不是网络或模型失败。 |
+| numeric-e5-green-final.log | 数值单元及实际ChatOpenAI+MockTransport进程内入口测试52通过，3.40s；三入口、JSON/SSE、PII最终处理和None grounding沿原断言。 |
+| numeric-e5-probe-red.log / numeric-e5-probe-green.log | E4/E5实际消息断言2失败后，临时probe相关19通过，2.23s。 |
+| numeric-e5-full-matrix.log | 最终2428 passed、6 skipped、3 warnings，288.11s；保留日志原警告，不将其写成无警告或真实质量合格。 |
+
+临时E4在独立进程内冻结旧规则，调用同一helper后仅移除新增字段；E5用当前生产结果。实际wire测试对E4完整payload作相等断言，并检查E5保留原system、人类消息前缀和其他参数，只新增绑定表达。critic另以只读JSON比较确认e4-pilot-actual-payloads.json的两条完整对象，分别与已完成0.31.2 v1及原0.24 v2的r1-E4真实请求相等。旧E4基线没有悄悄获得E5字段或新规则；E3/E3T原wire回归继续保留。此结论依赖原计划每臂独立进程，不能将临时E4覆盖留在同进程后再冒充生产E5。
+
+### Final-runtime Pilot Admission
+
+已复读design及expression-pilot-v1.json：本次改为两臂共同使用隔离0.24.0-format-backport、原权重与端点，保持两道原中英题、原manual、E4/E5→E5/E4→E4/E5、12次生成及6次16token预热。沿同一次冻结后的代码/构建身份完成对照，旧原发行版与0.31.2结果分别保留，不能拼接或把编译差异当作E5效果。
+
+该运行时调整合理，不需要先在原发行版再重复一套12槽。协议顶层warmup_calls=1与native_warmups_total=6是probe实际读取的计划；runtime中继承的warmup_calls=0是离线元信息歧义，主线已接受在首调用冻结前移除，未改变调用数或实现。正式运行仍按既有资源互斥和全部尝试观测要求执行，不新增预检推理。
+
+E5只有六槽全部满足原完整正文要求，才可进入原30题两轮120；小诊断不授全60/60、新独立12留出、最终504或默认开启资格。当前没有真实E5输出可用于质量结论；新增字段和mock通过本身不能证明遗漏已修复。

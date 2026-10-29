@@ -82,3 +82,9 @@ QA尚未执行。现有acceptance输入采样只记录请求正文，不能提�
 按AGENTS §1.5，从[Tianyu Gao作者主页](https://gaotianyu.xyz/about/)追踪[ALCE论文](https://arxiv.org/abs/2305.14627)及[eval.py实际实现](https://github.com/princeton-nlp/ALCE/blob/main/eval.py#L276)：该实现先定位所引文档，再以文档标题和正文作NLI前提；引用有效性和事实支持是相关而不同的判断。论文离线自动评测、独立AutoAIS模型及多引用额外调用不迁移到本机热路径。可借鉴的是核验必须看见实际引用对应的材料与来源身份，不能要求只含正文的NLI猜测文件名。
 
 下一候选范围尚在独立裁决：优先最小补齐实际generation_evidence来源映射，不更换声明抽取、删除纯来源行、改bool解析或增加模型调用；若必须采用窄分型，另写完整设计和原分母/收据契约再实施。当前代码与既有判定均不改，不开始已知会沿原输入丢失来源信息的新36对照。已中断36槽及原false结果继续归档；后续精确候选另冻结全新命名协议。
+
+## Unmeasured Preparation Accounting
+
+按既有D-03/F-03，仅在临时QA控制器包装原measure_scenario的返回观测：当pass.cache明确为unmeasured时，保留完整原pass为legacy_raw，将该pass样本的status_code/latency_ms/ttft_ms/token_events/answer改为None，并标记unexecuted_preparation_failure。原error、三槽总数和质量未知保持。其他pass（包括已发请求的失败及实际等待）逐字不改；不改run_acceptance生产脚本、运行时/模型行为或失败重试。
+
+该包装在原scenario完成后保存规范化result并原样返回给上层聚合，避免总报告继续把准备失败0ms当观测。以MockTransport真实触发原measure_scenario的native warmup HTTP500分支：证明三槽无QA调用、规范化为None且legacy_raw保留0；另保留已开始请求的失败耗时正控。临时测试和源码随新QA归档后删除。无新门禁、模型调用或生产变更。

@@ -1,5 +1,11 @@
 # Tasks
 
+## P3 Revision
+
+- [x] [REQ-007] 原生回移完整162与理由残缺归档，双独立设计评审。
+- [x] [REQ-001–007] 原P1冻结、golden红绿、同schema/单调用HTTP及来源E2E，独立实施审阅。
+- [ ] [REQ-007] 原27多轮162完整理由/事实/格式/耗时对照；合格后QA36，未合格默认关闭。
+
 - [x] [REQ-001/002/003] 真实语义误判和损坏JSON复现、官方方法调研，三段式。
 - [x] [REQ-001–005] 并行独立critic/defender设计评审；F-01/02验收定义澄清。
 - [x] [REQ-001/003/004] 红绿profile golden、single schema局部绑定/同步异步/None、cache与HTTP E2E；2376通过的后端矩阵。

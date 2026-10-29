@@ -11,3 +11,7 @@ v3用途隔离及临时响应/到达观测均经双独立设计和实施评审�
 | D-03 / F-03 | Medium | 原unmeasured/准备失败0占位在聚合转None，原0保留legacy_raw，实际已耗时失败不抹除 | temporary aggregation | 原36槽中断ledger已保留；QA native500占位聚合专项仍待验 | 新prompt probe native500全30槽None通过，不能替代QA聚合回归 | accepted; QA aggregation pending |
 
 临时response observer红→10通过，后续prompt warmup失败/stream arrival观察8红→11通过；不改变生产调用/发布行为，不把消费者接收上界视为模型排队或段落可发布时间。源码快照及日志归档，待本任务真实实验结束删除临时脚本。高优先级实现问题closed不代表全局T兼容或E2E质量资格。
+
+## F-03 Observation Implementation
+
+已落实既有窄替代：临时QA包装对cache=unmeasured保留deepcopy legacy_raw并转五未测字段None；原真实measure_scenario warmup500分支直接回归（三槽、无QA请求），已测失败17.2ms保持。红绿与154定向/2424完整矩阵已归档grounding-entail-contract/validation/p3-local-validation。双独立实施复核见critic-p3/defender-p3末尾；implemented / targeted verified，不代表真实QA获准。
