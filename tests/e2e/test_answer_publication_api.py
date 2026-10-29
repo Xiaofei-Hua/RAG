@@ -687,6 +687,7 @@ def test_source_identity_reaches_judge_http_without_extra_claims_or_calls(
         for prompt in seen:
             context = prompt.split("<<<检索内容>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0]
             assert ("[证据1] 来源=manual" in context) is source_context
+            assert ("这不等于资料没有该对象的信息" in prompt) is single_contract
             assert "压力限制为99 MPa。" in context
         receipt = metadata["answer_validation"]["grounding"]
         assert receipt["total"] == receipt["judged"] == 2
