@@ -61,3 +61,23 @@ evidence必须为非空list，所有item都须为dict且source是非空字符串
 最终冻结前仍需主线完成完整矩阵/Ruff及临时M0/M1探针协议复核；预期162逻辑槽、M0 81模型、M1 12确定性+69模型、无重试时共150真实模型请求。该统计不是已执行结果。未知、失败和确定性method分别保留，strict只按实际模型返回分母；来源行仍在原逻辑及事实分母。
 
 新27对照全部质量通过后才可进入QA36。默认OFF和原P1/P3失败记录继续保留。新Fast留出另行独立评审，本报告不借来源实现通过替代其数据或效果资格。
+
+## Final Pre-call Review
+
+**Date**: 2026-10-29。以下补充关闭本报告前文的待核对项，不改写其历史状态。主线记录的实现冻结提交为`d606e14`，纯证据提交为`76a782b`。本critic仍仅静态阅读代码、协议和既有日志，没有运行测试或模型。
+
+完整`source-mapping-full-matrix.log`为2453 passed、6 skipped、3 warnings、343.18s；`source-mapping-ruff.log`通过。临时M0/M1探针记录2红→24绿，正式API选项映射记录2红→26绿；这些证据补齐前文仅有206个定向测试时的限制。未发现新增Critical、High、Medium或Low finding。
+
+`validation/nli-protocol-v1.json`的27个完整case及原QA关联与既有协议相同，两臂指令均等于冻结P1。M0/M1共同启用来源上下文、single契约、judge用途预算和none，只在M1启用本次映射；全局token预算关闭。三轮臂顺序与每轮27题不变，0预热。162是逻辑槽数；无重试时M0为81次模型请求，M1为69次模型请求及12次确定性判定，共150次模型请求。四个映射case覆盖正确、错位、越界和虚构名称，其余case仍调用原aentail并保留原context。
+
+已读实际探针与HTTP mock回归：M1使用生产helper，None继续原LLM，确定性method保留自身耗时、完整理由和原逻辑分母；其模型耗时、strict结果为None，JSON状态为not_applicable，不伪造模型返回。实际模型请求保留每次物理尝试、目的地、完整content与解析结果。strict按M1的实际69条模型返回核对；全部81条逻辑判定仍必须覆盖，78条事实及理由逐条完整审阅，intro保持独立诊断。失败、未知、重试或缺槽均保留，不因减少调用数而减少质量要求。
+
+**162首调用裁决：无剩余实施或协议阻断，允许冻结后启动本轮NLI对照。** 此轮不使用新12题，不依赖其冻结或504准备。它仍是实验准入；尚未授予真实质量通过、QA36通过、默认开启或第3/4步资格。
+
+### Conditional QA36 Admission
+
+`validation/thinking-qa-protocol-v1.json`的cases、corpus、schedule及quality_gate与既有QA v2逐对象相同：三题、19份资料、12场景共36请求，c4只有三道不同题，不声称四个同时活动请求。共同底座已明确为P1、source context、single、source mapping和judge用途预算，两臂仅judge none不同，其余预算与节点策略沿冻结配置。
+
+当前`options_for_entry`确实读取protocol的common_flags与arm并显式映射全部FLAGS；不再沿用本报告前文提到的旧controller配置。26个transport测试包含全部场景选项，实际measure包装仍按六个位置参数转发。每场景一次预热与真实QA分开；准备失败保留三个未执行槽、None和legacy_raw，不把未测耗时当0。全部36槽及实际模型调用、重试和失败须保留。
+
+QA36的静态准备无新增阻断，但其首调用仍以本轮NLI全部格式、事实、完整具体理由及覆盖通过，并由两位独立评审确认作为前提。不得用标签汇总替代理由审阅；也无需在已审unit/E2E和既定QA36之外另加一轮真实guardrail探针。Fast504资格由独立数值协议裁决，不能用本项结果代替。
