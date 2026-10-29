@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Added — Grounding source mapping experiment
+
+- 新增默认关闭的 `GROUNDING_SOURCE_MAPPING_ENABLED`，单条核验时直接用本次保留证据的元数据判断纯来源对应声明，减少模型调用。事实声明、混合语句和无法确定的来源继续原模型核验；声明覆盖率、未知降级和检查后发布保持不变，真实组合仍待验收。
+
 ### Added — Grounded numeric comparison experiment
 
 - 新增默认关闭的 `FAST_NUMERIC_COMPARISON_ENABLED`，在原有一次生成中提供有来源的精确记录值换算及大小关系，帮助回答明确比较结论。歧义、缺值或不能精确换算时回到原提示；原证据、工况限制与发布检查保持，真实质量及耗时仍待验收。

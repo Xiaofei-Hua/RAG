@@ -91,6 +91,9 @@ class GroundingGuardrail:
         self._judge = judge
         self.max_claims = max_claims
         self.max_concurrency = max_concurrency
+        self._source_mapping = (
+            os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true"
+        )
         if batch_size is None:
             value = os.getenv("GROUNDING_BATCH_SIZE", "1")
             batch_size = int(value) if value in {"1", "2", "4"} else 1
@@ -99,6 +102,17 @@ class GroundingGuardrail:
     def _batches(self, claims):
         bounded = claims[: self.max_claims]
         return [bounded[i : i + self.batch_size] for i in range(0, len(bounded), self.batch_size)]
+
+    def _source_verdict(self, batch, evidence):
+        if not self._source_mapping or self.batch_size != 1:
+            return None
+        try:
+            from agent.guardrails.source_mapping import source_mapping_verdict
+
+            return source_mapping_verdict(batch[0], evidence)
+        except Exception as exc:
+            log.debug("Source mapping unavailable: {}", type(exc).__name__)
+            return None
 
     @property
     def judge(self):
@@ -161,7 +175,7 @@ class GroundingGuardrail:
             reason=f"{supported}/{judged} claims grounded",
         )
 
-    def check(self, answer: str, contexts: list[str]) -> GroundingResult:
+    def check(self, answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
         """Check bounded claims; unavailable evidence is never a perfect score."""
         try:
             prepared = self._prepare(answer, contexts)
@@ -171,6 +185,10 @@ class GroundingGuardrail:
             verdicts = []
             for batch in self._batches(claims):
                 try:
+                    mapped = self._source_verdict(batch, evidence)
+                    if mapped is not None:
+                        verdicts.append(mapped)
+                        continue
                     verdicts.extend(
                         [judge.entail(batch[0], context_blob)]
                         if len(batch) == 1
@@ -183,7 +201,7 @@ class GroundingGuardrail:
             log.warning(f"GroundingGuardrail check failed: {type(exc).__name__}")
             return self._unavailable(answer, f"error: {type(exc).__name__}")
 
-    async def acheck(self, answer: str, contexts: list[str]) -> GroundingResult:
+    async def acheck(self, answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
         """Check bounded claims concurrently, preserving cancellation ownership."""
         try:
             prepared = self._prepare(answer, contexts)
@@ -195,6 +213,9 @@ class GroundingGuardrail:
             async def entail(batch):
                 async with semaphore:
                     try:
+                        mapped = self._source_verdict(batch, evidence)
+                        if mapped is not None:
+                            return [mapped]
                         return (
                             [await judge.aentail(batch[0], context_blob)]
                             if len(batch) == 1
@@ -219,17 +240,21 @@ class GroundingGuardrail:
 _guardrail: GroundingGuardrail | None = None
 
 
-def check_grounding(answer: str, contexts: list[str]) -> GroundingResult:
+def check_grounding(answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
     """Module-level convenience: check grounding via the shared guardrail."""
     global _guardrail
     if _guardrail is None:
         _guardrail = GroundingGuardrail()
-    return _guardrail.check(answer, contexts)
+    return _guardrail.check(
+        answer, contexts, **({"evidence": evidence} if evidence is not None else {})
+    )
 
 
-async def acheck_grounding(answer: str, contexts: list[str]) -> GroundingResult:
+async def acheck_grounding(answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
     """Async module-level convenience: concurrent grounding check."""
     global _guardrail
     if _guardrail is None:
         _guardrail = GroundingGuardrail()
-    return await _guardrail.acheck(answer, contexts)
+    return await _guardrail.acheck(
+        answer, contexts, **({"evidence": evidence} if evidence is not None else {})
+    )

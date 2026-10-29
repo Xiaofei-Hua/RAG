@@ -1,0 +1,6 @@
+[
+  {"claim":"依据：[证据1] 来源=晨星泵.txt","sources":["晨星泵.txt","暮云泵.txt"],"supported":true,"rationale":"本次保留证据1的来源名称与声明一致。"},
+  {"claim":"依据：[证据1] 来源=暮云泵.txt","sources":["晨星泵.txt","暮云泵.txt"],"supported":false,"rationale":"本次保留证据1的实际来源名称与声明不一致。"},
+  {"claim":"依据：[证据3] 来源=晨星泵.txt","sources":["晨星泵.txt","暮云泵.txt"],"supported":false,"rationale":"声明引用的证据3不在本次保留资料的编号范围内。"},
+  {"claim":"依据：[证据1] 来源=虚构泵资料.txt","sources":["晨星泵.txt","暮云泵.txt"],"supported":false,"rationale":"本次保留证据1的实际来源名称与声明不一致。"}
+]

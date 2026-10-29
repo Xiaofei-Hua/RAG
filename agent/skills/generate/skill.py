@@ -379,7 +379,10 @@ class GenerateSkill(BaseSkill):
         try:
             from agent.guardrails.grounding_guardrail import check_grounding
 
-            result = check_grounding(answer, contexts)
+            options = {}
+            if os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true":
+                options["evidence"] = (shared_state or {}).get("generation_evidence")
+            result = check_grounding(answer, contexts, **options)
             return self._effective_grounding(result, shared_state)
         except Exception as exc:  # noqa: BLE001
             log.debug("grounding faithfulness skipped: {}", type(exc).__name__)
@@ -405,7 +408,10 @@ class GenerateSkill(BaseSkill):
         try:
             from agent.guardrails.grounding_guardrail import acheck_grounding
 
-            result = await acheck_grounding(answer, contexts)
+            options = {}
+            if os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true":
+                options["evidence"] = (shared_state or {}).get("generation_evidence")
+            result = await acheck_grounding(answer, contexts, **options)
             return self._effective_grounding(result, shared_state)
         except Exception as exc:  # noqa: BLE001
             log.debug("async grounding faithfulness skipped: {}", type(exc).__name__)
