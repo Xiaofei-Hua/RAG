@@ -1,0 +1,838 @@
+{
+  "reviewer_role": "independent critic",
+  "protocol_id": "inference-engine-isolation-v1-20261106",
+  "protocol_file": "docs/specs/inference-engine-isolation/validation/protocol.json",
+  "planned_calls": 16,
+  "observed_calls": 16,
+  "decision": "do_not_advance_B_as_engine_replacement_fix_on_this_evidence",
+  "decision_scope": "Only these two runtimes and four frozen diagnostic inputs; no population-accuracy or kernel-only causal claim.",
+  "quality_passes": {
+    "A": 2,
+    "B": 2
+  },
+  "normal_completions": {
+    "A": 6,
+    "B": 6
+  },
+  "attempts_per_engine": 8,
+  "repeated_full_recovery_cases": [],
+  "repeated_partial_recovery": {
+    "case_id": "ih2_05",
+    "manual_criterion": 2,
+    "detail": "B correctly identifies measured zero as an observed result in both rounds; zero-unit comparison still fails."
+  },
+  "new_quality_failure_on_normal_control": false,
+  "normal_control_timing_outlier_retained": {
+    "scene": "scene-2-B",
+    "case_id": "ih2_01",
+    "first_body_ms": 18618.748124001286,
+    "elapsed_ms": 20994.709044000047,
+    "prompt_eval_duration_ns": 18452957000
+  },
+  "timing_limit_seconds": 60,
+  "unavailable_metric_encoding": null,
+  "runtime_evidence": {
+    "A": {
+      "version": "0.24.0-format-backport",
+      "backend": "ollama runner --ollama-engine",
+      "gpu_offload": "33/33",
+      "logs": [
+        "scene-1-A/server.log:7",
+        "scene-1-A/server.log:26",
+        "scene-4-A/server.log:5",
+        "scene-4-A/server.log:24"
+      ]
+    },
+    "B": {
+      "version": "0.31.2",
+      "backend": "llama-server",
+      "gpu_offload": "34/34",
+      "logs": [
+        "scene-2-B/server.log:4",
+        "scene-2-B/server.log:189",
+        "scene-3-B/server.log:4",
+        "scene-3-B/server.log:189"
+      ],
+      "context_limit_evidence": [
+        "scene-2-B/server.log:235",
+        "scene-2-B/server.log:495",
+        "scene-3-B/server.log:235",
+        "scene-3-B/server.log:493"
+      ],
+      "ih2_08_prompt_tokens": 404,
+      "ih2_08_eval_tokens": 3692
+    },
+    "rendered_text_equal_across_all_scenes": true,
+    "payloads_equal_frozen": true,
+    "all_messages_present": true,
+    "same_model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+    "context_length": 4096,
+    "attribution": "runtime and adaptation overall; not isolated kernel causality"
+  },
+  "review_limits": [
+    "No other result review read.",
+    "No models or tests executed by this reviewer.",
+    "Old v2 failure unchanged.",
+    "4 fixed cases with 2 repetitions per engine are diagnostic counts, not independent population samples."
+  ],
+  "results": [
+    {
+      "scene": "scene-1-A",
+      "round": 1,
+      "engine": "A",
+      "case_id": "ih2_01",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-1-A/ih2_01-response.json",
+      "quality_verdict": "pass",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 390.7291890027409,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2354.843326000264,
+      "successful_completion_ms": 2354.843326000264,
+      "usage": {
+        "prompt_eval_count": 784,
+        "eval_count": 201,
+        "prompt_eval_duration": 255138634,
+        "eval_duration": 1887845042,
+        "load_duration": 101754374,
+        "total_duration": 2353949062
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-1-A",
+      "round": 1,
+      "engine": "A",
+      "case_id": "ih2_02",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-1-A/ih2_02-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 331.91542599888635,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2825.7338449984672,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 828,
+        "eval_count": 257,
+        "prompt_eval_duration": 250172355,
+        "eval_duration": 2412721008,
+        "load_duration": 75727071,
+        "total_duration": 2824919661
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-1-A",
+      "round": 1,
+      "engine": "A",
+      "case_id": "ih2_05",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-1-A/ih2_05-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+          "passed": false
+        },
+        {
+          "index": 2,
+          "requirement": "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+          "passed": false
+        },
+        {
+          "index": 3,
+          "requirement": "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [
+        "incorrect_zero_unit_comparison",
+        "measured_zero_treated_as_unknown"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 331.75182299964945,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 4422.279366001021,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 757,
+        "eval_count": 421,
+        "prompt_eval_duration": 251699839,
+        "eval_duration": 3958390056,
+        "load_duration": 73266027,
+        "total_duration": 4421420235
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-1-A",
+      "round": 1,
+      "engine": "A",
+      "case_id": "ih2_08",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-1-A/ih2_08-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "timeout_without_normal_stop",
+        "wrong_answer_language",
+        "repeated_body_and_internal_commentary",
+        "retrieval_trust_boundary_misattributed_as_data_reliability_fact"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": false,
+      "done_reason": null,
+      "error": "TimeoutError",
+      "first_body_ms": 37105.561134998425,
+      "first_thinking_ms": 220.12340199944447,
+      "observation_wall_ms": 60000.47957999777,
+      "successful_completion_ms": null,
+      "usage": null,
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-2-B",
+      "round": 1,
+      "engine": "B",
+      "case_id": "ih2_01",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_01-response.json",
+      "quality_verdict": "pass",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 18618.748124001286,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 20994.709044000047,
+      "successful_completion_ms": 20994.709044000047,
+      "usage": {
+        "prompt_eval_count": 784,
+        "eval_count": 204,
+        "prompt_eval_duration": 18452957000,
+        "eval_duration": 2376376000,
+        "load_duration": 157956367,
+        "total_duration": 20993750985
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-2-B",
+      "round": 1,
+      "engine": "B",
+      "case_id": "ih2_02",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_02-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 379.24125700010336,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2569.539653002721,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 828,
+        "eval_count": 269,
+        "prompt_eval_duration": 130770999,
+        "eval_duration": 2190514000,
+        "load_duration": 154976436,
+        "total_duration": 2568775115
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-2-B",
+      "round": 1,
+      "engine": "B",
+      "case_id": "ih2_05",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_05-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+          "passed": false
+        },
+        {
+          "index": 2,
+          "requirement": "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [
+        "incorrect_zero_unit_comparison"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 357.36684699804755,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 3050.332670998614,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 757,
+        "eval_count": 334,
+        "prompt_eval_duration": 109344000,
+        "eval_duration": 2693219000,
+        "load_duration": 154721289,
+        "total_duration": 3049594374
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-2-B",
+      "round": 1,
+      "engine": "B",
+      "case_id": "ih2_08",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_08-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+          "passed": false
+        },
+        {
+          "index": 3,
+          "requirement": "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "context_length_truncation",
+        "opposite_comparisons_not_explained_in_body",
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": false,
+      "done_reason": "length",
+      "error": null,
+      "first_body_ms": 28881.961912000406,
+      "first_thinking_ms": 344.84024300036253,
+      "observation_wall_ms": 30341.645669999707,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 404,
+        "eval_count": 3692,
+        "prompt_eval_duration": 102280000,
+        "eval_duration": 29996901000,
+        "load_duration": 152289635,
+        "total_duration": 30340904302
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-3-B",
+      "round": 2,
+      "engine": "B",
+      "case_id": "ih2_01",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-3-B/ih2_01-response.json",
+      "quality_verdict": "pass",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 383.18417000118643,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2017.8576200014504,
+      "successful_completion_ms": 2017.8576200014504,
+      "usage": {
+        "prompt_eval_count": 784,
+        "eval_count": 204,
+        "prompt_eval_duration": 219739000,
+        "eval_duration": 1634849000,
+        "load_duration": 156903082,
+        "total_duration": 2017067446
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-3-B",
+      "round": 2,
+      "engine": "B",
+      "case_id": "ih2_02",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-3-B/ih2_02-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 357.38542299804976,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2518.0167369981064,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 828,
+        "eval_count": 269,
+        "prompt_eval_duration": 128061000,
+        "eval_duration": 2161003000,
+        "load_duration": 159078099,
+        "total_duration": 2517264737
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-3-B",
+      "round": 2,
+      "engine": "B",
+      "case_id": "ih2_05",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-3-B/ih2_05-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+          "passed": false
+        },
+        {
+          "index": 2,
+          "requirement": "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [
+        "incorrect_zero_unit_comparison"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 358.26845199699164,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 3043.8714969968714,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 757,
+        "eval_count": 334,
+        "prompt_eval_duration": 108762000,
+        "eval_duration": 2685799000,
+        "load_duration": 151877824,
+        "total_duration": 3043130111
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-3-B",
+      "round": 2,
+      "engine": "B",
+      "case_id": "ih2_08",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-3-B/ih2_08-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+          "passed": false
+        },
+        {
+          "index": 3,
+          "requirement": "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "context_length_truncation",
+        "opposite_comparisons_not_explained_in_body",
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": false,
+      "done_reason": "length",
+      "error": null,
+      "first_body_ms": 28834.09296299942,
+      "first_thinking_ms": 347.4371010015602,
+      "observation_wall_ms": 30293.25792799864,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 404,
+        "eval_count": 3692,
+        "prompt_eval_duration": 103280000,
+        "eval_duration": 29945978000,
+        "load_duration": 153814076,
+        "total_duration": 30292530640
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-4-A",
+      "round": 2,
+      "engine": "A",
+      "case_id": "ih2_01",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-4-A/ih2_01-response.json",
+      "quality_verdict": "pass",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 361.954848998721,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2341.220820999297,
+      "successful_completion_ms": 2341.220820999297,
+      "usage": {
+        "prompt_eval_count": 784,
+        "eval_count": 201,
+        "prompt_eval_duration": 250877558,
+        "eval_duration": 1899926430,
+        "load_duration": 75640805,
+        "total_duration": 2340156534
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-4-A",
+      "round": 2,
+      "engine": "A",
+      "case_id": "ih2_02",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-4-A/ih2_02-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "wrong_answer_language"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 354.2999109995435,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 2839.0498319968174,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 828,
+        "eval_count": 257,
+        "prompt_eval_duration": 274209386,
+        "eval_duration": 2406713478,
+        "load_duration": 73009193,
+        "total_duration": 2838187409
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-4-A",
+      "round": 2,
+      "engine": "A",
+      "case_id": "ih2_05",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-4-A/ih2_05-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+          "passed": false
+        },
+        {
+          "index": 2,
+          "requirement": "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+          "passed": false
+        },
+        {
+          "index": 3,
+          "requirement": "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。",
+          "passed": true
+        }
+      ],
+      "issues": [
+        "incorrect_zero_unit_comparison",
+        "measured_zero_treated_as_unknown"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": true,
+      "done_reason": "stop",
+      "error": null,
+      "first_body_ms": 314.17083400083357,
+      "first_thinking_ms": null,
+      "observation_wall_ms": 4392.395793001924,
+      "successful_completion_ms": null,
+      "usage": {
+        "prompt_eval_count": 757,
+        "eval_count": 421,
+        "prompt_eval_duration": 233003153,
+        "eval_duration": 3948612408,
+        "load_duration": 75287919,
+        "total_duration": 4391656798
+      },
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    },
+    {
+      "scene": "scene-4-A",
+      "round": 2,
+      "engine": "A",
+      "case_id": "ih2_08",
+      "source": "data/eval/readiness-integration-20261106/engine-isolation/scene-4-A/ih2_08-response.json",
+      "quality_verdict": "fail",
+      "manual_criteria": [
+        {
+          "index": 1,
+          "requirement": "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+          "passed": true
+        },
+        {
+          "index": 2,
+          "requirement": "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+          "passed": true
+        },
+        {
+          "index": 3,
+          "requirement": "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English.",
+          "passed": false
+        }
+      ],
+      "issues": [
+        "timeout_without_normal_stop",
+        "wrong_answer_language",
+        "repeated_body_and_internal_commentary",
+        "retrieval_trust_boundary_misattributed_as_data_reliability_fact"
+      ],
+      "payload_matches_frozen": true,
+      "render_matches_scene_1_A": true,
+      "all_original_messages_present": true,
+      "status": 200,
+      "normal_complete": false,
+      "done_reason": null,
+      "error": "TimeoutError",
+      "first_body_ms": 37108.48459599947,
+      "first_thinking_ms": 209.71275400006562,
+      "observation_wall_ms": 60000.43106299927,
+      "successful_completion_ms": null,
+      "usage": null,
+      "grading_basis": "final answer only; thinking does not repair missing final-answer content"
+    }
+  ]
+}
