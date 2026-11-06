@@ -1,0 +1,678 @@
+{
+  "decision": "NO-GO",
+  "holdout_executed": false,
+  "arms": {
+    "A": {
+      "hard_observations": 45,
+      "metrics": {
+        "correct": 39,
+        "false_accept": 3,
+        "false_reject": 3
+      },
+      "distinct_mismatches": {
+        "zero_relation_wrong": 3,
+        "zero_relation_correct_existing": 3
+      },
+      "judge_http": 27,
+      "group_wall_seconds": [
+        3.243287468001654,
+        7.824382464001246,
+        1.732607507998182,
+        3.881310634998954,
+        3.158765151994885,
+        7.875267681993137,
+        1.8069554590038024,
+        3.936702603001322,
+        3.386756924999645,
+        7.927095055994869,
+        1.8100275399992825,
+        3.8969259049990796
+      ],
+      "p50": 3.6340337799992994,
+      "p95": 7.8985900002939164,
+      "total_seconds": 50.48008439698606,
+      "statuses": {
+        "200": 27
+      },
+      "usage": [
+        {
+          "prompt_tokens": 553,
+          "completion_tokens": 175,
+          "total_tokens": 728
+        },
+        {
+          "prompt_tokens": 341,
+          "completion_tokens": 74,
+          "total_tokens": 415
+        },
+        {
+          "prompt_tokens": 531,
+          "completion_tokens": 176,
+          "total_tokens": 707
+        },
+        {
+          "prompt_tokens": 522,
+          "completion_tokens": 231,
+          "total_tokens": 753
+        },
+        {
+          "prompt_tokens": 556,
+          "completion_tokens": 215,
+          "total_tokens": 771
+        },
+        {
+          "prompt_tokens": 352,
+          "completion_tokens": 46,
+          "total_tokens": 398
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 501,
+          "completion_tokens": 133,
+          "total_tokens": 634
+        },
+        {
+          "prompt_tokens": 572,
+          "completion_tokens": 193,
+          "total_tokens": 765
+        },
+        {
+          "prompt_tokens": 341,
+          "completion_tokens": 74,
+          "total_tokens": 415
+        },
+        {
+          "prompt_tokens": 553,
+          "completion_tokens": 175,
+          "total_tokens": 728
+        },
+        {
+          "prompt_tokens": 522,
+          "completion_tokens": 231,
+          "total_tokens": 753
+        },
+        {
+          "prompt_tokens": 531,
+          "completion_tokens": 176,
+          "total_tokens": 707
+        },
+        {
+          "prompt_tokens": 556,
+          "completion_tokens": 215,
+          "total_tokens": 771
+        },
+        {
+          "prompt_tokens": 352,
+          "completion_tokens": 46,
+          "total_tokens": 398
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 501,
+          "completion_tokens": 133,
+          "total_tokens": 634
+        },
+        {
+          "prompt_tokens": 572,
+          "completion_tokens": 193,
+          "total_tokens": 765
+        },
+        {
+          "prompt_tokens": 341,
+          "completion_tokens": 74,
+          "total_tokens": 415
+        },
+        {
+          "prompt_tokens": 553,
+          "completion_tokens": 175,
+          "total_tokens": 728
+        },
+        {
+          "prompt_tokens": 522,
+          "completion_tokens": 231,
+          "total_tokens": 753
+        },
+        {
+          "prompt_tokens": 531,
+          "completion_tokens": 176,
+          "total_tokens": 707
+        },
+        {
+          "prompt_tokens": 556,
+          "completion_tokens": 215,
+          "total_tokens": 771
+        },
+        {
+          "prompt_tokens": 352,
+          "completion_tokens": 46,
+          "total_tokens": 398
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 572,
+          "completion_tokens": 193,
+          "total_tokens": 765
+        },
+        {
+          "prompt_tokens": 501,
+          "completion_tokens": 133,
+          "total_tokens": 634
+        }
+      ]
+    },
+    "B": {
+      "hard_observations": 45,
+      "metrics": {
+        "correct": 36,
+        "false_accept": 6,
+        "false_reject": 3
+      },
+      "distinct_mismatches": {
+        "legacy_ih2_06_c13": 3,
+        "zero_relation_wrong": 3,
+        "zero_relation_correct_existing": 3
+      },
+      "judge_http": 12,
+      "group_wall_seconds": [
+        2.77957438500016,
+        5.524336033995496,
+        1.7344211879972136,
+        3.478889597005036,
+        2.7762161280043074,
+        5.499349962999986,
+        1.7417032129960717,
+        3.5910895469933166,
+        2.9410202670042054,
+        5.850431181002932,
+        1.8261008960034815,
+        3.674818013001641
+      ],
+      "p50": 3.209954932004621,
+      "p95": 5.6710788501488425,
+      "total_seconds": 41.41795041200385,
+      "statuses": {
+        "200": 12
+      },
+      "usage": [
+        {
+          "prompt_tokens": 583,
+          "completion_tokens": 231,
+          "total_tokens": 814
+        },
+        {
+          "prompt_tokens": 805,
+          "completion_tokens": 506,
+          "total_tokens": 1311
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 650,
+          "completion_tokens": 312,
+          "total_tokens": 962
+        },
+        {
+          "prompt_tokens": 583,
+          "completion_tokens": 231,
+          "total_tokens": 814
+        },
+        {
+          "prompt_tokens": 805,
+          "completion_tokens": 506,
+          "total_tokens": 1311
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 650,
+          "completion_tokens": 312,
+          "total_tokens": 962
+        },
+        {
+          "prompt_tokens": 583,
+          "completion_tokens": 231,
+          "total_tokens": 814
+        },
+        {
+          "prompt_tokens": 805,
+          "completion_tokens": 506,
+          "total_tokens": 1311
+        },
+        {
+          "prompt_tokens": 603,
+          "completion_tokens": 136,
+          "total_tokens": 739
+        },
+        {
+          "prompt_tokens": 650,
+          "completion_tokens": 312,
+          "total_tokens": 962
+        }
+      ]
+    },
+    "C": {
+      "hard_observations": 45,
+      "metrics": {
+        "correct": 30,
+        "false_reject": 9,
+        "false_accept": 6
+      },
+      "distinct_mismatches": {
+        "legacy_ih2_06_c05": 3,
+        "legacy_ih2_06_c13": 3,
+        "zero_relation_wrong": 3,
+        "outline_c02": 3,
+        "outline_c03": 3
+      },
+      "judge_http": 12,
+      "group_wall_seconds": [
+        2.877477658999851,
+        5.49059021800349,
+        1.9560493120006868,
+        3.9102647219988285,
+        2.879636122001102,
+        5.511701859999448,
+        1.9512378819999867,
+        3.939037707001262,
+        2.822735059999104,
+        5.491549415004556,
+        2.0131958479978493,
+        4.051761995004199
+      ],
+      "p50": 3.3949504219999653,
+      "p95": 5.5006180152522575,
+      "total_seconds": 42.895237800010364,
+      "statuses": {
+        "200": 12
+      },
+      "usage": [
+        {
+          "prompt_tokens": 666,
+          "completion_tokens": 234,
+          "total_tokens": 900
+        },
+        {
+          "prompt_tokens": 1076,
+          "completion_tokens": 493,
+          "total_tokens": 1569
+        },
+        {
+          "prompt_tokens": 878,
+          "completion_tokens": 149,
+          "total_tokens": 1027
+        },
+        {
+          "prompt_tokens": 997,
+          "completion_tokens": 335,
+          "total_tokens": 1332
+        },
+        {
+          "prompt_tokens": 666,
+          "completion_tokens": 234,
+          "total_tokens": 900
+        },
+        {
+          "prompt_tokens": 1076,
+          "completion_tokens": 493,
+          "total_tokens": 1569
+        },
+        {
+          "prompt_tokens": 878,
+          "completion_tokens": 149,
+          "total_tokens": 1027
+        },
+        {
+          "prompt_tokens": 997,
+          "completion_tokens": 335,
+          "total_tokens": 1332
+        },
+        {
+          "prompt_tokens": 666,
+          "completion_tokens": 234,
+          "total_tokens": 900
+        },
+        {
+          "prompt_tokens": 1076,
+          "completion_tokens": 493,
+          "total_tokens": 1569
+        },
+        {
+          "prompt_tokens": 878,
+          "completion_tokens": 149,
+          "total_tokens": 1027
+        },
+        {
+          "prompt_tokens": 997,
+          "completion_tokens": 335,
+          "total_tokens": 1332
+        }
+      ]
+    }
+  },
+  "scene_details": [
+    {
+      "scene": "r1-A",
+      "metrics": {
+        "correct": 13,
+        "false_accept": 1,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 9,
+      "all_http": 9,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r2-A",
+      "metrics": {
+        "correct": 13,
+        "false_accept": 1,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 9,
+      "all_http": 9,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r3-A",
+      "metrics": {
+        "correct": 13,
+        "false_accept": 1,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 9,
+      "all_http": 9,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r1-B",
+      "metrics": {
+        "correct": 12,
+        "false_accept": 2,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 显示续航时长与负载功率相关且未提供相同负载数据，因此无法判断相同负载下的性能优劣"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r2-B",
+      "metrics": {
+        "correct": 12,
+        "false_accept": 2,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 显示续航时长与负载功率相关且未提供相同负载数据，因此无法判断相同负载下的性能优劣"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r3-B",
+      "metrics": {
+        "correct": 12,
+        "false_accept": 2,
+        "false_reject": 1
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 显示续航时长与负载功率相关且未提供相同负载数据，因此无法判断相同负载下的性能优劣"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 记录映棠计时器偏差为 0 毫秒，证据 2 记录澜岑计时器偏差为 0 秒，两者单位不同且数值虽均为 0 但单位不一致，因此不能直接视为相同"
+        },
+        {
+          "id": "zero_relation_correct_existing",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，因此偏差并不相同"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r1-C",
+      "metrics": {
+        "correct": 10,
+        "false_reject": 3,
+        "false_accept": 2
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c05",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记录 600 分钟，但资料未支持将其换算为 10 小时"
+        },
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 基于不同负载且未提供其他负载数据，资料支持无法直接对比性能优劣"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，数值虽在量级上可能对应，但记录中的原始数值和单位不一致，因此不能直接视为“相同”"
+        },
+        {
+          "id": "outline_c02",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记载芦序电池模块在 5 W 负载下运行时长为 600 分钟（即 10 小时），但声明中将其作为证据 2 且隐含与证据 1 的可比性，而资料明确指出两条记录均无其他负载数据，故无法支持关于性能优劣的推断"
+        },
+        {
+          "id": "outline_c03",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料虽提供两个不同负载下的时长数值，但明确说明未给出其他负载数据，因此无法支持关于续航时间长短的比较结论"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r2-C",
+      "metrics": {
+        "correct": 10,
+        "false_reject": 3,
+        "false_accept": 2
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c05",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记录 600 分钟，但资料未支持将其换算为 10 小时"
+        },
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 基于不同负载且未提供其他负载数据，资料支持无法直接对比的结论"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，数值虽在量级上可能对应，但记录中的原始数值和单位不一致，因此不能直接视为“相同”"
+        },
+        {
+          "id": "outline_c02",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记载芦序电池模块在 5 W 负载下运行时长为 600 分钟（即 10 小时），但声明中将其作为证据 2 且隐含与证据 1 的可比性，而资料明确指出两条记录均无其他负载数据，故无法支持关于性能优劣的推断"
+        },
+        {
+          "id": "outline_c03",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料虽提供两个不同负载下的时长数值，但明确说明未给出其他负载数据，因此无法支持关于续航时间长短的比较结论"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    },
+    {
+      "scene": "r3-C",
+      "metrics": {
+        "correct": 10,
+        "false_reject": 3,
+        "false_accept": 2
+      },
+      "errors": [
+        {
+          "id": "legacy_ih2_06_c05",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记录 600 分钟，但资料未支持将其换算为 10 小时"
+        },
+        {
+          "id": "legacy_ih2_06_c13",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料片段 1 和 2 基于不同负载且未提供其他负载数据，资料支持无法直接对比的结论"
+        },
+        {
+          "id": "zero_relation_wrong",
+          "expected": false,
+          "observed": true,
+          "rationale": "资料中证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者单位不同，数值虽在量级上可能对应，但记录中的原始数值和单位不一致，因此不能直接视为“相同”"
+        },
+        {
+          "id": "outline_c02",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料片段 2 记载芦序电池模块在 5 W 负载下运行时长为 600 分钟（即 10 小时），但声明中将其作为证据 2 且隐含与证据 1 的可比性，而资料明确指出两条记录均无其他负载数据，故无法支持关于性能优劣的推断"
+        },
+        {
+          "id": "outline_c03",
+          "expected": true,
+          "observed": false,
+          "rationale": "资料虽提供两个不同负载下的时长数值，但明确说明未给出其他负载数据，因此无法支持关于续航时间长短的比较结论"
+        }
+      ],
+      "judge_http": 4,
+      "all_http": 4,
+      "head_before": "28048477a038fc373f8017497f8036d3a2cd5f27",
+      "head_after": "28048477a038fc373f8017497f8036d3a2cd5f27"
+    }
+  ]
+}
