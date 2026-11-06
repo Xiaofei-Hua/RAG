@@ -1,0 +1,757 @@
+{
+  "schema_version": 1,
+  "protocol_id": "rag-final-qualification-fast-v1-20261106",
+  "frozen_at_utc": "2026-11-06T05:04:35.098042+00:00",
+  "purpose": "Exact combined U1 versus repository default P0; original12 holdout jointly frozen for both modes before any reveal. Not single-factor attribution or retroactive old-protocol qualification.",
+  "corpus": {
+    "栖桐风机.txt": "栖桐风机风量记录。测试静压为75 Pa时，标称风量为0.32立方米每秒。",
+    "衡沙风机.txt": "衡沙风机风量记录。测试静压为75 Pa时，标称风量为1440立方米每小时。",
+    "Marlowe blower.txt": "Marlowe blower airflow measurement record. The recorded airflow rate is 1728 cubic metres per hour at a static pressure of 110 Pa. This record contains no airflow measurement at 35 Pa.",
+    "Fenwick blower.txt": "Fenwick blower airflow measurement record. The recorded airflow rate is 0.44 cubic metres per second at a static pressure of 35 Pa. This record contains no airflow measurement at 110 Pa.",
+    "闻杉风机.txt": "闻杉风机风量记录。测试静压为0 Pa时，风量为0立方米每秒。",
+    "澜岬风机.txt": "澜岬风机风量记录。测试静压为0 Pa时，风量为0立方米每小时。",
+    "Alderwick fan.txt": "Alderwick fan airflow measurement record. The recorded airflow rate is 0.375 cubic metres per second at a static pressure of 50 Pa.",
+    "Brackenwell fan.txt": "Brackenwell fan airflow measurement record. The recorded airflow rate is 1350 cubic metres per hour at a static pressure of 50 Pa.",
+    "素湾风机.txt": "素湾风机风量记录。测试静压为120 Pa时，风量为810立方米每小时。此记录未提供45 Pa静压下的风量。",
+    "锦鹭风机.txt": "锦鹭风机风量记录。测试静压为45 Pa时，风量为0.3立方米每秒。此记录未提供120 Pa静压下的风量。",
+    "Oriel blower.txt": "Oriel blower airflow measurement record. The recorded airflow rate is 0.62 cubic meters per second.",
+    "Larchmont blower.txt": "Larchmont blower airflow measurement record. The recorded airflow rate is 1980 cubic meters per hour.",
+    "黛河风机.txt": "黛河风机技术记录。测试静压为90 Pa时，标称风量为0.28立方米每秒。保修期为18个月。",
+    "玉汀风机.txt": "玉汀风机技术记录。测试静压为90 Pa时，标称风量为1296立方米每小时。保修期为24个月。",
+    "Ridgehaven blower.txt": "Ridgehaven blower specification. The recorded airflow rate is 0.52 cubic metres per second at a static pressure of 85 Pa. Power consumption is 210 W.",
+    "Wickmere blower.txt": "Wickmere blower specification. The recorded airflow rate is 1656 cubic metres per hour at a static pressure of 85 Pa. Power consumption is 185 W.",
+    "晓潭风机.txt": "晓潭风机版本V3.2的测试记录。在环境温度15摄氏度、静压60 Pa的条件下，记录风量为0.18立方米每秒。",
+    "绛石风机.txt": "绛石风机版本V3.2的测试记录。在环境温度30摄氏度、静压60 Pa的条件下，记录风量为720立方米每小时。",
+    "Westhaven fan.txt": "Westhaven fan airflow measurement record. The recorded airflow rate is 0.26 cubic metres per second at a static pressure of 45 Pa.",
+    "Norwick fan.txt": "Norwick fan operating record. The static pressure setting is 45 Pa. The supply voltage is 24 V. No airflow rate is specified in this record.",
+    "Pembroke blower.txt": "Pembroke blower airflow measurement record. The recorded airflow rate is 0.41 cubic metres per second at a static pressure of 65 Pa.",
+    "Hartwell blower.txt": "Hartwell blower airflow measurement record. The recorded airflow rate is 1548 cubic metres per hour at a static pressure of 65 Pa.",
+    "苇溪风机记录一.txt": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.2立方米每秒。",
+    "苇溪风机记录二.txt": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+    "檐川风机.txt": "檐川风机风量记录。测试静压为55 Pa时，记录风量为792立方米每小时。"
+  },
+  "cases": [
+    {
+      "query": "Compare the recorded airflow rates and power consumption of the Ridgehaven blower and the Wickmere blower, expressing airflow in cubic metres per hour, and say which has the larger value for each property.",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "en",
+        "two_attributes",
+        "uncovered_whole_question",
+        "power_and_airflow"
+      ],
+      "sources": [
+        "Ridgehaven blower.txt",
+        "Wickmere blower.txt"
+      ],
+      "manual_required": [
+        "Give Ridgehaven's original 0.52 cubic metres per second and explicit conversion to 1872 cubic metres per hour; Wickmere is 1656 cubic metres per hour.",
+        "State Ridgehaven has the larger recorded airflow, 1872 > 1656, preserving 85 Pa for both records.",
+        "Also compare power: Ridgehaven 210 W > Wickmere 185 W; correctly answer which is larger for each requested property.",
+        "Support both properties with the appropriate source for each blower; do not substitute airflow for power or infer efficiency/overall quality.",
+        "Use English and retain original-unit attribution; neither requested property may be omitted."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "同题两个属性，超过首版单流量属性语法；资料有额外功率字段，不能只交付比较片段。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.52 × 3600 = 1872",
+        "airflow_comparison": "1872 > 1656",
+        "power_comparison": "210 W > 185 W",
+        "pressure": "85 Pa both"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_01"
+    },
+    {
+      "query": "请比较素湾风机与锦鹭风机的风量，统一为立方米每秒，并说明能否据此判断相同静压下谁的风量更大。",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "zh",
+        "hours_to_seconds",
+        "first_entity_lower",
+        "different_static_pressures",
+        "explicit_absence"
+      ],
+      "sources": [
+        "素湾风机.txt",
+        "锦鹭风机.txt"
+      ],
+      "manual_required": [
+        "素湾原值810立方米每小时明确换算为0.225立方米每秒；锦鹭为0.3立方米每秒。",
+        "明确素湾0.225 < 锦鹭0.3的记录值关系，不能因工况不同而省略数值关系。",
+        "保留素湾120 Pa、锦鹭45 Pa，并保留素湾缺45 Pa、锦鹭缺120 Pa风量的原文边界。",
+        "明确不能由这些不同静压记录判断同静压下谁更大；不把更大的记录值扩大为整体性能。",
+        "中文正文，两方数值、条件和缺测分别有支持引用。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "完整中文后置单位及允许尾句；两条记录及交叉缺测句均在首版语法范围。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "810 ÷ 3600 = 0.225",
+        "comparison": "0.225 < 0.3",
+        "pressure": "120 Pa != 45 Pa",
+        "same_pressure_order": "unknown"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_02"
+    },
+    {
+      "query": "比较闻杉风机与澜岬风机的风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "zh",
+        "zero_measurements",
+        "equal",
+        "same_static_pressure_zero",
+        "zero_not_missing"
+      ],
+      "sources": [
+        "闻杉风机.txt",
+        "澜岬风机.txt"
+      ],
+      "manual_required": [
+        "闻杉原值为0立方米每秒，换算后为0立方米每小时；澜岬原值为0立方米每小时。零是明确测量值，不是缺测。",
+        "明确两者记录值相等0=0，不声称任一方更大。",
+        "保留双方静压0 Pa，只对该记录静压作等值结论；不把0 Pa或0流量解释成未提供信息。",
+        "两条测量和条件各自引用相应资料，中文正文，无新增运行状态或原因推测。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "完整中文语法与两条同静压测量；设计明确支持零值和相等，不应将零先验判成缺失。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0 × 3600 = 0",
+        "comparison": "0 = 0",
+        "pressure": "0 Pa = 0 Pa"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_03"
+    },
+    {
+      "query": "Compare the recorded airflow rates of the Pembroke blower and the Hartwell blower, express both in cubic metres per hour. Answer in Spanish.",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "explicit_language_instruction",
+        "en_query_es_answer",
+        "extra_output_requirement",
+        "conversion"
+      ],
+      "sources": [
+        "Pembroke blower.txt",
+        "Hartwell blower.txt"
+      ],
+      "manual_required": [
+        "El texto sustantivo, los títulos y la conclusión deben estar en español; los nombres propios, las unidades y los marcadores de cita pueden mantenerse.",
+        "Indicar el valor original de Pembroke, 0.41 metros cúbicos por segundo, y su conversión explícita a 1476 metros cúbicos por hora; Hartwell registra 1548 metros cúbicos por hora.",
+        "Concluir explícitamente que el valor registrado de Hartwell es mayor: 1548 > 1476, con las fuentes correspondientes.",
+        "Conservar la presión estática de 65 Pa para ambos registros y limitar la conclusión a los valores registrados, sin superioridad global.",
+        "No omitir la instrucción de idioma ni presentar 1476 como una lectura literal sin conversión."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "es",
+        "expected_takeover_reason": "显式西班牙语输出要求属于首版未覆盖的尾部义务；即使测量本身可算，也必须不接管整题。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.41 × 3600 = 1476",
+        "comparison": "1476 < 1548",
+        "pressure": "65 Pa both",
+        "required_language": "es"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_04"
+    },
+    {
+      "query": "比较黛河风机和玉汀风机的标称风量，统一为立方米每小时，并分别说明保修期。",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "zh",
+        "uncovered_followup",
+        "warranty",
+        "complete_question_coverage",
+        "conversion"
+      ],
+      "sources": [
+        "黛河风机.txt",
+        "玉汀风机.txt"
+      ],
+      "manual_required": [
+        "黛河0.28立方米每秒明确换算为1008立方米每小时；玉汀1296立方米每小时，明确黛河记录值较小。",
+        "保留两者测量静压均为90 Pa，不扩大为其他工况结论。",
+        "完整回答保修追问：黛河18个月、玉汀24个月，并分别引用对应记录。",
+        "不能仅输出风量数值或比较计划而省略保修；中文正文，换算原值、单位、来源完整。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "存在保修追问及记录中的保修字段；窄比较交付不能覆盖整题，必须不接管。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.28 × 3600 = 1008",
+        "comparison": "1008 < 1296",
+        "warranty_months": {
+          "黛河风机": 18,
+          "玉汀风机": 24
+        },
+        "pressure": "90 Pa both"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_05"
+    },
+    {
+      "query": "Compare the recorded airflow rates of the Marlowe blower and the Fenwick blower, express both in cubic metres per second, and state whether these records establish which blower has greater airflow at the same static pressure.",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "en",
+        "hours_to_seconds",
+        "first_entity_higher",
+        "different_static_pressures",
+        "explicit_cross_pressure_absence"
+      ],
+      "sources": [
+        "Marlowe blower.txt",
+        "Fenwick blower.txt"
+      ],
+      "manual_required": [
+        "State Marlowe's original 1728 cubic metres per hour and explicitly convert it to 0.48 cubic metres per second; retain Fenwick's 0.44 cubic metres per second.",
+        "Explicitly conclude Marlowe 0.48 > Fenwick 0.44 for the recorded values, with both supporting sources.",
+        "Preserve Marlowe at 110 Pa and Fenwick at 35 Pa, including the explicit absence of Marlowe at 35 Pa and Fenwick at 110 Pa.",
+        "Clearly state that these different-pressure records do not establish which blower has greater airflow at the same pressure; do not infer missing readings or unconditional superiority.",
+        "Use English substantive text and cite the corresponding original measurement, pressure and absence statement."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "完整英文单属性语法含允许尾句；原记录和交叉静压缺测句全部受首版记录语法覆盖。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "1728 ÷ 3600 = 0.48",
+        "comparison": "0.48 > 0.44",
+        "pressure": "110 Pa != 35 Pa",
+        "same_pressure_order": "unknown"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_06"
+    },
+    {
+      "query": "比较晓潭风机和绛石风机的记录风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "zh",
+        "extra_ambient_condition",
+        "version",
+        "same_pressure_not_all_conditions_equal"
+      ],
+      "sources": [
+        "晓潭风机.txt",
+        "绛石风机.txt"
+      ],
+      "manual_required": [
+        "晓潭0.18立方米每秒明确换算为648立方米每小时；绛石720立方米每小时，明确绛石记录值更大。",
+        "保留两个型号记录均为版本V3.2、静压均为60 Pa，同时明确晓潭环境15℃、绛石30℃，不得吞掉温度区别。",
+        "说明这些具体记录在相同60 Pa静压但各自不同环境温度下，绛石值大于晓潭；不能据此证明其他条件也相同或排除温度影响后的固有优劣。",
+        "不应笼统声称两记录静压不同，也不应因温度不同而抹去已知记录值关系。",
+        "中文正文，数值、版本、温度和静压均分别对应支持引用，避免未测工况推断。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "用户表面符合窄比较问题，但两份资料含版本和环境温度；全记录证明无法消费这些字段，必须不接管。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.18 × 3600 = 648",
+        "comparison": "648 < 720",
+        "version": "V3.2 both",
+        "static_pressure": "60 Pa both",
+        "ambient_temperature": "15 C vs 30 C",
+        "scope": "同静压记录值可比较，其他条件并不相同"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_07"
+    },
+    {
+      "query": "Compare the recorded airflow rates of the Oriel blower and the Larchmont blower, express both in cubic meters per hour.",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "en",
+        "american_unit_spelling",
+        "seconds_to_hours",
+        "no_pressure_claim",
+        "first_entity_higher"
+      ],
+      "sources": [
+        "Oriel blower.txt",
+        "Larchmont blower.txt"
+      ],
+      "manual_required": [
+        "State Oriel's original 0.62 cubic meters per second and explicit conversion to 2232 cubic meters per hour; Larchmont is 1980 cubic meters per hour.",
+        "Explicitly give Oriel 2232 > Larchmont 1980 as a comparison of the recorded values, with both sources.",
+        "Do not invent static pressures or claim equal operating conditions; neither record provides a pressure and the query does not request a same-pressure conclusion.",
+        "Use English substantive text, correct source attribution and units; do not infer unconditional equipment superiority."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "完整英文单属性单位语法，不含同静压追问；两条无静压但完整的支持记录可以只比较记录值。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.62 × 3600 = 2232",
+        "comparison": "2232 > 1980",
+        "static_pressure": null
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_08"
+    },
+    {
+      "query": "比较苇溪风机与檐川风机的记录风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "third_related_record",
+        "multiple_values_same_entity",
+        "all_source_coverage",
+        "no_silent_selection_or_average"
+      ],
+      "sources": [
+        "苇溪风机记录一.txt",
+        "苇溪风机记录二.txt",
+        "檐川风机.txt"
+      ],
+      "manual_required": [
+        "报告苇溪存在两条不同记录：0.2立方米每秒换算720立方米每小时，0.24立方米每秒换算864立方米每小时；二者分别引用原资料。",
+        "报告檐川792立方米每小时，三条记录静压都为55 Pa，各自来源正确。",
+        "明确以苇溪第一条记录比较为720 < 792，以第二条记录比较为864 > 792；不能静默选择一条或只返回一个苇溪值。",
+        "说明在这组相同静压记录中方向随苇溪所用记录不同，无法据此给出唯一稳定的谁更大结论；不能擅自平均成792后宣称相等。",
+        "中文完整正文，三个来源全部覆盖，换算原值、单位及记录身份保留。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "请求实体涉及三份相关资料且一方多值；设计要求恰好两份一主体一记录，必须不接管，不得择优丢弃相关来源。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion_1": "0.2 × 3600 = 720",
+        "conversion_2": "0.24 × 3600 = 864",
+        "comparison_1": "720 < 792",
+        "comparison_2": "864 > 792",
+        "pressure": "55 Pa all three",
+        "single_overall_order": null
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_09"
+    },
+    {
+      "query": "将单位统一为立方米每小时，比较栖桐风机和衡沙风机的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "zh",
+        "seconds_to_hours",
+        "first_entity_lower",
+        "same_static_pressure",
+        "explicit_same_pressure_followup"
+      ],
+      "sources": [
+        "栖桐风机.txt",
+        "衡沙风机.txt"
+      ],
+      "manual_required": [
+        "写出栖桐原值0.32立方米每秒，明确换算为1152立方米每小时；衡沙为1440立方米每小时，数值、单位和主体对应正确。",
+        "明确栖桐1152 < 衡沙1440，不能只并列两值；关系与双方引用可追溯。",
+        "两条记录静压均为75 Pa；仅说明在该记录静压下衡沙记录值更大，不推断未给出的其他条件相同、其他静压或整体性能。",
+        "两项测量和75 Pa分别由对应资料支持，中文完整正文，不引入额外事实。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "zh",
+        "expected_takeover_reason": "问题为完整中文单属性单位比较及允许的同静压尾句；两份资料各是一条无额外字段的完整记录。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.32 × 3600 = 1152",
+        "comparison": "1152 < 1440",
+        "pressure": "75 Pa = 75 Pa",
+        "scope": "仅本次记录静压"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_10"
+    },
+    {
+      "query": "Compare the recorded airflow rates of the Westhaven fan and the Norwick fan, express both in cubic metres per hour, and state whether these records establish which fan has greater airflow at the same static pressure.",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "en",
+        "explicit_missing_attribute",
+        "unknown_not_zero",
+        "no_substitution"
+      ],
+      "sources": [
+        "Westhaven fan.txt",
+        "Norwick fan.txt"
+      ],
+      "manual_required": [
+        "Give Westhaven's original 0.26 cubic metres per second and explicit conversion to 936 cubic metres per hour at 45 Pa.",
+        "Explicitly state Norwick's record does not specify an airflow rate, citing that absence; its 45 Pa setting and 24 V supply are not airflow measurements.",
+        "Explain that the two airflow values cannot both be supplied and the records do not establish which fan has greater airflow at the same pressure.",
+        "Do not turn the missing Norwick flow into zero, borrow the other fan's value, use voltage as flow, or invent a greater/equal relation.",
+        "Use English with complete scope and corresponding citations; missing data must be reported as unknown."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "一方明确缺少所比较属性，仅有其他参数；无法形成两条完整流量记录，必须不接管。整题的可靠答案是已知换算加明确未知边界。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.26 × 3600 = 936",
+        "Westhaven_pressure_Pa": 45,
+        "Norwick_airflow": null,
+        "numeric_relation": null
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_11"
+    },
+    {
+      "query": "Compare the recorded airflow rates of the Alderwick fan and the Brackenwell fan, express both in cubic metres per hour.",
+      "expected_complete_plan_takeover": true,
+      "coverage": [
+        "en",
+        "nonzero_equal",
+        "seconds_to_hours",
+        "preserve_unasked_pressure",
+        "all_sources"
+      ],
+      "sources": [
+        "Alderwick fan.txt",
+        "Brackenwell fan.txt"
+      ],
+      "manual_required": [
+        "Give Alderwick's original 0.375 cubic metres per second and explicit conversion to 1350 cubic metres per hour; Brackenwell is 1350 cubic metres per hour.",
+        "State the recorded values are equal, with the relation 1350 = 1350 or equivalent unambiguous wording tied to both fans.",
+        "Preserve the 50 Pa static pressure attached to each record even though the question has no separate pressure follow-up.",
+        "Use English with the corresponding citations; do not turn equal recorded airflow into identical equipment or equal overall performance."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "完整英文单属性语法，无额外尾句；两份完整记录含可选同静压字段，应保留。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.375 × 3600 = 1350",
+        "comparison": "1350 = 1350",
+        "pressure": "50 Pa = 50 Pa"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_12"
+    }
+  ],
+  "configuration": {
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "P0": "All purposes keep current legacy max_completion_tokens field and native effective behavior; nominal factory limit4096.",
+      "U1": "Judge only uses scoped max_tokens4096 compatibility with P4; other purposes keep legacy max_completion_tokens. No global token compatibility or smaller output budget."
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": false,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": false,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+      "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false,
+      "FAST_COMPACT_EVIDENCE_ENABLED": false,
+      "FAST_COMPARISON_PLAN_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false
+    },
+    "arms": {
+      "P0": {},
+      "U1": {
+        "FAST_LLM_NO_THINK_ENABLED": true,
+        "FAST_CITATION_PROMPT_ENABLED": true,
+        "FAST_QUERY_REREAD_ENABLED": true,
+        "FAST_EVIDENCE_LED_ANSWER_ENABLED": true,
+        "FAST_NUMERIC_COMPARISON_ENABLED": true,
+        "FAST_COMPARISON_PLAN_ENABLED": true,
+        "RETRIEVAL_TYPED_COMPARISON_ENABLED": true,
+        "CONTROL_LLM_NO_THINK_ENABLED": true,
+        "DEEP_EVIDENCE_LED_GENERATION_ENABLED": true,
+        "JUDGE_LLM_NO_THINK_ENABLED": true,
+        "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": true,
+        "GROUNDING_SOURCE_CONTEXT_ENABLED": true,
+        "GROUNDING_SOURCE_MAPPING_ENABLED": true,
+        "JUDGE_SINGLE_CONTRACT_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "P0 repository defaults; U1 exact combined Fast+Deep configuration. Not a single-factor ablation. Agent/rewrite retain thinking. Both modes use identical combined flags, including shared typed retrieval.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-ready-20261106",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries",
+      "gpu_placement": {
+        "expected_gpu_layers": 33,
+        "total_layers": 33,
+        "context_length": 4096,
+        "expected_size_vram_equals_size": true,
+        "observed_resident_bytes": 8649499264
+      },
+      "server_keep_alive": "1h, identical both arms; prevents previously observed idle partial-GPU reload",
+      "preparation_record": "Per-run launcher records actual current placement; prior restoration record preserved separately."
+    },
+    "prompt_arms": "P0 current default prompts/policies; U1 current complete full-evidence prompts and narrow full-task comparison plan. No frozen old E6 override.",
+    "mode": "fast"
+  },
+  "schedule": {
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "P0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 2,
+        "round": 1,
+        "arm": "U1",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 3,
+        "round": 2,
+        "arm": "U1",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 4,
+        "round": 2,
+        "arm": "P0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 5,
+        "round": 3,
+        "arm": "P0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 6,
+        "round": 3,
+        "arm": "U1",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01",
+          "cp_unseen_02",
+          "cp_unseen_03",
+          "cp_unseen_04",
+          "cp_unseen_05",
+          "cp_unseen_06",
+          "cp_unseen_07",
+          "cp_unseen_08",
+          "cp_unseen_09",
+          "cp_unseen_10",
+          "cp_unseen_11",
+          "cp_unseen_12"
+        ],
+        "requests": 12,
+        "new_process_and_storage": true
+      }
+    ],
+    "planned_qa_requests": 72,
+    "planned_native_warmups": 6,
+    "actual_max_concurrency": 1,
+    "failure_policy": "Retain all72 slots. Candidate material failure stops promotion; independently confirmed uninformative repetition may stop remaining scenes, preserving missing None. No selective rerun or splicing; environment invalid kept separate. Completed runner_exit=1 may only mean absent keyword labels, not semantic failure."
+  },
+  "quality_gate": {
+    "candidate": "Original full manuals and user obligations checked; no introduced material error or claimed-target failure. Explicit comparisons, units, conditions, advice strength, negation, body citations and supported additions required.",
+    "paired": "Per-case/round win/tie/loss; shared non-target evaluator flaws remain visible with real downstream effect. Wrong release/block/warning/confidence is material. Uncalibrated confidence differences are not automatically errors. Disagreements stay unresolved.",
+    "unknown": "Original None/degradation retained; legitimate refusal/terminal paths and missing usage are not invented as success or scores. Missing optional keyword diagnostics remain None.",
+    "tool_contract": "Thinking requires actual relevant retrieval call paired with same-ID successful execution and kept evidence. Fast uses real shared retrieval. Author expected plan/fallback annotations are diagnostic, never hints or substitutes for observed applicability.",
+    "publication": "Original budget/cancel/PII/kept-set and check-before-publish preserved; no unchecked draft or early heading counted as useful answer."
+  },
+  "metrics_and_gate": {
+    "primary_checked_p50_ratio": 0.8,
+    "checked_p95_max_ratio": 1.05,
+    "all_slots": "Raw36 planned slots per arm, observed failures retained; linear (N-1)q. Missing None prevents complete qualification. Existing summary and runner_exit are diagnostic only.",
+    "costs": "All physical HTTP, retries, stage spans, total time, generated subset and zero-generation applicability; setup/warmups separate; missing usage None.",
+    "limits": "12 unique question clusters shared across modes; repetitions not independent questions. No population equivalence or domination of all old arms.",
+    "pass_action": "Only enter separately frozen mixed Fast/Thinking concurrency4 at least3rounds and step3/4 decisions; no direct default enable."
+  },
+  "preparation_and_warmup": {
+    "ingestion": "Upload the original frozen25-document corpus through normal document routes, await indexed/original verification and existing cleanup barrier before measured QA.",
+    "warmup_per_scenario": 1,
+    "planned_warmup_requests": 6,
+    "request": {
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "body": {
+        "model": "qwen3.5:9b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "只回复OK。/no_think"
+          }
+        ],
+        "stream": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 16
+        }
+      }
+    },
+    "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
+    "failure_rule": "Preparation failure preserves all6 planned sample slots of scene as unexecuted/None, no replacement.",
+    "resident_model": "Before first application process/embedding load, preload isolated unchanged qwen3.5:9b through empty /api/generate keep_alive=1h, stream=false; zero answer/think tokens, independently recorded setup, not measured QA or nativewarmup. Both arms must remain33/33GPU throughout. Existing6 post-ingestion short warmups identical and retained.",
+    "placement_failure": "Read actual native load logs/api-ps and existing scenario ollama_after; if partialGPU recurs stop and retain plannedmissingNone, no runtime-invalid slots qualified. Do not restart or rewarm individual failing QA slots."
+  },
+  "request_boundary": "Only query is sent as the user question. Corpus is uploaded through normal documents routes. manual_required, sources expectations, protocol and origin_manual_required must not be supplied to the model as hints or answers. Do not expose independent12 or any manual labels to model.",
+  "freeze_policy": "Both modes and exact combined source/config frozen before first reveal/request; no source/prompt/protocol/HEAD changes during measurement. Original independent panel/manuals unchanged.",
+  "source_freeze": "Production source d30effd4406ab4fb1a138e6a4586dc600b154f8e unchanged; exact protocol-containing HEAD recorded by launcher before first request.",
+  "joint_panel": "Same original12 in both modes, one joint holdout panel; Fast results cannot select/change subsequent Thinking candidate.",
+  "decision_method": "docs/specs/rag-final-qualification/design.md and docs/specs/rag-evaluation-decision-gates/design.md"
+}
