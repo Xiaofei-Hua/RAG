@@ -105,3 +105,28 @@ D2已观察到的12条完整真实输出全部满足原契约，但原三轮实�
 
 ### Review Clarification v2.1
 既有runner的summary与all_attempts部分分位数采用nearest-rank，且summary含成功样本筛选，因此只作诊断。正式重算读取每个(arm, round, case_id)原始sample，保留两臂各18计划槽及失败，使用线性(N−1)q计算受检正文与总延迟；缺测保留None并使资格未定。quality_pass和runner_exit同样不代表完整人工契约。无需改动当前runner或生产源码。
+
+## Supported Comparison Relevance Recovery
+
+### Evidence and Hypothesis
+冻结U4实际Thinking的cp11：retrieval为accept/未降级，正确返回Westhaven 0.26 m³/s@45Pa以及Norwick明确“No airflow rate is specified”资料；grade原prompt已明确负证据也相关，模型仍在335ms返回no，随后rewrite经历两次60s HTTP超时及工作预算180s，最终只有限额文案。Fast同题正确交付936与未提供及不能排序。不是缺少提示规则，而是已经有确定相关证据后又由概率判断否决它，触发无信息收益的循环。
+复用既有typed_comparison、comparison_witness与实际evidence_relevance作为受限相关性判据，取代这个重复控制调用。这里判断资料与对象/属性相关，不保证给出肯定比较或完整数值；生成仍需表达未知/冲突并接受已有核验。沿此前RAGChecker coverage/noise分解工作，不再叠提示或额外模型修订。
+
+### Algorithm and State
+将comparison_selection内现有“完整问题+原集合无metadata冲突+全部score已知+每对象有>=0.35原文witness”抽为公开模块内纯函数comparison_is_supported(question, documents)。selection复用它，继续检查原plan一致、保留所有含对象名的片段与现有跨源引用退回；selection行为不变，12题golden保持。
+GradeSkill新增独立GRADE_SUPPORTED_COMPARISON_ENABLED（false）。在原_terminal与_approved_exact之后、模型grade之前调用。要求当前retrieval_diagnostics.state==accept、should_generate字面True、degraded字面False，retrieval_evidence为非空list；从当前HumanMessage取grade原本使用的问题，将实际结构化证据转为documents后调用该纯函数。原agent工具可能把问题简化为关键词，故不要求工具query的plan已typed；只以用户原问题与实际源文复验相关性，不依赖空facet列表宣称覆盖。
+成立则返回普通SUCCESS/next_action=generate及comparison_supported=true诊断metadata；不制造模型评分、不写shared_state、不更新confidence，不改condition-edge契约。否则走原grade，包括未知与异常降级。函数异常log类型并False表示“没有快捷判据”，不是“不相关/0分”。不修改rewrite、重试、总预算或生成/核验/PII/发布。同步/异步同规则，纯请求局部计算，无新持久化/API。
+
+### Budget and Validation
+O(原final_k×两对象×文本长度)，0新增模型/检索调用；适用请求减少一次grade，同时避免其错误否定引起的rewrite，实际节省按HTTP与阶段时序记录。资格默认关闭；不是所有accept都跳过grade，未知语义/额外义务继续原路线。
+先独立critic/defender，再red→green：实际grade在明确缺测时不能调用被设为no的模型；同步/异步、default off、None分数、额外追问、弱/冲突/降级和异常保持原路径；沿既有12题证据golden检查相关性范围。进程内真实harness+API用fake单例验证无grade/rewrite而保留generate/检查后发布，不用Ollama。
+完成针对grade/retrieval/JSON-SSE的定向矩阵，非必要不因这处范围修复重复全部2647后端项目。然后新冻结U5（U4+本独立flag）实际Thinking暴露12题；Fast helper抽取以原选择golden/定向API验证，并在新留出两模式共同实测。U4原180s失败永久保留，U5不得冒充原U4已通过。新8题目前未被主线程读取，修复与配置在首次揭示前重新冻结；作者不依据当前答案修改题目。
+
+### Review and Rollback
+作用域只为此次实证的比较相关性循环；无新安全边界，关闭GRADE_SUPPORTED_COMPARISON_ENABLED即回到原grade链。新候选质量/净收益按独立评审的新资格协议决定，失败不开默认。已有select默认false及scope/冲突/None回退不变。
+
+### Complete Comparison Plan in Thinking
+独立完整审阅U4另确认cp02/cp06漏明确已记录值大小关系、cp12把0.375×3600误写2700并错误排序；不能称仅修grade即可闭合。三个问题在Fast已有ComparisonPlan精确交付（cp12为1350=1350）。复用已经通过全记录/整题边界验证的同一个build_comparison_plan/render_comparison_plan，不继续叠数值提示，不新增计算模型或事后改写。
+新增DEEP_COMPARISON_PLAN_ENABLED默认false，独立于grade开关。GenerateSkill在现有工作流终态、kept准备与coverage、拒答检查之后，使用纯helper计算可选planned_answer；入口要求general原profile/无section_template、默认prompt字典与生成prompt、既有本地shared-generation入口成立，prepared未truncated/degraded且kept正文与原retrieval_evidence完整保留，无历史注入/普通工具证据。使用实际prepared.evidence编号构建/渲染既有plan，任何范围/异常返回None；不扩展其问题/记录语法，不改变Fast算法。
+同步生成环节在调用_invoke_with_reasoning前取planned_answer；异步在work.stream_run之前取。若有计划则answer=planned_answer（无推理串），没有计划继续现有模型调用。后续add_conflict_notice、深度NLI、confidence、work.check_active、AIMessage/shared_state写回与mandatory输出检查全部共用原路径，不复制成提前返回的轻检查分支。只发布原固定status，直到检查通过才有正文。故少一次generate但不会把Fast的弱核验搬到Thinking。
+两开关可分别消融：完整计划只覆盖cp02/03/06/08/10/12；负证据cp11仍正常完整生成，仅靠grade相关性复用解除错误改写；双属性、保修、温差、同主体多记录等走原模型。单元红绿须直接复现cp02/cp06漏关系、cp12错误换算的模拟输出在开启计划后不再被调用，并检查关闭/自定义profile/有历史/混合工具/裁剪/异常回原。进程内JSON/SSE实际harness验证0 grade或0 generate时仍执行grounding，保留None/PII处理和最终发布/持久化；定向回归覆盖原comparison_plan与公开生成契约。U5因此为U4+两个独立开关，共18候选因素；首次揭示新8题前重新冻结精确实现，不将U4失败翻判。

@@ -14,3 +14,9 @@
 - REQ-006: WHEN 请求结束或新请求开始，联合规划数据 SHALL 仅经请求级 shared_state 传递并清旧，不污染其他会话；原问题仍用于回答、评分及人工纠错匹配。
 - REQ-007: WHEN 候选策略接受验收，系统 SHALL 以真实模型同题对照记录答案正确性/完整性/证据与引用/拒答/unknown、真实HTTP尝试、阶段墙钟、首个受检正文和总延迟，逐题审查质量退步；出现实质退步或收益不明确 SHALL 保持默认关闭。
 - REQ-008: WHEN 交付实现，系统 SHALL 具备红绿单元测试、golden、进程内JSON/SSE E2E、完整后端矩阵、独立critic/defender/tracking及真实测量记录。无前端变更，不声称重跑Playwright。
+
+## Supported Comparison Relevance Followup
+- REQ-009: WHEN 可选的受支持比较判定开启，且当前检索accept、未降级，原问题落在既有完整比较语法且实际两方所问属性均有已知相关性与原文witness，系统 SHALL 复用该确定性相关证据直接进入既有生成，省去重复grade模型调用；明确缺测属于相关证据，不等于数值0或肯定答案。
+- REQ-010: WHEN 未达到上述证据条件、原问题有额外义务、分数未知或异常，系统 SHALL 保持原grade路径；weak/conflict/empty终态不可被新策略覆盖，生成、依据核验和发布检查保持不变，独立开关默认false。
+
+- REQ-011: WHEN 独立的深度完整比较计划开关开启，且既有ComparisonPlan能覆盖原题及完整实际kept证据，系统 SHALL 复用Fast已验证的精确换算/明确关系/条件/来源正文，省去generate模型调用，同时保留原深度grounding及输出检查；范围不符、额外字段、历史/工具混合、裁剪或异常 SHALL 回原完整生成。

@@ -16,3 +16,11 @@
 - [x] [REQ-007][REQ-008] 独立并行critic/defender评审新协议，归档新增评审，不覆盖历史。
 - [x] [REQ-003–005][REQ-007] 冻结协议/源码/runner，执行36条真实SSE配对请求，审阅所有实际控制判断及用户质量。
 - [x] [REQ-007][REQ-008] 归档完整结果与独立复核，决定进入封存留出/混合负载或保持因子关闭；不追溯改判旧实验。
+
+## Supported Comparison Relevance
+- [x] [REQ-009/010] 用U4实际HTTP/路由定位明确缺测被判无关的180s循环，补三段式。
+- [x] [REQ-009/010] 独立并行critic/defender设计复核与处置。
+- [x] [REQ-009/010] 红绿unit/golden/进程内API，最小grade调用复用及代码复核。
+- [ ] [REQ-007/009/010] 冻结U5实际Thinking12题及新独立8题两模式多轮对照，未通过保持关闭。
+
+- [ ] [REQ-011] 同轮独立评审后将既有完整ComparisonPlan接入Thinking共同grounding/发布路径，红绿单元+API+真实多轮验证；不扩大解析范围。

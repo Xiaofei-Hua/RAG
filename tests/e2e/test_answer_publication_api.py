@@ -83,7 +83,7 @@ def publication_chat(client, monkeypatch, fake_session_memory):
     harness.close()
 
 
-def exchange(fixture, mode, streaming, session):
+def exchange(fixture, mode, streaming, session, query="查询压力限制"):
     path = "/api/chat/stream" if streaming else "/api/chat"
 
     async def request():
@@ -91,9 +91,7 @@ def exchange(fixture, mode, streaming, session):
             transport=ASGITransport(app=fixture.client.app), base_url="http://testserver"
         ) as client:
             return await asyncio.wait_for(
-                client.post(
-                    path, json={"message": "查询压力限制", "mode": mode, "session_id": session}
-                ),
+                client.post(path, json={"message": query, "mode": mode, "session_id": session}),
                 timeout=10,
             )
 
@@ -110,6 +108,86 @@ def exchange(fixture, mode, streaming, session):
     tokens = "".join(event["content"] for event in events if event["type"] == "token")
     assert tokens == done["full_response"]
     return tokens, done["metadata"], response.text
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("missing", [False, True])
+def test_supported_comparison_keeps_deep_checks_without_redundant_calls(
+    publication_chat, monkeypatch, streaming, missing
+):
+    import core.retrieval.comparison_plan as plans
+    from agent.guardrails.grounding_guardrail import GroundingResult
+    from core.intent.classifier import IntentResult, IntentType
+
+    monkeypatch.setenv("GRADE_SUPPORTED_COMPARISON_ENABLED", "true")
+    monkeypatch.setenv("DEEP_COMPARISON_PLAN_ENABLED", "true")
+    monkeypatch.setenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "true")
+    monkeypatch.setattr(
+        "core.intent.classifier.get_intent_classifier",
+        lambda: SimpleNamespace(
+            aclassify=AsyncMock(
+                return_value=IntentResult(intent=IntentType.RAG_QUERY, confidence=0.9)
+            )
+        ),
+    )
+    docs = [
+        Document(
+            page_content="Alder fan airflow measurement record. The recorded airflow rate is 0.375 cubic metres per second at a static pressure of 50 Pa.",
+            metadata={"source": "alder.txt", "rerank_probability": 0.9},
+        ),
+        Document(
+            page_content="Birch fan airflow measurement record. The recorded airflow rate is 1350 cubic metres per hour at a static pressure of 50 Pa.",
+            metadata={"source": "birch.txt", "rerank_probability": 0.9},
+        ),
+    ]
+    if missing:
+        docs[1].page_content = (
+            "Birch fan operating record. The static pressure setting is 50 Pa. "
+            "The supply voltage is 24 V. No airflow rate is specified in this record."
+        )
+    env = publication_chat
+    workflow = env.harness.registry.get("retrieve")._workflow
+    workflow.aretrieve.return_value = SimpleNamespace(
+        documents=docs,
+        diagnostics={"state": "accept", "should_generate": True, "degraded": False},
+    )
+    grade = env.harness.registry.get("grade")
+    grade._agrade = AsyncMock(return_value=False)
+    rewrite = AsyncMock(side_effect=AssertionError("supported comparison must not rewrite"))
+    monkeypatch.setattr(env.harness.registry.get("rewrite"), "aexecute", rewrite)
+    generate = env.harness.registry.get("generate")
+    generate._llm = SimpleNamespace(openai_api_base="http://127.0.0.1:11434/v1")
+    model_calls = []
+
+    async def chunks(_values):
+        model_calls.append(True)
+        yield "Alder: 0.375 m³/s = 1350 m³/h at 50 Pa [证据1]. Birch has no airflow value [证据2]. Cannot rank. Contact user@example.com."
+
+    generate._chain = SimpleNamespace(astream=chunks)
+    render = plans.render_comparison_plan
+    monkeypatch.setattr(
+        plans, "render_comparison_plan", lambda plan: render(plan) + " Contact user@example.com."
+    )
+    env.judge.return_value = GroundingResult(None, total=1, judged=0, degraded=True)
+    query = (
+        "Compare the recorded airflow rates of the Alder fan and the Birch fan, "
+        "express both in cubic metres per hour."
+    )
+    session = f"supported-{streaming}-{missing}"
+    answer, metadata, _ = exchange(env, "thinking", streaming, session, query)
+    assert "1350" in answer and "[证据1]" in answer and "[证据2]" in answer
+    assert ("Cannot rank" if missing else " = ") in answer
+    assert "user@example.com" not in answer
+    assert grade._agrade.await_count == 0 and rewrite.await_count == 0
+    assert len(model_calls) == int(missing)
+    assert env.judge.await_count == 1
+    assert metadata["answer_validation"]["grounding"]["raw_score"] is None
+    assert metadata["answer_validation"]["grounding"]["degraded"] is True
+    assert metadata["request_cost"]["operations"].get("generate", {}).get("started", 0) == int(
+        missing
+    )
+    history = asyncio.run(env.memory.get_messages(session))
+    assert [message.content for message in history if message.type == "ai"] == [answer]
 
 
 @pytest.mark.parametrize("streaming", [False, True])

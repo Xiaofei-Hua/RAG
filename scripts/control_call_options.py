@@ -8,6 +8,8 @@ FLAGS = {
     "fast_citation_prompt": "FAST_CITATION_PROMPT_ENABLED",
     "typed_comparison": "RETRIEVAL_TYPED_COMPARISON_ENABLED",
     "supported_comparison_selection": "RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED",
+    "supported_comparison_grade": "GRADE_SUPPORTED_COMPARISON_ENABLED",
+    "deep_comparison_plan": "DEEP_COMPARISON_PLAN_ENABLED",
     "answer_contract": "FAST_ANSWER_CONTRACT_ENABLED",
     "query_reread": "FAST_QUERY_REREAD_ENABLED",
     "evidence_led_answer": "FAST_EVIDENCE_LED_ANSWER_ENABLED",

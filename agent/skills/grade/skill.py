@@ -12,6 +12,7 @@ This skill acts as a conditional router in the graph:
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass
 
@@ -90,6 +91,8 @@ class GradeSkill(BaseSkill):
                 next_action="generate",
                 metadata={"human_exact_match": True},
             )
+        if self._supported_comparison(context):
+            return SkillResult(next_action="generate", metadata={"comparison_supported": True})
 
         # Check rewrite limit first
         if context.is_rewrite_limit_reached:
@@ -166,6 +169,8 @@ class GradeSkill(BaseSkill):
                 next_action="generate",
                 metadata={"human_exact_match": True},
             )
+        if self._supported_comparison(context):
+            return SkillResult(next_action="generate", metadata={"comparison_supported": True})
 
         # Check rewrite limit
         if context.is_rewrite_limit_reached:
@@ -342,6 +347,31 @@ class GradeSkill(BaseSkill):
                 return None
             verdicts.add(verdict)
         return verdicts.pop() if len(verdicts) == 1 else None
+
+    @staticmethod
+    def _supported_comparison(context: SkillContext) -> bool:
+        if os.getenv("GRADE_SUPPORTED_COMPARISON_ENABLED", "false").lower() != "true":
+            return False
+        try:
+            from core.retrieval.comparison_selection import comparison_is_supported
+            from core.retrieval.evidence import evidence_to_document
+
+            diagnostics = context.shared_state.get("retrieval_diagnostics")
+            evidence = context.shared_state.get("retrieval_evidence")
+            if (
+                not isinstance(diagnostics, dict)
+                or diagnostics.get("state") != "accept"
+                or diagnostics.get("should_generate") is not True
+                or diagnostics.get("degraded") is not False
+                or not isinstance(evidence, list)
+                or not evidence
+            ):
+                return False
+            question = get_last_human_message(context.messages).content
+            return comparison_is_supported(question, [evidence_to_document(e) for e in evidence])
+        except Exception as exc:
+            log.warning("Supported comparison grade unavailable: {}", type(exc).__name__)
+            return False
 
     @staticmethod
     def _terminal(context: SkillContext) -> bool:

@@ -65,6 +65,34 @@ def _closed_question(question, anchors, attribute):
     )
 
 
+def comparison_is_supported(question, documents):
+    """Recognize relevant evidence, including explicit absence, for a closed question."""
+    try:
+        parsed = typed_comparison(question)
+        if not parsed:
+            return False
+        anchors, attribute = parsed
+        if not _closed_question(question, anchors, attribute):
+            return False
+        # 版本冲突由元数据定义，正文不含对象名也不能被筛除。
+        if structured_version_conflict(documents):
+            return False
+        scores = [evidence_relevance(document) for document in documents]
+        if any(score is None for score in scores):
+            return False
+        return all(
+            any(
+                score >= 0.35
+                and comparison_witness(document.page_content, anchor, attribute, anchors)
+                for document, score in zip(documents, scores)
+            )
+            for anchor in anchors
+        )
+    except Exception as exc:
+        log.warning("Comparison relevance unavailable: {}", type(exc).__name__)
+        return False
+
+
 def select_supported_comparison(question, documents, plan):
     """Return a stable subset, or the original evidence when scope is uncertain."""
     if os.getenv("RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED", "false").lower() != "true":
@@ -73,24 +101,9 @@ def select_supported_comparison(question, documents, plan):
         parsed = typed_comparison(question)
         if not parsed or parsed != (plan.facet_anchors, plan.facet_attribute):
             return documents
-        anchors, attribute = parsed
-        if not _closed_question(question, anchors, attribute):
+        if not comparison_is_supported(question, documents):
             return documents
-        # 版本冲突由元数据定义，正文不含对象名也不能被筛除。
-        if structured_version_conflict(documents):
-            return documents
-        scores = [evidence_relevance(document) for document in documents]
-        if any(score is None for score in scores):
-            return documents
-        if not all(
-            any(
-                score >= 0.35
-                and comparison_witness(document.page_content, anchor, attribute, anchors)
-                for document, score in zip(documents, scores)
-            )
-            for anchor in anchors
-        ):
-            return documents
+        anchors, _attribute = parsed
         names = [
             re.compile(
                 (r"(?<![a-z0-9_])" if name[:1].isascii() else "")

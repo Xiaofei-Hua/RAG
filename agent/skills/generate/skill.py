@@ -168,6 +168,39 @@ class GenerateSkill(BaseSkill):
             llm = bind_task_policy(llm, "generate", source=llm, no_think=True)
         return prompt | llm | StrOutputParser()
 
+    def _comparison_answer(self, context, question, prepared, *, endpoint=None):
+        """Reuse a complete plan while retaining the ordinary deep check pipeline."""
+        if os.getenv("DEEP_COMPARISON_PLAN_ENABLED", "false").lower() != "true":
+            return None
+        try:
+            from core.prompts.domain_profile import DomainProfile
+            from core.retrieval.comparison_plan import build_comparison_plan, render_comparison_plan
+
+            profile = get_active_profile()
+            original = context.shared_state.get("retrieval_evidence", [])
+            kept = prepared.get("evidence", [])
+            if (
+                profile.name != "general"
+                or profile.section_template
+                or profile.prompts != DomainProfile.general().prompts
+                or not self._generation_prompt(endpoint=endpoint)[1]
+                or prepared.get("truncated")
+                or prepared.get("degraded")
+                or self._inject_history("", context)
+                or context.shared_state.get("tool_evidence")
+                or len(original) != len(kept)
+                or any(a["content"] != b["content"] for a, b in zip(original, kept))
+            ):
+                return None
+            work.check_active()
+            plan = build_comparison_plan(question, kept)
+            return render_comparison_plan(plan) if plan is not None else None
+        except work.BudgetExceeded:
+            raise
+        except Exception as exc:
+            log.warning("Deep comparison delivery unavailable: {}", type(exc).__name__)
+            return None
+
     def execute(self, context: SkillContext) -> SkillResult:
         """Execute the generate skill synchronously."""
         start = time.perf_counter()
@@ -277,7 +310,19 @@ class GenerateSkill(BaseSkill):
         # Generate with retry
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                answer, reasoning = self._invoke_with_reasoning(question, ctx)
+                from utils.env_utils import OPENAI_BASE_URL
+
+                planned = self._comparison_answer(
+                    context,
+                    question,
+                    prepared,
+                    endpoint=OPENAI_BASE_URL or "http://localhost:11434/v1",
+                )
+                answer, reasoning = (
+                    (planned, "")
+                    if planned is not None
+                    else self._invoke_with_reasoning(question, ctx)
+                )
                 answer = strip_think_tags(answer)
                 from core.retrieval.corrections import add_conflict_notice
 
@@ -786,22 +831,25 @@ class GenerateSkill(BaseSkill):
         writer({"type": "status", "message": "正在生成并核验回答...", "node": self.name})
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                parser = IncrementalThinkFilter()
-                chunks: list[str] = []
-                async for chunk in work.stream_run(
-                    "generate", lambda: self.chain.astream({"question": question, "context": ctx})
-                ):
-                    text = str(chunk)
-                    if not text:
-                        continue
-                    public = parser.push(text)
-                    if public:
-                        chunks.append(public)
-                tail = parser.finish()
-                if tail:
-                    chunks.append(tail)
+                answer = self._comparison_answer(context, question, prepared)
+                if answer is None:
+                    parser = IncrementalThinkFilter()
+                    chunks: list[str] = []
+                    async for chunk in work.stream_run(
+                        "generate",
+                        lambda: self.chain.astream({"question": question, "context": ctx}),
+                    ):
+                        text = str(chunk)
+                        if not text:
+                            continue
+                        public = parser.push(text)
+                        if public:
+                            chunks.append(public)
+                    tail = parser.finish()
+                    if tail:
+                        chunks.append(tail)
 
-                answer = "".join(chunks).strip()
+                    answer = "".join(chunks).strip()
                 if not answer:
                     raise ValueError("empty public generation")
                 from core.retrieval.corrections import add_conflict_notice

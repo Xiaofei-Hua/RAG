@@ -11,6 +11,8 @@ def test_experiment_flags_are_independent_and_defaults_stay_off():
         ("fast_no_think", "FAST_LLM_NO_THINK_ENABLED"),
         ("fast_citation_prompt", "FAST_CITATION_PROMPT_ENABLED"),
         ("supported_comparison_selection", "RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED"),
+        ("supported_comparison_grade", "GRADE_SUPPORTED_COMPARISON_ENABLED"),
+        ("deep_comparison_plan", "DEEP_COMPARISON_PLAN_ENABLED"),
         ("token_limit_compat", "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED"),
     ]:
         settings = policy_environment(SimpleNamespace(**{attribute: True}))
