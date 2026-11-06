@@ -17,3 +17,7 @@
 [Ollama相关问题讨论](https://github.com/ollama/ollama/issues/14939)只能提供同架构机制背景，不能替代本地T/H因果。H三次仍按原完整义务检查缺条件、空答、伪对话与无据身份；质量阈值不随窗口探针放宽。成功只允许进一步讨论精确生产配置及API/多题资格，失败不追加轮或归咎质量门槛。
 
 只改变隔离运行时的请求窗口，主服务和生产配置不动；无混行模型测量，后续恢复4096按实际驻留状态确认。旧T不是新同期对照，不能由历史时间计算净收益，首模型内容也不是受检首段。
+
+## Execution Addendum — 2026-11-06
+
+已读取 `data/eval/readiness-recovery-20261025/reasoning-headroom-native-v1-20261106/results.json` 与 `data/eval/readiness-integration-20261106/resource-conflict.txt`。8192零输出预载完成后仅32/33层GPU驻留，size=8933014464、size_vram=6445453312；准备期间存在另一chat的资源占用。按已冻结条件未启动生成，H1/H2/H3结果均None、实际生成0次，不能判H质量失败或成功。该资源限制仅影响本轮实测资格，不阻止继续独立设计/开发，也不要求停止他人任务；后续实际资格仍用资源空闲后的新冻结运行。补充仅写入 `RAG-readiness`。
