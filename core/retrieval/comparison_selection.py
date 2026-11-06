@@ -16,7 +16,8 @@ _REFERENCES = re.compile(
 )
 
 
-def _closed_question(question, anchors, attribute):
+def comparison_request_is_closed(question, anchors, attribute):
+    """Check that a typed comparison covers the complete original request."""
     text = " ".join(question.strip().split()).rstrip(".!?。！？")
     a, b = map(re.escape, anchors)
     field = re.escape(attribute)
@@ -29,6 +30,8 @@ def _closed_question(question, anchors, attribute):
         tail = text[english.end() :]
         for clause in tail.split(",")[1:]:
             clause = clause.strip()
+            if clause.casefold() == "giving each value":
+                continue
             units = re.fullmatch(
                 rf"(?:express both|expressing (?P<field>.+?)) in {_UNIT}", clause, re.IGNORECASE
             )
@@ -58,7 +61,8 @@ def _closed_question(question, anchors, attribute):
             rf"(?:将单位统一为{_UNIT}[，,]\s*)?(?:请\s*)?(?:比较|对比)\s*"
             rf"{a}(?:和|与){b}(?:记录)?的{field}"
             rf"(?:[，,]\s*统一为{_UNIT})?"
-            r"(?:[，,]\s*并说明能否据此判断相同静压下谁的风量更大)?",
+            r"(?:[，,]\s*(?:并说明能否据此判断相同静压下谁的风量更大|"
+            r"并分别给出数值|并列出文档给出的数值))?",
             text,
             re.IGNORECASE,
         )
@@ -72,7 +76,7 @@ def comparison_is_supported(question, documents):
         if not parsed:
             return False
         anchors, attribute = parsed
-        if not _closed_question(question, anchors, attribute):
+        if not comparison_request_is_closed(question, anchors, attribute):
             return False
         # 版本冲突由元数据定义，正文不含对象名也不能被筛除。
         if structured_version_conflict(documents):
