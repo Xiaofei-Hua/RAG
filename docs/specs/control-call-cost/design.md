@@ -83,3 +83,25 @@ intent_retrieval_query：chat边界唯一生产，Agent只读；primitive str|No
 
 ## Decision Method Revision — 2026-11-06
 后续探索准入参照[分层决策设计](../rag-evaluation-decision-gates/design.md)：关键回答/状态/发布契约仍严格，探索与默认资格分离，裁判诊断按实际下游影响分级，观察失败不直接等于因果归因。此说明不修改任何已冻结协议、原PASS/FAIL/None或默认；后续控制单因子须另冻新版本，不能冒称原三轮已完成。第3步的排队诊断/设计与第4步的安全段落收益分别判断。
+
+## Control Requalification v2 — 2026-11-06
+
+本节仅为原REQ-003/004/005/007/008的已实现控制因子重验，不改历史P/C/F/T结论、不新增生产代码或默认值。用户已授权自主完成和质量合格后推广；此次只授予隔离实验资格，不等同于上线。
+
+### Hypothesis and Scope
+D2已观察到的12条完整真实输出全部满足原契约，但原三轮实验仍不完整。控制阶段占当前受检正文等待55%–81%；验证intent/grade显式关闭思考是否能保持决策与端到端质量并降低首段等待。独立因子D2/C2仅CONTROL_LLM_NO_THINK_ENABLED不同；agent/rewrite、完整生成规则、P4核验、标题过滤、检索及预算相同。模型qwen3.5:9b，原生0.24.0-format-backport，默认关闭。
+
+### Frozen Experiment
+见validation/requalification-protocol-v2.json。复用原6道公开开发题和19份文档，3轮D2/C2、C2/D2、D2/C2，共36请求；每场新进程与存储，单并发，额外6次原native短预热分开记录。保持原工具真实调用、完整回答和所有原manual。独立12题仍封存，此前名为holdout_multisource的开发题已经暴露，不能再称盲测。
+已恢复namespace rag-ready-20261106，使用原保存的backport和只读模型挂载。先于embedding装载做零token预载，服务keep_alive=1h且两臂相同，记录33/33 GPU实际驻留；防止原v2闲置卸载造成CPU混合运行。业务服务与.env不改。
+
+### Decision and Stop Rules
+主指标为受检正文P50降低至少25%；P95不超过基线1.05倍作为保护边界，同时报告总时延、失败及真实调用数。按实际全部计划槽记账，缺测None不填零、不剔除失败；6题的重复不是18个独立题，不宣称统计等效。
+逐题先判用户明确任务、必要事实/条件/建议/否定/正文引用，再比较胜平负。候选新增实质退步阻止该范围推广；共享的非目标缺陷单列，不能要求本性能因子修复全部历史问题。核验错误若影响发布、阻断、警示或置信度，同属实质问题；只有确认无下游影响的内部措辞差异才记诊断。未知、正确拒答的None、未报告usage均保持原语义。
+观察到候选实质错误即停止推广，凭配对输入/调用链判归因；归因不明保留未定。独立复核确认继续重复无信息收益才停剩余场次，全部未测槽仍为None，不以选择性补跑拼PASS。环境失效另记runtime_invalid。成功仅允许冻结独立留出和混合负载，不直接启用默认，不将本控制结论代替Fast资格。原draft及D2 v3缺失第三轮不追溯改判。
+
+### Validation and Rollback
+生产源码保持当前已验证版本，复用完整2587 passed、6 skipped的矩阵和既有控制用途/None/预算/400回退golden及JSON/SSE回归，不因文档和新测量重复全量。协议、源提交和临时runner在首请求前冻结；执行后主Agent及独立critic/defender核对原始实际证据，争议不乐观判分。所有实验开关继续默认false；停止自有隔离进程即回滚，不更改共享业务服务。
+
+### Review Clarification v2.1
+既有runner的summary与all_attempts部分分位数采用nearest-rank，且summary含成功样本筛选，因此只作诊断。正式重算读取每个(arm, round, case_id)原始sample，保留两臂各18计划槽及失败，使用线性(N−1)q计算受检正文与总延迟；缺测保留None并使资格未定。quality_pass和runner_exit同样不代表完整人工契约。无需改动当前runner或生产源码。

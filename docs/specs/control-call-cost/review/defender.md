@@ -193,3 +193,7 @@ Fast A/F 的单并发首正文 P50 为 4.653/0.765 秒，四并发为 14.762/4.9
 `protocol.json` 的 `repetitions_if_pass=3` 与组合实验只适用于获放行的因素；本轮不再执行这些推广性实验，不通过重复调优掩盖已观察失败，也不组合尚未通过的因素。原始失败和所有尝试的耗时仍须保留。
 
 归档后收到最终验证结果，已独立读取 `validation/full-matrix-final.log`：完整后端矩阵为 **2046 passed、6 skipped、pytest 汇总 3 warnings**；日志末尾另有第三方 swigvarlink 的进程退出警告。已读取 `validation/default-gates.log`：其后新增两条默认关闭门禁所在单元文件为 **64 passed**。两份结果分别记录，不把 64 加到 2046 伪造一次全量统计；本 defender 未重跑测试。首次 PATH 缺少 uv 的失败与运行环境修正后全量重跑由 `results.md` / `validation/test-evidence.md` 说明，不当作业务修复。初期实现复核与红绿记录保持历史语义，以上仅补最终已完成证据，不声称所有未独立复核项均已验证。没有新发现要求扩大为调度器、分段发布或安全重构。
+
+## Requalification v2 — 2026-11-06
+
+新版默认关闭控制因子协议独立评审见[完整报告](requalification-v2-defender.md)。无未解决Critical/High；本节不改变以上历史结果。
