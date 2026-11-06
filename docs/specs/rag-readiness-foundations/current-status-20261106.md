@@ -8,7 +8,7 @@
 | U5 free generation + verification bundle | 默认关闭 | 独立新64计划槽56完整/8无终局；Fast和Thinking双评审均FAIL。零单位关系和英文正文语言问题仍真实存在 |
 | Engine replacement 0.31.2 | 中性替换及固定general采样均收束，不切换 | inference-engine-isolation/results.md：同权重完整输入16生成，两轮故障未完整恢复。actual runtime/停止规则有差异，不等于纯kernel归因；supported-sampler-results.md追加8槽，仍仅正常控制2/8，故障未双seed恢复 |
 | Optional batch verification contract | 已修复并合入，B4继续关闭 | grounding-batch-contract/cold-results.md：实际40→14调用、P50−16.81%，但两轮新增拒绝正确零值关系，故拒绝晋级；单条也有错核 |
-| Step3 scheduling | 已具备隔离优化实验依据，尚无默认收益资格 | mixed-load-diagnosis/results.md：CONTROL-only两轮8真实API，Fast约21→81秒且正文相同；Deep均180秒无有效答案。当前native单槽竞争，不外推所有运行时 |
+| Step3 scheduling | 同新版双槽实测收益通过有限诊断；默认资格验证后移 | engine-parallel-capacity/results.md：两轮8真实API，Fast中位40.864→23.988秒（-41.30%），全文无新增实质退步；Deep仍180秒无正文。按用户最新优先级先修Deep核验输入，尚不切换默认引擎 |
 | Step4 generation overlap | 当前契约路线no-go | 双评审仅隐藏生成的乐观P50收益12.78%，达不到原30%；不取消NLI/PII或提前发布未经检查的正文 |
 
 现在的主要剩余成本是legacy核验：两个实际CONTROL-only请求约25秒生成后仍在180秒工作限额前无法完成judge。局部控制提速没有被宣传成整答已修复；更多核验尝试与None成本保留。比较和语言的新错误不能由“总体可用性提高”抹去，但也不再让失败的大组合无限阻止独立CONTROL交付。
@@ -21,3 +21,7 @@
 generation-inference-contract已完成原完整两题8槽：零值数学及已测量结论两轮恢复，英文题仍中文，整体预注册FAIL保留；两名独立审阅者未见新增实质回退。按原规则收束继续追加system措辞，局部收益单列，未取得默认资格。
 
 第3步mixed-load-diagnosis已完成独立评审及两轮8API：同Fast正文约21→81秒，存在可重复共享模型干扰，具备下一隔离优化实验依据。Deep四次180秒没有有效答案，不能靠调度修复其单独核验失效。下一独立比较保留思考的single契约修复与新版实际并发，未经实测不默认启用。长期goal继续active。
+
+## Deep Priority Update
+纯single契约并保留思考的16逻辑/27HTTP独立试验已收束：K0可用2/8，K1为0/8；候选没有恢复Deep核验，不默认。见grounding-contract-only/results.md。
+新版并行8API有41.30% Fast等待收益，双独立质量复核通过有限诊断；6新题/16QA的发布资格设计和冷工具准备保留但0QA尚未执行。用户再次指出Deep长期无交付后，优先修实际9条核验中的3条无事实引导/标题，保留6个实质声明；这项业务修复在grounding-structural-headings/REQ-005进行。不可把并行收益或工具检查数量说成Deep已解决。
