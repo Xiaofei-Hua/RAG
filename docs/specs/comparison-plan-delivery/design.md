@@ -62,3 +62,13 @@ F-01改为实际绕过的生成约束资格，默认loaded general正控与定�
 下一E11保留已有ComparisonPlan，FAST_COMPACT_EVIDENCE_ENABLED=false，恢复现有完整evidence_led规则，不新增提示句、不改源/阈值/计算/生产代码。对照E6为已有冻结full规则与旧numeric短规则；E11使用当前生产numeric规则，但三项有derived数据的题均走计划0调用，39回退均没有derived数据，因此应与E6完整actualpayload相同。该事实须在实际记录逐条确认，不能把未实测匹配当证明。
 
 full-fallback-protocol-v1沿原42/57/全部manual、两臂一配对轮84API/2预热，E11全部42整题且无退步才能揭新12；时延全组描述并保留原正式性能门槛。42曝光回归先筛掉已知失败，三轮新留出与最终9F/c1/c4仍后续，不为每次config重复已通过全代码矩阵。默认保持false；不再叠加prompt修复紧凑文本。
+
+## Manual-only Evaluation Adapter — 2026-11-06
+
+封存12题使用完整manual而无可选keywords标签。未读取题目；用无业务实体的合成manual-only样本已复现scripts/run_acceptance.py:97的KeyError('keywords')。该异常在整场请求完成后汇总时发生，会使既有异常处理落成未测槽，阻碍保存原始实测。这是已复现的冷路径工具兼容缺陷，不改在线RAG或数据题义。
+
+最小修复：保留原失败/降级和unanswerable分支；普通样本没有keywords键时quality直接返回None，然后才执行原关键词/来源检查。不替留出题补空关键词，不把manual传进模型，不改既有带标签的真/假及拒答语义。仅新增一个存在性判断，O(1)、0模型调用、无热路径性能成本；不扩展其他未复现字段或重写评测器。
+
+红绿验证：单元使用合成manual-only成功样本复现KeyError→None，同时通过summarize_samples证明实际回答/耗时仍保留、manual-only不计关键词通过；已有带标签/拒答诊断回归不变。复用既有进程内JSON/SSE E2E验证完整发布/None边界，运行相关测试文件和Ruff；无前端或生产源码变动，不为本冷路径缺键修复重复完整2587矩阵。修复前完成独立并行critic/defender，修复后复核。
+
+该修复属于后续留出执行准备，不改变已冻结/完成的control-grade-exploratory-v2记录。最终两个模式的候选与新留出协议仍须在首次揭题前冻结；此段不授默认资格、不改变原题或旧结果。回滚即撤回此存在性判断；没有新状态、持久化、公共API或安全边界变化。

@@ -91,6 +91,8 @@ def quality(case, sample):
                 for term in ("未提供", "没有提供", "不足", "无法", "未包含", "未提及")
             )
         )
+    if "keywords" not in case:
+        return None
     actual = {source.get("source") for source in sample.sources}
     return (
         not sample.metadata.get("refused")

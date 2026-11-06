@@ -51,3 +51,7 @@ v2 可进入红绿实现：**0 Critical，2 High 均为 defended-with-alternativ
 已只读核对 `validation/diagnostic-protocol-v1.json`：六个完整 case/manual 与 57 项 corpus 和原 E8 诊断逐对象相同；两臂除新 plan flag 外相同，顺序 E8/E10、E10/E8、E8/E10，共 36 API 与 6 原短预热。预期 E8 18 次生成、E10 15 次生成加三次 Cobalt 零生成，与 v2 一致；这是预期，实际调用/重试必须照录，不能预填 33 次实际成功。
 
 候选 18/18 全文、无配对退步、全 18 槽线性 P50/P95≤1.10、缺测 None 以及零生成适用题收益均保留；旧 baseline 失败不降低候选标准。首调用仍待原红绿/矩阵/Ruff/独立实施复核及冻结，没有新增协议 finding。已正式复读 critic 报告，F-01/F-02 的替代裁决与上述独立分析一致，仍未 closed。
+
+## Manual-only Adapter Review — 2026-11-06
+
+独立冷路径评审见[报告](manual-labels-defender.md)，无新增finding，允许最小缺标签返回None修复及定向验证。原产品评审结论保持。

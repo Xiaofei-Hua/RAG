@@ -8,3 +8,5 @@
 - REQ-003: IF 有未覆盖追问、额外条件/版本/相关证据歧义、缺值、未知转换、未知配置或解析不可用，系统 SHALL 返回无计划并完整保留旧生成路径；未知 SHALL NOT 变成0、相等或明确否定。
 - REQ-004: WHEN 计划直接交付，系统 SHALL 经过原证据发布/coverage、取消与预算、本地输出检查和PII处理后再发布/持久化；grounding未知保持None。
 - REQ-005: WHILE 真实整体质量及独立留出尚未通过，FAST_COMPARISON_PLAN_ENABLED SHALL 默认false；计数/延迟 SHALL 如实区分0/1次生成和无模型span，所有失败仍留在计划分母。
+
+- REQ-006: WHEN 留出题仅提供完整manual而未提供可选keywords诊断标签，评测器 SHALL 保留实际API回答与耗时并将关键词诊断记为None，不因缺标签丢失整个场次，也不将空标签冒充质量通过；原有带标签及拒答诊断 SHALL 保持。

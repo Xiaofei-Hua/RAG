@@ -124,6 +124,22 @@ def test_no_success_is_unknown_latency_and_all_attempts_stay_in_denominator():
     assert report["latency_ms"]["p95"] is None
 
 
+def test_manual_only_case_keeps_observation_with_unknown_keyword_quality():
+    from scripts.acceptance_support import summarize_samples
+    from scripts.load_test import Sample
+    from scripts.run_acceptance import quality
+
+    case = {"id": "manual-only", "manual_required": ["保留有依据的数值与正文引用"]}
+    sample = Sample(True, 200, 12, 4, 1, answer="额定电压为8 V。[证据1]")
+    verdict = quality(case, sample)
+    assert verdict is None
+    report = summarize_samples([sample], [verdict])
+    assert report["attempted"] == report["succeeded"] == report["unknown"] == 1
+    assert report["quality_evaluable"] == report["quality_pass"] == 0
+    assert report["latency_ms"]["p50"] == 12
+    assert sample.answer == "额定电压为8 V。[证据1]"
+
+
 def test_fingerprint_includes_untracked_source(tmp_path, monkeypatch):
     from scripts import run_paired_benchmark as paired
 
