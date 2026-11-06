@@ -22,4 +22,4 @@ T 3/3完整通过最多支持生产接入设计和多题真实 API 验证：既�
 
 ## Critic Adjudication
 
-独立结论先归档；当前新增发现0，没有未处置 Critical/High。后续若有具体 critic 发现，再按实际证据裁决。
+已核对 `review/critic.md`，双方独立发现均0，无需逐项 finding 裁决。对本地参数开关、旧文本保留、历史B非同期对照、实际reasoning收据以及Fast/Deep后续接入不能自动等同的边界判断一致。当前没有未处置 Critical/High。
