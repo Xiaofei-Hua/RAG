@@ -15,7 +15,7 @@
 ## Fixed-input Experiment
 先准备并冻结两条C3实际generate完整正文（不是最终安全预算通知）的原split_claims及对应完整judge上下文，再纳入已暴露U5零值错关系与相反正确关系的原声明作负面机制材料。不得删引号/引用碎片、标题或条件；首16与总数及尾部unknown分别记录。独立review标注事实标签和依据；纯引导/碎片列manual-only，不能当已证事实支持加分。实际输入/调用数/顺序在首调用前protocol冻结。
 
-只B1/B4，两轮B1→B4、B4→B1，各场独立缓存。共同qwen3.5:9b/native0.24.0-format-backport、4096全GPU、T0、JUDGE_LLM_NO_THINK_ENABLED=true、JUDGE_TOKEN_LIMIT_COMPAT_ENABLED=true、JUDGE_SINGLE_CONTRACT_ENABLED=true。来源上下文使用冻结的实际完整身份信息，两臂完全相同；source-mapping共同关闭，不能冒称U5本地核对被保留。无新答案生成/检索；原SDK重试/60s provider保持，每个完整答案的180s预算/两路在途及16上限保持。所有预载、HTTP重试、未完成/未执行、未知记录，不补跑。
+只B1/B4，两轮B1→B4、B4→B1，各场独立缓存。共同qwen3.5:9b/native0.24.0-format-backport、4096全GPU、T0、JUDGE_LLM_NO_THINK_ENABLED=true、JUDGE_TOKEN_LIMIT_COMPAT_ENABLED=true、JUDGE_SINGLE_CONTRACT_ENABLED=true。上下文使用冻结的原始judge实际输入，两臂完全相同；C3没有文件名映射的现状保留，不冒称已修来源上下文；source-mapping共同关闭，不能冒称U5本地核对被保留。无新答案生成/检索；原SDK重试/60s provider保持，每个完整答案的180s预算/两路在途及16上限保持。所有预载、HTTP重试、未完成/未执行、未知记录，不补跑。
 
 报告每条false support/false reject/unknown、非事实片段行为和真实可见警示影响；完整核验墙钟与P50/P95、调用/token成本分别报。旧14B和legacy长思考仅背景，不作新B1分母。首先禁止新增实质误支持/把未知伪装真；已知错误关系必须能拒绝才能晋级，不让正常题恢复掩盖该高置信错误机制。未要求每条理由措辞完全相同或内部score全1。收益门槛为两轮完整核验P50至少减少15%，P95不恶化超过10%，但小样本只支持下一阶段，不作全应用SLA。
 
@@ -28,3 +28,8 @@
 
 ## Rollback and Invariants
 关闭新flag或保持B1即回原batch/single行为；.env默认不动。None绝不当0/false，失败降级沿judge/guardrail，取消传播、声明分母、PII及检查后发布保留。已有source-mapping只B1行为不在此改写；新候选明确关闭该独立因素。无新安全边界或对外breaking；不取消安全检查换速度，不授权第3/4步直接上线。
+
+
+## Frozen Cold Scope
+validation/fixed-inputs-v1.json按两位独立评审将legacy_ih2_06_c13从暂manual-only确认为false（资料未支持前半因果，后半限制成立）；输入逐字保持。每遍8真/2假/10 manual-only，3组5/13/2条，cap16尾unknown0。两轮B1/B4共54正常逻辑调用、80声明观察，实际HTTP含重试另记；每场零输出预载，无题目预热。
+时延统计固定为每臂6个完整组墙钟（3组×2轮）的median和线性插值p95，同时列同组配对。小样本只决定继续或收束该候选；缺失不得补0/180充作成功，格式/真假/理由分别检查。每组180s原预算、两路在途，单条尾批仍走共同single。协议、输入及工具首调用前提交；所有运行期间保持源代码/HEAD。

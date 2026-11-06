@@ -464,3 +464,142 @@ def test_single_response_format_uses_its_own_existing_cache_identity(monkeypatch
     assert judge._ask("同一文本", response_format=_SINGLE_ENTAIL_FORMAT) == formatted
     assert judge._ask("同一文本") == '{"supported":false}'
     assert len(wire[0]) == 2
+
+
+def test_batch_contract_prompt_has_one_fenced_golden():
+    from pathlib import Path
+
+    from agent.eval.judge import LLMJudge
+
+    golden = json.loads(
+        (Path(__file__).parents[1] / "fixtures/entail_batch_prompt.json").read_text()
+    )
+    prompt = LLMJudge._batch_entail_prompt(golden["claims"], golden["context"], batch_contract=True)
+    assert prompt == golden["prompt"]
+    assert "{claim}" not in prompt and "{context}" not in prompt and "entailed" not in prompt
+    legacy = LLMJudge._batch_entail_prompt(golden["claims"], golden["context"])
+    assert legacy == golden["legacy_prompt"]
+    assert "entailed" in legacy and "{claim}" in legacy
+    assert legacy == LLMJudge._batch_entail_prompt(
+        golden["claims"], golden["context"], batch_contract=False
+    )
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("local,enabled", [(True, True), (True, False), (False, True)])
+def test_batch_contract_wire_is_local_frozen_and_one_call(
+    monkeypatch, wire, tmp_path, asynchronous, local, enabled
+):
+    import models.llm_models as models
+    from agent.eval.judge import LLMJudge
+
+    monkeypatch.setattr(
+        models,
+        "OPENAI_BASE_URL",
+        "http://127.0.0.1:11434/v1" if local else "https://example.test/v1",
+    )
+    monkeypatch.setenv("JUDGE_BATCH_CONTRACT_ENABLED", str(enabled).lower())
+    monkeypatch.setenv("JUDGE_SINGLE_CONTRACT_ENABLED", "false")
+    monkeypatch.setenv("JUDGE_LLM_NO_THINK_ENABLED", "true")
+    monkeypatch.setenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    judge = LLMJudge(cache_path=str(tmp_path / "batch.db"))
+    monkeypatch.setenv("JUDGE_BATCH_CONTRACT_ENABLED", str(not enabled).lower())
+    wire[1].append(
+        (
+            200,
+            '{"verdicts":[{"id":1,"supported":false,"rationale":"不符"},'
+            '{"id":0,"supported":true,"rationale":"一致"}]}',
+        )
+    )
+    args = (["压力9 MPa", "压力12 MPa"], "压力9 MPa")
+    result = asyncio.run(judge.aentail_many(*args)) if asynchronous else judge.entail_many(*args)
+    assert [v.supported for v in result] == [True, False]
+    assert [v.rationale for v in result] == (["一致", "不符"] if local and enabled else ["", ""])
+    assert len(wire[0]) == 1
+    payload = wire[0][0]
+    assert ("response_format" in payload) is (local and enabled)
+    if local and enabled:
+        schema = payload["response_format"]["json_schema"]["schema"]
+        item = schema["properties"]["verdicts"]["items"]
+        assert set(item["required"]) == {"id", "supported", "rationale"}
+        assert item["properties"] == {
+            "id": {"type": "integer"},
+            "supported": {"type": "boolean"},
+            "rationale": {"type": "string"},
+        }
+        assert schema["additionalProperties"] is False and item["additionalProperties"] is False
+        assert payload["reasoning_effort"] == "none" and payload["max_tokens"] == 4096
+        assert "entailed" not in payload["messages"][0]["content"]
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize("failure", ["profile", "binding", "http400", "json", "rationale"])
+def test_batch_contract_failure_preserves_unknown_without_repair(
+    monkeypatch, wire, tmp_path, asynchronous, failure
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from agent.eval.judge import LLMJudge
+    from agent.guardrails.grounding_guardrail import GroundingGuardrail
+    from core.prompts.domain_profile import get_active_profile
+
+    monkeypatch.setenv("JUDGE_BATCH_CONTRACT_ENABLED", "true")
+    judge = LLMJudge(cache_path=str(tmp_path / "batch-failure.db"))
+    if failure == "profile":
+        monkeypatch.setitem(get_active_profile().prompts, "entail_single", "{{claim}}")
+    elif failure == "binding":
+        monkeypatch.setattr(
+            judge, "_get_llm", lambda: SimpleNamespace(bind=Mock(side_effect=RuntimeError()))
+        )
+    else:
+        body = '{"verdicts":[{"id":0,"supported":true},{"id":1,"supported":true}]}'
+        wire[1].append(
+            (400, "unsupported schema")
+            if failure == "http400"
+            else (200, body if failure == "rationale" else "garbled")
+        )
+    guard = GroundingGuardrail(judge=judge, batch_size=4)
+    args = ("压力9 MPa。温度20 C。", ["压力9 MPa。温度20 C。"])
+    result = asyncio.run(guard.acheck(*args)) if asynchronous else guard.check(*args)
+    assert result.total == result.unknown == 2 and result.judged == 0
+    assert result.faithfulness is None and result.degraded
+    assert len(wire[0]) == (0 if failure in {"profile", "binding"} else 1)
+
+
+def test_batch_contract_position_parser_keeps_duplicates_and_bad_reasons_unknown():
+    from agent.eval.judge import LLMJudge
+
+    rows = [
+        {"id": 2, "supported": False, "rationale": "不符"},
+        {"id": 0, "supported": True, "rationale": "支持"},
+        {"id": 1, "supported": True, "rationale": None},
+        {"id": 0, "supported": True, "rationale": "重复"},
+        {"id": True, "supported": True, "rationale": "非法"},
+    ]
+    result = LLMJudge._batch_verdicts(json.dumps({"verdicts": rows}), 4, require_rationale=True)
+    assert [v.supported if v is not None else None for v in result] == [None, None, False, None]
+    assert result[2].rationale == "不符"
+
+
+def test_batch_contract_keeps_tail_single_and_other_metrics_unbound(monkeypatch, wire, tmp_path):
+    from agent.eval.judge import LLMJudge
+
+    monkeypatch.setenv("JUDGE_BATCH_CONTRACT_ENABLED", "true")
+    monkeypatch.setenv("JUDGE_SINGLE_CONTRACT_ENABLED", "false")
+    judge = LLMJudge(cache_path=str(tmp_path / "batch-scope.db"))
+    wire[1].extend(
+        [
+            (
+                200,
+                '{"verdicts":[{"id":0,"supported":true,"rationale":"一致"},'
+                '{"id":1,"supported":false,"rationale":"不符"}]}',
+            ),
+            (200, '{"supported":true}'),
+            (200, '{"score":0.8}'),
+        ]
+    )
+    assert judge.entail_many(["甲", "乙"], "资料")[0].supported
+    assert judge.entail_many(["甲"], "资料")[0].supported
+    assert judge._ask("其他指标")
+    assert ["response_format" in p for p in wire[0]] == [True, False, False]

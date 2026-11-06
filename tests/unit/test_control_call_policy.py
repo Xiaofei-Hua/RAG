@@ -120,6 +120,7 @@ def test_purpose_options_reach_actual_structured_http(monkeypatch, model_factory
 
 
 def test_token_compatibility_is_an_independent_factor(monkeypatch, model_factory):
+    monkeypatch.setenv("CONTROL_LLM_NO_THINK_ENABLED", "false")
     monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "true")
     seen = []
 
@@ -175,6 +176,7 @@ def test_expired_budget_prevents_fallback_http(monkeypatch, model_factory, mode)
 
 
 def test_other_endpoints_and_disabled_policies_preserve_original(monkeypatch, model_factory):
+    monkeypatch.setenv("CONTROL_LLM_NO_THINK_ENABLED", "false")
     from models.llm_models import bind_task_policy
 
     model = model_factory(completion)

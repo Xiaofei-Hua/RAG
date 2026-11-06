@@ -1029,3 +1029,80 @@ def test_interrupted_draft_never_becomes_a_public_success(publication_chat, monk
     assert not any(event["type"] in ("token", "done") for event in events)
     assert "user@example.com" not in response.text and "private failure" not in response.text
     assert not asyncio.run(publication_chat.memory.get_messages("interrupted"))
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("missing", [False, True])
+def test_batch_contract_checks_once_before_publication(
+    publication_chat, monkeypatch, tmp_path, streaming, missing
+):
+    import httpx
+    from langchain_openai import ChatOpenAI
+
+    from agent.eval.judge import LLMJudge
+    from agent.guardrails.grounding_guardrail import GroundingGuardrail
+
+    monkeypatch.setenv("JUDGE_BATCH_CONTRACT_ENABLED", "true")
+    seen = []
+
+    def handle(request):
+        payload = json.loads(request.content)
+        assert payload["response_format"]["json_schema"]["name"] == "grounding_batch_verdicts"
+        prompt = payload["messages"][-1]["content"]
+        seen.append(prompt)
+        assert "entailed" not in prompt and "{claim}" not in prompt
+        claims = json.loads(prompt.split("<<<声明列表>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0])
+        assert [row["claim"] for row in claims] == ["压力限制为99 MPa", "不得超过99 MPa"]
+        verdicts = [{"id": 0, "supported": True, "rationale": "资料支持"}]
+        if not missing:
+            verdicts.append({"id": 1, "supported": False, "rationale": "模拟不支持"})
+        return httpx.Response(
+            200,
+            json={
+                "id": "batch",
+                "model": "test",
+                "created": 0,
+                "choices": [
+                    {
+                        "index": 0,
+                        "finish_reason": "stop",
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps({"verdicts": verdicts}),
+                        },
+                    }
+                ],
+            },
+        )
+
+    transport = httpx.AsyncClient(transport=httpx.MockTransport(handle))
+    judge = LLMJudge(cache_path=str(tmp_path / "batch-publication.db"))
+    judge._llm = ChatOpenAI(
+        model="test",
+        base_url="http://127.0.0.1:11434/v1",
+        api_key="test-only",
+        http_async_client=transport,
+        max_retries=0,
+    )
+    guard = GroundingGuardrail(judge=judge, batch_size=4)
+    monkeypatch.setattr("agent.guardrails.grounding_guardrail.acheck_grounding", guard.acheck)
+
+    async def chunks(_values):
+        yield "压力限制为99 MPa。不得超过99 MPa。"
+
+    publication_chat.harness.registry.get("generate")._chain = SimpleNamespace(astream=chunks)
+    session = f"batch-publication-{streaming}-{missing}"
+    try:
+        body, metadata, _ = exchange(publication_chat, "thinking", streaming, session)
+        receipt = metadata["answer_validation"]["grounding"]
+        assert receipt["total"] == 2 and receipt["judged"] == (1 if missing else 2)
+        assert receipt["unknown"] == (1 if missing else 0)
+        assert receipt["raw_score"] == (1.0 if missing else 0.5)
+        assert receipt["degraded"] is missing
+        assert len(seen) == 1
+        assert metadata["request_cost"]["operations"]["judge"]["started"] == 1
+        history = asyncio.run(publication_chat.memory.get_messages(session))
+        assert [message.content for message in history if message.type == "ai"] == [body]
+    finally:
+        judge.close()
+        asyncio.run(transport.aclose())
