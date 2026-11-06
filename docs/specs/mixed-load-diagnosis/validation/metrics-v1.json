@@ -1,0 +1,145 @@
+[
+  {
+    "scene": "r1-C3-c1",
+    "fast_effective_body_ms": 21772.184929002833,
+    "deep_effective_body_ms": null,
+    "fast_transport_ms": 21772.184929002833,
+    "deep_transport_ms": 180009.29634299973,
+    "fast_http": 1,
+    "deep_http": 11,
+    "http_by_kind": {
+      "intent": 1,
+      "agent": 1,
+      "grade": 1,
+      "generate": 2,
+      "judge": 7
+    },
+    "http_errors": {
+      "ReadTimeout": 3,
+      "CancelledError": 2
+    },
+    "deep_errors": {
+      "ReadTimeout": 3,
+      "CancelledError": 2
+    },
+    "fast_attempts": [
+      {
+        "elapsed_ms": 21666.243421001127,
+        "headers_received_ms": 224.72858100081794,
+        "first_chunk_ms": 224.85821800364647,
+        "error": null,
+        "status": 200
+      }
+    ],
+    "identity_stable": true
+  },
+  {
+    "scene": "r1-C3-c2",
+    "fast_effective_body_ms": 81761.59795300191,
+    "deep_effective_body_ms": null,
+    "fast_transport_ms": 81761.59795300191,
+    "deep_transport_ms": 180010.52241400612,
+    "fast_http": 2,
+    "deep_http": 10,
+    "http_by_kind": {
+      "intent": 1,
+      "agent": 1,
+      "grade": 1,
+      "generate": 3,
+      "judge": 6
+    },
+    "http_errors": {
+      "ReadTimeout": 5,
+      "CancelledError": 2
+    },
+    "deep_errors": {
+      "ReadTimeout": 4,
+      "CancelledError": 2
+    },
+    "fast_attempts": [
+      {
+        "elapsed_ms": 60000.94549300411,
+        "headers_received_ms": null,
+        "first_chunk_ms": null,
+        "error": "ReadTimeout",
+        "status": null
+      },
+      {
+        "elapsed_ms": 21179.02624999988,
+        "headers_received_ms": 268.63899999443674,
+        "first_chunk_ms": 268.7834039970767,
+        "error": null,
+        "status": 200
+      }
+    ],
+    "identity_stable": true
+  },
+  {
+    "scene": "r2-C3-c2",
+    "fast_effective_body_ms": 80407.41085199988,
+    "deep_effective_body_ms": null,
+    "fast_transport_ms": 80407.41085199988,
+    "deep_transport_ms": 180008.22235600208,
+    "fast_http": 1,
+    "deep_http": 10,
+    "http_by_kind": {
+      "intent": 1,
+      "agent": 1,
+      "grade": 1,
+      "generate": 2,
+      "judge": 6
+    },
+    "http_errors": {
+      "ReadTimeout": 4,
+      "CancelledError": 2
+    },
+    "deep_errors": {
+      "ReadTimeout": 4,
+      "CancelledError": 2
+    },
+    "fast_attempts": [
+      {
+        "elapsed_ms": 80240.46248700324,
+        "headers_received_ms": 59597.10878899932,
+        "first_chunk_ms": 59597.262253002555,
+        "error": null,
+        "status": 200
+      }
+    ],
+    "identity_stable": true
+  },
+  {
+    "scene": "r2-C3-c1",
+    "fast_effective_body_ms": 21066.15872099792,
+    "deep_effective_body_ms": null,
+    "fast_transport_ms": 21066.15872099792,
+    "deep_transport_ms": 180009.24468800076,
+    "fast_http": 1,
+    "deep_http": 10,
+    "http_by_kind": {
+      "intent": 1,
+      "agent": 1,
+      "grade": 1,
+      "generate": 2,
+      "judge": 6
+    },
+    "http_errors": {
+      "ReadTimeout": 4,
+      "CancelledError": 2
+    },
+    "deep_errors": {
+      "ReadTimeout": 4,
+      "CancelledError": 2
+    },
+    "fast_attempts": [
+      {
+        "elapsed_ms": 20968.059122998966,
+        "headers_received_ms": 224.072682998667,
+        "first_chunk_ms": 224.21217800001614,
+        "error": null,
+        "status": 200
+      }
+    ],
+    "identity_stable": true
+  }
+]
