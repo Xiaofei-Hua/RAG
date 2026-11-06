@@ -14,6 +14,7 @@ from langchain_core.documents import Document
 from core import request_budget as work
 from core.request_scope import request_scope
 from core.retrieval.authority import rank_by_authority
+from core.retrieval.comparison_selection import select_supported_comparison
 from core.retrieval.corrective import CorrectiveDecision, EvidenceState, evaluate_evidence
 from core.retrieval.filter_scope import FilterKind, FilterScope
 from core.retrieval.planner import RetrievalPlan, RetrievalPlanner, apply_channel_health
@@ -228,7 +229,7 @@ class RetrievalWorkflow:
         first_identity = _request_identity(plan, "initial", 0)
         batch = self._retrieve_once(query, filter_expr, plan, first_identity)
         executions = batch.executions
-        documents = rank_by_authority(batch.documents)
+        documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
         decision = evaluate_evidence(documents, plan, retry_index=0)
         action_used = decision.retry_action
         active_plan = plan
@@ -244,7 +245,9 @@ class RetrievalWorkflow:
             )
             executions += retry_batch.executions
             if retry_batch.documents:
-                documents = rank_by_authority(retry_batch.documents)
+                documents = select_supported_comparison(
+                    query, rank_by_authority(retry_batch.documents), retry_plan
+                )
             active_plan = retry_plan
             decision = evaluate_evidence(
                 documents, active_plan, retry_index=active_plan.retry_budget
@@ -318,7 +321,7 @@ class RetrievalWorkflow:
         first_identity = _request_identity(plan, "initial", 0)
         batch = await self._aretrieve_once(query, filter_expr, plan, first_identity)
         executions = batch.executions
-        documents = rank_by_authority(batch.documents)
+        documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
         decision = evaluate_evidence(documents, plan, retry_index=0)
         action_used = decision.retry_action
         active_plan = plan
@@ -333,7 +336,9 @@ class RetrievalWorkflow:
             )
             executions += retry_batch.executions
             if retry_batch.documents:
-                documents = rank_by_authority(retry_batch.documents)
+                documents = select_supported_comparison(
+                    query, rank_by_authority(retry_batch.documents), retry_plan
+                )
             active_plan = retry_plan
             decision = evaluate_evidence(
                 documents, active_plan, retry_index=active_plan.retry_budget

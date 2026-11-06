@@ -13,7 +13,9 @@ from core.retrieval.workflow import RetrievalWorkflow
 
 
 @pytest.mark.parametrize("streaming", [False, True])
-@pytest.mark.parametrize("scenario", ["version", "missing", "multi", "english_missing"])
+@pytest.mark.parametrize(
+    "scenario", ["version", "missing", "multi", "multi_selected", "english_missing"]
+)
 def test_record_fields_reach_one_checked_generation(client, monkeypatch, streaming, scenario):
     import core.fast_mode as fast
 
@@ -25,7 +27,9 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         "FAST_COMPACT_EVIDENCE_ENABLED",
     ]:
         monkeypatch.setenv(flag, "true")
-    if scenario == "multi":
+    selected = scenario == "multi_selected"
+    monkeypatch.setenv("RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED", str(selected).lower())
+    if scenario in {"multi", "multi_selected"}:
         query = (
             "Compare the recorded airflow rates and power consumption of the Alder blower and "
             "the Birch blower, expressing airflow in cubic metres per hour, and say which has "
@@ -62,6 +66,13 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         Document(page_content=t, metadata={"source": f"record-{i}.txt", "rerank_probability": 0.9})
         for i, t in enumerate(texts)
     ]
+    if scenario in {"multi", "multi_selected"}:
+        docs.append(
+            Document(
+                page_content="苇溪风机风量记录。静压55 Pa时，记录风量为0.24立方米每秒。",
+                metadata={"source": "unrelated.txt", "rerank_probability": 0.8},
+            )
+        )
     retrievals, requests = [], []
 
     class Retriever:
@@ -130,8 +141,10 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         assert len(requests) == 1 and len(retrievals) == 2
         assert requests[0]["reasoning_effort"] == "none"
         assert "不重复另列依据" in requests[0]["messages"][1]["content"]
-        if scenario == "multi":
+        if scenario in {"multi", "multi_selected"}:
             assert "正文语言：英语" in requests[0]["messages"][1]["content"]
+            assert ("苇溪" in requests[0]["messages"][1]["content"]) is not selected
+            assert len(body["sources"]) == (2 if selected else 3)
         assert all(t in requests[0]["messages"][1]["content"] for t in texts)
         assert body["metadata"]["answer_validation"]["grounding"]["raw_score"] is None
     finally:
