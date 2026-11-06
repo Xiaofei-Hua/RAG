@@ -18,4 +18,6 @@
 ## Next Bounded Mechanism
 独立工程回查确认旧B4已有减少调用却变慢的结果；当前batch仍使用与single修复不一致的旧模板。grounding-batch-contract三段式只修此真实契约错位，再用固定完整声明/证据做B1/B4小对照。该54调用冷对照已完成，B4因新增实质错核收束，不与U5生成资格混同。
 
-下一有限诊断为generation-inference-contract：只澄清system事实/数学推导/语言职责，原完整两题8槽；尚未运行或取得资格。长期goal继续active，不能因CONTROL局部交付标完成。
+generation-inference-contract已完成原完整两题8槽：零值数学及已测量结论两轮恢复，英文题仍中文，整体预注册FAIL保留；两名独立审阅者未见新增实质回退。按原规则收束继续追加system措辞，局部收益单列，未取得默认资格。
+
+第3步已另写mixed-load-diagnosis冷路径设计：当前已交付CONTROL-only配置独立/真实混合8API，评审后执行，不再让U5自由生成全部通过串联阻止排队诊断。尚未执行，不宣称调度收益。长期goal继续active。

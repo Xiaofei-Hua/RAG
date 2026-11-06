@@ -18,3 +18,6 @@ Ruff检查和格式化通过。无前端改动，无Playwright需求。独立实
 
 ## Release Boundary
 代码默认false，不授任何真实质量/延迟资格。冷协议与工具冻结后单独真实对照；不改变本机CONTROL或其他开关。
+
+## Original Workspace Integration
+原工作区合入至8cb29f5后，外层CONTROL=true条件下定向核验新契约及两项隔离回归：25 passed, 187 deselected, 5.16s。用户原未提交改动保留；这不是重跑全量矩阵。
