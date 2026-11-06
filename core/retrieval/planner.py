@@ -147,8 +147,11 @@ class RetrievalPlanner:
                 QueryType.MULTI_CONSTRAINT,
             }:
                 from core.retrieval.comparison import typed_comparison
+                from core.retrieval.comparison_selection import comparison_request_is_closed
 
                 typed = typed_comparison(query)
+                if typed and not comparison_request_is_closed(query, *typed):
+                    typed = None
                 if typed:
                     anchors, attribute = typed
                     facets = tuple(f"{anchor} {attribute}" for anchor in anchors)

@@ -149,3 +149,62 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         assert body["metadata"]["answer_validation"]["grounding"]["raw_score"] is None
     finally:
         asyncio.run(transport.aclose())
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize(
+    "query",
+    [
+        "按 A4 黑白、300 dpi 的记录，比较栖澜扫描仪与牧星扫描仪的单面扫描速度；"
+        "另外，牧星的保修是否覆盖意外进水损坏？",
+        "Compare the rated pressure of Alder pump and Birch pump; "
+        "does the Birch warranty cover water damage?",
+    ],
+)
+def test_partial_comparison_keeps_original_request_plan(client, monkeypatch, streaming, query):
+    import core.fast_mode as fast
+    from core.retrieval.planner import RetrievalPlanner
+
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "false")
+    baseline = RetrievalPlanner().plan(query, final_k=3)
+    incoming, plans = [], []
+
+    class Planner(RetrievalPlanner):
+        def plan(self, query, **kwargs):
+            plan = super().plan(query, **kwargs)
+            plans.append(plan)
+            return plan
+
+    class Retriever:
+        async def aretrieve(self, query, **kwargs):
+            return []
+
+    workflow = RetrievalWorkflow(retriever=Retriever(), planner=Planner())
+
+    async def retrieve(original_query, top_k, filter_expr):
+        incoming.append(original_query)
+        result = await workflow.aretrieve(
+            original_query, final_k=top_k, filter_expr=filter_expr, include_corrections=False
+        )
+        return result.documents, result
+
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "true")
+    monkeypatch.setattr(fast, "fast_generate_async", real_fast_generate_async)
+    monkeypatch.setattr(fast, "_retrieve_async", retrieve)
+    response = client.post(
+        "/api/chat/stream" if streaming else "/api/chat",
+        json={"message": query, "mode": "fast"},
+    )
+    assert response.status_code == 200
+    assert incoming == [query]
+    assert plans and plans[0] == baseline
+    assert all(plan.facets == baseline.facets and not plan.facet_anchors for plan in plans)
+    if streaming:
+        events = [
+            json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+        ]
+        result = next(event for event in events if event["type"] == "done")
+    else:
+        result = response.json()
+    assert result["sources"] == []
+    assert result["metadata"]["confidence"] is None

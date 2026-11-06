@@ -36,6 +36,12 @@ def test_typed_comparison_golden_and_budget(monkeypatch):
         "Compare the pressure of Arts and Crafts and Vela.",
         "Compare the pressure of A and B or C.",
         "Tell me about A and B",
+        "按 A4 黑白、300 dpi 的记录，比较栖澜扫描仪与牧星扫描仪的单面扫描速度；"
+        "另外，牧星的保修是否覆盖意外进水损坏？",
+        "Compare the rated pressure of Alder pump and Birch pump; "
+        "does the Birch warranty cover water damage?",
+        "比较甲设备和乙设备的额定压力，并分别给出数值误差。",
+        "Compare the rated pressure of Alder pump and Birch pump, and give the warranty period.",
     ],
 )
 def test_ambiguous_or_higher_priority_routes_unchanged(monkeypatch, query):
