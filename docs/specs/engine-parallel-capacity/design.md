@@ -8,7 +8,7 @@
 ## Frozen Comparison
 N1/N2仅官方服务OLLAMA_NUM_PARALLEL=1/2不同；两臂相同release、模型manifest/blob、每请求num_ctx4096、原CONTROL-only策略、完整17语料、原ih2_06/ih2_01及人工依据。原生成/核验/预算等实验开关全部false，B1且核验并发2不改。客户端60s/SDK重试1、请求预算180s、场景客户端240s不改。保留引擎本身解析/预算的变化，不声称新旧有效预算完全相同；同新引擎两臂的wire相同。
 两轮AB/BA固定N1/N2/N2/N1，每场Deep在t0发出，Fast在t0+30s发出，两臂应用concurrency均2。每场新API进程/存储、原16token非题目预热，4场共8API/4预热；没有题目重放、补题、额外种子或生成修复。旧0.24结果只作现场背景。
-仅开启本任务独立网络namespace服务（loopback11434），使用现有只读模型挂载、Userollama和隔离HOME；不变更主systemd服务或用户env。切槽时先完成/取消所有本场任务、退出API进程、卸载/关闭自有引擎，再启动下一场；不并行运行其他GPU实验。
+仅开启本任务独立网络namespace服务（loopback11434），使用现有只读权重挂载、独立可写模型索引、Userollama和隔离HOME；不变更主systemd服务或用户env。切槽时先完成/取消所有本场任务、退出API进程、卸载/关闭自有引擎，再启动下一场；不并行运行其他GPU实验。
 
 ## Resource and Observation Contract
 复用run_mixed_load_probe的API入口与绝对到达计时。最小冷路径调整将版本和GPU驻留断言改为协议字段：同模型digest、size>0、size_vram=size、context_length4096；新版KV/runner内存不同，不强绑旧8649499264字节。服务日志记录实际-np/slot数、context/每slot容量、完整offload与错误。实际命令N2须为-c8192/-np2，而api/ps的context_length仍为4096；ps内存相等不能单独证明全GPU，须同场日志offloaded X/X layers共同确认（新版无内存日志时可能以文件大小回填total/vram）。若无法确认实际1/2容量、部分CPU或OOM，保留当场及未执行槽为None并停止，不缩context或改量化补跑。
@@ -25,3 +25,6 @@ N1/N2仅官方服务OLLAMA_NUM_PARALLEL=1/2不同；两臂相同release、模型
 外层定时中止可能绕过独立API进程组的回收（F-EPC-01）已最小修正：外层uv启动后用Popen用户参数直接启动精确控制器，不经会提前杀子进程的runuser包装；冷CLI SIGTERM转task.cancel，使原measure_scenario的finally/stop_owned执行。应用45秒宽限覆盖原30+10秒回收，模型服务10秒，仍只管理自有进程。协作取消回归与容量/旧观察器共10 passed。
 
 单场warmup后出现的scenarios.error也向外层传播停止（F-EPC-02），所有已观测/未执行槽保留；正常QA预算block不是scenarios.error，不因此停止或删失败。
+
+## Runtime Preparation Correction
+首次执行仅环境准备失败、0个QA：新版索引迁移需要创建manifests-v2。保留原只读blob，独立复制原qwen3.5:9b manifest供新版写入索引，设置NOPRUNE；主registry不变。仅修准备、两臂一致，按validation/preparation-failure-v1.md另冻v2重启原8槽，旧记录保留。
