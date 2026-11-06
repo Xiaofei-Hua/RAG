@@ -19,3 +19,18 @@
 
 ## Harness, Safety and Rollback
 临时原生JSONL工具仅放tests/integration，复用已有实际输入捕获；先用MockTransport验证payload完整、思考模式、分片文本、done/timeout与None，不依赖外部模型。运行协议与runner在首调用前冻结。无产品代码、持久化、shared_state、安全边界或发布策略变化；结束实验卸载其模型并停止自有进程即可回原隔离服务。
+
+## Supported Sampling: One Bounded Followup
+旧24次T-only只改变温度，native0.24不消费presence/repeat；刚完成16次运行时对照显式presence=0、repeat=1且T0。两轮都不曾测试“重复惩罚实际生效的官方general配置”，不能把两个否定结论扩展到该未测试机制。
+
+本轮再次核[Qwen官方模型卡](https://huggingface.co/Qwen/Qwen3.5-9B#best-practices)：general非思考T=.7/p=.8/k20/minp0/presence1.5/repetition1，general思考T=1/p=.95/其余相同；文档指出惩罚可抑制重复，也可能导致语言混杂或能力下降。当前卡片的非思考reasoning分支前后数值不同，本实验不用该分支，按模式固定general preset，不为某题另选参数。官方推荐不是本地效果证明。
+
+[固定0.31.2实现](https://github.com/ollama/ollama/blob/v0.31.2/llm/llama_server.go)的Completion参数结构和构造明确将Options.PresencePenalty/FrequencyPenalty/RepeatPenalty传给llama-server；本地研究快照llama_server_v0312.go的1358–1361、1523–1526行。此前native0.24 runner未消费罚项，与此路径有实质机制区别。该依据允许一个最小采样包实验，不需要修改产品或构建新引擎。
+
+复用已暴露的四个原完整输入及manual：01正常控制、02英文版本限制、05零值比较、08长思考。只运行B0.31.2一臂；seed17四题后seed29四题，共8次、一次预载、无题目预热或补跑，60秒墙钟/4096/num_predict=-1保持。模型和消息模板应与已归档B相同；同一B中性两轮仅作历史诊断参照，不能据新旧异时序计算正式应用速度比。固定两个不同seed用于检查明显采样不稳定性，不宣称独立大样本。
+
+每题完整输入记录中加sampling_overrides，仅允许改变temperature/top_p/top_k/min_p/presence_penalty/frequency_penalty/repeat_penalty/seed；模型、messages、think、num_ctx和num_predict不在覆盖范围。既有临时原生probe扩展这一显式字段，旧无该字段协议原样；MockTransport验证实际发送所有采样参数、不能改证据/模式/预算，8生成/8零生成render次数、None/终态规则继续复用。先独立设计评审再改工具，工具与输入首调用前归档冻结。
+
+逐整答核事实、完整关系、条件、引用、语言和正常结束。只有正常控制无新增实质错误，且至少一个原故障输入在两seed均完整恢复，才支持继续调查该组合相应收益；完整候选资格仍须原目标多轮/独立留出/真实应用，不能缩为该子集。若各故障均未重复恢复，收束该具体机制，不自动开第三套采样搜索。保留其他题退步与随机差异，尤其惩罚不能用破坏来源/语言换停机。
+
+仅管理隔离B服务，主服务和已启用CONTROL不改。单GPU串行，首调用前确认同digest、全GPU及4096；预载/准备无效保留unknown，不算模型失败。停止/卸载本实验B即可回滚，本地默认不变。无产品/shared_state/持久化/API/前端变更。

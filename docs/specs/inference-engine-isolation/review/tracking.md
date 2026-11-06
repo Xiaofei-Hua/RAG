@@ -10,3 +10,7 @@
 
 
 结果评审发现EI-C01/EI-C03是已观测模型回答错误/未完成，状态observed-open；本方向以不晋级B处置，不伪造代码修复closed。EI-C02语言错误同样保留。该实验没有产品变更待合并，High发现不被忽略为通过。
+
+
+## Supported Sampling Followup
+supported-sampler-critic/defender独立并行设计评审均无新增finding，准入8槽。结果仅归于general采样包在B/4096/60秒条件，不单归presence；无额外矩阵/默认切换资格。工具扩展与实际wire验证仍须在首调用前完成。
