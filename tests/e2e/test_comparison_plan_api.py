@@ -15,8 +15,9 @@ from core.fast_mode import fast_generate_async as real_fast_async
 
 @pytest.mark.parametrize("entry", ["sync", "async", "stream", "json", "sse"])
 @pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("record_header", [False, True])
 def test_plan_uses_zero_models_before_checked_publication(
-    client, monkeypatch, fake_session_memory, entry, enabled
+    client, monkeypatch, fake_session_memory, entry, enabled, record_header
 ):
     import core.fast_mode as fast
     from core.intent.classifier import IntentResult, IntentType
@@ -45,6 +46,9 @@ def test_plan_uses_zero_models_before_checked_publication(
         Document(page_content="乙风机标称风量为5000 m³/h。", metadata={"source": "second.txt"}),
         Document(page_content="甲风机标称风量为1 m³/s。", metadata={"source": "first.txt"}),
     ]
+    if record_header:
+        docs[0].page_content = "乙风机风量记录。测试静压为0 Pa时，风量为5000 m³/h。"
+        docs[1].page_content = "甲风机风量记录。测试静压为0 Pa时，风量为1 m³/s。"
     monkeypatch.setattr(fast, "_retrieve_sync", lambda *args, **kwargs: (docs, None))
     monkeypatch.setattr(fast, "_retrieve_async", AsyncMock(return_value=(docs, None)))
     expected_context, kept, _ = fast._prepare_documents(docs)
@@ -106,6 +110,8 @@ def test_plan_uses_zero_models_before_checked_publication(
 
     monkeypatch.setattr("models.llm_models.get_llm", get_model)
     query = "比较甲风机和乙风机的标称风量，统一为m³/h。"
+    if record_header:
+        query = query.replace("标称风量", "风量")
     try:
         if entry == "sync":
             result = fast.fast_generate(query)

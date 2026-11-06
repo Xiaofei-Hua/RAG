@@ -144,6 +144,7 @@ class RetrievalPlanner:
                 QueryType.SEMANTIC,
                 QueryType.COMPARISON,
                 QueryType.EXACT,
+                QueryType.MULTI_CONSTRAINT,
             }:
                 from core.retrieval.comparison import typed_comparison
 

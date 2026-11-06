@@ -76,6 +76,8 @@ def _build(question, evidence):
             ):
                 return None
             for clause in _owned_attribute_clauses(content, anchor, attribute, anchors, terms):
+                if re.fullmatch(re.escape(anchor) + "风量记录", clause, re.IGNORECASE):
+                    continue
                 match = scalar.fullmatch(clause)
                 if match is None:
                     return None

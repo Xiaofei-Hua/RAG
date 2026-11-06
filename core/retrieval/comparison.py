@@ -81,13 +81,30 @@ def comparison_witness(
     content: str, anchor: str, attribute: str, peers: tuple[str, ...] = ()
 ) -> bool:
     """Require a subject-owned attribute block, not entity co-occurrence."""
-    terms = _attribute_terms(attribute)
-    if not terms:
+    attributes = re.split(r"\s+and\s+", attribute, flags=re.IGNORECASE)
+    terms = [_attribute_terms(part.strip()) for part in attributes]
+    if not all(terms):
         return False
-    return any(_owned_attribute_clauses(content, anchor, attribute, peers, terms))
+    continuation_terms = tuple(term for group in terms for term in group)
+    return all(
+        any(
+            _owned_attribute_clauses(
+                content,
+                anchor,
+                part.strip(),
+                peers,
+                group,
+                continuation_terms=continuation_terms,
+                include_absence=True,
+            )
+        )
+        for part, group in zip(attributes, terms)
+    )
 
 
-def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
+def _owned_attribute_clauses(
+    content, anchor, attribute, peers, terms, *, continuation_terms=(), include_absence=False
+):
     chinese = bool(re.search(r"[\u4e00-\u9fff]", attribute))
     subjects = sorted(set((anchor, *peers)), key=len, reverse=True)
     patterns = {
@@ -127,7 +144,9 @@ def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
                     if assigned is None or assigned[1] != versions[0]:
                         owner = None
                         continue
-            field_led = any(start.startswith(term) for term in terms) or bool(
+            field_led = any(
+                start.startswith(term) for term in (*terms, *continuation_terms)
+            ) or bool(
                 re.match(
                     r"(?:(?:启动输入功率|硬件型号|固件版本|待机输入功率)\s*(?=为|是|:|：|[+−-]?\d)|"
                     r"允许|测试|输入|在|当|额定|标称|满载|轻载|空载|连续|最大|最小|"
@@ -136,6 +155,12 @@ def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
                 )
                 if chinese
                 else re.match(r"(?:at|under|no|not|missing)\b", start)
+                or include_absence
+                and re.fullmatch(
+                    r"(?:static pressure setting|supply voltage)\s*(?:is|are|:)\s*"
+                    r"[+−-]?\d+(?:\.\d+)?\s*(?:pa|v)",
+                    start,
+                )
             )
             if not field_led:
                 owner = None
@@ -161,7 +186,8 @@ def _owned_attribute_clauses(content, anchor, attribute, peers, terms):
             supported = all(term in clause for term in terms)
         else:
             words = {_singular(word) for word in re.findall(r"[a-z0-9]+", clause)}
-            supported = all(term in words for term in terms)
+            missing = include_absence and re.match(r"^(?:no|not|missing)\b", clause)
+            supported = all(term in words for term in terms if not (missing and term == "recorded"))
         if supported:
             yield clause
 

@@ -13,8 +13,8 @@ from core.retrieval.workflow import RetrievalWorkflow
 
 
 @pytest.mark.parametrize("streaming", [False, True])
-@pytest.mark.parametrize("missing", [False, True])
-def test_record_fields_reach_one_checked_generation(client, monkeypatch, streaming, missing):
+@pytest.mark.parametrize("scenario", ["version", "missing", "multi", "english_missing"])
+def test_record_fields_reach_one_checked_generation(client, monkeypatch, streaming, scenario):
     import core.fast_mode as fast
 
     for flag in [
@@ -25,7 +25,25 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         "FAST_COMPACT_EVIDENCE_ENABLED",
     ]:
         monkeypatch.setenv(flag, "true")
-    if missing:
+    if scenario == "multi":
+        query = (
+            "Compare the recorded airflow rates and power consumption of the Alder blower and "
+            "the Birch blower, expressing airflow in cubic metres per hour, and say which has "
+            "the larger value for each property."
+        )
+        texts = [
+            "Alder blower specification. The recorded airflow rate is 0.4 m³/s. Power consumption is 190 W.",
+            "Birch blower specification. The recorded airflow rate is 0.5 m³/s. Power consumption is 210 W.",
+        ]
+        answer = "Alder: 1440 m³/h and 190 W [证据1]; Birch: 1800 m³/h and 210 W [证据2]. Birch is greater on both."
+    elif scenario == "english_missing":
+        query = "Compare the recorded airflow rates of the Alder fan and the Birch fan."
+        texts = [
+            "Alder fan operating record. The recorded airflow rate is 0.4 m³/s at 45 Pa.",
+            "Birch fan operating record. The static pressure setting is 45 Pa. The supply voltage is 24 V. No airflow rate is specified in this record.",
+        ]
+        answer = "Alder: 0.4 m³/s at 45 Pa [证据1]. Birch specifies no airflow; its 24 V supply is not a flow measurement [证据2]. No order can be established."
+    elif scenario == "missing":
         query = "比较桂航电源和峦港电源的额定输出功率。"
         texts = [
             "桂航电源规格。额定输出功率为650 W。",

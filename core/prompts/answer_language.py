@@ -10,7 +10,8 @@ _INSTRUCTION = re.compile(
     re.IGNORECASE,
 )
 _EXPLICIT = re.compile(
-    r"(?:(english|chinese)(?:\s+please)?|" r"(英文|英语|中文|汉语)\s*(?:回答|作答|回复))",
+    r"(?:(english|chinese|spanish)(?:\s+please)?|"
+    r"(英文|英语|中文|汉语|西班牙语)\s*(?:回答|作答|回复))",
     re.IGNORECASE,
 )
 _UNRESOLVED_REQUEST = re.compile(
@@ -39,7 +40,10 @@ def answer_language_hint(question: str) -> str | None:
         if target is None:
             return None
         name = (target.group(1) or target.group(2)).lower()
-        targets.add("英语" if name in {"english", "英文", "英语"} else "中文")
+        if name in {"spanish", "西班牙语"}:
+            targets.add("西班牙语")
+        else:
+            targets.add("英语" if name in {"english", "英文", "英语"} else "中文")
     if _UNRESOLVED_REQUEST.search(_INSTRUCTION.sub(" ", text)):
         return None
     if targets:
