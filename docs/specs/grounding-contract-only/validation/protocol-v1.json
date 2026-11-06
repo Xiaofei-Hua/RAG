@@ -1,0 +1,44 @@
+{
+  "id": "grounding-contract-only-thinking-v1",
+  "model": "qwen3.5:9b",
+  "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+  "version": "0.24.0-format-backport",
+  "material": "fixed-inputs-v1.json",
+  "common_policy": {
+    "JUDGE_LLM_NO_THINK_ENABLED": "false",
+    "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": "false",
+    "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": "false",
+    "JUDGE_BATCH_CONTRACT_ENABLED": "false",
+    "GROUNDING_SOURCE_CONTEXT_ENABLED": "false",
+    "GROUNDING_SOURCE_MAPPING_ENABLED": "false",
+    "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": "false",
+    "GROUNDING_BATCH_SIZE": "1"
+  },
+  "schedule": [
+    {
+      "scene": "r1-K0",
+      "arm": "K0",
+      "single_contract": false
+    },
+    {
+      "scene": "r1-K1",
+      "arm": "K1",
+      "single_contract": true
+    },
+    {
+      "scene": "r2-K1",
+      "arm": "K1",
+      "single_contract": true
+    },
+    {
+      "scene": "r2-K0",
+      "arm": "K0",
+      "single_contract": false
+    }
+  ],
+  "planned_logical_calls": 16,
+  "preloads": 4,
+  "generation_warmups": 0,
+  "frozen_at_utc": "2026-11-06T13:04:59.825274+00:00",
+  "offline_label_revision": "Before first model call: battery whole-claim manual-only with supported factual component; original inputs and zero hard labels unchanged; independent critic/defender approved."
+}
