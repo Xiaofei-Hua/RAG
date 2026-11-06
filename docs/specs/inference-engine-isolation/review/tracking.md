@@ -14,3 +14,6 @@
 
 ## Supported Sampling Followup
 supported-sampler-critic/defender独立并行设计评审均无新增finding，准入8槽。结果仅归于general采样包在B/4096/60秒条件，不单归presence；无额外矩阵/默认切换资格。工具扩展与实际wire验证仍须在首调用前完成。
+
+## Supported Sampler Result Closure
+双独立全文实审：critic与defender均2/8，仅正常控制两seed；原故障无两seed恢复。真实sampler presence1.5/温度/p核实，全部8槽保存；按冻结停止规则收束。本机默认不变。见supported-sampler-results.md及对应raw归档。无新增Critical/High findings。
