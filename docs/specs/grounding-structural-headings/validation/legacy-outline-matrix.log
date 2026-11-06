@@ -1,0 +1,111 @@
+COMMAND: ip netns exec rag-tests-20261106 runuser -u outsiderzz -- env PATH=/home/outsiderzz/.local/bin:/usr/local/bin:/usr/bin:/bin EMBEDDING_PROVIDER=api MILVUS_SPARSE_INDEX=false TMPDIR=/tmp TMP=/tmp TEMP=/tmp uv run --frozen --no-sync python -m pytest tests/unit/ tests/e2e/ tests/perf/ -q --tb=short
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+............................ss.......FFFFF.............................. [ 18%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 57%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]
+........................................................................ [ 70%]
+..............................................................ss........ [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 86%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 94%]
+........................................................................ [ 97%]
+..............ss........................................................ [ 99%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_installer_uses_explicit_target_and_scrubs_hostile_sources ________
+tests/unit/test_ci_dependency_routing.py:519: in test_installer_uses_explicit_target_and_scrubs_hostile_sources
+    _lock_mini_project(project, target_server.url, tmp_path / "lock-cache")
+tests/unit/test_ci_dependency_routing.py:463: in _lock_mini_project
+    _run(
+tests/unit/test_ci_dependency_routing.py:59: in _run
+    return subprocess.run(
+../../miniconda3/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['uv', 'lock', '--no-config', '--default-index', 'http://127.0.0.1:39699/simple']' returned non-zero exit status 2.
+_____________ test_installer_rejects_tampered_build_allowlist_hash _____________
+tests/unit/test_ci_dependency_routing.py:560: in test_installer_rejects_tampered_build_allowlist_hash
+    _lock_mini_project(project, target_server.url, tmp_path / "lock-cache")
+tests/unit/test_ci_dependency_routing.py:463: in _lock_mini_project
+    _run(
+tests/unit/test_ci_dependency_routing.py:59: in _run
+    return subprocess.run(
+../../miniconda3/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['uv', 'lock', '--no-config', '--default-index', 'http://127.0.0.1:43671/simple']' returned non-zero exit status 2.
+_________________ test_installer_rejects_tampered_runtime_hash _________________
+tests/unit/test_ci_dependency_routing.py:595: in test_installer_rejects_tampered_runtime_hash
+    _lock_mini_project(project, target_server.url, tmp_path / "lock-cache")
+tests/unit/test_ci_dependency_routing.py:463: in _lock_mini_project
+    _run(
+tests/unit/test_ci_dependency_routing.py:59: in _run
+    return subprocess.run(
+../../miniconda3/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['uv', 'lock', '--no-config', '--default-index', 'http://127.0.0.1:37139/simple']' returned non-zero exit status 2.
+______ test_undeclared_build_dependency_fails_without_network_resolution _______
+tests/unit/test_ci_dependency_routing.py:649: in test_undeclared_build_dependency_fails_without_network_resolution
+    _lock_mini_project(project, target_server.url, tmp_path / "lock-cache")
+tests/unit/test_ci_dependency_routing.py:463: in _lock_mini_project
+    _run(
+tests/unit/test_ci_dependency_routing.py:59: in _run
+    return subprocess.run(
+../../miniconda3/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['uv', 'lock', '--no-config', '--default-index', 'http://127.0.0.1:41601/simple']' returned non-zero exit status 2.
+___________________ test_installer_timeout_is_a_total_budget ___________________
+tests/unit/test_ci_dependency_routing.py:677: in test_installer_timeout_is_a_total_budget
+    _lock_mini_project(project, target_server.url, tmp_path / "lock-cache")
+tests/unit/test_ci_dependency_routing.py:463: in _lock_mini_project
+    _run(
+tests/unit/test_ci_dependency_routing.py:59: in _run
+    return subprocess.run(
+../../miniconda3/lib/python3.13/subprocess.py:577: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['uv', 'lock', '--no-config', '--default-index', 'http://127.0.0.1:38253/simple']' returned non-zero exit status 2.
+=============================== warnings summary ===============================
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/unit/test_audit_stage2_concurrency.py::test_b7_bm25_concurrent_add_and_retrieve_no_errors
+  /home/outsiderzz/Projects/RAG-readiness/.venv/lib/python3.13/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_ci_dependency_routing.py::test_installer_uses_explicit_target_and_scrubs_hostile_sources
+FAILED tests/unit/test_ci_dependency_routing.py::test_installer_rejects_tampered_build_allowlist_hash
+FAILED tests/unit/test_ci_dependency_routing.py::test_installer_rejects_tampered_runtime_hash
+FAILED tests/unit/test_ci_dependency_routing.py::test_undeclared_build_dependency_fails_without_network_resolution
+FAILED tests/unit/test_ci_dependency_routing.py::test_installer_timeout_is_a_total_budget
+5 failed, 2728 passed, 6 skipped, 3 warnings in 188.82s (0:03:08)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

@@ -24,12 +24,24 @@ __all__ = ["GroundingResult", "GroundingGuardrail", "check_grounding"]
 
 
 def _strip_structural_headings(answer: str) -> str:
-    labels = {"原文依据", "回答", "结论", "evidence", "answer", "conclusion"}
+    labels = {
+        "原文依据",
+        "回答",
+        "结论",
+        "evidence",
+        "answer",
+        "conclusion",
+        "按记录比较",
+        "能否据此判断相同负载下的优劣",
+    }
+    introductions = {"基于提供的上下文，回答如下：", "根据提供的上下文，回答如下："}
     kept = []
     for line in answer.split("\n"):
+        if line.strip() in introductions:
+            continue
         match = re.fullmatch(r"#{1,6}[ \t]+(.+)|\*\*(.+)\*\*", line.strip())
         if match:
-            label = (match[1] or match[2]).strip()
+            label = re.sub(r"^\d+[.、)][ \t]+", "", (match[1] or match[2]).strip())
             if label.endswith((":", "：")):
                 label = label[:-1].rstrip()
             if label.casefold() in labels:

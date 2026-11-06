@@ -1,0 +1,257 @@
+COMMAND: ip netns exec rag-tests-20261106 runuser -u outsiderzz -- env PATH=/home/outsiderzz/.local/bin:/usr/local/bin:/usr/bin:/bin EMBEDDING_PROVIDER=api MILVUS_SPARSE_INDEX=false TMPDIR=/tmp TMP=/tmp TEMP=/tmp uv run --frozen --no-sync python -m pytest tests/unit/test_grounding_structural_headings.py tests/e2e/test_answer_publication_api.py -k structural_headings or real_answers_keep_every_substantive_claim or only_pure_labels or factual_unknown -q --tb=short
+....................F......F.................FF........FFFF              [100%]
+=================================== FAILURES ===================================
+__ test_real_answers_keep_every_substantive_claim[True-False-legacy-outline] ___
+tests/unit/test_grounding_structural_headings.py:45: in test_real_answers_keep_every_substantive_claim
+    assert claims == expected
+E   AssertionError: assert ['基于提供的上下文，回答...下的优劣：**', ...] == ['**赤砚电池模块**：...断在相同负载下的性能优劣']
+E     
+E     At index 0 diff: '基于提供的上下文，回答如下：' != '**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]'
+E     Left contains 3 more items, first extra item: '**结论**：不能据此判断相同负载下的优劣'
+E     Use -v to get more diff
+___ test_real_answers_keep_every_substantive_claim[True-True-legacy-outline] ___
+tests/unit/test_grounding_structural_headings.py:45: in test_real_answers_keep_every_substantive_claim
+    assert claims == expected
+E   AssertionError: assert ['基于提供的上下文，回答...下的优劣：**', ...] == ['**赤砚电池模块**：...断在相同负载下的性能优劣']
+E     
+E     At index 0 diff: '基于提供的上下文，回答如下：' != '**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]'
+E     Left contains 3 more items, first extra item: '**结论**：不能据此判断相同负载下的优劣'
+E     Use -v to get more diff
+____________ test_only_pure_labels_are_unknown_not_supported[False] ____________
+tests/unit/test_grounding_structural_headings.py:96: in test_only_pure_labels_are_unknown_not_supported
+    assert claims == []
+E   AssertionError: assert ['基于提供的上下文，回答...：', '3) 结论**'] == []
+E     
+E     Left contains 6 more items, first extra item: '基于提供的上下文，回答如下：'
+E     Use -v to get more diff
+____________ test_only_pure_labels_are_unknown_not_supported[True] _____________
+tests/unit/test_grounding_structural_headings.py:96: in test_only_pure_labels_are_unknown_not_supported
+    assert claims == []
+E   AssertionError: assert ['基于提供的上下文，回答...：', '3) 结论**'] == []
+E     
+E     Left contains 6 more items, first extra item: '基于提供的上下文，回答如下：'
+E     Use -v to get more diff
+_ test_structural_headings_preserve_body_and_real_check_receipt[True-False-False] _
+tests/e2e/test_answer_publication_api.py:240: in test_structural_headings_preserve_body_and_real_check_receipt
+    assert claims == case["retained_claims"]
+E   AssertionError: assert ['基于提供的上下文，回答...下的优劣：**', ...] == ['**赤砚电池模块**：...断在相同负载下的性能优劣']
+E     
+E     At index 0 diff: '基于提供的上下文，回答如下：' != '**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]'
+E     Left contains 3 more items, first extra item: '**结论**：不能据此判断相同负载下的优劣'
+E     Use -v to get more diff
+---------------------------- Captured stdout setup -----------------------------
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:170 | INFO: ==================================================
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:172 | INFO: ==================================================
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:175 | INFO: Deployment environment: test
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:210 | INFO: Runtime Config: 66c671710373
+20261106 22:50:37 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:224 | INFO: Startup complete!
+20261106 22:50:37 | MainProcess | MainThread | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261106 22:50:37 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261106 22:50:37 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261106 22:50:37 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261106 22:50:37 | MainProcess | MainThread | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261106 22:50:37 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261106 22:50:37 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261106 22:50:37 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: agent
+20261106 22:50:37 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: retrieve
+20261106 22:50:37 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: grade
+20261106 22:50:37 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: rewrite
+20261106 22:50:37 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: generate
+20261106 22:50:37 | MainProcess | MainThread | orchestrator.register_defaults:413 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+----------------------------- Captured stdout call -----------------------------
+20261106 22:50:37 | MainProcess | MainThread | chat.chat:774 | INFO: Chat request: session=heading-... chars=6 trace=8358e4e8-4780-43
+20261106 22:50:37 | MainProcess | MainThread | chat.chat:882 | INFO: Intent classified: rag_query
+20261106 22:50:37 | MainProcess | MainThread | planner.plan:137 | INFO: Planner: thinking mode (default)
+20261106 22:50:37 | MainProcess | MainThread | orchestrator.build_graph:460 | INFO: AgentHarness: building graph...
+20261106 22:50:37 | MainProcess | MainThread | orchestrator.build_graph:547 | INFO: AgentHarness: graph built successfully
+20261106 22:50:37 | MainProcess | MainThread | skill._aexecute_single:537 | INFO: RetrieveSkill (async): 1 docs, 0ms
+20261106 22:50:37 | MainProcess | MainThread | skill.aexecute:194 | INFO: GradeSkill (async): relevant=True, next=generate, 0ms
+20261106 22:50:37 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-88/test_structural_headings_prese4/data/documents.db
+20261106 22:50:37 | MainProcess | MainThread | skill.aexecute:868 | INFO: GenerateSkill (async stream): 348 chars, 185ms, confidence=0.94
+20261106 22:50:37 | MainProcess | asyncio_0 | output_guardrails.validate:367 | INFO: OutputGuardrail: sanitize - 缺少安全免责声明
+20261106 22:50:37 | MainProcess | asyncio_0 | manager._after_hook:239 | INFO: GuardrailManager: sanitizing output
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:163 | INFO: Trace summary: 5 skills, 240ms total, success=True
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   retrieve: 44ms, status=success
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261106 22:50:37 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   generate: 185ms, status=success
+20261106 22:50:37 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=8358e4e8-478... route=rag
+20261106 22:50:37 | MainProcess | MainThread | tracing.dispatch:63 | INFO: [8358e4e8-4780-43] POST /api/chat - 200 (316.6ms)
+20261106 22:50:37 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 317.0676000008825, 'model_operations': 11, 'first_checked_body_ms': 241.05781000253046, 'body_measurement': 'server_ready', 'operations': {'agent': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.06398199911927804}, 'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.10259400005452335}, 'judge': {'started': 9, 'completed': 9, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 53.87674298253842}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:229 | INFO: Shutting down...
+20261106 22:50:38 | MainProcess | asyncio-portal-7677196d2780 | redis_memory.close:593 | DEBUG: Session backends closed
+20261106 22:50:38 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261106 22:50:38 | MainProcess | asyncio-portal-7677196d2780 | main.lifespan:326 | INFO: Shutdown complete
+_ test_structural_headings_preserve_body_and_real_check_receipt[True-False-True] _
+tests/e2e/test_answer_publication_api.py:240: in test_structural_headings_preserve_body_and_real_check_receipt
+    assert claims == case["retained_claims"]
+E   AssertionError: assert ['基于提供的上下文，回答...下的优劣：**', ...] == ['**赤砚电池模块**：...断在相同负载下的性能优劣']
+E     
+E     At index 0 diff: '基于提供的上下文，回答如下：' != '**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]'
+E     Left contains 3 more items, first extra item: '**结论**：不能据此判断相同负载下的优劣'
+E     Use -v to get more diff
+---------------------------- Captured stdout setup -----------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:170 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:172 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:175 | INFO: Deployment environment: test
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:210 | INFO: Runtime Config: 66c671710373
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:224 | INFO: Startup complete!
+20261106 22:50:38 | MainProcess | MainThread | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261106 22:50:38 | MainProcess | MainThread | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: agent
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: retrieve
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: grade
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: rewrite
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: generate
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.register_defaults:413 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+----------------------------- Captured stdout call -----------------------------
+20261106 22:50:38 | MainProcess | MainThread | tracing.dispatch:63 | INFO: [8db80dc3-60ba-40] POST /api/chat/stream - 200 (1.0ms)
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:460 | INFO: AgentHarness: building graph...
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:547 | INFO: AgentHarness: graph built successfully
+20261106 22:50:38 | MainProcess | MainThread | skill._aexecute_single:537 | INFO: RetrieveSkill (async): 1 docs, 0ms
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:194 | INFO: GradeSkill (async): relevant=True, next=generate, 0ms
+20261106 22:50:38 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-88/test_structural_headings_prese5/data/documents.db
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:868 | INFO: GenerateSkill (async stream): 348 chars, 187ms, confidence=0.94
+20261106 22:50:38 | MainProcess | asyncio_0 | output_guardrails.validate:367 | INFO: OutputGuardrail: sanitize - 缺少安全免责声明
+20261106 22:50:38 | MainProcess | asyncio_0 | manager._after_hook:239 | INFO: GuardrailManager: sanitizing output
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:163 | INFO: Trace summary: 5 skills, 240ms total, success=True
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   retrieve: 42ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   generate: 187ms, status=success
+20261106 22:50:38 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=7a78c8ae-f76... route=rag
+20261106 22:50:38 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 316.24611399456626, 'model_operations': 11, 'first_checked_body_ms': 241.2624179996783, 'body_measurement': 'server_ready', 'operations': {'agent': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.04620900290319696}, 'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.20857500203419477}, 'judge': {'started': 9, 'completed': 9, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 55.05177300074138}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:229 | INFO: Shutting down...
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | redis_memory.close:593 | DEBUG: Session backends closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261106 22:50:38 | MainProcess | asyncio-portal-76771978e330 | main.lifespan:326 | INFO: Shutdown complete
+_ test_structural_headings_preserve_body_and_real_check_receipt[True-True-False] _
+tests/e2e/test_answer_publication_api.py:241: in test_structural_headings_preserve_body_and_real_check_receipt
+    assert receipt["total"] == receipt["judged"] == count
+E   assert 3 == 0
+---------------------------- Captured stdout setup -----------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:170 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:172 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:175 | INFO: Deployment environment: test
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:210 | INFO: Runtime Config: 66c671710373
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:224 | INFO: Startup complete!
+20261106 22:50:38 | MainProcess | MainThread | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261106 22:50:38 | MainProcess | MainThread | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: agent
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: retrieve
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: grade
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: rewrite
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: generate
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.register_defaults:413 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+----------------------------- Captured stdout call -----------------------------
+20261106 22:50:38 | MainProcess | MainThread | chat.chat:774 | INFO: Chat request: session=heading-... chars=6 trace=6385bfce-a428-4c
+20261106 22:50:38 | MainProcess | MainThread | chat.chat:882 | INFO: Intent classified: rag_query
+20261106 22:50:38 | MainProcess | MainThread | planner.plan:137 | INFO: Planner: thinking mode (default)
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:460 | INFO: AgentHarness: building graph...
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:547 | INFO: AgentHarness: graph built successfully
+20261106 22:50:38 | MainProcess | MainThread | skill._aexecute_single:537 | INFO: RetrieveSkill (async): 1 docs, 0ms
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:194 | INFO: GradeSkill (async): relevant=True, next=generate, 0ms
+20261106 22:50:38 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-88/test_structural_headings_prese6/data/documents.db
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:868 | INFO: GenerateSkill (async stream): 51 chars, 107ms, confidence=0.94
+20261106 22:50:38 | MainProcess | asyncio_0 | output_guardrails.validate:367 | INFO: OutputGuardrail: sanitize - 缺少安全免责声明
+20261106 22:50:38 | MainProcess | asyncio_0 | manager._after_hook:239 | INFO: GuardrailManager: sanitizing output
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:163 | INFO: Trace summary: 5 skills, 159ms total, success=True
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   retrieve: 41ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   generate: 107ms, status=success
+20261106 22:50:38 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=6385bfce-a42... route=rag
+20261106 22:50:38 | MainProcess | MainThread | tracing.dispatch:63 | INFO: [6385bfce-a428-4c] POST /api/chat - 200 (230.7ms)
+20261106 22:50:38 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 231.07056799926795, 'model_operations': 5, 'first_checked_body_ms': 160.0821590036503, 'body_measurement': 'server_ready', 'operations': {'agent': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.057799996284302324}, 'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.10113600001204759}, 'judge': {'started': 3, 'completed': 3, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 15.675333001127001}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:229 | INFO: Shutting down...
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | redis_memory.close:593 | DEBUG: Session backends closed
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261106 22:50:38 | MainProcess | asyncio-portal-767719602250 | main.lifespan:326 | INFO: Shutdown complete
+_ test_structural_headings_preserve_body_and_real_check_receipt[True-True-True] _
+tests/e2e/test_answer_publication_api.py:241: in test_structural_headings_preserve_body_and_real_check_receipt
+    assert receipt["total"] == receipt["judged"] == count
+E   assert 3 == 0
+---------------------------- Captured stdout setup -----------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:170 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:172 | INFO: ==================================================
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:175 | INFO: Deployment environment: test
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:210 | INFO: Runtime Config: 66c671710373
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:224 | INFO: Startup complete!
+20261106 22:50:38 | MainProcess | MainThread | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261106 22:50:38 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261106 22:50:38 | MainProcess | MainThread | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261106 22:50:38 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: agent
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: retrieve
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: grade
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: rewrite
+20261106 22:50:38 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: generate
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.register_defaults:413 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+----------------------------- Captured stdout call -----------------------------
+20261106 22:50:38 | MainProcess | MainThread | tracing.dispatch:63 | INFO: [8fe2fef8-8c43-4d] POST /api/chat/stream - 200 (0.9ms)
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:460 | INFO: AgentHarness: building graph...
+20261106 22:50:38 | MainProcess | MainThread | orchestrator.build_graph:547 | INFO: AgentHarness: graph built successfully
+20261106 22:50:38 | MainProcess | MainThread | skill._aexecute_single:537 | INFO: RetrieveSkill (async): 1 docs, 0ms
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:194 | INFO: GradeSkill (async): relevant=True, next=generate, 0ms
+20261106 22:50:38 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-88/test_structural_headings_prese7/data/documents.db
+20261106 22:50:38 | MainProcess | MainThread | skill.aexecute:868 | INFO: GenerateSkill (async stream): 51 chars, 104ms, confidence=0.94
+20261106 22:50:38 | MainProcess | asyncio_0 | output_guardrails.validate:367 | INFO: OutputGuardrail: sanitize - 缺少安全免责声明
+20261106 22:50:38 | MainProcess | asyncio_0 | manager._after_hook:239 | INFO: GuardrailManager: sanitizing output
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:163 | INFO: Trace summary: 5 skills, 159ms total, success=True
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   retrieve: 44ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261106 22:50:38 | MainProcess | MainThread | observability.log_summary:169 | DEBUG:   generate: 104ms, status=success
+20261106 22:50:38 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=2ecfcb95-2e7... route=rag
+20261106 22:50:38 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 237.2790180015727, 'model_operations': 5, 'first_checked_body_ms': 159.2433890036773, 'body_measurement': 'server_ready', 'operations': {'agent': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.045323999074753374}, 'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.21740399824921042}, 'judge': {'started': 3, 'completed': 3, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 15.218795000691898}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:229 | INFO: Shutting down...
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261106 22:50:38 | MainProcess | asyncio-portal-76771977bac0 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/unit/test_grounding_structural_headings.py::test_real_answers_keep_every_substantive_claim[True-False-legacy-outline]
+FAILED tests/unit/test_grounding_structural_headings.py::test_real_answers_keep_every_substantive_claim[True-True-legacy-outline]
+FAILED tests/unit/test_grounding_structural_headings.py::test_only_pure_labels_are_unknown_not_supported[False]
+FAILED tests/unit/test_grounding_structural_headings.py::test_only_pure_labels_are_unknown_not_supported[True]
+FAILED tests/e2e/test_answer_publication_api.py::test_structural_headings_preserve_body_and_real_check_receipt[True-False-False]
+FAILED tests/e2e/test_answer_publication_api.py::test_structural_headings_preserve_body_and_real_check_receipt[True-False-True]
+FAILED tests/e2e/test_answer_publication_api.py::test_structural_headings_preserve_body_and_real_check_receipt[True-True-False]
+FAILED tests/e2e/test_answer_publication_api.py::test_structural_headings_preserve_body_and_real_check_receipt[True-True-True]
+8 failed, 51 passed, 84 deselected in 4.39s

@@ -3,6 +3,7 @@
 import asyncio
 import json
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -192,8 +193,9 @@ def test_supported_comparison_keeps_deep_checks_without_redundant_calls(
 
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("only_headings", [False, True])
+@pytest.mark.parametrize("legacy_outline", [False, True])
 def test_structural_headings_preserve_body_and_real_check_receipt(
-    publication_chat, monkeypatch, tmp_path, streaming, only_headings
+    publication_chat, monkeypatch, tmp_path, streaming, only_headings, legacy_outline
 ):
     from agent.eval.judge import LLMJudge
     from agent.guardrails.grounding_guardrail import GroundingGuardrail
@@ -207,17 +209,35 @@ def test_structural_headings_preserve_body_and_real_check_receipt(
     raw = "**原文依据：**\n### 回答"
     if not only_headings:
         raw += "\n压力限制为99 MPa。[证据1]"
+    case = None
+    if legacy_outline:
+        cases = json.loads(
+            (Path(__file__).parents[1] / "fixtures/grounding_structural_headings.json").read_text()
+        )["cases"]
+        case = next(case for case in cases if case["id"] == "legacy-outline")
+        raw = (
+            "基于提供的上下文，回答如下：\n**1. 按记录比较：**"
+            "\n**2. 能否据此判断相同负载下的优劣：**"
+            if only_headings
+            else case["answer"]
+        )
 
     async def chunks(_values):
         yield raw
 
     publication_chat.harness.registry.get("generate")._chain = SimpleNamespace(astream=chunks)
-    session = f"heading-{streaming}-{only_headings}"
+    session = f"heading-{streaming}-{only_headings}-{legacy_outline}"
     try:
         answer, metadata, _ = exchange(publication_chat, "thinking", streaming, session)
         assert raw in answer
         receipt = metadata["answer_validation"]["grounding"]
-        count = 0 if only_headings else 2
+        count = 0 if only_headings else (6 if legacy_outline else 2)
+        if legacy_outline and not only_headings:
+            claims = [
+                call.args[0][-1].content.split("<<<声明>>>\n", 1)[1].split("\n<<<结束>>>", 1)[0]
+                for call in invoke.call_args_list
+            ]
+            assert claims == case["retained_claims"]
         assert receipt["total"] == receipt["judged"] == count
         assert receipt["unknown"] == 0
         assert receipt["raw_score"] == (None if only_headings else 1.0)

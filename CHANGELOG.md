@@ -13,7 +13,7 @@ starting from 0.1.0.
 
 ### Added — Structural heading grounding experiment
 
-- [breaking, opt-in] 新增默认关闭的 `GROUNDING_STRUCTURAL_HEADINGS_ENABLED`：在线核验仅跳过独立的有限纯结构标题，含事实的标题继续核验；正文和离线分句不变。启用后 `total/judged` 只计保留声明，纯标题答案为 `None/degraded`，不伪造支持分数。关闭恢复原行为；真实质量、耗时和留出未验收前不默认启用。
+- [breaking, opt-in] 新增默认关闭的 `GROUNDING_STRUCTURAL_HEADINGS_ENABLED`：在线核验仅跳过独立的有限纯结构标题（包括有限编号标题）及两条完整回答引导语，含事实的标题/引导语继续核验；正文和离线分句不变。启用后 `total/judged` 只计保留声明，纯标题答案为 `None/degraded`，不伪造支持分数。关闭恢复原行为；真实质量、耗时和留出未验收前不默认启用。
 
 ### Added — Shared final-generation experiment
 

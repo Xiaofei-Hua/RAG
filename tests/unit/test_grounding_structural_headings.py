@@ -61,6 +61,12 @@ def test_real_answers_keep_every_substantive_claim(monkeypatch, case, asynchrono
         "### 回答：：",
         "####### 回答",
         "**回答",
+        "**1. 按记录比较：9小时更长**",
+        "**2. 能否据此判断相同负载下的优劣：不能**",
+        "基于提供的上下文，回答如下：0毫秒不是0秒",
+        "**1. 按记录比较：[证据1]**",
+        "**1.8 按记录比较**",
+        "**3. 未知标题**",
     ],
 )
 def test_factual_unknown_and_malformed_headings_remain(monkeypatch, heading):
@@ -81,6 +87,11 @@ def test_default_keeps_original_claims(monkeypatch):
 def test_only_pure_labels_are_unknown_not_supported(monkeypatch, asynchronous):
     monkeypatch.setenv(FLAG, "true")
     answer = "# 原文依据\n** 回答： **\n###### 结论:\n**eVidence**\n### ANSWER\n**Conclusion:**"
+    answer += (
+        "\n基于提供的上下文，回答如下：\n根据提供的上下文，回答如下："
+        "\n**1. 按记录比较：**\n## 2、 能否据此判断相同负载下的优劣："
+        "\n**3) 结论**"
+    )
     result, claims = check(answer, asynchronous=asynchronous)
     assert claims == []
     assert result.total == result.judged == result.supported == result.unknown == 0

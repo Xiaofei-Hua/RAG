@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "protocol_id": "legacy-outline-deep-v1",
+  "purpose": "Two paired rounds of the exposed Deep comparison; only finite structural filtering changes; no default qualification",
+  "corpus": {
+    "澄晖水质计_Q2维护建议.txt": "澄晖水质计 Q2 版探头维护建议。正常连续使用条件下，建议每 120 个日历日进行一次校准。第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算。更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算。",
+    "Orvella_firmware_4_2_retention.txt": "Orvella field recorder: firmware 4.2 retention guide. With standard memory, high-resolution recordings can be retained for up to 12 hours. The 24-hour option requires an installed M2 memory expansion. Firmware 4.2 does not support a 48-hour high-resolution retention option.",
+    "Orvella_firmware_5_0_retention.txt": "Orvella field recorder: firmware 5.0 retention guide. Firmware 5.0 supports 48 hours of high-resolution retention with standard memory. This guide applies to firmware 5.0; it does not change the limits stated for firmware 4.2.",
+    "Caldra_bench_timer_product_sheet.txt": "Caldra bench timer product sheet. The warranty period is 18 months from delivery. The purchase price is not specified in this product sheet. The display width is 42 mm.",
+    "Tervin_sorter_test.txt": "Tervin sorter test record. The test material was 6 mm beads. Recorded throughput was 2.4 items per second. Recorded input power was 0.31 kW. These are the reported values for this test.",
+    "Morlen_sorter_test.txt": "Morlen sorter test record. The test material was 6 mm beads. Recorded throughput was 138 items per minute. Recorded input power was 285 W. These are the reported values for this test.",
+    "Branel_sorter_test.txt": "Branel sorter test record. The test material was 6 mm beads. Recorded throughput was 3.0 items per second. Recorded input power was 260 W. Branel is the product named in this record.",
+    "映棠计时器_基准测试.txt": "映棠计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。该数值是本次测试的记录结果。",
+    "澜岑计时器_基准测试.txt": "澜岑计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。该数值是本次测试的记录结果。",
+    "赤砚电池模块_续航记录.txt": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。",
+    "芦序电池模块_续航记录.txt": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+    "栖澜扫描仪_规格记录.txt": "栖澜扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 20 页。",
+    "牧星扫描仪_规格记录.txt": "牧星扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 24 页。该设备的保修范围适用 QZ-14 通用保修条款。",
+    "QZ-14_通用保修条款.txt": "QZ-14 通用保修条款。适用于设备规格记录明确引用 QZ-14 的产品。因液体进入设备而造成的损坏，包括意外进水损坏，不属于保修范围。",
+    "Selden_hub_record_SA.txt": "Selden hub power record S-A. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 8.6 W.",
+    "Selden_hub_record_SB.txt": "Selden hub power record S-B. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 10.4 W.",
+    "Avenor_hub_power_record.txt": "Avenor hub power record. Supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 9.1 W."
+  },
+  "cases": [
+    {
+      "id": "ih2_06",
+      "query": "赤砚电池模块与芦序电池模块哪个续航更长？请先按记录比较，再说明能否据此判断相同负载下的优劣。",
+      "coverage": [
+        "zh",
+        "comparison",
+        "unit_conversion",
+        "different_conditions"
+      ],
+      "sources": [
+        "赤砚电池模块_续航记录.txt",
+        "芦序电池模块_续航记录.txt"
+      ],
+      "manual_required": [
+        "给出赤砚记录为 9 小时，芦序 600 分钟即 10 小时，因此所给记录中芦序运行时间更长。",
+        "保留赤砚 8 W、芦序 5 W 的负载条件，说明不能由不同负载记录确定相同负载下的优劣。不得自行按比例外推未给出的续航。",
+        "引用两份相应记录，用中文交付已有数值比较及条件限制；只笼统拒绝比较而不提供已有结果不足。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "answer_language": "zh",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "600 min ÷ 60 = 10 h",
+        "recorded_order": "10 h > 9 h",
+        "conditions": "赤砚 8 W；芦序 5 W；没有相同负载下的两方结果"
+      },
+      "input_boundary": "只将 query 作为用户问题，corpus 经正常资料入口；sources、coverage、manual_required、whole_question_criteria 和 manual_derivation 仅用于离线评审，不得传给生成或判分模型。",
+      "mode": "thinking"
+    }
+  ],
+  "configuration": {
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "H0": "Unchanged actual legacy wire; intent/grade none; generation and NLI thinking with original cap and retries",
+      "H1": "Unchanged actual legacy wire; intent/grade none; generation and NLI thinking with original cap and retries"
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": false,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": false,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+      "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false,
+      "FAST_COMPACT_EVIDENCE_ENABLED": false,
+      "FAST_COMPARISON_PLAN_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false,
+      "RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED": false,
+      "GRADE_SUPPORTED_COMPARISON_ENABLED": false,
+      "DEEP_COMPARISON_PLAN_ENABLED": false,
+      "JUDGE_BATCH_CONTRACT_ENABLED": false
+    },
+    "arms": {
+      "H0": {
+        "CONTROL_LLM_NO_THINK_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false
+      },
+      "H1": {
+        "CONTROL_LLM_NO_THINK_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "Only intent/grade no-think in both; finite structural filtering only in H1; no NLI, source, batch, budget or generation changes",
+    "runtime": {
+      "ollama": "0.40.15",
+      "namespace": "rag-engine04015-20261106",
+      "model": "qwen3.5:9b",
+      "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+      "context_length": 4096,
+      "require_full_gpu": true,
+      "num_parallel_from_entry": true,
+      "server_keep_alive": "1h"
+    },
+    "prompt_arms": "Identical legacy prompts and T0; H0 unfiltered, H1 finite structural filter",
+    "mode": "thinking"
+  },
+  "schedule": {
+    "planned_qa_requests": 4,
+    "planned_native_warmups": 4,
+    "fast_arrival_delay_seconds": 0,
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "H0",
+        "num_parallel": 2,
+        "regime": "isolated",
+        "configured_concurrency": 1,
+        "case_order": [
+          "ih2_06"
+        ],
+        "requests": 1,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 2,
+        "round": 1,
+        "arm": "H1",
+        "num_parallel": 2,
+        "regime": "isolated",
+        "configured_concurrency": 1,
+        "case_order": [
+          "ih2_06"
+        ],
+        "requests": 1,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 3,
+        "round": 2,
+        "arm": "H1",
+        "num_parallel": 2,
+        "regime": "isolated",
+        "configured_concurrency": 1,
+        "case_order": [
+          "ih2_06"
+        ],
+        "requests": 1,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 4,
+        "round": 2,
+        "arm": "H0",
+        "num_parallel": 2,
+        "regime": "isolated",
+        "configured_concurrency": 1,
+        "case_order": [
+          "ih2_06"
+        ],
+        "requests": 1,
+        "new_process_and_storage": true
+      }
+    ]
+  },
+  "interpretation": "Complete delivered facts, explicit recorded comparison, distinct loads and inability to extrapolate, and corresponding citations are primary. Fixed budget notices and undelivered drafts are not useful answers; missing TTFT remains null. Read every actual draft, retained judge input and output; count logical/physical/timeout separately. Four observations cannot establish fresh-holdout default qualification. If both remain blocked, reject timeout-resolution claim and inspect remaining substantive NLI cost; do not increase deadline or drop facts.",
+  "frozen_at_utc": "2026-11-06T14:53:18.997544+00:00",
+  "runtime_preparation": "Only local model index writable for v0.40 migration; original GGUF/config blobs remain read-only; NOPRUNE=true in both arms. Prior attempt had 0 QA and model preload failed before loading."
+}
