@@ -1,0 +1,47 @@
+{
+  "id": "grounding-batch-contract-cold-v1-20261106",
+  "material": "fixed-inputs-v1.json",
+  "model": "qwen3.5:9b",
+  "version": "0.24.0-format-backport",
+  "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+  "context_length": 4096,
+  "max_claims": 16,
+  "max_concurrency": 2,
+  "work_seconds": 180,
+  "provider_seconds": 60,
+  "provider_max_retries": 1,
+  "schedule": [
+    {
+      "scene": "r1-B1",
+      "batch_size": 1
+    },
+    {
+      "scene": "r1-B4",
+      "batch_size": 4
+    },
+    {
+      "scene": "r2-B4",
+      "batch_size": 4
+    },
+    {
+      "scene": "r2-B1",
+      "batch_size": 1
+    }
+  ],
+  "planned_group_observations": 12,
+  "planned_claim_observations": 80,
+  "normal_logical_calls": 54,
+  "zero_output_preloads": 4,
+  "question_warmups": 0,
+  "common_policy": {
+    "JUDGE_LLM_NO_THINK_ENABLED": "true",
+    "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": "true",
+    "JUDGE_SINGLE_CONTRACT_ENABLED": "true",
+    "JUDGE_BATCH_CONTRACT_ENABLED": "true",
+    "GROUNDING_SOURCE_MAPPING_ENABLED": "false",
+    "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": "false"
+  },
+  "quality_rule": "All original claim/context text retained. 8 hard true, 2 hard false, 10 manual-only per pass; manual-only is not expected runtime None. No new material false support/reject/unknown; known false relation must be rejected in both rounds for advancement.",
+  "timing_rule": "Six complete group wall times per arm (three fixed groups x two rounds), pooled median and linearly interpolated p95. Require median <=0.85 baseline and p95 <=1.10 baseline to advance this small cold scope. Also report each same-group pair, no imputation for missing and no global QA SLA.",
+  "scope": "Cold component experiment on exposed data. Shared none/budget/schema policy not granted production qualification. Exact captured legacy contexts retained (lack source filename mapping); not a source-context repair. B4 includes two singleton tails per scene."
+}
