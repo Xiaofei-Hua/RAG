@@ -23,4 +23,4 @@
 - [x] [REQ-009/010] 红绿unit/golden/进程内API，最小grade调用复用及代码复核。
 - [ ] [REQ-007/009/010] 冻结U5实际Thinking12题及新独立8题两模式多轮对照，未通过保持关闭。
 
-- [ ] [REQ-011] 同轮独立评审后将既有完整ComparisonPlan接入Thinking共同grounding/发布路径，红绿单元+API+真实多轮验证；不扩大解析范围。
+- [x] [REQ-011] 同轮独立评审后接入既有完整ComparisonPlan，红绿/API及U5开发12题已完成；新独立多轮资格仍由REQ007/009/010待办跟踪。
