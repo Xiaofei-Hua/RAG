@@ -197,3 +197,7 @@ Fast A/F 的单并发首正文 P50 为 4.653/0.765 秒，四并发为 14.762/4.9
 ## Requalification v2 — 2026-11-06
 
 新版默认关闭控制因子协议独立评审见[完整报告](requalification-v2-defender.md)。无未解决Critical/High；本节不改变以上历史结果。
+
+### Requalification v2 Final Results
+
+36槽实测后的独立完整复核见[最终报告](requalification-v2-final-defender.md)。新增实质回退0，仅获留出/混合负载准入，默认仍关闭；共享评价问题保留。

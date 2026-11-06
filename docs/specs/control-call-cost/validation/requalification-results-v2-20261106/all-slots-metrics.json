@@ -1,0 +1,116 @@
+{
+  "protocol": "control-grade-exploratory-v2-20261106",
+  "head": "901b5d79c333aa2e16132af2ece7f11b14642db5",
+  "status": "passed default-off exploratory protocol; independent final critic and defender agree; default remains off pending independent holdout and mixed load",
+  "unique_questions": 6,
+  "repeats_per_question_per_arm": 3,
+  "quantile_method": "linear (N-1)q; all18 planned slots per arm; no success filtering",
+  "arms": {
+    "D2": {
+      "planned_slots": 18,
+      "observed_slots": 18,
+      "api_ok": 18,
+      "missing_ttft": 0,
+      "checked_ms": {
+        "p50": 25594.585360000565,
+        "p95": 36990.97599854995
+      },
+      "total_ms": {
+        "p50": 25612.855042500087,
+        "p95": 37012.07525249979
+      },
+      "physical_calls": 180,
+      "calls_by_purpose": {
+        "intent": 18,
+        "agent": 18,
+        "grade": 18,
+        "generate": 18,
+        "judge": 108
+      },
+      "http_errors": [],
+      "control_http_elapsed_ms": 346242.1807810024,
+      "control_completion_tokens": 1533,
+      "control_missing_token_records": 0,
+      "reasoning_effort_by_purpose": {
+        "intent": {
+          "None": 18
+        },
+        "agent": {
+          "None": 18
+        },
+        "grade": {
+          "None": 18
+        },
+        "generate": {
+          "none": 18
+        },
+        "judge": {
+          "none": 108
+        }
+      }
+    },
+    "C2": {
+      "planned_slots": 18,
+      "observed_slots": 18,
+      "api_ok": 18,
+      "missing_ttft": 0,
+      "checked_ms": {
+        "p50": 8371.457457500128,
+        "p95": 14575.84489780015
+      },
+      "total_ms": {
+        "p50": 8392.715704500006,
+        "p95": 14596.87577215054
+      },
+      "physical_calls": 180,
+      "calls_by_purpose": {
+        "intent": 18,
+        "agent": 18,
+        "grade": 18,
+        "generate": 18,
+        "judge": 108
+      },
+      "http_errors": [],
+      "control_http_elapsed_ms": 26786.518903000797,
+      "control_completion_tokens": 1740,
+      "control_missing_token_records": 0,
+      "reasoning_effort_by_purpose": {
+        "intent": {
+          "none": 18
+        },
+        "agent": {
+          "None": 18
+        },
+        "grade": {
+          "none": 18
+        },
+        "generate": {
+          "none": 18
+        },
+        "judge": {
+          "none": 108
+        }
+      }
+    }
+  },
+  "checked_ratios_C2_over_D2": {
+    "p50": 0.3270792372586396,
+    "p95": 0.39403785664837626
+  },
+  "performance_gate": {
+    "p50_at_most_0_75": true,
+    "p95_at_most_1_05": true
+  },
+  "warmup_file": "native-warmups.jsonl",
+  "limits": "Descriptive 6 question clusters; no population-equivalence or default qualification. Quality audit must retain shared price-intro evaluator issue and confidence differences.",
+  "quality_decision": {
+    "material_candidate_regressions": 0,
+    "unresolved_slots": 0,
+    "user_manual_passes_D2": 18,
+    "user_manual_passes_C2": 18,
+    "paired_ties": 18,
+    "shared_non_target_issue": "Price-intro unsupported judgement affects confidence in6 slots; retained, not CONTROL-induced. Five paired intent confidence differences retained, no demonstrated incorrect routing/level/publication."
+  },
+  "reported_token_limits": "Completion counters are provider-reported only, not a reliable full hidden-thinking total; no claim of token reduction. Missing generation usage remains None.",
+  "paired_rows_location": "raw.tar.gz / control-grade-exploratory-v2-20261106 / all-slots-metrics.json"
+}

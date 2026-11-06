@@ -31,6 +31,8 @@
 
 | Finding | Severity | Requirements | Decision | Revision | Commit | Verification | Regression | Status |
 |---|---|---|---|---|---|---|---|---|
-| F-CQ2-01 | Medium | REQ-007/008 | defended-with-alternative | design v2.1、protocol.metrics_and_gate.aggregation | 本次协议冻结提交（git history可定位） | 两方静态确认原始字段足够；实际36槽线性重算随结果归档 | 文档/离线聚合，无生产改动；既有样本收据保留测试复用 | definition-resolved; execution-verification-pending |
+| F-CQ2-01 | Medium | REQ-007/008 | defended-with-alternative | design v2.1、protocol.metrics_and_gate.aggregation | 本次协议冻结提交（git history可定位） | 两方静态确认＋final-critic/final-defender独立从36原始槽线性重算；见requalification-results-v2.md | 文档/离线聚合，无生产改动；既有样本收据保留测试复用 | closed — 两方独立按36原始槽线性重算与主报告一致 |
 
 准入仅为新默认关闭探索实验；没有将旧D2不完整记录补齐或将关键词诊断视为完整质量资格。
+
+最终复核新增CONTROL实质回退0、未定0；共享B-R1-D2-01保持open且不作为本因子必须顺便修复的前置项。两份最终报告及原始数据已归档；本闭环不授默认资格。
