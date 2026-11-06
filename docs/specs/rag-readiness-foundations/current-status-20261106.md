@@ -28,3 +28,7 @@ generation-inference-contract已完成原完整两题8槽：零值数学及已�
 
 ## Bounded Reasoning Research Priority
 2026-11-06 Legacy Outline修复已完成设计/实施/结果双独立评审及红绿矩阵：同输入同草稿四API，H0两轮180秒block，H1两轮165.511/161.583秒完整公开交付，保留5/6核验及unknown提示；默认false。用户进一步要求调研其他大模型系统的深度思考，明确不能反复调用大模型。主线转为有界生成及轻量核验架构研究，暂停新提示/采样矩阵与尚未执行的引擎发布资格16QA；不是暂停goal。
+
+## Single-GPU Policy and Classifier Result — 2026-11-07
+用户明确16GB/9B现实约束。bounded-deep-reasoning已完成精确协议双独立评审、冻结53开发/24新留出、冷工具6项红绿、一次校准及三轮真实判别器测试。全程0生成式LLM调用，16项batch P95=0.256秒，开发FP32 peak allocated约1.55GiB（未验证与9B共驻）。开发41硬标签26正确/1误放/5误拒/9Unknown；新留出24项20正确/0误放/2误拒/2Unknown。全部六预定阈值开发不合格，单位换算/零值/引用错误明确；双独立结果审阅确认NO-GO，停止本候选推广，默认不变。
+推荐路线以hardware-policy-16gb.md为准：主模型Q4_K_M驻留、已有4K基线、按问题自适应单次推理、程序处理明确来源与算术、真实证据缺口最多补查一次；不增加9B路由/逐句核验循环。尚未实现调用1–2次或完整API大幅提速；Step3精确引擎资格与Step4仍遵守原条件，goal继续active。
