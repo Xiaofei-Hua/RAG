@@ -24,3 +24,9 @@
 - [ ] [REQ-007/009/010] 冻结U5实际Thinking12题及新独立8题两模式多轮对照，未通过保持关闭。
 
 - [x] [REQ-011] 同轮独立评审后接入既有完整ComparisonPlan，红绿/API及U5开发12题已完成；新独立多轮资格仍由REQ007/009/010待办跟踪。
+
+## Independent Control Release
+- [x] [REQ-012/013] 独立critic/defender决定精确证据边界，不以失败组合整体阻断CONTROL。
+- [x] [REQ-012] 检查fresh实际同输入控制收据；全量50输出记录，分类/相关性正确，副分析不改整体FAIL。
+- [ ] [REQ-012/013] 核legacy置信/路由边界，执行冻结两个现有题的CONTROL-only API smoke，独立审阅全部结果。
+- [ ] [REQ-012] 只在精确runtime/配置证据充分时晋级，完成对应红绿合同检查与回滚；否则保留关闭并说明具体原因。

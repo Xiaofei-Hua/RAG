@@ -130,3 +130,12 @@ O(原final_k×两对象×文本长度)，0新增模型/检索调用；适用请�
 新增DEEP_COMPARISON_PLAN_ENABLED默认false，独立于grade开关。GenerateSkill在现有工作流终态、kept准备与coverage、拒答检查之后，使用纯helper计算可选planned_answer；入口要求general原profile/无section_template、默认prompt字典与生成prompt、既有本地shared-generation入口成立，prepared未truncated/degraded且kept正文与原retrieval_evidence完整保留，无历史注入/普通工具证据。使用实际prepared.evidence编号构建/渲染既有plan，任何范围/异常返回None；不扩展其问题/记录语法，不改变Fast算法。
 同步生成环节在调用_invoke_with_reasoning前取planned_answer；异步在work.stream_run之前取。若有计划则answer=planned_answer（无推理串），没有计划继续现有模型调用。后续add_conflict_notice、深度NLI、confidence、work.check_active、AIMessage/shared_state写回与mandatory输出检查全部共用原路径，不复制成提前返回的轻检查分支。只发布原固定status，直到检查通过才有正文。故少一次generate但不会把Fast的弱核验搬到Thinking。
 两开关可分别消融：完整计划只覆盖cp02/03/06/08/10/12；负证据cp11仍正常完整生成，仅靠grade相关性复用解除错误改写；双属性、保修、温差、同主体多记录等走原模型。单元红绿须直接复现cp02/cp06漏关系、cp12错误换算的模拟输出在开启计划后不再被调用，并检查关闭/自定义profile/有历史/混合工具/裁剪/异常回原。进程内JSON/SSE实际harness验证0 grade或0 generate时仍执行grounding，保留None/PII处理和最终发布/持久化；定向回归覆盖原comparison_plan与公开生成契约。U5因此为U4+两个独立开关，共18候选因素；首次揭示新8题前重新冻结精确实现，不将U4失败翻判。
+
+## Independent Control Release Boundary (2026-11-06)
+本次按独立release critic/defender归档决策执行：旧CONTROL-only36实际API（18对正文/生成输入/核验一致）与fresh v2全量实际控制收据分开合并证据，不改写旧探索/失败标签。fresh仅比较实际payload只差reasoning_effort的控制调用，不归因18因素最终答案。
+
+采用最小两题集成确认：ih2_01是原生成完成后legacy judge耗尽180s预算，ih2_06是原生成耗尽预算。复用原完整17文档，经正常API导入，只开CONTROL，其他实验flags全false，保持原60s provider/180s工作/240s客户端。每题一次、无补跑；可继续安全超时，不把安全通知当有效首正文。不要求两个自由生成必须变成完美答案；核对原控制语义、路由、检查/发布和是否有新增实质错误。若出现新的已发布错误则不晋级，并记录精确边界。
+
+本次16调用跨引擎诊断表明已有0.31.2替换不足以修复生成故障，因此不升级引擎或重跑其大矩阵；CONTROL匹配已验证native0.24 backport。原问题、新增scope fix在实验flags关闭时不改变legacy输入。独立评审结束且上述最小边界满足后，才修改精确配置；现在默认仍false。
+
+推理置信.98到.95不能自动判为回退，须核原阈值和外显数值。原完整权重下intent占.2，差值对总置信为-.006；grounding未知时保留其真实重分配，不伪造完整P0终态。所有None和已发生尝试保留。延迟以已证实控制成本为主要收益，旧共享优化生成配置P50 -67.29%不能外推legacy全链。

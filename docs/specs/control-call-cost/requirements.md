@@ -20,3 +20,7 @@
 - REQ-010: WHEN 未达到上述证据条件、原问题有额外义务、分数未知或异常，系统 SHALL 保持原grade路径；weak/conflict/empty终态不可被新策略覆盖，生成、依据核验和发布检查保持不变，独立开关默认false。
 
 - REQ-011: WHEN 独立的深度完整比较计划开关开启，且既有ComparisonPlan能覆盖原题及完整实际kept证据，系统 SHALL 复用Fast已验证的精确换算/明确关系/条件/来源正文，省去generate模型调用，同时保留原深度grounding及输出检查；范围不符、额外字段、历史/工具混合、裁剪或异常 SHALL 回原完整生成。
+
+## Independent Control Release
+- REQ-012: WHEN CONTROL单因子已有实际同输入多轮收益且新题控制收据无新增错误，交付 SHALL 独立于失败生成组合评估；仅匹配本地qwen3.5:9b/native0.24 backport可进入配置晋级，其余实验因素保持关闭。
+- REQ-013: WHEN 控制提速释放legacy剩余预算，验证 SHALL 用已识别的生成/核验边界各一次真实API确认原发布规则，保留安全超时和None；不得以全局八题完美或无关段落改造替代本因子边界判断。
