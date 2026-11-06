@@ -13,5 +13,5 @@
 ## Language Followup
 | Finding | Severity | Decision | Fix commit | Validation | Regression | Status |
 |---|---|---|---|---|---|---|
-| F-CEB-LANG-01 | High | accepted，整个分句词级in检查 | pending-language-commit | 红1/45→绿91，独立双评审确认 | tests/unit/test_answer_language.py 前置in French用例；JSON/SSE多属性单次生成实际提示 | verified |
+| F-CEB-LANG-01 | High | accepted，整个分句词级in检查 | 37e75f370bd46133ee5e8fddf35a69946c65961b | 红1/45→绿91，独立双评审确认 | tests/unit/test_answer_language.py 前置in French用例；JSON/SSE多属性单次生成实际提示 | closed |
 | F-CEB-DEV-01 | High | 实际模型别名/语言错误仍需实测 | pending-real-replay | U2已保存11/12，Thinking未测 | 原12题完整义务保留 | open，默认关闭 |
