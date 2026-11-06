@@ -10,3 +10,7 @@
 Defender建议把dtype、label映射、完整pair长度与neutral/运行Unknown区别写进原定协议；design已显式补dtype/label/pair长度，原有类别区别保留。无新增实验矩阵；精确revision、输入/人工标签和阈值仍按tasks在首次推断前冻结。
 
 已确认的只是公开机制与本地瓶颈的迁移依据。10→4再最多2次是阶段目标，P95<=3秒待测；来源指向不代表事实支持，MiniCheck英文结果不代表中文质量，重复测量不等于新独立样本。当前没有新增模型调用、下载权重、产品代码或默认变化。
+
+## Exact Cold Protocol v1
+protocol-critic.md 与 protocol-defender.md 独立并行完成，均0 findings。原27/20/6边界及24留出人工真值通过，只准入一次冷探针，不准产品替换。下载与tokenizer准备完成；真实forward尚未运行。开发完整pair41–240tokens，留出35–89，无超长。
+冷工具先红：test_bounded_nli_probe.py collection FileNotFoundError（实现尚不存在）；实现后6 passed in 2.08s，覆盖原输入/人工标签守恒、None不等于0、灰区与一次校准、超长不截断、批量映射、forward失败Unknown。冷路径无产品改动，API/前端测试N/A。源工具归档probe-source-v1.tar.gz。

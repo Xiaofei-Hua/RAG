@@ -24,3 +24,6 @@ Research design only，未改生产路径或默认。来源与迁移限制见res
 
 ## Validation and Safety
 研究阶段为文档/离线协议，无产品代码，不新增全矩阵。冷探针需最小输入守恒、分批/超长Unknown、标签映射和无额外LLM调用测试。未来业务adapter必须红绿unit+进程内API JSON/SSE及原None/降级，涉及前端再Playwright。新持久化暴露模块级路径，额外依赖只用uv；不外发私有资料。原隐私、访问范围、PII和注入边界保持。
+
+## Frozen-protocol Candidate
+精确冷路径协议与53/24输入见validation/protocol-v1.md及JSON；80%仅是后续adapter设计可行性筛查，不是默认质量门禁。参数、单次校准及失败停止边界须在首次推断前由独立评审确认。

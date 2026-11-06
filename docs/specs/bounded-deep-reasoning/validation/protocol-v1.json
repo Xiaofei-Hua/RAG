@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "status": "frozen before first inference",
+  "model_id": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+  "revision": "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c",
+  "dtype": "float32",
+  "device": "cuda:0",
+  "allow_tf32": false,
+  "id2label": {
+    "0": "entailment",
+    "1": "neutral",
+    "2": "contradiction"
+  },
+  "max_pair_tokens": 512,
+  "truncation": false,
+  "batch_size": 16,
+  "rounds": 3,
+  "order": "file order, no shuffle; development all three rounds -> calibration freeze -> holdout all three rounds",
+  "warmup": {
+    "context": "The item is blue.",
+    "claim": "The item is blue.",
+    "copies": 16,
+    "batches_per_process": 1
+  },
+  "calibration": {
+    "entailment_thresholds": [
+      0.8,
+      0.85,
+      0.9,
+      0.95,
+      0.98,
+      0.99
+    ],
+    "unsupported_threshold": 0.8,
+    "support_rule": "p_entailment >= selected threshold",
+    "unsupported_rule": "p_entailment <= 0.20 (sum of neutral and contradiction >=0.80), else Unknown",
+    "selection": "on development round1 hard labels: eligible if zero false accepts AND >=80% of positive labels supported AND >=80% of negative labels unsupported; choose eligible smallest threshold. If none eligible, choose diagnostic 0.90 and mark development NO-GO; still run frozen holdout once to locate gaps, never tune on holdout."
+  },
+  "metrics": "hard labels correct/false accept/false reject/Unknown with separate positives and negatives; manual-only separate raw outputs, never scored; group/language/category slices; round consistency; complete 16-item batch wall-clock p50/p95 including tokenization, CUDA sync, forward, mapping; cold load and peak memory separate",
+  "advance": "development eligible, holdout no false accepts and >=80% positive supported and negative unsupported, no category systematic misses, full batch warm p95<=3s; only precise adapter design eligible, never direct enable",
+  "stop": "one model, one input representation, one threshold calibration; no new generative calls, regeneration, truncation, translation, fallback models, retries, tuning holdout or dtype/batch sweep; runtime failure stays Unknown; cold process bounded externally at300s",
+  "generative_llm_calls": 0
+}
