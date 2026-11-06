@@ -41,3 +41,7 @@
 | Finding | Severity | Decision | Fix commit | Verification | Regression | Status |
 |---|---|---|---|---|---|---|
 | F-SCC-01 | High | accepted; sync eligibility must use its actual SDK endpoint | 7ed1810d90687848f1bea045e1d92891862e89ea | supported-controls-code-{critic,defender}.md; validation/supported-controls-code/results.md; endpoint red1→green147 | tests/unit/test_supported_comparison_control.py::test_sync_plan_uses_actual_sdk_endpoint | closed |
+
+
+## Independent Local Release (2026-11-06)
+REQ012–014由independent-release-final-critic/defender独立放行，Critical/High剩余0。限本地9b/native0.24backport只启CONTROL；两条legacy边界保留安全180s/None，4个主服务控制确认通过。更多judge尝试、总体未恢复及运行中docs HEAD变化照实归档，不追加全QA门槛、不改旧FAIL。置信权重副分析的文档错误已按源码更正，无产品公式改变。

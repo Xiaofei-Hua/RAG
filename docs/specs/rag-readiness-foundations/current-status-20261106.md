@@ -1,0 +1,15 @@
+# Current Delivery Status — 2026-11-06
+
+| Scope | State | Evidence / Limit |
+|---|---|---|
+| Default model | qwen3.5:9b retained | 仓库及本地配置已是9b；本次运行时诊断不推翻历史14B对照，也不声称模型通用能力已被隔离 |
+| CONTROL intent/grade | 本机已启用 | control-call-cost/independent-local-release-results.md；36单因子API+新题实际控制收据+2legacy边界+4部署确认，只有此开关晋级 |
+| Comparison question scope | 已修复/合入 | comparison-plan-scope：额外问题保留原完整计划，4个unit红到绿、JSON/SSE4项及2696全矩阵；实验开关仍限定原路径 |
+| U5 free generation + verification bundle | 默认关闭 | 独立新64计划槽56完整/8无终局；Fast和Thinking双评审均FAIL。零单位关系和英文正文语言问题仍真实存在 |
+| Engine replacement 0.31.2 | 本次方向收束，不切换 | inference-engine-isolation/results.md：同权重完整输入16生成，两轮故障未完整恢复。actual runtime/停止规则有差异，不等于纯kernel归因 |
+| Step3 scheduling | 尚未具备默认实施证据 | 没有把失败U5送入混合36矩阵；已证单执行位只限旧native0.24，不能外推新运行时 |
+| Step4 generation overlap | 当前契约路线no-go | 双评审仅隐藏生成的乐观P50收益12.78%，达不到原30%；不取消NLI/PII或提前发布未经检查的正文 |
+
+现在的主要剩余成本是legacy核验：两个实际CONTROL-only请求约25秒生成后仍在180秒工作限额前无法完成judge。局部控制提速没有被宣传成整答已修复；更多核验尝试与None成本保留。比较和语言的新错误不能由“总体可用性提高”抹去，但也不再让失败的大组合无限阻止独立CONTROL交付。
+
+长期goal仍active，不标记全部完成。后续必须围绕可复现的比较语义与核验瓶颈选择有依据的最小改动；不再要求所有内部score全面提高，不重跑已失败的大矩阵，不将未执行混合负载或分段架构说成已验证。

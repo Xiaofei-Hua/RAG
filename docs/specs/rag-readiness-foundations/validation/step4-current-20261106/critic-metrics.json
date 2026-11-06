@@ -1,0 +1,381 @@
+{
+  "reviewer": "independent critic",
+  "date": "2026-11-06",
+  "input_frozen_head": "eed8f43f3bfa6666803df36e8250995bb1d94647",
+  "scope": "U5 Thinking development, 12 distinct previously exposed questions, one round, c1; no new holdout inspection",
+  "decision": "no-go for current Step4 implementation as generation-wait optimization under unchanged full-answer publication contract",
+  "findings": [],
+  "reason": "Even zero-cost generation gives P50 improvement 12.778%, below existing 30% goal. This is not a universal bound on new paragraph-publication contracts or other NLI optimizations.",
+  "sample_count": 12,
+  "generation_calls": 6,
+  "already_zero_generation_cases": [
+    "cp_unseen_02",
+    "cp_unseen_03",
+    "cp_unseen_06",
+    "cp_unseen_08",
+    "cp_unseen_10",
+    "cp_unseen_12"
+  ],
+  "all_observed_one_public_body_event": true,
+  "method": {
+    "base": "metadata.request_cost.first_checked_body_ms (server_ready)",
+    "generation": "sum(end_ms-start_ms) for actual completed generate operation_spans; six zero-generation slots remain zero",
+    "counterfactual": "T_i_zero=T_i-G_i; all answer content, evidence, required obligations, existing NLI, confidence, PII, final publication and other timings held fixed; instantaneous free full generation assumed",
+    "aggregation": "linear (N-1)q on all 12 transformed slot values; never subtract quantiles or sum overlapping judge elapsed to invent wall savings",
+    "http_mapping": "Full original query matches actual intent payload to request_budget_start; generator belongs to that budget. Arrival uses UTF-8 SSE event byte offset against chunk_arrivals, no varying-call-count zip."
+  },
+  "quantiles": {
+    "p50": {
+      "current_server_ms": 13537.01274550076,
+      "generation_span_zero_server_ms": 11807.212730000174,
+      "relative_server_improvement": 0.12778299378313818,
+      "generation_http_zero_server_ms": 11809.93926049996,
+      "current_client_ms": 13538.121756499095,
+      "generation_span_zero_client_ms": 11808.300834500187,
+      "relative_client_improvement": 0.12777407037047006
+    },
+    "p95": {
+      "current_server_ms": 18945.91533285038,
+      "generation_span_zero_server_ms": 14558.712036301768,
+      "relative_server_improvement": 0.23156459951774555,
+      "generation_http_zero_server_ms": 14564.179379799134,
+      "current_client_ms": 18947.089071298615,
+      "generation_span_zero_client_ms": 14559.88577475,
+      "relative_client_improvement": 0.2315502545029161
+    }
+  },
+  "target_p50_relative_improvement": 0.3,
+  "target_reached_even_in_extreme_counterfactual": false,
+  "cases": [
+    {
+      "case_id": "cp_unseen_01",
+      "checked_body_ms": 19307.883968998794,
+      "client_ttft_ms": 19309.155211998586,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 5640.118549999897,
+          "end_ms": 9711.520228000154,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 4071.4016780002567,
+      "generation_share": 0.2108673164049151,
+      "generation_zero_checked_body_ms": 15236.482290998538,
+      "generation_zero_client_ttft_ms": 15237.75353399833,
+      "generation_http_zero_checked_body_ms": 15243.039662997035,
+      "generation_http": [
+        {
+          "http_line": 3,
+          "attempt_id": "b4e9d95202bd4d1394be00c085f9c572",
+          "start_request_relative_ms": 5643.468116999429,
+          "elapsed_ms": 4064.84430600176,
+          "first_content_http_relative_ms": 316.4480220002588,
+          "first_content": "###",
+          "last_content_http_relative_ms": 4054.439817002276,
+          "post_content_http_tail_ms": 10.404488999483874,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 9551.37323300005,
+      "sum_judge_elapsed_ms_not_wall_savings": 17939.960309995513,
+      "last_judge_to_checked_body_ms": 26.507077000132995,
+      "generation_end_to_first_judge_ms": 18.48343099845806
+    },
+    {
+      "case_id": "cp_unseen_02",
+      "checked_body_ms": 11717.639509999572,
+      "client_ttft_ms": 11718.681860998913,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 11717.639509999572,
+      "generation_zero_client_ttft_ms": 11718.681860998913,
+      "generation_http_zero_checked_body_ms": 11717.639509999572,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 8877.97869499991,
+      "sum_judge_elapsed_ms_not_wall_savings": 17017.111471002863,
+      "last_judge_to_checked_body_ms": 19.90684200063697,
+      "generation_end_to_first_judge_ms": null
+    },
+    {
+      "case_id": "cp_unseen_03",
+      "checked_body_ms": 11240.22019900076,
+      "client_ttft_ms": 11241.3040729989,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 11240.22019900076,
+      "generation_zero_client_ttft_ms": 11241.3040729989,
+      "generation_http_zero_checked_body_ms": 11240.22019900076,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 8374.600658000418,
+      "sum_judge_elapsed_ms_not_wall_savings": 15622.100812997815,
+      "last_judge_to_checked_body_ms": 20.685188999777893,
+      "generation_end_to_first_judge_ms": null
+    },
+    {
+      "case_id": "cp_unseen_04",
+      "checked_body_ms": 16584.631215999252,
+      "client_ttft_ms": 16585.765073999937,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 3482.1035970016965,
+          "end_ms": 8169.948863000172,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 4687.845265998476,
+      "generation_share": 0.28266201430370635,
+      "generation_zero_checked_body_ms": 11896.785950000776,
+      "generation_zero_client_ttft_ms": 11897.919808001461,
+      "generation_http_zero_checked_body_ms": 11902.239011000347,
+      "generation_http": [
+        {
+          "http_line": 47,
+          "attempt_id": "30dd76747186400d8a1b6374c3e8b968",
+          "start_request_relative_ms": 3483.82163000133,
+          "elapsed_ms": 4682.392204998905,
+          "first_content_http_relative_ms": 359.1741189993627,
+          "first_content": "**",
+          "last_content_http_relative_ms": 4670.8956330003275,
+          "post_content_http_tail_ms": 11.496571998577565,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 8396.356113000365,
+      "sum_judge_elapsed_ms_not_wall_savings": 16055.949137004063,
+      "last_judge_to_checked_body_ms": 17.968963999010157,
+      "generation_end_to_first_judge_ms": 0.35727599970414303
+    },
+    {
+      "case_id": "cp_unseen_05",
+      "checked_body_ms": 14197.608210000908,
+      "client_ttft_ms": 14198.676973999682,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 3029.748025997833,
+          "end_ms": 6644.411639001191,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 3614.6636130033585,
+      "generation_share": 0.2545966587849044,
+      "generation_zero_checked_body_ms": 10582.94459699755,
+      "generation_zero_client_ttft_ms": 10584.013360996323,
+      "generation_http_zero_checked_body_ms": 10587.140333998832,
+      "generation_http": [
+        {
+          "http_line": 64,
+          "attempt_id": "c19bcec604184190b829f091b317c8d6",
+          "start_request_relative_ms": 3031.0650329993223,
+          "elapsed_ms": 3610.467876002076,
+          "first_content_http_relative_ms": 317.74176099861506,
+          "first_content": "###",
+          "last_content_http_relative_ms": 3599.521965999884,
+          "post_content_http_tail_ms": 10.94591000219225,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 7534.768680001434,
+      "sum_judge_elapsed_ms_not_wall_savings": 14366.109858998243,
+      "last_judge_to_checked_body_ms": 18.18134499990265,
+      "generation_end_to_first_judge_ms": 0.24654599837958813
+    },
+    {
+      "case_id": "cp_unseen_06",
+      "checked_body_ms": 12876.417281000613,
+      "client_ttft_ms": 12877.566538998508,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 12876.417281000613,
+      "generation_zero_client_ttft_ms": 12877.566538998508,
+      "generation_http_zero_checked_body_ms": 12876.417281000613,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 9738.344462999521,
+      "sum_judge_elapsed_ms_not_wall_savings": 18715.93535699867,
+      "last_judge_to_checked_body_ms": 19.7275320024346,
+      "generation_end_to_first_judge_ms": null
+    },
+    {
+      "case_id": "cp_unseen_07",
+      "checked_body_ms": 17094.42001199932,
+      "client_ttft_ms": 17095.460588996502,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 3145.6027399981394,
+          "end_ms": 7240.067399998225,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 4094.464660000085,
+      "generation_share": 0.23952053694281536,
+      "generation_zero_checked_body_ms": 12999.955351999233,
+      "generation_zero_client_ttft_ms": 13000.995928996417,
+      "generation_http_zero_checked_body_ms": 13004.793243999302,
+      "generation_http": [
+        {
+          "http_line": 91,
+          "attempt_id": "8835944cdfb44ff2a27ef7254c1bf63f",
+          "start_request_relative_ms": 3147.4197009993077,
+          "elapsed_ms": 4089.6267680000165,
+          "first_content_http_relative_ms": 367.67583300024853,
+          "first_content": "###",
+          "last_content_http_relative_ms": 4078.8304310008243,
+          "post_content_http_tail_ms": 10.796336999192135,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 9833.603877003043,
+      "sum_judge_elapsed_ms_not_wall_savings": 18390.663830003177,
+      "last_judge_to_checked_body_ms": 20.499525999184698,
+      "generation_end_to_first_judge_ms": 0.24920899886637926
+    },
+    {
+      "case_id": "cp_unseen_08",
+      "checked_body_ms": 8661.987647999922,
+      "client_ttft_ms": 8662.967565000145,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 8661.987647999922,
+      "generation_zero_client_ttft_ms": 8662.967565000145,
+      "generation_http_zero_checked_body_ms": 8661.987647999922,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 6010.772884001199,
+      "sum_judge_elapsed_ms_not_wall_savings": 11224.572197999805,
+      "last_judge_to_checked_body_ms": 20.88305799770751,
+      "generation_end_to_first_judge_ms": null
+    },
+    {
+      "case_id": "cp_unseen_09",
+      "checked_body_ms": 18649.75917600168,
+      "client_ttft_ms": 18650.853137998638,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 2728.0191450008715,
+          "end_ms": 7373.605583998142,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 4645.58643899727,
+      "generation_share": 0.24909632318336655,
+      "generation_zero_checked_body_ms": 14004.17273700441,
+      "generation_zero_client_ttft_ms": 14005.266699001368,
+      "generation_http_zero_checked_body_ms": 14008.748239000852,
+      "generation_http": [
+        {
+          "http_line": 115,
+          "attempt_id": "635dab10d2bc45bfad238c71f356b387",
+          "start_request_relative_ms": 2729.3067589998827,
+          "elapsed_ms": 4641.010937000829,
+          "first_content_http_relative_ms": 347.6232450011594,
+          "first_content": "###",
+          "last_content_http_relative_ms": 4630.200304000027,
+          "post_content_http_tail_ms": 10.810633000801317,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 11255.42793600107,
+      "sum_judge_elapsed_ms_not_wall_savings": 21133.78389600257,
+      "last_judge_to_checked_body_ms": 20.46326500203577,
+      "generation_end_to_first_judge_ms": 0.26239100043312646
+    },
+    {
+      "case_id": "cp_unseen_10",
+      "checked_body_ms": 10707.291213002463,
+      "client_ttft_ms": 10708.36942599999,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 10707.291213002463,
+      "generation_zero_client_ttft_ms": 10708.36942599999,
+      "generation_http_zero_checked_body_ms": 10707.291213002463,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 7959.132170002704,
+      "sum_judge_elapsed_ms_not_wall_savings": 15227.433411997481,
+      "last_judge_to_checked_body_ms": 18.87285900011193,
+      "generation_end_to_first_judge_ms": null
+    },
+    {
+      "case_id": "cp_unseen_11",
+      "checked_body_ms": 15768.641725000634,
+      "client_ttft_ms": 15769.661165999423,
+      "public_token_events": 1,
+      "generation_spans": [
+        {
+          "kind": "generate",
+          "start_ms": 3069.7035859993775,
+          "end_ms": 6485.418176001986,
+          "outcome": "completed"
+        }
+      ],
+      "generation_duration_ms": 3415.714590002608,
+      "generation_share": 0.2166143824922543,
+      "generation_zero_checked_body_ms": 12352.927134998026,
+      "generation_zero_client_ttft_ms": 12353.946575996815,
+      "generation_http_zero_checked_body_ms": 12357.095159000892,
+      "generation_http": [
+        {
+          "http_line": 144,
+          "attempt_id": "190e99d9da854f4388ab3d3271356591",
+          "start_request_relative_ms": 3071.023704000254,
+          "elapsed_ms": 3411.5465659997426,
+          "first_content_http_relative_ms": 317.3029259996838,
+          "first_content": "###",
+          "last_content_http_relative_ms": 3401.1473230020783,
+          "post_content_http_tail_ms": 10.39924299766426,
+          "content_matches_final_answer_prefix": true
+        }
+      ],
+      "judge_wall_envelope_ms": 9266.681950997736,
+      "sum_judge_elapsed_ms_not_wall_savings": 17743.74287399769,
+      "last_judge_to_checked_body_ms": 16.26991200100747,
+      "generation_end_to_first_judge_ms": 0.2716859999054577
+    },
+    {
+      "case_id": "cp_unseen_12",
+      "checked_body_ms": 9547.607937998691,
+      "client_ttft_ms": 9548.571133000223,
+      "public_token_events": 1,
+      "generation_spans": [],
+      "generation_duration_ms": 0,
+      "generation_share": 0.0,
+      "generation_zero_checked_body_ms": 9547.607937998691,
+      "generation_zero_client_ttft_ms": 9548.571133000223,
+      "generation_http_zero_checked_body_ms": 9547.607937998691,
+      "generation_http": [],
+      "judge_wall_envelope_ms": 6672.298263001721,
+      "sum_judge_elapsed_ms_not_wall_savings": 12546.907163996366,
+      "last_judge_to_checked_body_ms": 15.433405998919625,
+      "generation_end_to_first_judge_ms": null
+    }
+  ],
+  "source_paths": [
+    "/home/outsiderzz/Projects/RAG-readiness/data/eval/readiness-integration-20261106/supported-controls-thinking-v1/run/r1-U5-c1/thinking-c1/result.json",
+    "/home/outsiderzz/Projects/RAG-readiness/data/eval/readiness-integration-20261106/supported-controls-thinking-v1/run/r1-U5-c1/thinking-c1/model-http-responses.jsonl",
+    "docs/specs/rag-final-qualification/validation/step4-offline-20261106/critic.md",
+    "docs/specs/rag-final-qualification/validation/step4-offline-20261106/defender.md"
+  ],
+  "limitations": [
+    "Counterfactual bound on changing generation alone with the current full-answer contract and fixed remaining work, not a measured implementation benefit.",
+    "Independent verified-paragraph publication could skip waiting for later claims; that changes the contract and final confidence/PII/block/cancellation behavior. Its achievable gain is unmeasured, not bounded by 12.778%.",
+    "Current assessment may contain unknown or false NLI verdicts; maintaining the full-answer assessment does not mean every claim is fully verified or correct by raw judge.",
+    "No new model/test/process/production/protocol/HEAD changes; new holdout contents not read; no extra delivery gate or architecture project introduced."
+  ]
+}
