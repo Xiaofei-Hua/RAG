@@ -9,3 +9,9 @@
 新增英文直接字段续接也仅由witness启用，numeric/condition调用不放宽。defender先前“此记录缺测被scalar解析”疑点已由同原文回放证伪，不扩为泛化跳过否定。
 
 首轮完整矩阵包含7项子进程PATH缺uv、11项共享Deep提示golden未同步，主动中断后记录18失败/750通过/2跳过。两类已分别补PATH与同步已设计的新提示规则，定向81项通过；原失败日志保留，非模型质量结论。全量v2已通过，详见validation/code-validation.md。
+
+## Language Followup
+| Finding | Severity | Decision | Fix commit | Validation | Regression | Status |
+|---|---|---|---|---|---|---|
+| F-CEB-LANG-01 | High | accepted，整个分句词级in检查 | pending-language-commit | 红1/45→绿91，独立双评审确认 | tests/unit/test_answer_language.py 前置in French用例；JSON/SSE多属性单次生成实际提示 | verified |
+| F-CEB-DEV-01 | High | 实际模型别名/语言错误仍需实测 | pending-real-replay | U2已保存11/12，Thinking未测 | 原12题完整义务保留 | open，默认关闭 |

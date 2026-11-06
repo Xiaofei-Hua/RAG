@@ -130,6 +130,8 @@ def test_record_fields_reach_one_checked_generation(client, monkeypatch, streami
         assert len(requests) == 1 and len(retrievals) == 2
         assert requests[0]["reasoning_effort"] == "none"
         assert "不重复另列依据" in requests[0]["messages"][1]["content"]
+        if scenario == "multi":
+            assert "正文语言：英语" in requests[0]["messages"][1]["content"]
         assert all(t in requests[0]["messages"][1]["content"] for t in texts)
         assert body["metadata"]["answer_validation"]["grounding"]["raw_score"] is None
     finally:

@@ -44,7 +44,13 @@ def answer_language_hint(question: str) -> str | None:
             targets.add("西班牙语")
         else:
             targets.add("英语" if name in {"english", "英文", "英语"} else "中文")
-    if _UNRESOLVED_REQUEST.search(_INSTRUCTION.sub(" ", text)):
+    unresolved = "".join(
+        part
+        if re.search(r"\bin\b", part, re.IGNORECASE)
+        else re.sub(r"\bsay(?=\s+(?:which|what|whether|how)\b)", " ", part, flags=re.IGNORECASE)
+        for part in re.split(r"([.!?。！？;；,，\n])", _INSTRUCTION.sub(" ", text))
+    )
+    if _UNRESOLVED_REQUEST.search(unresolved):
         return None
     if targets:
         return next(iter(targets)) if len(targets) == 1 else None

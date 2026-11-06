@@ -10,6 +10,13 @@ from core.prompts.answer_language import answer_language_hint
     [
         ("What is the rated voltage of 青岚模块?", "英语"),
         ("Compare the rated pressures of A and B.", "英语"),
+        ("Compare the airflow and power of A and B, and say which has the larger value.", "英语"),
+        ("What is the voltage? Say whether it is specified.", "英语"),
+        ("Compare the rates and say how they differ.", "英语"),
+        ("Compare the rates and say which is higher in French.", None),
+        ("Compare the rates in French and say which is higher.", None),
+        ("Compare the rates and say which is higher. Reply in French.", None),
+        ("Compare the rates and say which is higher. Answer in Chinese.", "中文"),
         ("Could you explain the difference?", "英语"),
         ("According to the record, what is the voltage?", "英语"),
         ("According to the record, how long does the Sable battery operate?", "英语"),
