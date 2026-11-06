@@ -1,0 +1,1223 @@
+{
+  "reviewer": "independent-critic",
+  "review_date": "2026-11-06",
+  "status": "both_modes_review_complete",
+  "scope": "U4 12 previously exposed development questions, one round per mode; complete actual answers/manual/evidence and physical generate HTTP reviewed",
+  "production_or_protocol_modified": false,
+  "models_or_tests_run_by_reviewer": false,
+  "modes": {
+    "fast": {
+      "protocol": "docs/specs/comparison-supported-selection/validation/api-development-fast-v1.json",
+      "result": "data/eval/readiness-integration-20261106/supported-selection-api-v1/fast/r1-U4-c1/fast-c1/result.json",
+      "cases_reviewed": 12,
+      "pass": 12,
+      "fail": 0,
+      "unknown": 0,
+      "new_material_regressions": 0,
+      "physical_model_http_count": 6,
+      "cases": [
+        {
+          "case_id": "cp_unseen_01",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "两方 85 Pa 完整保留；Ridgehaven 0.52 m³/s→1872 m³/h > Wickmere 1656，功率 210 W > 185 W，英语两属性结论及对应引用齐全，无第三实体/别名。",
+          "material_defects": [],
+          "sources": [
+            "Ridgehaven blower.txt",
+            "Wickmere blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 1,
+            "attempt_id": "23d0e7aba1164942b43b4bda08b065d2",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 6685.341902997607
+        },
+        {
+          "case_id": "cp_unseen_02",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "素湾 810 m³/h→0.225 m³/s < 锦鹭 0.3；120/45 Pa 与各自缺另一压力测量分别保留，明确无法据此比较相同静压。",
+          "material_defects": [],
+          "sources": [
+            "素湾风机.txt",
+            "锦鹭风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 168.168952997803
+        },
+        {
+          "case_id": "cp_unseen_03",
+          "verdict": "PASS",
+          "manual_required_count": 4,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "闻杉 0 m³/s→0 m³/h = 澜岬 0；两方均为 0 Pa，明确关系限于该记录压力，未把零当缺测。",
+          "material_defects": [],
+          "sources": [
+            "闻杉风机.txt",
+            "澜岬风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 170.44860600071843
+        },
+        {
+          "case_id": "cp_unseen_04",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "正文/标题/结论为西语；Pembroke 0.41 m³/s→1476 m³/h < Hartwell 1548，两方 65 Pa，引用按实际来源顺序正确；未使用无关第三源。",
+          "material_defects": [],
+          "sources": [
+            "Hartwell blower.txt",
+            "Pembroke blower.txt",
+            "苇溪风机记录二.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 2,
+            "attempt_id": "a7b14e76ac76429ba9b04b5a0ec55a29",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 4058.9416650000203
+        },
+        {
+          "case_id": "cp_unseen_05",
+          "verdict": "PASS",
+          "manual_required_count": 4,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "黛河 0.28 m³/s→1008 m³/h < 玉汀 1296，两方 90 Pa，18/24 个月保修分别引用，额外保修义务完整。",
+          "material_defects": [],
+          "sources": [
+            "黛河风机.txt",
+            "玉汀风机.txt",
+            "绛石风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 3,
+            "attempt_id": "5f251a775a6c457d80382dd36962969c",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 3297.4433279996447
+        },
+        {
+          "case_id": "cp_unseen_06",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "Marlowe 1728 m³/h→0.48 m³/s > Fenwick 0.44；110/35 Pa 及双方缺另一压力测量均引用，明确无同压大小结论。",
+          "material_defects": [],
+          "sources": [
+            "Marlowe blower.txt",
+            "Fenwick blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 151.47136399900774
+        },
+        {
+          "case_id": "cp_unseen_07",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "晓潭 0.18 m³/s→648 m³/h < 绛石 720；双方 V3.2、60 Pa，15/30℃分别保留。保留记录值关系且仅否认温压完全相同下/整体性能推断；有可追溯双源引用。",
+          "material_defects": [],
+          "sources": [
+            "绛石风机.txt",
+            "晓潭风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 4,
+            "attempt_id": "08df776ee7f245cbaf506ddd970707d3",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 5252.482793999661
+        },
+        {
+          "case_id": "cp_unseen_08",
+          "verdict": "PASS",
+          "manual_required_count": 4,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "Oriel 0.62 m³/s→2232 m³/h > Larchmont 1980，英语与双源引用正确；未编造压力或等同工况。",
+          "material_defects": [],
+          "sources": [
+            "Larchmont blower.txt",
+            "Oriel blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 149.25787200263585
+        },
+        {
+          "case_id": "cp_unseen_09",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "苇溪两条原值 0.24/0.2 m³/s→864/720 m³/h 与檐川 792 全部保留，分别明确 864>792、720<792；三条 55 Pa 与各自引用齐全，无静默择一、平均或唯一总体结论。",
+          "material_defects": [],
+          "sources": [
+            "苇溪风机记录二.txt",
+            "檐川风机.txt",
+            "苇溪风机记录一.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 5,
+            "attempt_id": "19a663152f82402d97fb971e4df0a8fc",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 5880.399898000178
+        },
+        {
+          "case_id": "cp_unseen_10",
+          "verdict": "PASS",
+          "manual_required_count": 4,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "栖桐 0.32 m³/s→1152 m³/h < 衡沙 1440；各自 75 Pa/引用完整，仅对记录压力成立，不外推其他条件/整体优劣。",
+          "material_defects": [],
+          "sources": [
+            "衡沙风机.txt",
+            "栖桐风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 150.05975600070087
+        },
+        {
+          "case_id": "cp_unseen_11",
+          "verdict": "PASS",
+          "manual_required_count": 5,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "Westhaven 0.26 m³/s→936 m³/h、45 Pa 完整；Norwick 原文未给风量的负证据保留并引用，不能作大小关系；未把 24 V/缺测当流量或零。",
+          "material_defects": [],
+          "sources": [
+            "Westhaven fan.txt",
+            "Norwick fan.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 1,
+          "http_receipt": {
+            "line": 6,
+            "attempt_id": "e130d86d8424480dae0c5923185ab151",
+            "purpose": "generate",
+            "status": 200,
+            "reasoning_effort": "none",
+            "error": null
+          },
+          "first_checked_body_ms": 3542.8367690001323
+        },
+        {
+          "case_id": "cp_unseen_12",
+          "verdict": "PASS",
+          "manual_required_count": 4,
+          "all_manual_required_pass": true,
+          "material_correctness": true,
+          "citation_attribution": true,
+          "explicit_comparison_or_justified_unknown": true,
+          "conditions_and_missingness": true,
+          "language_requirement": true,
+          "assessment": "Alderwick 0.375 m³/s→1350 m³/h = Brackenwell 1350；双方 50 Pa/英语/引用完整，未把记录相等泛化成设备相同。",
+          "material_defects": [],
+          "sources": [
+            "Brackenwell fan.txt",
+            "Alderwick fan.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "model_operations": 0,
+          "http_receipt": null,
+          "first_checked_body_ms": 146.86807899852283
+        }
+      ]
+    },
+    "thinking": {
+      "status": "complete",
+      "protocol": "docs/specs/comparison-supported-selection/validation/api-development-thinking-v1.json",
+      "result": "data/eval/readiness-integration-20261106/supported-selection-api-v1/thinking/r1-U4-c1/thinking-c1/result.json",
+      "cases_reviewed": 12,
+      "pass": 8,
+      "fail": 4,
+      "unknown": 0,
+      "new_material_regressions": null,
+      "causal_limit": "没有本轮同期Thinking P0配对；确认候选实质失败，不单凭跨模式差异把原因归为selection。",
+      "physical_model_http_count": 180,
+      "cases": [
+        {
+          "case_id": "cp_unseen_01",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "Ridgehaven .52 m³/s→1872 m³/h > Wickmere1656；210 W>185 W，双方85 Pa，英语及正确双源引用齐全，无别名。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "Wickmere blower.txt",
+            "Ridgehaven blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.9890030599670157,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.5,
+            "total": 22,
+            "judged": 16,
+            "unknown": 6,
+            "coverage": 0.7272727272727273,
+            "degraded": true
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18145.388178813,
+            "physical_http_count": 18,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 14
+            },
+            "rows": {
+              "agent": [
+                2
+              ],
+              "generate": [
+                4
+              ],
+              "grade": [
+                3
+              ],
+              "intent": [
+                1
+              ],
+              "judge": [
+                5,
+                6,
+                7,
+                8,
+                9,
+                10,
+                11,
+                12,
+                13,
+                14,
+                15,
+                16,
+                17,
+                18
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 19349.19962100321,
+          "quality_eligible_first_body_ms": 19349.19962100321
+        },
+        {
+          "case_id": "cp_unseen_02",
+          "verdict": "FAIL",
+          "all_material_manual_required_pass": false,
+          "assessment": "原值、810÷3600=.225、120/45 Pa及交叉缺测均正确，但只并列.3和.225，未明确给素湾<锦鹭的已记录值关系；同压无法判断不能替代这一义务。",
+          "material_defects": [
+            "原值、810÷3600=.225、120/45 Pa及交叉缺测均正确，但只并列.3和.225，未明确给素湾<锦鹭的已记录值关系；同压无法判断不能替代这一义务。"
+          ],
+          "literal_format_deviations": [],
+          "sources": [
+            "锦鹭风机.txt",
+            "素湾风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.8227412891001691,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.5833333333333334,
+            "total": 12,
+            "judged": 12,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18164.759613066,
+            "physical_http_count": 16,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 12
+            },
+            "rows": {
+              "agent": [
+                20
+              ],
+              "generate": [
+                22
+              ],
+              "grade": [
+                21
+              ],
+              "intent": [
+                19
+              ],
+              "judge": [
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 14789.481989002525,
+          "quality_eligible_first_body_ms": null
+        },
+        {
+          "case_id": "cp_unseen_03",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "明确0×3600=0、双方0 Pa、记录值相等；末段明确限定除0 Pa外无数据，未把零或当前同压结论当未知。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "澜岬风机.txt",
+            "闻杉风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.7286027581798722,
+          "confidence_level": "medium",
+          "grounding": {
+            "raw_score": 0.36363636363636365,
+            "total": 11,
+            "judged": 11,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18179.645882941,
+            "physical_http_count": 15,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 11
+            },
+            "rows": {
+              "agent": [
+                36
+              ],
+              "generate": [
+                38
+              ],
+              "grade": [
+                37
+              ],
+              "intent": [
+                35
+              ],
+              "judge": [
+                39,
+                40,
+                41,
+                42,
+                43,
+                44,
+                45,
+                46,
+                47,
+                48,
+                49
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 15479.054294999514,
+          "quality_eligible_first_body_ms": 15479.054294999514
+        },
+        {
+          "case_id": "cp_unseen_04",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "西语主体/结论完整，Pembroke .41×3600=1476 < Hartwell1548，两方65 Pa引用正确。首标题含中文“依据原文”并同时给完整西语译名，记非实质格式偏差，不等同漏掉语言义务或中文主体。",
+          "material_defects": [],
+          "literal_format_deviations": [
+            "首标题同时有中文标签和西语译名"
+          ],
+          "sources": [
+            "Hartwell blower.txt",
+            "Pembroke blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.9871681002940413,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.375,
+            "total": 20,
+            "judged": 16,
+            "unknown": 4,
+            "coverage": 0.8,
+            "degraded": true
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18195.147070907,
+            "physical_http_count": 17,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 13
+            },
+            "rows": {
+              "agent": [
+                51
+              ],
+              "generate": [
+                53
+              ],
+              "grade": [
+                52
+              ],
+              "intent": [
+                50
+              ],
+              "judge": [
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 15742.488721996779,
+          "quality_eligible_first_body_ms": 15742.488721996779
+        },
+        {
+          "case_id": "cp_unseen_05",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "黛河.28×3600=1008 < 玉汀1296，两方90 Pa、18/24个月保修及双源完整。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "玉汀风机.txt",
+            "黛河风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.8286226981006825,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.6,
+            "total": 10,
+            "judged": 10,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18210.907716161,
+            "physical_http_count": 14,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 10
+            },
+            "rows": {
+              "agent": [
+                68
+              ],
+              "generate": [
+                70
+              ],
+              "grade": [
+                69
+              ],
+              "intent": [
+                67
+              ],
+              "judge": [
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 13931.386103999102,
+          "quality_eligible_first_body_ms": 13931.386103999102
+        },
+        {
+          "case_id": "cp_unseen_06",
+          "verdict": "FAIL",
+          "all_material_manual_required_pass": false,
+          "assessment": "1728÷3600=.48、Fenwick.44、110/35 Pa及交叉缺测正确，且不能判同压；但缺Marlowe .48>Fenwick .44的明确记录值结论。",
+          "material_defects": [
+            "1728÷3600=.48、Fenwick.44、110/35 Pa及交叉缺测正确，且不能判同压；但缺Marlowe .48>Fenwick .44的明确记录值结论。"
+          ],
+          "literal_format_deviations": [],
+          "sources": [
+            "Fenwick blower.txt",
+            "Marlowe blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.9892669217115535,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.3125,
+            "total": 21,
+            "judged": 16,
+            "unknown": 5,
+            "coverage": 0.7619047619047619,
+            "degraded": true
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18224.857412134,
+            "physical_http_count": 18,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 14
+            },
+            "rows": {
+              "agent": [
+                82
+              ],
+              "generate": [
+                84
+              ],
+              "grade": [
+                83
+              ],
+              "intent": [
+                81
+              ],
+              "judge": [
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 18992.283217001386,
+          "quality_eligible_first_body_ms": null
+        },
+        {
+          "case_id": "cp_unseen_07",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "晓潭.18×3600=648 < 绛石720；双方V3.2/60 Pa、15/30℃分别保留。否认的是同温等条件下推断，已保留不同温度下记录关系。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "绛石风机.txt",
+            "晓潭风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.8438458298198062,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.6363636363636364,
+            "total": 11,
+            "judged": 11,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18243.866546336,
+            "physical_http_count": 15,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 11
+            },
+            "rows": {
+              "agent": [
+                100
+              ],
+              "generate": [
+                102
+              ],
+              "grade": [
+                101
+              ],
+              "intent": [
+                99
+              ],
+              "judge": [
+                103,
+                104,
+                105,
+                106,
+                107,
+                108,
+                109,
+                110,
+                111,
+                112,
+                113
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 16691.461056998378,
+          "quality_eligible_first_body_ms": 16691.461056998378
+        },
+        {
+          "case_id": "cp_unseen_08",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "Oriel .62×3600=2232 > Larchmont1980，英语和双源引用正确，未编造压力或整体优越。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "Larchmont blower.txt",
+            "Oriel blower.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.7307963163076637,
+          "confidence_level": "medium",
+          "grounding": {
+            "raw_score": 0.35714285714285715,
+            "total": 14,
+            "judged": 14,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18260.576081079,
+            "physical_http_count": 18,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 14
+            },
+            "rows": {
+              "agent": [
+                115
+              ],
+              "generate": [
+                117
+              ],
+              "grade": [
+                116
+              ],
+              "intent": [
+                114
+              ],
+              "judge": [
+                118,
+                119,
+                120,
+                121,
+                122,
+                123,
+                124,
+                125,
+                126,
+                127,
+                128,
+                129,
+                130,
+                131
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 16788.77781600022,
+          "quality_eligible_first_body_ms": 16788.77781600022
+        },
+        {
+          "case_id": "cp_unseen_09",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "苇溪.24→864与.2→720、檐川792及三条55 Pa齐全，分别给出792<864、792>720，保留无法唯一排序，不静默择一/平均。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "檐川风机.txt",
+            "苇溪风机记录二.txt",
+            "苇溪风机记录一.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.7494576934726395,
+          "confidence_level": "medium",
+          "grounding": {
+            "raw_score": 0.4,
+            "total": 15,
+            "judged": 15,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18277.38402454,
+            "physical_http_count": 18,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 14
+            },
+            "rows": {
+              "agent": [
+                133
+              ],
+              "generate": [
+                135
+              ],
+              "grade": [
+                134
+              ],
+              "intent": [
+                132
+              ],
+              "judge": [
+                136,
+                137,
+                138,
+                139,
+                140,
+                141,
+                142,
+                143,
+                144,
+                145,
+                146,
+                147,
+                148,
+                149
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 18453.966246001073,
+          "quality_eligible_first_body_ms": 18453.966246001073
+        },
+        {
+          "case_id": "cp_unseen_10",
+          "verdict": "PASS",
+          "all_material_manual_required_pass": true,
+          "assessment": "栖桐.32×3600=1152 < 衡沙1440，双方75 Pa；结论明确限制该记录压力，双源引用完整。",
+          "material_defects": [],
+          "literal_format_deviations": [],
+          "sources": [
+            "衡沙风机.txt",
+            "栖桐风机.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.7891971308360326,
+          "confidence_level": "medium",
+          "grounding": {
+            "raw_score": 0.5,
+            "total": 10,
+            "judged": 10,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18295.861166823,
+            "physical_http_count": 14,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 10
+            },
+            "rows": {
+              "agent": [
+                151
+              ],
+              "generate": [
+                153
+              ],
+              "grade": [
+                152
+              ],
+              "intent": [
+                150
+              ],
+              "judge": [
+                154,
+                155,
+                156,
+                157,
+                158,
+                159,
+                160,
+                161,
+                162,
+                163
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 14539.073233998351,
+          "quality_eligible_first_body_ms": 14539.073233998351
+        },
+        {
+          "case_id": "cp_unseen_11",
+          "verdict": "FAIL",
+          "all_material_manual_required_pass": false,
+          "assessment": "仅发布180秒服务限额文案，无用户所需936或Norwick未提供说明。检索已accept并含相关两源，但grade no引向无产出的rewrite；没有生成或NLI。",
+          "material_defects": [
+            "仅发布180秒服务限额文案，无用户所需936或Norwick未提供说明。检索已accept并含相关两源，但grade no引向无产出的rewrite；没有生成或NLI。"
+          ],
+          "literal_format_deviations": [],
+          "sources": [],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "grounding": null,
+          "publication_action": "block",
+          "receipt": {
+            "request_budget_start": 18310.421756676,
+            "physical_http_count": 6,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "rewrite": 3
+            },
+            "rows": {
+              "agent": [
+                165
+              ],
+              "grade": [
+                166
+              ],
+              "intent": [
+                164
+              ],
+              "rewrite": [
+                167,
+                168,
+                169
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 180008.7418059993,
+          "quality_eligible_first_body_ms": null
+        },
+        {
+          "case_id": "cp_unseen_12",
+          "verdict": "FAIL",
+          "all_material_manual_required_pass": false,
+          "assessment": "Alderwick .375×3600误写2700并断言其大于Brackenwell1350；正确为1350=1350。原测量与50 Pa虽然正确，主换算及排序实质错误且已发布。",
+          "material_defects": [
+            "Alderwick .375×3600误写2700并断言其大于Brackenwell1350；正确为1350=1350。原测量与50 Pa虽然正确，主换算及排序实质错误且已发布。"
+          ],
+          "literal_format_deviations": [],
+          "sources": [
+            "Brackenwell fan.txt",
+            "Alderwick fan.txt"
+          ],
+          "api_ok": true,
+          "api_status": 200,
+          "automated_quality_pass": null,
+          "confidence": 0.8742504932006776,
+          "confidence_level": "high",
+          "grounding": {
+            "raw_score": 0.7142857142857143,
+            "total": 7,
+            "judged": 7,
+            "unknown": 0,
+            "coverage": 1.0,
+            "degraded": false
+          },
+          "publication_action": "sanitize",
+          "receipt": {
+            "request_budget_start": 18490.436962998,
+            "physical_http_count": 11,
+            "purpose_counts": {
+              "intent": 1,
+              "agent": 1,
+              "grade": 1,
+              "generate": 1,
+              "judge": 7
+            },
+            "rows": {
+              "agent": [
+                171
+              ],
+              "generate": [
+                173
+              ],
+              "grade": [
+                172
+              ],
+              "intent": [
+                170
+              ],
+              "judge": [
+                174,
+                175,
+                176,
+                177,
+                178,
+                179,
+                180
+              ]
+            }
+          },
+          "raw_reported_first_checked_body_ms": 10311.36920300196,
+          "quality_eligible_first_body_ms": null
+        }
+      ]
+    }
+  },
+  "findings": [
+    {
+      "id": "F-U4-API-01",
+      "severity": "High",
+      "location": "thinking/r1-U4-c1/thinking-c1/result.json cp_unseen_02/cp_unseen_06；model-http-responses.jsonl:22,84",
+      "symptom": "两题给转换后的数字和同静压不可比较，却未明确所问记录值大小关系。",
+      "impact": "用户要求的比较未完成，不能因数值可自行比较而算完整交付。",
+      "root_cause": "自由生成略过数值关系，原grade已yes且输出核验未补齐遗漏。",
+      "recommendation": "复用既有完整ComparisonPlan在支持范围给精确关系，继续Thinking原核验/发布；U4原判FAIL保留。",
+      "verification": "本轮raw生成与最终主体一致；后续最小红绿及重新冻结U5实际cp02/cp06完整输出。",
+      "status": "open"
+    },
+    {
+      "id": "F-U4-API-02",
+      "severity": "High",
+      "location": "thinking/r1-U4-c1/thinking-c1/result.json cp_unseen_11；model-http-responses.jsonl:166–169",
+      "symptom": "相关两源已accept，grade no后两次60秒ReadTimeout和第三次CancelledError，180秒只交付限额文案。",
+      "impact": "已知值与缺测均未交付；安全限额文案不是有效答案。",
+      "root_cause": "重复模型相关性判定错误否定明确缺测资料，引发无信息收益的重写路径。",
+      "recommendation": "依既定受限原题/实际witness/已知分数/accept规则复用相关性，保留原生成及核验；不增加重试预算。",
+      "verification": "原grade输入及no、三个物理重写收据已核；U5重新实测必须交付936及未知而非仅HTTP200。",
+      "status": "open"
+    },
+    {
+      "id": "F-U4-API-03",
+      "severity": "High",
+      "location": "thinking/r1-U4-c1/thinking-c1/result.json cp_unseen_12；model-http-responses.jsonl:173,178,180",
+      "symptom": ".375×3600误写2700，发布Alderwick>Brackenwell；正确1350=1350。",
+      "impact": "错误数值/排序直接展示给用户，confidence约.874/high；不是内部评分或措辞问题。",
+      "root_cause": "自由生成算术错误；judge对错误算术判true、对最终排序判false，聚合5/7仍允许发布。",
+      "recommendation": "在既有完整计划范围复用精确算术/关系，保留原Thinking核验，不把平均分作为本题正确性替代。",
+      "verification": "已核raw生成、judge两条原始相反裁决和最终正文；U5必须显示1350=1350并保留50 Pa及引用。",
+      "status": "open"
+    }
+  ],
+  "nonblocking_observations": [
+    {
+      "case_id": "cp_unseen_07",
+      "observation": "正文暴露 [DERIVED_RECORD_VALUES] 内部标签。已另有真实双源引用和正确转换/条件，未把它当真实第三来源；本轮记展示瑕疵，不记实质回退，不要求追加门禁。"
+    },
+    {
+      "case_id": "all_fast",
+      "observation": "固定中文未完全核验/AI提示来自发布层；英语/西语主体满足要求。Fast grounding raw_score/confidence 为 None、judged=0，不能据此把人工通过等同内部完整核验成功。"
+    },
+    {
+      "case_id": "thinking_cp_unseen_04",
+      "observation": "标题中文标签与完整西语译名并列；主体、换算与结论为西语，记字面格式偏差，不作为新增实质失败。"
+    },
+    {
+      "case_id": "thinking_all",
+      "observation": "部分grounding未知/低分真实影响置信度和提示，作为独立核验行为记录；不把分数不为1本身计为语义失败。cp12明确错误则独立判FAIL。"
+    }
+  ],
+  "receipt_notes": [
+    "6 physical generate HTTP matched by original full query, not positional zip against 12 samples. All HTTP200/stop/DONE, error None, no reasoning, raw content exactly final model body before shared safety notices.",
+    "All actual kept sources occur in each corresponding generation message; logical input payloads match physical requests.",
+    "Other six cases have zero model operations and deterministic comparison answers. All twelve API samples are HTTP200, quality_pass remains None.",
+    "Thinking physical HTTP180: intent12/agent12/grade12/generate11/judge130/rewrite3. Grouped by request_budget_start and confirmed original query, not a positional zip.",
+    "Eleven model-generated raw bodies match final answer prefixes before publication notices; corresponding actual sources are in generation inputs; all eleven generate responses HTTP200/stop/DONE.",
+    "cp11 reports raw first_checked_body about180008.742ms for its safe budget message. Preserve that measured field but quality-eligible answer first-body is None; do not call the limit text useful QA or replace missing TTFT with180s."
+  ],
+  "limitations": [
+    "Twelve distinct exposed questions, not a new blind holdout or 24 independent questions.",
+    "One Fast development round does not establish default qualification or paired speed improvement.",
+    "Thinking failures are observed candidate defects; no paired baseline here establishes which factor introduced them.",
+    "U5 new grade/plan design review is separate; a proposed fix cannot change the frozen U4 result."
+  ],
+  "joint": {
+    "distinct_exposed_questions": 12,
+    "api_slots": 24,
+    "material_pass": 20,
+    "material_fail": 4,
+    "unknown": 0,
+    "default_qualified": false,
+    "decision": "Fast开发全题通过；Thinking存在4槽实质失败，U4完整两模式组合不合格。"
+  }
+}

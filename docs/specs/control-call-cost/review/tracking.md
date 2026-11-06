@@ -36,3 +36,8 @@
 准入仅为新默认关闭探索实验；没有将旧D2不完整记录补齐或将关键词诊断视为完整质量资格。
 
 最终复核新增CONTROL实质回退0、未定0；共享B-R1-D2-01保持open且不作为本因子必须顺便修复的前置项。两份最终报告及原始数据已归档；本闭环不授默认资格。
+
+## Supported Comparison Controls
+| Finding | Severity | Decision | Fix commit | Verification | Regression | Status |
+|---|---|---|---|---|---|---|
+| F-SCC-01 | High | accepted; sync eligibility must use its actual SDK endpoint | 7ed1810d90687848f1bea045e1d92891862e89ea | supported-controls-code-{critic,defender}.md; validation/supported-controls-code/results.md; endpoint red1→green147 | tests/unit/test_supported_comparison_control.py::test_sync_plan_uses_actual_sdk_endpoint | closed |
