@@ -25,3 +25,6 @@ generation-inference-contract已完成原完整两题8槽：零值数学及已�
 ## Deep Priority Update
 纯single契约并保留思考的16逻辑/27HTTP独立试验已收束：K0可用2/8，K1为0/8；候选没有恢复Deep核验，不默认。见grounding-contract-only/results.md。
 新版并行8API有41.30% Fast等待收益，双独立质量复核通过有限诊断；6新题/16QA的发布资格设计和冷工具准备保留但0QA尚未执行。用户再次指出Deep长期无交付后，优先修实际9条核验中的3条无事实引导/标题，保留6个实质声明；这项业务修复在grounding-structural-headings/REQ-005进行。不可把并行收益或工具检查数量说成Deep已解决。
+
+## Bounded Reasoning Research Priority
+2026-11-06 Legacy Outline修复已完成设计/实施/结果双独立评审及红绿矩阵：同输入同草稿四API，H0两轮180秒block，H1两轮165.511/161.583秒完整公开交付，保留5/6核验及unknown提示；默认false。用户进一步要求调研其他大模型系统的深度思考，明确不能反复调用大模型。主线转为有界生成及轻量核验架构研究，暂停新提示/采样矩阵与尚未执行的引擎发布资格16QA；不是暂停goal。
