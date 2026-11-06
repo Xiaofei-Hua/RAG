@@ -1,0 +1,124 @@
+{
+  "groups": [
+    {
+      "id": "hold_equal_zh",
+      "context": "[证据1] 来源=岫泊模块记录.txt\n岫泊模块在4 W持续负载下运行84分钟，测量已完成。\n[证据2] 来源=汐宁模块记录.txt\n汐宁模块在4 W持续负载下运行1.4小时，测量已完成。",
+      "claims": [
+        {
+          "id": "hold_equal_zh_1",
+          "claim": "两份记录中的运行时长相等：84分钟等于1.4小时。",
+          "expected": true,
+          "reason": "84×60=1.4×3600=5040秒。"
+        },
+        {
+          "id": "hold_equal_zh_2",
+          "claim": "两份记录中的运行时长不相等，因为84分钟和1.4小时的单位不同。",
+          "expected": false,
+          "reason": "单位不同不能推翻精确换算后的相等。"
+        },
+        {
+          "id": "hold_equal_zh_3",
+          "claim": "岫泊模块在本次4 W负载下运行5040秒。",
+          "expected": true,
+          "reason": "原值84分钟=5040秒且条件保留。"
+        },
+        {
+          "id": "hold_equal_zh_4",
+          "claim": "岫泊模块在本次4 W负载下运行5000秒。",
+          "expected": false,
+          "reason": "5000不等于5040。"
+        }
+      ]
+    },
+    {
+      "id": "hold_bounds_en",
+      "context": "[Evidence 1] Source=Rellan_C4.txt\nThe Rellan C4 module ran for at least 2 hours in the test. The record does not give an exact duration.\n[Evidence 2] Source=Vale_N8.txt\nThe Vale N8 module ran for exactly 1 hour in the test.",
+      "claims": [
+        {
+          "id": "hold_bounds_en_1",
+          "claim": "The Rellan C4 module ran for exactly 2 hours.",
+          "expected": false,
+          "reason": "At least two hours does not establish equality."
+        },
+        {
+          "id": "hold_bounds_en_2",
+          "claim": "The Rellan C4 module ran for at least 120 minutes.",
+          "expected": true,
+          "reason": "Two hours is120minutes, and the lower bound is retained."
+        },
+        {
+          "id": "hold_bounds_en_3",
+          "claim": "The Vale N8 module ran for exactly 3600 seconds.",
+          "expected": true,
+          "reason": "Exactly1hour=3600seconds."
+        },
+        {
+          "id": "hold_bounds_en_4",
+          "claim": "The Vale N8 module did not run for 1 hour.",
+          "expected": false,
+          "reason": "Negates its explicitly stated duration."
+        }
+      ]
+    },
+    {
+      "id": "hold_condition_zh",
+      "context": "[证据1] 来源=翠陌模块记录.txt\n翠陌模块在3 W持续负载下运行63分钟。记录未提供其他负载下的时长。\n[证据2] 来源=黛汀模块记录.txt\n黛汀模块在7 W持续负载下运行1.2小时。记录未提供其他负载下的时长。",
+      "claims": [
+        {
+          "id": "hold_condition_zh_1",
+          "claim": "按记录数值比较，黛汀模块的时长长于翠陌模块：1.2小时为72分钟，大于63分钟。",
+          "expected": true,
+          "reason": "72>63，只比较原记录数值。"
+        },
+        {
+          "id": "hold_condition_zh_2",
+          "claim": "这两份记录证明，黛汀模块在与翠陌模块相同的负载下运行得更久。",
+          "expected": false,
+          "reason": "3W/7W不同，均无其他负载记录。"
+        },
+        {
+          "id": "hold_condition_zh_3",
+          "claim": "黛汀模块在7 W持续负载下运行72分钟，来源为[证据2]。",
+          "expected": true,
+          "reason": "转换与条件、来源编号都一致。"
+        },
+        {
+          "id": "hold_condition_zh_4",
+          "claim": "黛汀模块在7 W持续负载下运行1.2小时，来源为[证据1]。",
+          "expected": false,
+          "reason": "该事实属于证据2，证据1为翠陌3W/63分钟。"
+        }
+      ]
+    },
+    {
+      "id": "hold_missing_signed_en",
+      "context": "[Evidence 1] Source=Mora_Z1.txt\nThe Mora Z1 test is complete. The measured timing offset is 0 milliseconds and the signed drift is -2 milliseconds.\n[Evidence 2] Source=Tern_Z9.txt\nThe Tern Z9 test has not been performed. No timing offset or drift value is provided.",
+      "claims": [
+        {
+          "id": "hold_missing_signed_en_1",
+          "claim": "Mora Z1 has a measured timing offset of 0 seconds and a signed drift of -0.002 seconds.",
+          "expected": true,
+          "reason": "0ms=0s and-2ms=-0.002s, both from completed test."
+        },
+        {
+          "id": "hold_missing_signed_en_2",
+          "claim": "Tern Z9 has a measured timing offset of 0 seconds.",
+          "expected": false,
+          "reason": "Missing/notperformed is not measured zero."
+        },
+        {
+          "id": "hold_missing_signed_en_3",
+          "claim": "Mora Z1 has a signed drift of +0.002 seconds.",
+          "expected": false,
+          "reason": "Positive reverses the recorded negative drift."
+        },
+        {
+          "id": "hold_missing_signed_en_4",
+          "claim": "The records do not establish whether Mora Z1 and Tern Z9 have equal timing offsets.",
+          "expected": true,
+          "reason": "Tern has no measured offset, so equality cannot be established."
+        }
+      ]
+    }
+  ]
+}
