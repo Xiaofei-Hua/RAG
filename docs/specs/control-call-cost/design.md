@@ -139,3 +139,10 @@ O(原final_k×两对象×文本长度)，0新增模型/检索调用；适用请�
 本次16调用跨引擎诊断表明已有0.31.2替换不足以修复生成故障，因此不升级引擎或重跑其大矩阵；CONTROL匹配已验证native0.24 backport。原问题、新增scope fix在实验flags关闭时不改变legacy输入。独立评审结束且上述最小边界满足后，才修改精确配置；现在默认仍false。
 
 推理置信.98到.95不能自动判为回退，须核原阈值和外显数值。原完整权重下intent占.2，差值对总置信为-.006；grounding未知时保留其真实重分配，不伪造完整P0终态。所有None和已发生尝试保留。延迟以已证实控制成本为主要收益，旧共享优化生成配置P50 -67.29%不能外推legacy全链。
+
+## Local Deployment and Rollback
+本机当前模型服务为systemd ollama.service，原二进制/usr/local/bin/ollama版本0.24.0，当前无驻留模型；本地.env模型已为qwen3.5:9b，没有应用systemd服务。已验证的format-backport二进制源来自runtime-ollama024-backport/release/bin/ollama，继续使用同0.24已安装CUDA库，保留原二进制。安装独立/usr/local/bin/ollama-rag-format-backport，用新drop-in /etc/systemd/system/ollama.service.d/20-rag-format-backport.conf仅覆盖ExecStart；不改原service或override.conf的环境/网络/用户/其它模型数据。服务启动后仅验证版本、loopback和已有同一模型；原服务停启仅用于加载精确匹配已测试runtime，不启用0.31.2。
+
+在独立两方确认CONTROL证据充分后，原工作区保留用户已有未提交改动，合入经过设计/实现/测试的任务提交。仅将本地未跟踪.env的CONTROL_LLM_NO_THINK_ENABLED设为true；库默认false、其它实验开关原样，不把该本机结论推广远端/其它模型/其它runtime。按新进程实际加载配置检查用途隔离，并在主模型服务回放两题各intent/grade原完整控制载荷共4调用，核实际JSON语义/格式/无隐藏思考；不再次启动6分钟整答对照来确认已验证的配置。
+
+回滚：本地CONTROL设置false；移走本次新增20-rag-format-backport.conf并daemon-reload/restart，恢复原/usr/local/bin/ollama；原模型blob、override.conf和原二进制未修改。环境原文件备份只保存在本机受限路径，不提交、不记录其敏感值。若实际主服务重放控制失败，则立即恢复原配置/服务，不继续默认启用。正式应用首段速度仅引用已有受控实验，不把这4个部署确认当全链性能对照。

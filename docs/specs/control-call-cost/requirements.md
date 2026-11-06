@@ -24,3 +24,5 @@
 ## Independent Control Release
 - REQ-012: WHEN CONTROL单因子已有实际同输入多轮收益且新题控制收据无新增错误，交付 SHALL 独立于失败生成组合评估；仅匹配本地qwen3.5:9b/native0.24 backport可进入配置晋级，其余实验因素保持关闭。
 - REQ-013: WHEN 控制提速释放legacy剩余预算，验证 SHALL 用已识别的生成/核验边界各一次真实API确认原发布规则，保留安全超时和None；不得以全局八题完美或无关段落改造替代本因子边界判断。
+
+- REQ-014: WHEN 本地CONTROL配置获得独立放行，部署 SHALL 保留原Ollama二进制/现有服务环境和模型权重，仅以独立ExecStart覆盖使用已验证0.24格式backport；本地.env只设置CONTROL=true，其他失败因素及全局库默认不改，实际控制收据确认后保留明确回滚。
