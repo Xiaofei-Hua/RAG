@@ -18,6 +18,7 @@ import asyncio
 import os
 import re
 
+from agent.guardrails.types import _env_bool
 from utils.log_utils import log
 
 __all__ = ["GroundingResult", "GroundingGuardrail", "check_grounding"]
@@ -174,6 +175,8 @@ class GroundingGuardrail:
         return GroundingResult(None, total=total, judged=0, degraded=True, reason=reason)
 
     def _prepare(self, answer: str, contexts: list[str]):
+        if not _env_bool("GROUNDING_CHECK_ENABLED", True):
+            return GroundingResult(None, degraded=True, reason="disabled")
         claims = _online_claims(answer)
         if not claims:
             return GroundingResult(None, degraded=True, reason="no_verifiable_claims")
