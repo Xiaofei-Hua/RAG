@@ -72,7 +72,12 @@ def test_b7_bm25_concurrent_add_and_retrieve_no_errors():
     assert not errors, f"concurrent BM25 access raised: {errors[:3]}"
     # And the final state is consistent: stats document_count matches the lists.
     st = bm25.stats
-    assert st["document_count"] == len(bm25._documents) == len(bm25._doc_tokens)
+    assert st["document_count"] == len(bm25._documents) == len(bm25._doc_lengths)
+    indexed_lengths = [0] * st["document_count"]
+    for entries in bm25._postings.values():
+        for idx, tf in entries:
+            indexed_lengths[idx] += tf
+    assert indexed_lengths == bm25._doc_lengths
 
 
 def test_b7_bm25_remove_during_query_no_errors():

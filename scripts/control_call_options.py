@@ -32,6 +32,8 @@ def add_policy_options(parser):
 
 
 def policy_environment(args):
+    if getattr(args, "application_defaults", False):
+        return {}
     return {key: str(bool(getattr(args, name, False))).lower() for name, key in FLAGS.items()}
 
 

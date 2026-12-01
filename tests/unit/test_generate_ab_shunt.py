@@ -19,6 +19,7 @@ Run: uv run --frozen python -m pytest tests/unit/test_generate_ab_shunt.py -v
 
 from __future__ import annotations
 
+import asyncio
 import sys
 
 import pytest
@@ -159,7 +160,8 @@ class TestShuntExecution:
         monkeypatch.setattr(env, "LOW_INTENT_THRESHOLD", 0.5)
         return GenerateSkill()
 
-    def test_fallback_branch_sets_sentinel(self, monkeypatch):
+    @pytest.mark.parametrize("streaming", [False, True])
+    def test_fallback_branch_sets_sentinel(self, monkeypatch, streaming):
         """[REQ-RG-013b/F-04] The fallback branch MUST set
         shared_state['fallback_general_chat']=True as a SINGLE-KEY increment
         (not overwrite the whole shared_state)."""
@@ -169,21 +171,35 @@ class TestShuntExecution:
             max_rerank_prob=0.047,
             intent_confidence=0.4,
         )
-        result = skill.execute(ctx)
+        result = asyncio.run(skill.aexecute(ctx)) if streaming else skill.execute(ctx)
         assert result.state_updates.get("shared_state", {}).get("fallback_general_chat") is True
         # Single-key increment: intent_confidence must NOT be clobbered.
         assert "intent_confidence" not in result.state_updates.get("shared_state", {})
 
-    def test_refuse_branch_returns_refusal_message(self, monkeypatch):
+    @pytest.mark.parametrize("streaming", [False, True])
+    def test_refuse_branch_returns_refusal_message(self, monkeypatch, streaming):
         skill = self._skill(monkeypatch)
         ctx = _make_context(
             context_text="weak doc",
             max_rerank_prob=0.047,
             intent_confidence=0.8,
         )
-        result = skill.execute(ctx)
+        result = asyncio.run(skill.aexecute(ctx)) if streaming else skill.execute(ctx)
         assert result.metadata.get("refused") is True
         assert result.messages[0].additional_kwargs.get("refused") is True
+        assert "relevance_scores" not in result.metadata
+
+    @pytest.mark.parametrize("streaming", [False, True])
+    def test_legacy_relevance_refusal_preserves_missing_scores(self, monkeypatch, streaming):
+        from langchain_core.messages import ToolMessage
+
+        skill = self._skill(monkeypatch)
+        ctx = _make_context(context_text="资料", max_rerank_prob=None, intent_confidence=None)
+        ctx.messages.append(ToolMessage(content="资料正文", tool_call_id="lookup"))
+        result = asyncio.run(skill.aexecute(ctx)) if streaming else skill.execute(ctx)
+        assert result.metadata == {"confidence": 0.0, "refused": True, "relevance_scores": []}
+        assert result.messages[0].additional_kwargs == {"confidence": 0.0, "refused": True}
+        assert result.state_updates["shared_state"]["grounding_faithfulness"] is None
 
     def test_normal_generation_not_short_circuited(self, monkeypatch):
         """Strong docs must reach normal generation (the shunt returns None)."""

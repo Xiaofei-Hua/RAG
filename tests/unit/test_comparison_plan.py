@@ -76,6 +76,54 @@ def test_whole_question_must_be_covered(question):
     assert build(question) is None
 
 
+def test_calculation_routes_only_complete_conversion_without_broad_typed_planning(monkeypatch):
+    from core.retrieval.planner import RetrievalPlanner
+
+    planner = RetrievalPlanner()
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "false")
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "false")
+    inputs = [
+        QUERY,
+        QUERY + "请比较保修期限。",
+        "Compare the storage capacities of Alba and Acorn, giving both values.",
+        "按附录B比较甲风机和乙风机的标称风量，统一为m³/h。",
+        "比较甲风机和乙风机的标称风量。",
+        "将单位统一为m³/s，比较甲风机和乙风机的标称风量，统一为m³/h。",
+    ]
+    before = [planner.plan(query) for query in inputs]
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "true")
+    after = [planner.plan(query) for query in inputs]
+    assert after[0].facet_anchors == ("甲风机", "乙风机")
+    assert after[0].facet_attribute == "标称风量"
+    assert after[1:] == before[1:]
+
+
+def test_calculation_only_route_preserves_custom_profile_plan(monkeypatch):
+    from dataclasses import replace
+
+    from core.prompts.domain_profile import DomainProfile
+    from core.retrieval.planner import RetrievalPlanner
+
+    profile = replace(DomainProfile.general(), section_template="专用结果表")
+    monkeypatch.setattr("core.prompts.domain_profile.get_active_profile", lambda: profile)
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "false")
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "false")
+    ordinary = RetrievalPlanner().plan(QUERY)
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "true")
+    assert RetrievalPlanner().plan(QUERY) == ordinary
+
+
+@pytest.mark.parametrize("flag", ["1", "on", "true "])
+def test_disabled_calculator_value_preserves_planner(monkeypatch, flag):
+    from core.retrieval.planner import RetrievalPlanner
+
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "false")
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "false")
+    ordinary = RetrievalPlanner().plan(QUERY)
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", flag)
+    assert RetrievalPlanner().plan(QUERY) == ordinary
+
+
 @pytest.mark.parametrize(
     "tail",
     ["仅适用于版本V2。", "测试温度为25摄氏度。", "标称风量约为另一个数值。", "本记录不适用。"],

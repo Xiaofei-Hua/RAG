@@ -12,12 +12,12 @@ from core import request_budget as work
 def model_factory():
     clients = []
 
-    def make(handler, base_url="http://127.0.0.1:11434/v1", model_name="qwen3:14b"):
+    def make(handler, base_url="http://127.0.0.1:11434/v1", model_name="qwen3:14b", cls=ChatOpenAI):
         transport = httpx.MockTransport(handler)
         sync = httpx.Client(transport=transport)
         asynchronous = httpx.AsyncClient(transport=transport)
         clients.extend([sync, asynchronous])
-        return ChatOpenAI(
+        return cls(
             model=model_name,
             api_key="test-only",
             base_url=base_url,
@@ -133,6 +133,88 @@ def test_token_compatibility_is_an_independent_factor(monkeypatch, model_factory
     assert seen[0]["max_tokens"] == seen[0]["max_completion_tokens"] == 4096
     assert "reasoning_effort" not in seen[0]
     assert model.extra_body is None
+
+
+@pytest.mark.parametrize("mode", ["invoke", "astream"])
+@pytest.mark.parametrize(
+    "engine,endpoint,expected",
+    [
+        ("llama_cpp", "http://127.0.0.1:18090/v1", "none"),
+        ("", "http://127.0.0.1:18090/v1", None),
+        ("llama_cpp", "http://127.0.0.1:18091/v1", None),
+        ("llama_cpp", "https://provider.example/v1", None),
+    ],
+)
+def test_configured_llamacpp_use_preserves_structured_response(
+    monkeypatch, model_factory, mode, engine, endpoint, expected
+):
+    from models.llm_models import LLMConfig, _model_class
+
+    monkeypatch.setenv("LLM_INFERENCE_ENGINE", engine)
+    monkeypatch.setenv("OPENAI_BASE_URL", "http://127.0.0.1:18090/v1")
+    monkeypatch.setenv("CONTROL_LLM_NO_THINK_ENABLED", "true")
+    monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    payloads = []
+
+    def handler(request):
+        payloads.append(json.loads(request.content))
+        return completion(request)
+
+    model = model_factory(
+        handler, base_url=endpoint, cls=_model_class(LLMConfig(base_url=endpoint))
+    )
+    assert call(policy(model, "grade"), mode)["binary_score"] == "yes"
+    assert len(payloads) == 1
+    assert payloads[0].get("reasoning_effort") == expected
+    assert payloads[0]["response_format"] == {"type": "json_object"}
+    assert payloads[0]["max_completion_tokens"] == 4096
+    assert "max_tokens" not in payloads[0]
+
+
+def test_llamacpp_judge_verdicts_are_scoped_to_engine(monkeypatch, tmp_path):
+    from agent.eval.judge import LLMJudge
+    from models import llm_models
+
+    endpoint = "http://127.0.0.1:18090/v1"
+    monkeypatch.setenv("OPENAI_BASE_URL", endpoint)
+    monkeypatch.setattr(llm_models, "OPENAI_BASE_URL", endpoint)
+    monkeypatch.setenv("JUDGE_SINGLE_CONTRACT_ENABLED", "true")
+    args = {"model_name": "same-weights", "cache_path": str(tmp_path / "judge.db")}
+    monkeypatch.delenv("LLM_INFERENCE_ENGINE", raising=False)
+    previous = LLMJudge(**args)
+    monkeypatch.setenv("LLM_INFERENCE_ENGINE", "llama_cpp")
+    incoming = LLMJudge(**args)
+    try:
+        assert incoming._single_contract and not previous._single_contract
+        assert incoming._cache_model_name != previous._cache_model_name
+    finally:
+        previous.close()
+        incoming.close()
+
+
+def test_alternate_ollama_selects_native_budget_and_isolates_verdicts(monkeypatch, tmp_path):
+    from agent.eval.judge import LLMJudge
+    from models import llm_models
+    from models.inference_engine import local_inference_engine
+
+    endpoints = [f"http://127.0.0.1:{port}/v1" for port in (11434, 18090, 18091)]
+    monkeypatch.setenv("LLM_INFERENCE_ENGINE", "ollama")
+    monkeypatch.setenv("JUDGE_SINGLE_CONTRACT_ENABLED", "true")
+    monkeypatch.setenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "true")
+    cache_names = []
+    for endpoint in endpoints:
+        monkeypatch.setenv("OPENAI_BASE_URL", endpoint)
+        monkeypatch.setattr(llm_models, "OPENAI_BASE_URL", endpoint)
+        judge = LLMJudge(model_name="same-weights", cache_path=str(tmp_path / "judge.db"))
+        try:
+            assert local_inference_engine(endpoint) == "ollama"
+            assert judge._single_contract
+            assert llm_models._model_class(judge._model_config) is llm_models._OllamaChatOpenAI
+            cache_names.append(judge._cache_model_name)
+        finally:
+            judge.close()
+    assert len(set(cache_names)) == 3
+    assert local_inference_engine(endpoints[1]) is None
 
 
 @pytest.mark.parametrize("mode", ["invoke", "ainvoke", "stream", "astream"])
@@ -322,3 +404,40 @@ def test_empty_content_with_reasoning_keeps_intent_unknown(
     assert result.confidence is None
     assert result.force_rag is True
     assert len(seen) == 1
+
+
+@pytest.mark.parametrize("purpose", ["agent", "rewrite"])
+def test_personal_control_uses_local_decoding_without_changing_default(
+    monkeypatch, model_factory, purpose
+):
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return completion(request)
+
+    model = model_factory(handler)
+    for setting in ("false", "true"):
+        monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", setting)
+        call(policy(model, purpose, structured=False), "ainvoke")
+    assert [row.get("reasoning_effort") for row in seen] == [None, "none"]
+
+
+def test_personal_control_respects_custom_profile(monkeypatch, model_factory):
+    from dataclasses import replace
+
+    from core.prompts.domain_profile import DomainProfile
+
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    monkeypatch.setattr(
+        "core.prompts.domain_profile.get_active_profile",
+        lambda: replace(DomainProfile.general(), name="private"),
+    )
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return completion(request)
+
+    call(policy(model_factory(handler), "agent", structured=False), "invoke")
+    assert "reasoning_effort" not in seen[0]

@@ -20,16 +20,18 @@ GOLDEN = json.loads(
 
 @pytest.fixture
 def wire(monkeypatch):
+    monkeypatch.setenv("RAG_ARCHITECTURE", "configured")
     monkeypatch.setenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "true")
     monkeypatch.setenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false")
     monkeypatch.setattr("utils.env_utils.OPENAI_BASE_URL", "http://127.0.0.1:11434/v1")
     monkeypatch.setattr("utils.env_utils.LLM_MODEL", "qwen3.5:9b")
     monkeypatch.setattr("utils.env_utils.LLM_TEMPERATURE", 0)
-    state = SimpleNamespace(seen=[], mode="ok")
+    state = SimpleNamespace(seen=[], destinations=[], mode="ok")
 
     def handle(request):
         body = json.loads(request.content)
         state.seen.append(body)
+        state.destinations.append(str(request.url))
         n = len(state.seen)
         if state.mode == "connect" and n == 1:
             raise httpx.ConnectError("unavailable", request=request)
@@ -74,8 +76,11 @@ def wire(monkeypatch):
         http_client=sync,
         http_async_client=asynchronous,
     )
+    state.clients = (sync, asynchronous)
     state.skill = GenerateSkill(llm=state.llm)
-    monkeypatch.setattr("openai.OpenAI", lambda **kw: OpenAI(**kw, http_client=sync, max_retries=0))
+    monkeypatch.setattr(
+        "openai.OpenAI", lambda **kw: OpenAI(**({"http_client": sync, "max_retries": 0} | kw))
+    )
     yield state
     sync.close()
     asyncio.run(asynchronous.aclose())
@@ -206,3 +211,39 @@ def test_concurrent_requests_keep_independent_evidence(wire):
     asyncio.run(run())
     assert len(wire.seen) == 2
     assert [p["messages"] for p in wire.seen] == [c["messages"] for c in GOLDEN]
+
+
+@pytest.mark.parametrize("entry", ["sdk", "stream"])
+@pytest.mark.parametrize(
+    "endpoint,model",
+    [
+        ("https://different.invalid/v1", "qwen3.5:9b"),
+        ("http://127.0.0.1:11434/v1", "other:9b"),
+    ],
+)
+def test_fixed_preset_uses_the_actual_client(wire, monkeypatch, entry, endpoint, model):
+    from dataclasses import replace
+
+    from utils import env_utils
+
+    monkeypatch.delenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED")
+    monkeypatch.setenv("RAG_ARCHITECTURE", "personal")
+    monkeypatch.setattr(
+        env_utils,
+        "_EMBEDDING_SETTINGS",
+        replace(env_utils._EMBEDDING_SETTINGS, provider="local", is_bge_m3=True),
+    )
+    model_client = ChatOpenAI(
+        base_url=endpoint,
+        model=model,
+        api_key="test-only",
+        max_retries=0,
+        http_client=wire.clients[0],
+        http_async_client=wire.clients[1],
+    )
+    wire.skill = GenerateSkill(llm=model_client)
+    assert invoke(wire, entry)
+    assert wire.destinations == [endpoint + "/chat/completions"]
+    assert wire.seen[0]["model"] == model
+    assert "reasoning_effort" not in wire.seen[0]
+    assert wire.seen[0]["messages"][0]["content"] == wire.skill._skill_config.system_prompt

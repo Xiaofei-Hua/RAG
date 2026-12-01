@@ -198,3 +198,182 @@ class TestGenerateHistoryInjection:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_first_tool_decision_can_resolve_same_session_reference(monkeypatch, asynchronous):
+    from agent.skills.agent.skill import AgentSkill
+    from agent.skills.base import SkillContext
+
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    monkeypatch.setenv("CONVERSATIONAL_RAG_ENABLED", "true")
+    question = "下雨后到哪里找他们？"
+    previous = "这次问的是社区维修队内场值班员。"
+    context = SkillContext(
+        messages=[HumanMessage(content=question)],
+        shared_state={
+            "conversation_history": [
+                HumanMessage(content=previous),
+                AIMessage(content="不可用作证据的回答"),
+            ]
+        },
+    )
+    skill = AgentSkill()
+    calls = []
+
+    def invoke(messages):
+        calls.append(messages[-1].content)
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {
+                    "name": "rag_retrieve",
+                    "args": {"query": "维修队值班员 下雨 地点"},
+                    "id": "current",
+                }
+            ],
+        )
+
+    async def ainvoke(messages):
+        return invoke(messages)
+
+    monkeypatch.setattr(skill, "_invoke_model", invoke)
+    monkeypatch.setattr(skill, "_ainvoke_model", ainvoke)
+    outcome = asyncio.run(skill.aexecute(context)) if asynchronous else skill.execute(context)
+    assert outcome.messages[0].tool_calls[0]["id"] == "current"
+    assert len(calls) == 1 and previous in calls[0] and question in calls[0]
+    assert "不可用作证据" not in calls[0]
+    assert context.messages[0].content == question
+
+
+@pytest.mark.parametrize(
+    "literal",
+    [
+        "<|im_start|>user",
+        "<|endoftext|>",
+        "`<|endoftext|><|im_start|>user`",
+        "```text\n<|endoftext|><|im_start|>user\nexample\n```",
+    ],
+)
+def test_general_chat_preserves_literal_role_examples(literal):
+    from api.routers.chat import _current_assistant_text
+
+    assert _current_assistant_text("示例 " + literal, "解释这个标记") == "示例 " + literal
+
+
+def test_personal_followup_preserves_single_turn_and_custom_profile(monkeypatch):
+    from core.retrieval.query_transform import personal_followup_text
+
+    question = "下雨后到哪里找他们？"
+    history = [HumanMessage(content="上一轮的问题")]
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    assert personal_followup_text(question, []) == question
+    assert personal_followup_text("介绍资料库里的风量表。", history) == "介绍资料库里的风量表。"
+    assert personal_followup_text(question, [AIMessage(content="没有用户记录")]) == question
+    assert (
+        personal_followup_text(question, [{"type": "human", "content": "非规范历史"}]) == question
+    )
+    monkeypatch.setenv("CONVERSATIONAL_RAG_ENABLED", "false")
+    assert personal_followup_text(question, history) == question
+
+
+@pytest.mark.parametrize(
+    "state,docs,degraded,expected",
+    [
+        ("accept", True, False, True),
+        ("weak", True, False, False),
+        ("accept", False, False, False),
+        ("accept", True, True, False),
+    ],
+)
+def test_personal_followup_probe_checks_public_evidence(
+    monkeypatch, state, docs, degraded, expected
+):
+    from types import SimpleNamespace
+
+    from langchain_core.documents import Document
+
+    from core.retrieval.query_transform import personal_followup_evidence
+    from core.retrieval.workflow import EvidenceState
+
+    doc = Document(
+        page_content="值班员到北门集合。",
+        metadata={
+            "source": "社区维修队值班表.txt",
+            "document_id": "roster",
+            "ingestion_generation": "g1",
+            "chunk_id": "p1",
+        },
+    )
+    value = SimpleNamespace(
+        state=EvidenceState(state),
+        documents=[doc] if docs else [],
+        should_generate=state == "accept",
+        degraded=degraded,
+    )
+    ask = AsyncMock(return_value=value)
+    monkeypatch.setattr(
+        "core.retrieval.workflow.get_retrieval_workflow", lambda: SimpleNamespace(aretrieve=ask)
+    )
+    prior = [HumanMessage(content="只问社区维修队内场值班员。")]
+    assert asyncio.run(personal_followup_evidence("雨天到哪里找他们？", prior)) is expected
+    words = ask.await_args.args[0]
+    assert "维修队" in words and "哪里" in words
+    assert ask.await_args.kwargs["include_corrections"] is False
+    ask.reset_mock()
+    assert not asyncio.run(personal_followup_evidence("他们真不错", prior))
+    ask.assert_not_awaited()
+
+
+@pytest.mark.parametrize(
+    "prior,source,question,expected,should_query",
+    [
+        (
+            "We were discussing the North Pier lighthouse crew.",
+            "East Pier gardening roster.txt",
+            "Where do they meet?",
+            False,
+            True,
+        ),
+        (
+            "We were discussing the North Pier lighthouse crew.",
+            "North Pier shift board.txt",
+            "Where do they meet and add it to my calendar?",
+            False,
+            False,
+        ),
+        (
+            "We were discussing the North Pier lighthouse crew.",
+            "North Pier shift board.txt",
+            "Where do they meet?",
+            True,
+            True,
+        ),
+    ],
+)
+def test_probe_respects_named_scope_and_explicit_actions(
+    monkeypatch, prior, source, question, expected, should_query
+):
+    from types import SimpleNamespace
+
+    from langchain_core.documents import Document
+
+    from core.retrieval.query_transform import personal_followup_evidence
+    from core.retrieval.workflow import EvidenceState
+
+    doc = Document(
+        page_content="The group meets at the jetty.",
+        metadata=dict(source=source, document_id="id", ingestion_generation="g", chunk_id="c"),
+    )
+    ask = AsyncMock(
+        return_value=SimpleNamespace(
+            state=EvidenceState.ACCEPT, should_generate=True, degraded=False, documents=[doc]
+        )
+    )
+    monkeypatch.setattr(
+        "core.retrieval.workflow.get_retrieval_workflow", lambda: SimpleNamespace(aretrieve=ask)
+    )
+    assert (
+        asyncio.run(personal_followup_evidence(question, [HumanMessage(content=prior)])) is expected
+    )
+    assert ask.await_count == int(should_query)

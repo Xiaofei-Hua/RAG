@@ -64,18 +64,13 @@ class BM25Retriever:
         """
         self.config = config or BM25Config()
         self._documents: list[Document] = []
-        self._doc_tokens: list[list[str]] = []
         self._doc_lengths: list[int] = []
-        self._avgdl: float = 0.0
-        self._idf: dict[str, float] = {}
-        self._doc_freq: dict[str, int] = {}
+        self._postings: dict[str, list[tuple[int, int]]] = {}
+        self._term_count = 0
+        self._avgdl = 0.0
         self._index_built = False
         self._hydrated = False
-        # The singleton is mutated by BackgroundTasks indexing while queries
-        # run in an executor (run_in_executor) — the three parallel lists are
-        # appended/deleted across statements and a reader can observe a
-        # half-updated index. The lock guards all mutations and lets `retrieve`
-        # snapshot a consistent view before iterating (B7).
+        # 查询持有一代索引的引用，写操作构造完整新代后再替换。
         self._lock = threading.RLock()
 
         log.debug("BM25Retriever initialized")
@@ -97,20 +92,27 @@ class BM25Retriever:
                 return values if all(values) else None
 
             known = {identity(doc) for doc in self._documents}
+            added, lengths = [], []
+            additions: dict[str, list[tuple[int, int]]] = {}
             for doc in documents:
                 key = identity(doc)
                 if key is not None and key in known:
                     continue
                 known.add(key)
-                self._documents.append(doc)
                 index_text = doc.metadata.get("index_text", doc.page_content)
                 tokens = self._tokenize(
                     index_text if isinstance(index_text, str) else doc.page_content
                 )
-                self._doc_tokens.append(tokens)
-                self._doc_lengths.append(len(tokens))
-
-            self._build_index()
+                idx = len(self._documents) + len(added)
+                for term, tf in Counter(tokens).items():
+                    additions.setdefault(term, []).append((idx, tf))
+                added.append(doc)
+                lengths.append(len(tokens))
+            if added:
+                postings = self._postings.copy()
+                for term, entries in additions.items():
+                    postings[term] = postings[term] + entries if term in postings else entries
+                self._publish_index(self._documents + added, self._doc_lengths + lengths, postings)
         log.info(f"Added {len(documents)} documents to BM25 index")
 
     def _tokenize(self, text: str) -> list[str]:
@@ -194,32 +196,14 @@ class BM25Retriever:
         normalized = re.sub(r"\s+", " ", normalized).strip()
         return normalized
 
-    def _build_index(self):
-        """Build BM25 index from documents."""
-        if not self._documents:
-            return
-
-        # Calculate average document length
-        self._avgdl = sum(self._doc_lengths) / len(self._doc_lengths) if self._doc_lengths else 1
-
-        # Build document frequency
-        self._doc_freq = {}
-        for tokens in self._doc_tokens:
-            seen = set()
-            for token in tokens:
-                if token not in seen:
-                    self._doc_freq[token] = self._doc_freq.get(token, 0) + 1
-                    seen.add(token)
-
-        # Calculate IDF for all terms
-        n_docs = len(self._documents)
-        self._idf = {}
-        for term, df in self._doc_freq.items():
-            # IDF formula with smoothing
-            self._idf[term] = math.log((n_docs - df + 0.5) / (df + 0.5) + 1)
-
-        self._index_built = True
-        log.debug(f"BM25 index built: {n_docs} docs, {len(self._idf)} terms")
+    def _publish_index(self, documents, lengths, postings):
+        """Publish a complete index generation while holding the writer lock."""
+        self._documents, self._doc_lengths, self._postings = documents, lengths, postings
+        if documents:
+            self._avgdl = sum(lengths) / len(documents)
+            self._term_count = len(postings)
+            self._index_built = True
+        log.debug(f"BM25 index built: {len(documents)} docs, {len(postings)} terms")
 
     def retrieve(
         self,
@@ -246,100 +230,58 @@ class BM25Retriever:
         if not query_tokens:
             return []
 
-        # Snapshot the index under the lock so a concurrent add_documents /
-        # remove_by_source cannot mutate the parallel lists mid-iteration
-        # (which previously surfaced as IndexError, swallowed to [] by the
-        # caller). Iteration then runs on the stable copies without holding
-        # the lock, so a long query never blocks indexing (B7).
         with self._lock:
-            if not self._index_built or not self._documents:
+            documents, lengths = self._documents, self._doc_lengths
+            if not documents:
                 log.warning("BM25 index not built or empty")
                 return []
-            documents = list(self._documents)
-            doc_tokens = list(self._doc_tokens)
-            doc_lengths = list(self._doc_lengths)
-            idf = dict(self._idf)
-            avgdl = self._avgdl
+            postings, avgdl = self._postings, self._avgdl
 
-        # Calculate BM25 scores for each document
         from documents.publication import PublicationUnavailable, select_visible
 
-        selection = select_visible(documents)
+        k1, b = self.config.k1, self.config.b
+        scores = {}
+        for term in query_tokens:
+            entries = postings.get(term)
+            if not entries:
+                continue
+            df = len(entries)
+            idf = math.log((len(documents) - df + 0.5) / (df + 0.5) + 1)
+            for idx, tf in entries:
+                denominator = tf + k1 * (1 - b + b * lengths[idx] / avgdl)
+                if denominator > 0:
+                    scores[idx] = scores.get(idx, 0.0) + idf * (tf * (k1 + 1) / denominator)
+
+        ranked = sorted(
+            (
+                idx
+                for idx, score in scores.items()
+                if score > 0
+                and (
+                    allowed_sources is None
+                    or str(documents[idx].metadata.get("source", "")) in allowed_sources
+                )
+            ),
+            key=lambda idx: (-scores[idx], idx),
+        )
+        # 空命中也要实际访问发布表，以便上层区分无结果与服务不可用。
+        selection = select_visible([documents[idx] for idx in ranked] if ranked else documents[:1])
         if not selection.available:
             raise PublicationUnavailable("Document publication unavailable")
-        visible = {id(document) for document in selection.documents}
-        scores = []
-        for doc_idx, tokens in enumerate(doc_tokens):
-            if id(documents[doc_idx]) not in visible:
-                continue
-            if allowed_sources is not None:
-                source = str(documents[doc_idx].metadata.get("source", ""))
-                if source not in allowed_sources:
-                    continue
-            score = self._bm25_score(query_tokens, tokens, doc_idx, doc_lengths, idf, avgdl)
-            if score > 0:
-                scores.append((doc_idx, score))
-
-        # Sort by score and get top-k
-        scores.sort(key=lambda x: x[1], reverse=True)
-        top_results = scores[:top_k]
-
-        # Create retrieval results
-        results = []
-        for rank, (doc_idx, score) in enumerate(top_results, 1):
-            results.append(
-                RetrievalResult(
-                    document=documents[doc_idx],
-                    score=score,
-                    source="sparse",
-                    rank=rank,
-                )
-            )
-
-        log.debug(f"BM25 retrieved {len(results)} results for query")
-        return results
-
-    def _bm25_score(
-        self,
-        query_tokens: list[str],
-        doc_tokens: list[str],
-        doc_idx: int,
-        doc_lengths: list[int],
-        idf: dict[str, float],
-        avgdl: float,
-    ) -> float:
-        """Calculate BM25 score for a document against a snapshotted index."""
-        score = 0.0
-        doc_len = doc_lengths[doc_idx]
-        doc_counter = Counter(doc_tokens)
-
-        k1 = self.config.k1
-        b = self.config.b
-
-        for term in query_tokens:
-            if term not in idf:
-                continue
-
-            tf = doc_counter.get(term, 0)
-            term_idf = idf[term]
-
-            # BM25 formula
-            numerator = tf * (k1 + 1)
-            denominator = tf + k1 * (1 - b + b * doc_len / avgdl)
-
-            if denominator > 0:
-                score += term_idf * (numerator / denominator)
-
-        return score
+        visible = {id(doc) for doc in selection.documents}
+        hits = [idx for idx in ranked if id(documents[idx]) in visible][:top_k]
+        log.debug(f"BM25 retrieved {len(hits)} results for query")
+        return [
+            RetrievalResult(document=documents[idx], score=scores[idx], source="sparse", rank=rank)
+            for rank, idx in enumerate(hits, 1)
+        ]
 
     def clear(self):
         """Clear the index."""
         with self._lock:
-            self._documents.clear()
-            self._doc_tokens.clear()
-            self._doc_lengths.clear()
-            self._idf.clear()
-            self._doc_freq.clear()
+            self._documents, self._doc_lengths = [], []
+            self._postings = {}
+            self._term_count = 0
             self._avgdl = 0.0
             self._index_built = False
             self._hydrated = False
@@ -350,27 +292,33 @@ class BM25Retriever:
         with self._lock:
             if not self._documents or not source:
                 return
-            indices_to_remove = [
-                i for i, doc in enumerate(self._documents) if doc.metadata.get("source") == source
+            keep = [
+                i for i, doc in enumerate(self._documents) if doc.metadata.get("source") != source
             ]
-            if not indices_to_remove:
+            removed = len(self._documents) - len(keep)
+            if not removed:
                 return
-            for idx in sorted(indices_to_remove, reverse=True):
-                del self._documents[idx]
-                del self._doc_tokens[idx]
-                del self._doc_lengths[idx]
-            self._build_index()
-        log.info(f"BM25 removed {len(indices_to_remove)} docs for source={source}")
+            positions = {old: new for new, old in enumerate(keep)}
+            postings = {}
+            for term, entries in self._postings.items():
+                retained = [(positions[idx], tf) for idx, tf in entries if idx in positions]
+                if retained:
+                    postings[term] = retained
+            self._publish_index(
+                [self._documents[i] for i in keep], [self._doc_lengths[i] for i in keep], postings
+            )
+        log.info(f"BM25 removed {removed} docs for source={source}")
 
     @property
     def stats(self) -> dict[str, Any]:
         """Get index statistics."""
-        return {
-            "document_count": len(self._documents),
-            "term_count": len(self._idf),
-            "avg_doc_length": self._avgdl,
-            "index_built": self._index_built,
-        }
+        with self._lock:
+            return {
+                "document_count": len(self._documents),
+                "term_count": self._term_count,
+                "avg_doc_length": self._avgdl,
+                "index_built": self._index_built,
+            }
 
 
 # Module-level instance

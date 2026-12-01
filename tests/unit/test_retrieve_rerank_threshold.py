@@ -36,6 +36,38 @@ def _doc(rerank_score=None, rerank_applied=None, score=0.5):
     return Document(page_content=f"doc-{rerank_score}", metadata=meta)
 
 
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_retrieval_completion_preserves_absent_diagnostics_and_unknown_score(
+    monkeypatch, asynchronous
+):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from langchain_core.documents import Document
+    from langchain_core.messages import HumanMessage
+
+    from agent.skills.base import SkillContext, SkillStatus
+    from agent.skills.retrieve.skill import RetrieveSkill
+
+    monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
+    skill = RetrieveSkill()
+    record = Document(page_content="未评分的记录", metadata={"source": "未评分.md"})
+    retrieved = SimpleNamespace(documents=[record], diagnostics=None)
+    skill._workflow = SimpleNamespace(
+        retrieve=lambda *a, **kw: retrieved, aretrieve=AsyncMock(return_value=retrieved)
+    )
+    state = {"retrieval_relevance": 0.9}
+    ctx = SkillContext(messages=[HumanMessage(content="记录是什么？")], shared_state=state)
+    result = (
+        asyncio.run(skill._aexecute_single(ctx)) if asynchronous else skill._execute_single(ctx)
+    )
+    assert result.status is SkillStatus.SUCCESS
+    assert result.next_action == "grade"
+    assert ("retrieval_diagnostics" in result.metadata) is (not asynchronous)
+    assert result.state_updates["shared_state"]["retrieval_relevance"] is None
+
+
 # ===========================================================================
 # Sigmoid helper
 # ===========================================================================

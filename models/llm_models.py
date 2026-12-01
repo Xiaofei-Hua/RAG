@@ -19,12 +19,13 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from urllib.parse import urlparse
 
 from langchain_core.caches import InMemoryCache
 from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
+from core.rag_architecture import enabled as rag_enabled
+from models.inference_engine import local_inference_engine
 from utils.env_utils import (
     LLM_MAX_RETRIES,
     LLM_MAX_TOKENS,
@@ -72,14 +73,14 @@ class LLMConfig:
     base_url: str | None = None
 
     def __post_init__(self):
-        if self.ollama_token_limit_compat is None:
-            self.ollama_token_limit_compat = (
-                os.getenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true"
-            )
         if self.api_key is None:
             self.api_key = OPENAI_API_KEY or "ollama"
         if self.base_url is None:
             self.base_url = OPENAI_BASE_URL or "http://localhost:11434/v1"
+        if self.ollama_token_limit_compat is None:
+            self.ollama_token_limit_compat = rag_enabled(
+                "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", endpoint=self.base_url, model=self.model_name
+            )
 
 
 @dataclass
@@ -99,21 +100,8 @@ class WebSearchConfig:
 # =============================================================================
 
 
-def _local_ollama(endpoint: str | None) -> bool:
-    try:
-        parsed = urlparse(str(endpoint or ""))
-        return (
-            parsed.scheme == "http"
-            and parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-            and parsed.port == 11434
-            and parsed.path.rstrip("/") == "/v1"
-        )
-    except ValueError:
-        return False
-
-
 class _OllamaChatOpenAI(ChatOpenAI):
-    """Serialize the local provider limit after all invocation options merge."""
+    """Serialize the provider's max_tokens key after invocation options merge."""
 
     def _get_request_payload(self, input_, *, stop=None, **kwargs):
         payload = super()._get_request_payload(input_, stop=stop, **kwargs)
@@ -123,7 +111,8 @@ class _OllamaChatOpenAI(ChatOpenAI):
 
 
 def _model_class(config: LLMConfig):
-    if config.ollama_token_limit_compat and _local_ollama(config.base_url):
+    engine = local_inference_engine(config.base_url)
+    if engine == "ollama" and config.ollama_token_limit_compat:
         return _OllamaChatOpenAI
     return ChatOpenAI
 
@@ -173,21 +162,33 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
 
 def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = None):
-    """Apply opt-in local Ollama options after structured-output construction."""
-    if purpose not in {"intent", "grade", "fast", "judge", "generate"}:
+    """Apply opt-in local model options after structured-output construction."""
+    identity = {
+        "endpoint": getattr(source, "openai_api_base", ""),
+        "model": getattr(source, "model_name", ""),
+    }
+    if purpose in {"agent", "rewrite"}:
+        from core.prompts.domain_profile import personal_rag_enabled
+
+        if not personal_rag_enabled("PERSONAL_RAG_CONTROL_ENABLED", **identity):
+            return runnable
+    if purpose not in {"intent", "grade", "fast", "judge", "generate", "agent", "rewrite"}:
         return runnable
     flag = {
+        "agent": "PERSONAL_RAG_CONTROL_ENABLED",
+        "rewrite": "PERSONAL_RAG_CONTROL_ENABLED",
         "fast": "FAST_LLM_NO_THINK_ENABLED",
         "generate": "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
         "judge": "JUDGE_LLM_NO_THINK_ENABLED",
     }.get(purpose, "CONTROL_LLM_NO_THINK_ENABLED")
     if no_think is None:
-        no_think = os.getenv(flag, "false").lower() == "true"
-    token_compat = os.getenv("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true"
+        no_think = rag_enabled(flag, **identity)
+    token_compat = rag_enabled("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", **identity)
     if not (no_think or token_compat):
         return runnable
     try:
-        if not _local_ollama(getattr(source, "openai_api_base", "")):
+        engine = local_inference_engine(getattr(source, "openai_api_base", ""))
+        if engine is None:
             return runnable
         from langchain_core.runnables import RunnableLambda
         from openai import BadRequestError
@@ -197,7 +198,8 @@ def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = 
         options = {"reasoning_effort": "none"} if no_think else {}
         limit = getattr(source, "max_tokens", None)
         if (
-            token_compat
+            engine == "ollama"
+            and token_compat
             and purpose != "judge"
             and not isinstance(source, _OllamaChatOpenAI)
             and type(limit) is int

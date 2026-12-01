@@ -155,3 +155,54 @@ def test_real_fast_sync_uses_same_example(correction_chat):
     result = real_sync(QUESTION)
     assert ANSWER in result.answer
     assert result.sources[0]["score"] is None
+
+
+def test_personal_query_expansion_retries_search_and_preserves_empty_sources(
+    correction_chat, monkeypatch
+):
+    from core.retrieval.planner import QueryType, RetrievalPlanner
+    from core.retrieval.query_transform import _LLM_CACHE
+    from core.retrieval.workflow import RetrievalWorkflow
+    from models import llm_models
+    from utils import env_utils
+
+    original = replace(
+        RetrievalPlanner().plan(QUESTION),
+        query_type=QueryType.SEMANTIC,
+        query_transform=None,
+        retry_budget=1,
+        facets=(),
+    )
+    searched = []
+    calls = []
+
+    def retrieve(query, **kwargs):
+        searched.append(query)
+        return []
+
+    flow = RetrievalWorkflow(
+        SimpleNamespace(retrieve=retrieve), SimpleNamespace(plan=lambda *a, **kw: original)
+    )
+    monkeypatch.setattr("core.retrieval.workflow.get_retrieval_workflow", lambda: flow)
+    monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    monkeypatch.setattr(
+        llm_models,
+        "create_custom_llm",
+        lambda **_: SimpleNamespace(invoke=lambda _: AIMessage(content="原策略查询")),
+    )
+
+    def bind(model, purpose, *, source):
+        calls.append(purpose)
+        return SimpleNamespace(invoke=lambda _: AIMessage(content="维护周期原始记录"))
+
+    monkeypatch.setattr(llm_models, "bind_task_policy", bind)
+    _LLM_CACHE.clear()
+    try:
+        answer, sources = exchange(correction_chat, "fast", True)
+        assert answer and sources == []
+        assert calls == ["rewrite"]
+        assert searched.count(QUESTION) == 2
+        assert "维护周期原始记录" in searched
+    finally:
+        _LLM_CACHE.clear()

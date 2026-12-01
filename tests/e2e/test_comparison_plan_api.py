@@ -13,8 +13,43 @@ from langchain_openai import ChatOpenAI
 from core.fast_mode import fast_generate_async as real_fast_async
 
 
+def test_calculation_only_fast_retrieves_each_required_field_before_answering(monkeypatch):
+    from core.fast_mode import fast_generate
+    from core.retrieval.workflow import RetrievalWorkflow
+
+    monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
+    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", "true")
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "false")
+    queries = []
+
+    class Retriever:
+        def retrieve(self, query, **kwargs):
+            queries.append(query)
+            data = {"风桥风机 标称风量": "1 m³/s", "石谷风机 标称风量": "2400 m³/h"}
+            if query not in data:
+                return []
+            name, field = query.split()
+            return [
+                Document(
+                    page_content=f"{name}{field}为{data[query]}。",
+                    metadata={
+                        "source": f"{name}.md",
+                        "rerank_probability": 0.9,
+                    },
+                )
+            ]
+
+    monkeypatch.setattr("core.retrieval.workflow._workflow", RetrievalWorkflow(Retriever()))
+    monkeypatch.setattr("models.llm_models.get_llm", lambda: pytest.fail("unnecessary LLM call"))
+    answer = fast_generate("比较风桥风机与石谷风机的标称风量，统一为m³/h。")
+    assert queries == ["风桥风机 标称风量", "石谷风机 标称风量"]
+    assert "3600" in answer.answer and " > " in answer.answer
+    assert [doc["source"] for doc in answer.sources] == ["风桥风机.md", "石谷风机.md"]
+    assert answer.answer_validation["grounding"]["raw_score"] is None
+
+
 @pytest.mark.parametrize("entry", ["sync", "async", "stream", "json", "sse"])
-@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize("enabled", [False, True, None])
 @pytest.mark.parametrize("record_header", [False, True])
 def test_plan_uses_zero_models_before_checked_publication(
     client, monkeypatch, fake_session_memory, entry, enabled, record_header
@@ -22,16 +57,41 @@ def test_plan_uses_zero_models_before_checked_publication(
     import core.fast_mode as fast
     from core.intent.classifier import IntentResult, IntentType
 
-    for flag in (
-        "FAST_EVIDENCE_LED_ANSWER_ENABLED",
-        "FAST_CITATION_PROMPT_ENABLED",
-        "FAST_QUERY_REREAD_ENABLED",
-        "FAST_LLM_NO_THINK_ENABLED",
-    ):
-        monkeypatch.setenv(flag, "true")
-    monkeypatch.setenv("FAST_NUMERIC_COMPARISON_ENABLED", "true")
-    monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", str(enabled).lower())
-    monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", "false")
+    if enabled is None:
+        from dataclasses import replace
+
+        from utils import env_utils
+
+        monkeypatch.setattr(
+            env_utils,
+            "_EMBEDDING_SETTINGS",
+            replace(env_utils._EMBEDDING_SETTINGS, is_bge_m3=True, provider="local"),
+        )
+        monkeypatch.setattr(env_utils, "LLM_MODEL", "qwen3.5:9b")
+        monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", "http://127.0.0.1:11434/v1")
+        for flag in (
+            "RAG_ARCHITECTURE",
+            "FAST_COMPARISON_PLAN_ENABLED",
+            "FAST_NUMERIC_COMPARISON_ENABLED",
+            "FAST_EVIDENCE_LED_ANSWER_ENABLED",
+            "FAST_CITATION_PROMPT_ENABLED",
+            "FAST_QUERY_REREAD_ENABLED",
+            "FAST_LLM_NO_THINK_ENABLED",
+            "FAST_ANSWER_CONTRACT_ENABLED",
+        ):
+            monkeypatch.delenv(flag, raising=False)
+        enabled = True
+    else:
+        for flag in (
+            "FAST_EVIDENCE_LED_ANSWER_ENABLED",
+            "FAST_CITATION_PROMPT_ENABLED",
+            "FAST_QUERY_REREAD_ENABLED",
+            "FAST_LLM_NO_THINK_ENABLED",
+        ):
+            monkeypatch.setenv(flag, "true")
+        monkeypatch.setenv("FAST_NUMERIC_COMPARISON_ENABLED", "true")
+        monkeypatch.setenv("FAST_COMPARISON_PLAN_ENABLED", str(enabled).lower())
+        monkeypatch.setenv("FAST_ANSWER_CONTRACT_ENABLED", "false")
     monkeypatch.setattr(fast, "_chain", None)
     monkeypatch.setattr(fast, "fast_generate_async", real_fast_async)
     monkeypatch.setattr(

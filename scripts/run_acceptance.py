@@ -16,6 +16,7 @@ import sys
 import time
 from dataclasses import asdict
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -30,6 +31,7 @@ from scripts.acceptance_support import (
     weights_identity,
 )
 from scripts.control_call_options import (
+    FLAGS,
     add_policy_options,
     observed_latency_summary,
     policy_environment,
@@ -114,19 +116,66 @@ def free_port():
         return sock.getsockname()[1]
 
 
-def ollama_identity(model):
+def parse_ollama_origin(value: str) -> str:
+    """Parse an explicit local benchmark provider origin."""
+    try:
+        url = urlsplit(value)
+        if (
+            url.scheme == "http"
+            and url.hostname in {"localhost", "127.0.0.1", "::1"}
+            and url.username is None
+            and url.path in {"", "/"}
+            and not (url.query or url.fragment)
+            and url.port != 0
+        ):
+            return f"http://{url.netloc}"
+    except ValueError:
+        pass
+    raise argparse.ArgumentTypeError(
+        "expected an HTTP loopback origin, e.g. http://127.0.0.1:11435"
+    )
+
+
+def scenario_environment(args, root: Path) -> dict:
+    environment = runtime_environment(root, args.model, args.embedding, args.reranker)
+    if origin := getattr(args, "ollama_origin", None):
+        environment.update(OPENAI_BASE_URL=origin + "/v1", LLM_INFERENCE_ENGINE="ollama")
+    if getattr(args, "application_defaults", False):
+        from core.rag_architecture import PERSONAL_OPTIONS
+
+        for key in ("RAG_ARCHITECTURE", *PERSONAL_OPTIONS):
+            environment.pop(key, None)
+    else:
+        environment["RAG_ARCHITECTURE"] = "configured"
+        environment.update(policy_environment(args))
+    return environment
+
+
+def provider_identity(args):
+    origin = getattr(args, "ollama_origin", None)
+    return ollama_identity(args.model, origin) if origin else ollama_identity(args.model)
+
+
+def ollama_identity(model, base="http://127.0.0.1:11434"):
     try:
         with httpx.Client(timeout=10, trust_env=False) as client:
-            tag_response = client.get("http://127.0.0.1:11434/api/tags")
-            loaded_response = client.get("http://127.0.0.1:11434/api/ps")
+            tag_response = client.get(base + "/api/tags")
+            loaded_response = client.get(base + "/api/ps")
             tag_response.raise_for_status()
             loaded_response.raise_for_status()
             tags, loaded = tag_response.json(), loaded_response.json()
+            try:
+                response = client.get(base + "/api/version")
+                response.raise_for_status()
+                version = response.json().get("version", "unknown")
+            except (httpx.HTTPError, ValueError, AttributeError):
+                version = "unknown"
     except (httpx.HTTPError, ValueError) as exc:
         return {"configured": model, "digest": "unknown", "loaded": [], "error": type(exc).__name__}
     matching = next((entry for entry in tags.get("models", []) if entry.get("name") == model), {})
     return {
         "configured": model,
+        "version": version,
         "digest": matching.get("digest", "unknown"),
         "loaded": [
             {key: entry.get(key) for key in ("name", "digest", "size_vram")}
@@ -214,8 +263,7 @@ async def ingest(client, base, corpus=None):
 async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=None):
     cases = CASES if cases is None else cases
     scenario = create_run_root(root / f"{mode}-c{concurrency}")
-    environment = runtime_environment(scenario, args.model, args.embedding, args.reranker)
-    environment.update(policy_environment(args))
+    environment = scenario_environment(args, scenario)
     if getattr(args, "control_call_experiment", False):
         environment.update(
             {
@@ -255,7 +303,7 @@ async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=Non
                 report["ingestion_ms"] = (time.perf_counter() - setup_started) * 1000
                 if getattr(args, "control_call_experiment", False):
                     warm = await client.post(
-                        "http://127.0.0.1:11434/api/chat",
+                        environment["OPENAI_BASE_URL"].removesuffix("/v1") + "/api/chat",
                         json={
                             "model": args.model,
                             "messages": [{"role": "user", "content": "只回复OK。/no_think"}],
@@ -313,7 +361,7 @@ async def measure_scenario(args, root, mode, concurrency, cases=None, corpus=Non
                         flush=True,
                     )
                 report["loaded"] = (await client.get(base + "/_acceptance/identity")).json()
-                report["ollama_after"] = ollama_identity(args.model)
+                report["ollama_after"] = provider_identity(args)
         except Exception as exc:
             report["error"] = type(exc).__name__
             report["server_exit_code"] = process.poll()
@@ -350,7 +398,7 @@ def measure_memory(args, root):
                     "--memory",
                 ],
                 cwd=memory,
-                env=runtime_environment(memory, args.model, args.embedding, args.reranker),
+                env=scenario_environment(args, memory),
                 stdout=log,
                 stderr=subprocess.STDOUT,
                 timeout=300,
@@ -374,7 +422,7 @@ async def run(args):
         cases, corpus = dataset["cases"], dataset["corpus"]
     before = {
         "code": _worktree_fingerprint(),
-        "ollama": ollama_identity(args.model),
+        "ollama": provider_identity(args),
         "embedding": weights_identity(args.embedding),
         "reranker": weights_identity(args.reranker),
     }
@@ -387,6 +435,7 @@ async def run(args):
         "settings": {
             key: str(value) if isinstance(value, Path) else value
             for key, value in vars(args).items()
+            if not getattr(args, "application_defaults", False) or key not in FLAGS
         },
         "limits": [
             "controlled rules, not human business blind evaluation",
@@ -405,7 +454,7 @@ async def run(args):
         report["memory"] = measure_memory(args, root)
     report["after"] = {
         "code": _worktree_fingerprint(),
-        "ollama": ollama_identity(args.model),
+        "ollama": provider_identity(args),
         "embedding": weights_identity(args.embedding),
         "reranker": weights_identity(args.reranker),
     }
@@ -424,6 +473,10 @@ async def run(args):
         and report["identity_stable"]
         and all(
             scenario.get("loaded", {}).get("llm") == args.model
+            and (
+                not getattr(args, "ollama_origin", None)
+                or scenario.get("loaded", {}).get("llm_matches_endpoint") is True
+            )
             and scenario.get("loaded", {}).get("embedding") == before["embedding"].get("resolved")
             and scenario.get("loaded", {}).get("reranker") == before["reranker"].get("resolved")
             and any(
@@ -452,6 +505,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", default="qwen3.5:9b")
+    parser.add_argument(
+        "--ollama-origin", type=parse_ollama_origin, help="local Ollama HTTP origin"
+    )
     parser.add_argument("--embedding", default=str(ROOT / "models/local_models/bge-m3"))
     parser.add_argument(
         "--reranker", default=str(ROOT / "models/local_models/reranker/bge-reranker-v2-m3")
@@ -465,8 +521,18 @@ def main():
     parser.add_argument("--skip-memory", action="store_true")
     parser.add_argument("--control-call-experiment", action="store_true")
     parser.add_argument("--corpus", type=Path)
+    parser.add_argument(
+        "--application-defaults",
+        action="store_true",
+        help="measure the normal application policy without experimental overrides",
+    )
     add_policy_options(parser)
     args = parser.parse_args()
+    if args.application_defaults:
+        if args.control_call_experiment or any(getattr(args, key) for key in FLAGS):
+            parser.error(
+                "--application-defaults and experimental policy options are mutually exclusive"
+            )
     if args.passes < 1 or any(value < 1 for value in args.concurrencies):
         parser.error("passes and concurrency must be positive")
     return asyncio.run(run(args))

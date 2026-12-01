@@ -1,8 +1,8 @@
 """
 Generate Skill
 
-Wraps the existing GenerateNode logic as a skill.
-Produces the final answer based on retrieved documents and the question.
+Produces a candidate answer from evidence and the user's question.
+The harness applies mandatory output validation before publication.
 
 Preserves Qwen3 thinking mode:
 - Captures the `reasoning` field from OpenAI SDK responses
@@ -12,7 +12,6 @@ Preserves Qwen3 thinking mode:
 
 from __future__ import annotations
 
-import os
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -29,6 +28,7 @@ from agent.skills.generate.prompts import (
 )
 from core import request_budget as work
 from core.prompts.domain_profile import get_active_profile
+from core.rag_architecture import enabled as rag_enabled
 from utils.log_utils import log
 from utils.think_tag_utils import IncrementalThinkFilter, strip_think_tags
 
@@ -44,8 +44,7 @@ class GenerateSkillConfig:
     max_context_length: int = 2500
     system_prompt: str = GENERATE_SYSTEM_PROMPT
     human_prompt: str = GENERATE_HUMAN_PROMPT
-    # Refuse-to-answer: if every retrieved doc scores below this relevance
-    # (after min-max normalisation to [0,1]), do not generate.
+    # 最大重排概率低于阈值时，结合意图选择拒答或通用回答；信号不可用时不据此分流。
     min_relevance_threshold: float = 0.3
     # Token-budget context packing. When > 0, the context is truncated by
     # estimated TOKEN count (not raw characters), avoiding mid-token cuts and
@@ -85,13 +84,32 @@ def _cleared_generation_state(*, fallback_general_chat: bool = False) -> dict[st
     }
 
 
+def _partial_answer(content: str, *, refused: bool, **metadata) -> SkillResult:
+    flags = {"confidence": 0.0, "refused": refused}
+    return SkillResult(
+        status=SkillStatus.PARTIAL,
+        messages=[AIMessage(content=content, additional_kwargs=flags)],
+        state_updates={"shared_state": _cleared_generation_state()},
+        metadata={**flags, **metadata},
+    )
+
+
+_GENERATION_FIELDS = frozenset(_cleared_generation_state())
+
+
+def _generation_updates(state):
+    return {
+        "shared_state": {key: value for key, value in state.items() if key in _GENERATION_FIELDS}
+    }
+
+
 class GenerateSkill(BaseSkill):
     """
     Skill that generates the final answer.
 
-    Wraps GenerateNode from graph/generate_node.py:
     1. Extracts the question from messages
-    2. Extracts context (retrieved documents) from the last message
+    2. Packs structured retrieval/tool evidence within the context budget,
+       with a message-based compatibility path
     3. Generates an answer using the LLM
     4. Captures Qwen3 reasoning via direct OpenAI SDK call
     5. Returns the answer as an AIMessage
@@ -122,16 +140,18 @@ class GenerateSkill(BaseSkill):
         legacy = ChatPromptTemplate.from_messages(
             [("system", config.system_prompt), ("human", config.human_prompt)]
         )
-        if os.getenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "false").lower() != "true":
-            return legacy, False
         try:
-            from core.prompts.domain_profile import DomainProfile
+            from core.prompts.domain_profile import general_prompts
             from core.prompts.evidence_answer import build_evidence_answer_prompt
-            from models.llm_models import _local_ollama
+            from models.inference_engine import local_inference_engine
 
             if endpoint is None:
                 endpoint = getattr(self.llm, "openai_api_base", "")
-            if not _local_ollama(endpoint):
+            if local_inference_engine(endpoint) is None or not rag_enabled(
+                "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
+                endpoint=endpoint,
+                model=getattr(self.llm, "model_name", ""),
+            ):
                 return legacy, False
             profile = get_active_profile()
             enabled = {
@@ -141,7 +161,7 @@ class GenerateSkill(BaseSkill):
                 "fast_evidence_comparison_rules": True,
                 "fast_answer_contract": False,
             }
-            defaults = DomainProfile.general().prompts
+            defaults = general_prompts()
             keys = ["generate_system", "generate_human", *(k for k, v in enabled.items() if v)]
             if (
                 profile.name != "general"
@@ -152,7 +172,12 @@ class GenerateSkill(BaseSkill):
             ):
                 return legacy, False
             return build_evidence_answer_prompt(
-                enabled=enabled, compact=False, numeric=False, fallback=legacy
+                enabled=enabled,
+                compact=False,
+                numeric=False,
+                fallback=legacy,
+                endpoint=endpoint,
+                model=getattr(self.llm, "model_name", None),
             )
         except Exception as exc:
             log.warning("Shared generation prompt unavailable: {}", type(exc).__name__)
@@ -170,19 +195,19 @@ class GenerateSkill(BaseSkill):
 
     def _comparison_answer(self, context, question, prepared, *, endpoint=None):
         """Reuse a complete plan while retaining the ordinary deep check pipeline."""
-        if os.getenv("DEEP_COMPARISON_PLAN_ENABLED", "false").lower() != "true":
+        if not rag_enabled("DEEP_COMPARISON_PLAN_ENABLED"):
             return None
         try:
-            from core.prompts.domain_profile import DomainProfile
-            from core.retrieval.comparison_plan import build_comparison_plan, render_comparison_plan
+            from core.retrieval.comparison_plan import (
+                build_comparison_plan,
+                comparison_profile_supported,
+                render_comparison_plan,
+            )
 
-            profile = get_active_profile()
             original = context.shared_state.get("retrieval_evidence", [])
             kept = prepared.get("evidence", [])
             if (
-                profile.name != "general"
-                or profile.section_template
-                or profile.prompts != DomainProfile.general().prompts
+                not comparison_profile_supported(get_active_profile())
                 or not self._generation_prompt(endpoint=endpoint)[1]
                 or prepared.get("truncated")
                 or prepared.get("degraded")
@@ -201,123 +226,86 @@ class GenerateSkill(BaseSkill):
             log.warning("Deep comparison delivery unavailable: {}", type(exc).__name__)
             return None
 
-    def execute(self, context: SkillContext) -> SkillResult:
-        """Execute the generate skill synchronously."""
-        start = time.perf_counter()
+    def _prepare_generation(self, context: SkillContext, *, streaming: bool):
         messages = context.messages
         shared_state = getattr(context, "shared_state", {}) or {}
         shared_state.update(_cleared_generation_state())
-
-        log.info("GenerateSkill: generating final answer")
+        if not streaming:
+            log.info("GenerateSkill: generating final answer")
 
         question = self._extract_question(messages)
-        workflow_terminal = self._workflow_terminal_result(context)
-        if workflow_terminal is not None:
-            return workflow_terminal
+        terminal = self._workflow_terminal_result(context)
+        if terminal is not None:
+            return terminal
         prepared = self._prepare_retrieval_evidence(context, question)
-        coverage_terminal = self._workflow_terminal_result(context)
-        if coverage_terminal is not None:
-            return coverage_terminal
+        terminal = self._workflow_terminal_result(context)
+        if terminal is not None:
+            return terminal
         ctx = prepared["context"]
 
-        # Bug2 Layer ⑤ — A/B shunt (must run BEFORE the empty-context check so
-        # it takes priority). Distinguishes a misrouted general question (low
-        # intent_confidence, weak docs) from a genuine KB miss (high
-        # confidence, no usable docs). See _should_fallback_or_refuse.
         shunt = self._should_fallback_or_refuse(context)
         if shunt == "fallback_general_chat":
-            log.info("GenerateSkill: shunting to general_chat (misrouted general question)")
-            # Empty AIMessage; chat.py detects the sentinel and re-runs the
-            # general_chat LLM path. Single-key increment (F-04): do NOT echo
-            # the whole shared_state back, or intent_confidence gets clobbered.
+            log.info(
+                "GenerateSkill (async): shunting to general_chat (misrouted)"
+                if streaming
+                else "GenerateSkill: shunting to general_chat (misrouted general question)"
+            )
             return SkillResult(
                 status=SkillStatus.SUCCESS,
                 messages=[AIMessage(content="")],
-                next_action=None,
                 state_updates={
                     "shared_state": _cleared_generation_state(fallback_general_chat=True)
                 },
             )
         if shunt == "refuse":
-            log.info("GenerateSkill: refusing — high-confidence query but KB missing")
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=REFUSAL_MESSAGE,
-                        additional_kwargs={"confidence": 0.0, "refused": True},
-                    )
-                ],
-                next_action=None,
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={"confidence": 0.0, "refused": True},
+            log.info(
+                "GenerateSkill (async): refusing — high-confidence but KB missing"
+                if streaming
+                else "GenerateSkill: refusing — high-confidence query but KB missing"
             )
-
-        # If no context, return empty-knowledge message
+            return _partial_answer(REFUSAL_MESSAGE, refused=True)
         if not ctx or not ctx.strip():
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=(
-                            "已找到相关资料，但超出本次上下文预算，请缩小问题范围后重试。"
-                            if prepared.get("truncated")
-                            else get_active_profile().empty_context_message
-                        ),
-                        additional_kwargs={"confidence": 0.0, "refused": False},
-                    )
-                ],
-                next_action=None,  # Terminal node
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={"confidence": 0.0, "refused": False},
+            message = (
+                "已找到相关资料，但超出本次上下文预算，请缩小问题范围后重试。"
+                if prepared.get("truncated")
+                else get_active_profile().empty_context_message
             )
-
-        # Refuse-to-answer: every retrieved doc is below the relevance floor.
-        # Better to decline than to hallucinate over weak evidence.
+            return _partial_answer(message, refused=False)
         if self._should_refuse_prepared(prepared, messages):
-            log.info("GenerateSkill: refusing — retrieval relevance below threshold")
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=REFUSAL_MESSAGE,
-                        additional_kwargs={"confidence": 0.0, "refused": True},
-                    )
-                ],
-                next_action=None,
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={
-                    "confidence": 0.0,
-                    "refused": True,
-                    "relevance_scores": self._extract_relevance_scores(messages),
-                },
+            log.info(
+                "GenerateSkill (async): refusing — relevance below threshold"
+                if streaming
+                else "GenerateSkill: refusing — retrieval relevance below threshold"
+            )
+            return _partial_answer(
+                REFUSAL_MESSAGE,
+                refused=True,
+                relevance_scores=self._extract_relevance_scores(messages),
             )
 
-        scores = prepared["scores"]
-        shared_state["relevance_scores"] = scores
+        shared_state["relevance_scores"] = prepared["scores"]
         shared_state["fallback_general_chat"] = False
-
-        # Publish retrieved contexts/sources into shared_state so the output
-        # guardrail's semantic grounding (NLI) branch can see them. Without
-        # this, the guardrail's hallucination ESCALATE/SANITIZE path is inert
-        # (it reads shared_state["retrieved_contexts"]/["sources"]).
         grounding_contexts = self._grounding_contexts(prepared)
         grounding_sources = prepared["sources"]
         shared_state["generation_evidence"] = prepared["evidence"]
         shared_state["retrieved_contexts"] = grounding_contexts
         shared_state["sources"] = grounding_sources
+        return question, prepared, shared_state
+
+    def execute(self, context: SkillContext) -> SkillResult:
+        """Execute the generate skill synchronously."""
+        start = time.perf_counter()
+        inputs = self._prepare_generation(context, streaming=False)
+        if isinstance(inputs, SkillResult):
+            return inputs
+        question, prepared, shared_state = inputs
+        ctx = prepared["context"]
+        grounding_contexts = shared_state["retrieved_contexts"]
 
         # Generate with retry
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                from utils.env_utils import OPENAI_BASE_URL
-
-                planned = self._comparison_answer(
-                    context,
-                    question,
-                    prepared,
-                    endpoint=OPENAI_BASE_URL or "http://localhost:11434/v1",
-                )
+                planned = self._comparison_answer(context, question, prepared)
                 answer, reasoning = (
                     (planned, "")
                     if planned is not None
@@ -330,80 +318,7 @@ class GenerateSkill(BaseSkill):
 
                 # Grounding faithfulness (best-effort; None when judge down).
                 faith = self._grounding_faithfulness(answer, grounding_contexts, shared_state)
-                # Cache the verdict so the output guardrail (which also calls
-                # check_grounding) can reuse it instead of paying for a second
-                # per-claim judge round-trip on the hot path.
-                shared_state["grounding_faithfulness"] = faith
-                confidence, degraded = self._compute_confidence(shared_state, faith)
-
-                # Self-reflection on captured reasoning (P2.6): if the model's
-                # own reasoning expresses uncertainty over hard claims, append
-                # a caveat. Cheap (regex), no extra LLM call.
-                reflection_caveat = ""
-                if reasoning:
-                    try:
-                        from agent.skills.generate.self_reflection import reflect_on_reasoning
-
-                        reflection = reflect_on_reasoning(answer, reasoning, faith)
-                        if not reflection.confident and reflection.caveat:
-                            reflection_caveat = reflection.caveat
-                            answer = answer + reflection_caveat
-                    except Exception as exc:  # noqa: BLE001
-                        log.debug("self-reflection skipped: {}", type(exc).__name__)
-
-                extra_kwargs: dict[str, Any] = {"confidence": confidence}
-                if reasoning:
-                    extra_kwargs["reasoning"] = reasoning
-
-                ai_message = AIMessage(
-                    content=answer,
-                    additional_kwargs=extra_kwargs,
-                )
-
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"GenerateSkill: {len(answer)} chars, "
-                    f"{elapsed:.0f}ms, confidence={confidence:.2f}"
-                    f"{' (degraded)' if degraded else ''}"
-                    f"{', reasoning: ' + str(len(reasoning)) + ' chars' if reasoning else ''}"
-                )
-
-                work.check_active()
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[ai_message],
-                    next_action=None,  # Terminal -- generate ends the flow
-                    state_updates={
-                        # Persist published shared_state keys into the graph
-                        # state. After-hooks already read them off the live
-                        # context object; this keeps them in state for any
-                        # post-run inspection / confidence propagation.
-                        "shared_state": {
-                            k: v
-                            for k, v in shared_state.items()
-                            if k
-                            in (
-                                "retrieved_contexts",
-                                "sources",
-                                "relevance_scores",
-                                "grounding_faithfulness",
-                                "grounding_assessment",
-                                "generation_evidence",
-                                "generation_coverage",
-                                "fallback_general_chat",
-                            )
-                        }
-                    },
-                    metadata={
-                        "answer_length": len(answer),
-                        "has_reasoning": bool(reasoning),
-                        "elapsed_ms": elapsed,
-                        "confidence": confidence,
-                        "confidence_degraded": degraded,
-                        "grounding_faithfulness": faith,
-                        "refused": False,
-                    },
-                )
+                return self._generation_result(answer, reasoning, shared_state, faith, start)
 
             except work.BudgetExceeded:
                 return budget_failure()
@@ -426,6 +341,44 @@ class GenerateSkill(BaseSkill):
             state_updates={"shared_state": _cleared_generation_state()},
         )
 
+    def _generation_result(self, answer, reasoning, shared_state, faith, start, *, streamed=False):
+        """Publish the checked answer with the same confidence and evidence on both transports."""
+        shared_state["grounding_faithfulness"] = faith
+        confidence, degraded = self._compute_confidence(shared_state, faith)
+        extra = {"confidence": confidence}
+        if reasoning:
+            extra["reasoning"] = reasoning
+            try:
+                from agent.skills.generate.self_reflection import reflect_on_reasoning
+
+                reflection = reflect_on_reasoning(answer, reasoning, faith)
+                if not reflection.confident and reflection.caveat:
+                    answer += reflection.caveat
+            except Exception as exc:
+                log.debug("self-reflection skipped: {}", type(exc).__name__)
+        elapsed = (time.perf_counter() - start) * 1000
+        log.info(
+            "GenerateSkill: {} chars, {:.0f}ms, confidence={:.2f}", len(answer), elapsed, confidence
+        )
+        metadata = {
+            "answer_length": len(answer),
+            "has_reasoning": bool(reasoning),
+            "elapsed_ms": elapsed,
+            "confidence": confidence,
+            "confidence_degraded": degraded,
+            "grounding_faithfulness": faith,
+            "refused": False,
+        }
+        if streamed:
+            metadata["streamed"] = True
+        work.check_active()
+        return SkillResult(
+            status=SkillStatus.SUCCESS,
+            messages=[AIMessage(content=answer, additional_kwargs=extra)],
+            state_updates=_generation_updates(shared_state),
+            metadata=metadata,
+        )
+
     @staticmethod
     def _effective_grounding(result, shared_state: dict | None) -> float | None:
         from core.retrieval.scoring import probability
@@ -446,9 +399,7 @@ class GenerateSkill(BaseSkill):
     @staticmethod
     def _grounding_contexts(prepared: dict[str, Any]) -> list[str]:
         """Use retained evidence identities without adding conversation history."""
-        if os.getenv(
-            "GROUNDING_SOURCE_CONTEXT_ENABLED", "false"
-        ).lower() != "true" or not prepared.get("evidence"):
+        if not rag_enabled("GROUNDING_SOURCE_CONTEXT_ENABLED") or not prepared.get("evidence"):
             return prepared["contexts"]
         try:
             from core.retrieval.evidence import render_untrusted_evidence
@@ -458,63 +409,49 @@ class GenerateSkill(BaseSkill):
             log.warning("Grounding source context unavailable: {}", type(exc).__name__)
             return []
 
+    @staticmethod
+    def _grounding_options(shared_state):
+        if rag_enabled("GROUNDING_SOURCE_MAPPING_ENABLED"):
+            return {"evidence": (shared_state or {}).get("generation_evidence")}
+        return {}
+
+    @staticmethod
+    def _missing_grounding(exc, shared_state):
+        log.debug("Grounding unavailable: {}", type(exc).__name__)
+        if shared_state is not None:
+            shared_state["grounding_assessment"] = {
+                "raw_score": None,
+                "total": 0,
+                "judged": 0,
+                "unknown": 0,
+                "coverage": None,
+                "degraded": True,
+            }
+
     def _grounding_faithfulness(
         self, answer: str, contexts: list[str], shared_state: dict | None = None
     ) -> float | None:
-        """
-        Best-effort online grounding score for the generated answer.
-
-        Returns the faithfulness fraction, or None if the judge is unavailable
-        (the caller then marks confidence as degraded). Never raises.
-        """
         try:
             from agent.guardrails.grounding_guardrail import check_grounding
 
-            options = {}
-            if os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true":
-                options["evidence"] = (shared_state or {}).get("generation_evidence")
-            result = check_grounding(answer, contexts, **options)
+            result = check_grounding(answer, contexts, **self._grounding_options(shared_state))
             return self._effective_grounding(result, shared_state)
-        except Exception as exc:  # noqa: BLE001
-            log.debug("grounding faithfulness skipped: {}", type(exc).__name__)
-            if shared_state is not None:
-                shared_state["grounding_assessment"] = {
-                    "raw_score": None,
-                    "total": 0,
-                    "judged": 0,
-                    "unknown": 0,
-                    "coverage": None,
-                    "degraded": True,
-                }
+        except Exception as exc:
+            self._missing_grounding(exc, shared_state)
             return None
 
     async def _agrounding_faithfulness(
         self, answer: str, contexts: list[str], shared_state: dict | None = None
     ) -> float | None:
-        """
-        Async grounding score: fans out per-claim entailment concurrently so an
-        answer with N hard claims does not block the event loop for N sequential
-        judge round-trips. The sync path above is kept for the sync pipeline.
-        """
         try:
             from agent.guardrails.grounding_guardrail import acheck_grounding
 
-            options = {}
-            if os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true":
-                options["evidence"] = (shared_state or {}).get("generation_evidence")
-            result = await acheck_grounding(answer, contexts, **options)
+            result = await acheck_grounding(
+                answer, contexts, **self._grounding_options(shared_state)
+            )
             return self._effective_grounding(result, shared_state)
-        except Exception as exc:  # noqa: BLE001
-            log.debug("async grounding faithfulness skipped: {}", type(exc).__name__)
-            if shared_state is not None:
-                shared_state["grounding_assessment"] = {
-                    "raw_score": None,
-                    "total": 0,
-                    "judged": 0,
-                    "unknown": 0,
-                    "coverage": None,
-                    "degraded": True,
-                }
+        except Exception as exc:
+            self._missing_grounding(exc, shared_state)
             return None
 
     @staticmethod
@@ -739,93 +676,12 @@ class GenerateSkill(BaseSkill):
         from langgraph.config import get_stream_writer
 
         start = time.perf_counter()
-        messages = context.messages
-        shared_state = getattr(context, "shared_state", {}) or {}
-        shared_state.update(_cleared_generation_state())
-
-        question = self._extract_question(messages)
-        workflow_terminal = self._workflow_terminal_result(context)
-        if workflow_terminal is not None:
-            return workflow_terminal
-        prepared = self._prepare_retrieval_evidence(context, question)
-        coverage_terminal = self._workflow_terminal_result(context)
-        if coverage_terminal is not None:
-            return coverage_terminal
+        inputs = self._prepare_generation(context, streaming=True)
+        if isinstance(inputs, SkillResult):
+            return inputs
+        question, prepared, shared_state = inputs
         ctx = prepared["context"]
-
-        # Bug2 Layer ⑤ — A/B shunt (parity with the sync path; see execute).
-        shunt = self._should_fallback_or_refuse(context)
-        if shunt == "fallback_general_chat":
-            log.info("GenerateSkill (async): shunting to general_chat (misrouted)")
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                messages=[AIMessage(content="")],
-                state_updates={
-                    "shared_state": _cleared_generation_state(fallback_general_chat=True)
-                },
-            )
-        if shunt == "refuse":
-            log.info("GenerateSkill (async): refusing — high-confidence but KB missing")
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=REFUSAL_MESSAGE,
-                        additional_kwargs={"confidence": 0.0, "refused": True},
-                    )
-                ],
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={"confidence": 0.0, "refused": True},
-            )
-
-        if not ctx or not ctx.strip():
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=(
-                            "已找到相关资料，但超出本次上下文预算，请缩小问题范围后重试。"
-                            if prepared.get("truncated")
-                            else get_active_profile().empty_context_message
-                        ),
-                        additional_kwargs={"confidence": 0.0, "refused": False},
-                    )
-                ],
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={"confidence": 0.0, "refused": False},
-            )
-
-        # Refuse-to-answer on weak retrieval evidence.
-        if self._should_refuse_prepared(prepared, messages):
-            log.info("GenerateSkill (async): refusing — relevance below threshold")
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                messages=[
-                    AIMessage(
-                        content=REFUSAL_MESSAGE,
-                        additional_kwargs={"confidence": 0.0, "refused": True},
-                    )
-                ],
-                state_updates={"shared_state": _cleared_generation_state()},
-                metadata={
-                    "confidence": 0.0,
-                    "refused": True,
-                    "relevance_scores": self._extract_relevance_scores(messages),
-                },
-            )
-
-        scores = prepared["scores"]
-        shared_state["relevance_scores"] = scores
-        shared_state["fallback_general_chat"] = False
-
-        # Publish retrieved contexts/sources into shared_state so the output
-        # guardrail's semantic grounding (NLI) branch can see them (parity with
-        # the sync execute path).
-        grounding_contexts = self._grounding_contexts(prepared)
-        grounding_sources = prepared["sources"]
-        shared_state["generation_evidence"] = prepared["evidence"]
-        shared_state["retrieved_contexts"] = grounding_contexts
-        shared_state["sources"] = grounding_sources
+        grounding_contexts = shared_state["retrieved_contexts"]
 
         writer = get_stream_writer()
         writer({"type": "status", "message": "正在生成并核验回答...", "node": self.name})
@@ -861,51 +717,8 @@ class GenerateSkill(BaseSkill):
                 faith = await self._agrounding_faithfulness(
                     answer, grounding_contexts, shared_state
                 )
-                # Cache the verdict so the output guardrail can reuse it.
-                shared_state["grounding_faithfulness"] = faith
-                confidence, degraded = self._compute_confidence(shared_state, faith)
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"GenerateSkill (async stream): {len(answer)} chars, "
-                    f"{elapsed:.0f}ms, confidence={confidence:.2f}"
-                    f"{' (degraded)' if degraded else ''}"
-                )
-                work.check_active()
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[
-                        AIMessage(
-                            content=answer,
-                            additional_kwargs={"confidence": confidence},
-                        )
-                    ],
-                    state_updates={
-                        "shared_state": {
-                            k: v
-                            for k, v in shared_state.items()
-                            if k
-                            in (
-                                "retrieved_contexts",
-                                "sources",
-                                "relevance_scores",
-                                "grounding_faithfulness",
-                                "grounding_assessment",
-                                "generation_evidence",
-                                "generation_coverage",
-                                "fallback_general_chat",
-                            )
-                        }
-                    },
-                    metadata={
-                        "answer_length": len(answer),
-                        "has_reasoning": False,
-                        "streamed": True,
-                        "elapsed_ms": elapsed,
-                        "confidence": confidence,
-                        "confidence_degraded": degraded,
-                        "grounding_faithfulness": faith,
-                        "refused": False,
-                    },
+                return self._generation_result(
+                    answer, "", shared_state, faith, start, streamed=True
                 )
             except work.BudgetExceeded:
                 return budget_failure()
@@ -948,47 +761,42 @@ class GenerateSkill(BaseSkill):
 
         Returns (content, reasoning) tuple.
         """
+        from openai import BadRequestError
+
+        from utils.env_utils import LLM_TEMPERATURE, LLM_TIMEOUT
+
+        llm = self.llm
+        model = getattr(llm, "model_name", None)
+        client = getattr(llm, "client", None)
+        values = {"question": question, "context": context}
+        if not isinstance(model, str) or not callable(getattr(client, "create", None)):
+            return work.run("generate", self.chain.invoke, values), ""
         shared = False
         try:
-            from openai import BadRequestError, OpenAI
-
-            from utils.env_utils import (
-                LLM_MODEL,
-                LLM_TEMPERATURE,
-                LLM_TIMEOUT,
-                OPENAI_API_KEY,
-                OPENAI_BASE_URL,
-            )
-
-            client = OpenAI(
-                base_url=OPENAI_BASE_URL or "http://localhost:11434/v1",
-                api_key=OPENAI_API_KEY or "ollama",
-            )
-
             system_msg = self._skill_config.system_prompt
-            human_msg = self._skill_config.human_prompt.format(question=question, context=context)
-            prompt, shared = self._generation_prompt(
-                endpoint=OPENAI_BASE_URL or "http://localhost:11434/v1"
-            )
+            human_msg = self._skill_config.human_prompt.format(**values)
+            prompt, shared = self._generation_prompt()
             if shared:
                 rendered = prompt.invoke({"question": question, "context": context}).to_messages()
                 system_msg, human_msg = rendered[0].content, rendered[-1].content
             options = {"reasoning_effort": "none"} if shared else {}
 
-            resp = work.run(
-                "generate",
-                client.chat.completions.create,
-                model=LLM_MODEL,
-                messages=[
-                    {"role": "system", "content": system_msg},
-                    {"role": "user", "content": human_msg},
-                ],
-                temperature=LLM_TEMPERATURE,
-                max_tokens=self._skill_config.max_generation_tokens,
-                timeout=LLM_TIMEOUT,
-                **options,
-            )
+            def complete(human):
+                return work.run(
+                    "generate",
+                    client.create,
+                    model=model,
+                    messages=[
+                        {"role": "system", "content": system_msg},
+                        {"role": "user", "content": human},
+                    ],
+                    temperature=llm.temperature if llm.temperature is not None else LLM_TEMPERATURE,
+                    max_tokens=self._skill_config.max_generation_tokens,
+                    timeout=LLM_TIMEOUT,
+                    **options,
+                )
 
+            resp = complete(human_msg)
             msg = resp.choices[0].message
             content = msg.content or ""
             reasoning = getattr(msg, "reasoning", "") or ""
@@ -1003,19 +811,7 @@ class GenerateSkill(BaseSkill):
                     "regenerating with /no_think for full content budget"
                 )
                 no_think_human = human_msg.rstrip() + "\n\n/no_think"
-                resp2 = work.run(
-                    "generate",
-                    client.chat.completions.create,
-                    model=LLM_MODEL,
-                    messages=[
-                        {"role": "system", "content": system_msg},
-                        {"role": "user", "content": no_think_human},
-                    ],
-                    temperature=LLM_TEMPERATURE,
-                    max_tokens=self._skill_config.max_generation_tokens,
-                    timeout=LLM_TIMEOUT,
-                    **options,
-                )
+                resp2 = complete(no_think_human)
                 msg2 = resp2.choices[0].message
                 new_content = (msg2.content or "").strip()
                 if new_content and len(new_content) > len(content):
@@ -1035,7 +831,7 @@ class GenerateSkill(BaseSkill):
                         "gen_ai.usage.completion_tokens": getattr(usage, "completion_tokens", 0),
                         "gen_ai.usage.total_tokens": getattr(usage, "total_tokens", 0),
                     }
-                with trace_llm_call(LLM_MODEL, len(human_msg)):
+                with trace_llm_call(model, len(human_msg)):
                     pass  # attributes recorded; usage logged below for observability
                 if usage_attrs:
                     log.debug(f"LLM usage: {usage_attrs}")

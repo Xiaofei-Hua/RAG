@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from decimal import Decimal
 
+from core.prompts.answer_task import comparison_instruction_applicable
 from core.retrieval.numeric_comparison import _UNIT, _phrase, _unit, numeric_comparison
 from utils.log_utils import log
 
@@ -75,17 +76,50 @@ def _record(text, entity, attribute, chinese):
     return re.fullmatch(pattern, text.strip(), re.IGNORECASE)
 
 
-def _build(question, evidence):
+def comparison_task(question):
+    """Match the complete supported calculation, including its target unit."""
     text = " ".join(question.strip().split())
+    if re.search(r"M[3³]/", text):
+        return None
     for language, pattern in _QUESTIONS:
         task = re.fullmatch(pattern, text, re.IGNORECASE)
         if task:
-            break
-    else:
+            fields = task.groupdict()
+            if bool(fields.get("before")) != bool(
+                fields.get("after")
+            ) and comparison_instruction_applicable(text):
+                return language, task
+    return None
+
+
+def comparison_profile_supported(profile):
+    from core.prompts.domain_profile import general_prompts
+
+    return (
+        profile.name == "general"
+        and not profile.section_template
+        and profile.prompts == general_prompts()
+    )
+
+
+def calculation_retrieval_applies(question):
+    """Keep ordinary retrieval when the task or domain cannot use the calculator."""
+    from core.prompts.domain_profile import get_active_profile
+
+    try:
+        return comparison_task(question) is not None and comparison_profile_supported(
+            get_active_profile()
+        )
+    except Exception as exc:
+        log.warning("Comparison routing unavailable: {}", type(exc).__name__)
+        return False
+
+
+def _build(question, evidence):
+    parsed = comparison_task(question)
+    if parsed is None:
         return None
-    fields = task.groupdict()
-    if bool(fields.get("before")) == bool(fields.get("after")):
-        return None
+    language, task = parsed
     anchors = (task["a"].strip(), task["b"].strip())
     derived = numeric_comparison(question, evidence)
     if derived is None or [r["entity"] for r in derived["records"]] != list(anchors):

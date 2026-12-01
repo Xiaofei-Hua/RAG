@@ -3,16 +3,15 @@
 Skill smoke tests.
 
 Usage:
-    python tests/test_skills.py              # Run all skill tests
-    python tests/test_skills.py agent        # Test single skill
-    python tests/test_skills.py --full       # Include LLM-invoking tests
+    uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py -q
+    uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py::test_registry -q
+    OLLAMA_FULL_TESTS=1 uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py -m requires_ollama
 """
 
 from __future__ import annotations
 
 import os
 import sys
-import time
 
 # Add project root to path
 sys.path.insert(0, ".")
@@ -159,13 +158,8 @@ def test_mcp_retrieval_server():
 # These hit a live Ollama instance and the singleton harness's real SQLite
 # checkpointer. They are skipped by default (the default unit suite has no
 # Ollama and must not depend on / mutate singleton state). Run them explicitly
-# against a live backend: ``pytest tests/unit/test_skills.py -m requires_ollama``
+# 显式设置 OLLAMA_FULL_TESTS=1 后用 pytest 运行；命令见模块顶部。
 import pytest
-
-try:
-    pytest.importorskip  # noqa: B018 — marker availability sanity
-except Exception:  # pragma: no cover
-    pass
 
 _requires_ollama = pytest.mark.requires_ollama
 _ollama_available = bool(os.environ.get("OLLAMA_FULL_TESTS"))

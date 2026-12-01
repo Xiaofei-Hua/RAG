@@ -10,6 +10,12 @@ from dataclasses import asdict, dataclass, replace
 from enum import Enum
 from typing import Any
 
+from core.rag_architecture import enabled as rag_enabled
+from core.retrieval.comparison import (
+    fast_comparison_plan_enabled,
+    typed_comparison,
+    value_presentation_clause,
+)
 from utils.log_utils import log
 
 __all__ = [
@@ -140,13 +146,24 @@ class RetrievalPlanner:
                 if facets:
                     query_type = QueryType.COMPARISON
             typed = None
-            if _flag("RETRIEVAL_TYPED_COMPARISON_ENABLED") and query_type in {
+            numeric_tail = (
+                query_type is QueryType.COMPARISON
+                and len(facets) >= 3
+                and value_presentation_clause(facets[-1])
+            )
+            use_typed = numeric_tail or rag_enabled(
+                "RETRIEVAL_TYPED_COMPARISON_ENABLED", flexible=True
+            )
+            if not use_typed and fast_comparison_plan_enabled():
+                from core.retrieval.comparison_plan import calculation_retrieval_applies
+
+                use_typed = calculation_retrieval_applies(query)
+            if use_typed and query_type in {
                 QueryType.SEMANTIC,
                 QueryType.COMPARISON,
                 QueryType.EXACT,
                 QueryType.MULTI_CONSTRAINT,
             }:
-                from core.retrieval.comparison import typed_comparison
                 from core.retrieval.comparison_selection import comparison_request_is_closed
 
                 typed = typed_comparison(query)

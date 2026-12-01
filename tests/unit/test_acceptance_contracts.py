@@ -290,7 +290,10 @@ def test_paired_model_drift_or_missing_identity_blocks_comparison():
     assert identities_comparable([first, {}]) is False
 
 
-@pytest.mark.parametrize("variant", ["known", "unknown", "wrong_loaded", "changed_after"])
+@pytest.mark.parametrize(
+    "variant",
+    ["known", "unknown", "wrong_loaded", "changed_after", "matching_origin", "wrong_origin"],
+)
 def test_final_identity_gate_keeps_report_on_unknown_or_changed(tmp_path, monkeypatch, variant):
     from types import SimpleNamespace
 
@@ -308,13 +311,14 @@ def test_final_identity_gate_keeps_report_on_unknown_or_changed(tmp_path, monkey
     monkeypatch.setattr(runner, "weights_identity", weights)
     monkeypatch.setattr(runner, "_worktree_fingerprint", lambda: "code")
     monkeypatch.setattr(runner, "hardware", lambda: {})
-    monkeypatch.setattr(runner, "ollama_identity", lambda _: {"digest": "llm"})
+    monkeypatch.setattr(runner, "ollama_identity", lambda *args: {"digest": "llm"})
 
     async def scenario(*args):
         return {
             "passes": [{"summary": {"quality_pass": 4}}],
             "loaded": {
                 "llm": "wrong" if variant == "wrong_loaded" else "local",
+                "llm_matches_endpoint": variant == "matching_origin",
                 "embedding": "embedding",
                 "reranker": "reranker",
             },
@@ -331,10 +335,13 @@ def test_final_identity_gate_keeps_report_on_unknown_or_changed(tmp_path, monkey
         concurrencies=[1],
         skip_memory=True,
     )
+    if variant.endswith("_origin"):
+        args.ollama_origin = "http://127.0.0.1:12122"
     result = asyncio.run(runner.run(args))
     report = json.loads((args.output / "acceptance.json").read_text())
-    assert report["comparison_eligible"] is (variant == "known")
-    assert result == (0 if variant == "known" else 1)
+    eligible = variant in {"known", "matching_origin"}
+    assert report["comparison_eligible"] is eligible
+    assert result == (0 if eligible else 1)
 
 
 @pytest.mark.parametrize("failed", [False, True])
@@ -451,3 +458,98 @@ def test_setup_lock_includes_cleanup_and_identity_barrier(monkeypatch, failed):
         next_job.result(timeout=2)
         assert probe.result(timeout=2).json() == {"ready": True}
     assert order.index(("clean", 1)) < order.index(("start", 2))
+
+
+@pytest.mark.parametrize("origin", ["http://127.0.0.1:19444", "http://[::1]:19444/"])
+def test_cli_origin_routes_app_and_model_probes(monkeypatch, tmp_path, origin):
+    import sys
+
+    from scripts import run_acceptance as runner
+
+    actual = origin.rstrip("/")
+    observed = []
+
+    def probe(_model, base):
+        observed.append(base)
+        return {"digest": "local"}
+
+    async def inspect(args):
+        environment = runner.scenario_environment(args, tmp_path)
+        assert environment["OPENAI_BASE_URL"] == actual + "/v1"
+        assert environment["LLM_INFERENCE_ENGINE"] == "ollama"
+        assert runner.provider_identity(args)["digest"] == "local"
+        return 0
+
+    monkeypatch.setattr(
+        sys, "argv", ["runner", "--output", str(tmp_path), "--ollama-origin", origin]
+    )
+    monkeypatch.setattr(runner, "ollama_identity", probe)
+    monkeypatch.setattr(runner, "run", inspect)
+    assert runner.main() == 0
+    assert observed == [actual]
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://example.test",
+        "http://user@localhost:9999",
+        "http://127.0.0.1:9999/v1",
+        "http://localhost:9999/?q=1",
+        "http://[::1]:65536",
+    ],
+)
+def test_acceptance_origin_requires_local_http_root(origin):
+    import argparse
+
+    from scripts import run_acceptance as runner
+
+    with pytest.raises(argparse.ArgumentTypeError):
+        runner.parse_ollama_origin(origin)
+
+
+def test_native_identity_records_runner_version_at_selected_origin(monkeypatch):
+    from scripts.run_acceptance import ollama_identity
+
+    origin = "http://127.0.0.1:19445"
+    endpoints = {
+        "/api/tags": {"models": [{"name": "qwen", "digest": "weights"}]},
+        "/api/ps": {"models": [{"name": "qwen", "digest": "weights", "size_vram": 8}]},
+        "/api/version": {"version": "alternate-runner"},
+    }
+    called = set()
+
+    def get(_client, url):
+        request = httpx.Request("GET", url)
+        assert url.startswith(origin + "/")
+        path = request.url.path
+        called.add(path)
+        return httpx.Response(200, request=request, json=endpoints[path])
+
+    monkeypatch.setattr(httpx.Client, "get", get)
+    identity = ollama_identity("qwen", origin)
+    assert identity["digest"] == "weights"
+    assert identity["version"] == "alternate-runner"
+    assert called == set(endpoints)
+
+
+def test_application_defaults_reach_child_without_policy_overrides(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from core.rag_architecture import PERSONAL_OPTIONS
+    from scripts import run_acceptance as runner
+    from scripts.control_call_options import policy_environment
+
+    monkeypatch.setenv("RAG_ARCHITECTURE", "configured")
+    monkeypatch.setenv("FAST_LLM_NO_THINK_ENABLED", "false")
+    args = SimpleNamespace(model="m", embedding="e", reranker="r", application_defaults=True)
+    env = runner.scenario_environment(args, tmp_path)
+    assert "RAG_ARCHITECTURE" not in env
+    assert PERSONAL_OPTIONS.keys().isdisjoint(env)
+    assert policy_environment(args) == {}
+    args.application_defaults = False
+    args.fast_no_think = True
+    env = runner.scenario_environment(args, tmp_path)
+    assert env["RAG_ARCHITECTURE"] == "configured"
+    assert env["FAST_LLM_NO_THINK_ENABLED"] == "true"
+    assert env["DEEP_COMPARISON_PLAN_ENABLED"] == "false"

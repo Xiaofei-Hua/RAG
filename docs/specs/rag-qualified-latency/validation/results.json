@@ -1,0 +1,1589 @@
+{
+  "scheme": {
+    "baseline_pooled_all_p95_100x_target_ms": 1800.4248499000005,
+    "modes": [
+      "fast",
+      "thinking"
+    ],
+    "questions_per_mode": 30,
+    "concurrency_per_mode": 4,
+    "latency": "client send until end of complete SSE, including observed failures",
+    "qualified": "predeclared per-question rubric, valid transport and sources; rank over all planned requests"
+  },
+  "results": {
+    "baseline": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 20,
+        "qualified": 11,
+        "all_p50_ms": 120577.2837250006,
+        "all_p95_ms": 180017.15472500017,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 74360.47609199976,
+        "outcomes": {
+          "pass": 11,
+          "transport": 10,
+          "content": 2,
+          "budget": 4,
+          "refusal": 3
+        },
+        "workload_wall_ms": 799327.9862599998,
+        "all_p95_speedup_from_baseline": 1.0,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 20,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 20,
+            "started": 42,
+            "timed_out": 0,
+            "completed": 42
+          },
+          "generate": {
+            "requests": 17,
+            "started": 17,
+            "timed_out": 4,
+            "completed": 13
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 0,
+        "all_p50_ms": 180017.44830000008,
+        "all_p95_ms": 180050.15256999922,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": null,
+        "outcomes": {
+          "budget": 29,
+          "refusal": 1
+        },
+        "workload_wall_ms": 1440150.0886319992,
+        "all_p95_speedup_from_baseline": 1.0,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 31
+          },
+          "grade": {
+            "requests": 29,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "generate": {
+            "requests": 28,
+            "started": 40,
+            "timed_out": 18,
+            "completed": 13
+          },
+          "judge": {
+            "requests": 12,
+            "started": 25,
+            "timed_out": 21,
+            "completed": 1
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 50,
+        "qualified": 11,
+        "all_p50_ms": 180008.70206699983,
+        "all_p95_ms": 180042.48499000006,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 74360.47609199976,
+        "outcomes": {
+          "pass": 11,
+          "transport": 10,
+          "content": 2,
+          "budget": 33,
+          "refusal": 4
+        },
+        "all_p95_speedup_from_baseline": 1.0,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 50,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 50,
+            "started": 73,
+            "timed_out": 0,
+            "completed": 73
+          },
+          "generate": {
+            "requests": 45,
+            "started": 57,
+            "timed_out": 22,
+            "completed": 26
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "grade": {
+            "requests": 29,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "judge": {
+            "requests": 12,
+            "started": 25,
+            "timed_out": 21,
+            "completed": 1
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      }
+    },
+    "candidate": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 22,
+        "qualified": 18,
+        "all_p50_ms": 120691.0878560002,
+        "all_p95_ms": 180011.2076259993,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 113671.74116099978,
+        "outcomes": {
+          "pass": 18,
+          "content": 2,
+          "budget": 2,
+          "transport": 8
+        },
+        "workload_wall_ms": 876248.5600359996,
+        "all_p95_speedup_from_baseline": 1.000033037381835,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 22,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 22,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 31
+          },
+          "generate": {
+            "requests": 20,
+            "started": 20,
+            "timed_out": 2,
+            "completed": 18
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 5,
+        "all_p50_ms": 180010.14918300006,
+        "all_p95_ms": 180035.0484260007,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 133668.6981310013,
+        "outcomes": {
+          "budget": 23,
+          "pass": 5,
+          "content": 1,
+          "refusal": 1
+        },
+        "workload_wall_ms": 1369021.1609630005,
+        "all_p95_speedup_from_baseline": 1.0000838955755036,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 31
+          },
+          "grade": {
+            "requests": 29,
+            "started": 29,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "generate": {
+            "requests": 28,
+            "started": 42,
+            "timed_out": 17,
+            "completed": 13
+          },
+          "judge": {
+            "requests": 6,
+            "started": 15,
+            "timed_out": 9,
+            "completed": 0
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 52,
+        "qualified": 23,
+        "all_p50_ms": 148795.49954700086,
+        "all_p95_ms": 180028.7857379999,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 113790.14414299946,
+        "outcomes": {
+          "pass": 23,
+          "content": 3,
+          "budget": 25,
+          "transport": 8,
+          "refusal": 1
+        },
+        "all_p95_speedup_from_baseline": 1.0000760947864198,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 52,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 52,
+            "started": 62,
+            "timed_out": 0,
+            "completed": 62
+          },
+          "generate": {
+            "requests": 48,
+            "started": 62,
+            "timed_out": 19,
+            "completed": 31
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "grade": {
+            "requests": 29,
+            "started": 29,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "judge": {
+            "requests": 6,
+            "started": 15,
+            "timed_out": 9,
+            "completed": 0
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      }
+    },
+    "selective": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 19,
+        "qualified": 14,
+        "all_p50_ms": 120506.36470000063,
+        "all_p95_ms": 180017.56738299993,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 72575.78376099991,
+        "outcomes": {
+          "pass": 14,
+          "content": 1,
+          "budget": 4,
+          "transport": 11
+        },
+        "workload_wall_ms": 817298.1939729998,
+        "all_p95_speedup_from_baseline": 0.9999977076792795,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 19,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 19,
+            "started": 25,
+            "timed_out": 0,
+            "completed": 25
+          },
+          "generate": {
+            "requests": 17,
+            "started": 17,
+            "timed_out": 4,
+            "completed": 13
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 0,
+        "all_p50_ms": 180018.58581799932,
+        "all_p95_ms": 180055.6099360001,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": null,
+        "outcomes": {
+          "budget": 29,
+          "refusal": 1
+        },
+        "workload_wall_ms": 1440142.9878990003,
+        "all_p95_speedup_from_baseline": 0.9999696906638853,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 31
+          },
+          "grade": {
+            "requests": 29,
+            "started": 29,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "generate": {
+            "requests": 28,
+            "started": 45,
+            "timed_out": 22,
+            "completed": 8
+          },
+          "judge": {
+            "requests": 6,
+            "started": 17,
+            "timed_out": 15,
+            "completed": 0
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 49,
+        "qualified": 14,
+        "all_p50_ms": 180007.03937800063,
+        "all_p95_ms": 180042.04918899995,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 72575.78376099991,
+        "outcomes": {
+          "pass": 14,
+          "content": 1,
+          "budget": 33,
+          "transport": 11,
+          "refusal": 1
+        },
+        "all_p95_speedup_from_baseline": 1.0000024205512106,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 49,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 49,
+            "started": 56,
+            "timed_out": 0,
+            "completed": 56
+          },
+          "generate": {
+            "requests": 45,
+            "started": 62,
+            "timed_out": 26,
+            "completed": 21
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "grade": {
+            "requests": 29,
+            "started": 29,
+            "timed_out": 0,
+            "completed": 29
+          },
+          "judge": {
+            "requests": 6,
+            "started": 17,
+            "timed_out": 15,
+            "completed": 0
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 0
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 0
+          }
+        }
+      }
+    },
+    "evidence-led": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 28,
+        "all_p50_ms": 7886.168185001225,
+        "all_p95_ms": 10300.140989998908,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 7886.168185001225,
+        "outcomes": {
+          "pass": 28,
+          "content": 2
+        },
+        "workload_wall_ms": 57469.17999899961,
+        "all_p95_speedup_from_baseline": 17.477154429224882,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 30,
+            "started": 40,
+            "timed_out": 0,
+            "completed": 40
+          },
+          "generate": {
+            "requests": 28,
+            "started": 28,
+            "timed_out": 0,
+            "completed": 28
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 27,
+        "all_p50_ms": 46978.93734399986,
+        "all_p95_ms": 180007.8266599994,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 43838.98104999935,
+        "outcomes": {
+          "pass": 27,
+          "budget": 2,
+          "refusal": 1
+        },
+        "workload_wall_ms": 479829.9465289983,
+        "all_p95_speedup_from_baseline": 1.0002351337204896,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 32,
+            "timed_out": 0,
+            "completed": 32
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 35,
+            "timed_out": 0,
+            "completed": 35
+          },
+          "grade": {
+            "requests": 29,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "generate": {
+            "requests": 26,
+            "started": 26,
+            "timed_out": 0,
+            "completed": 26
+          },
+          "judge": {
+            "requests": 28,
+            "started": 233,
+            "timed_out": 3,
+            "completed": 230
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 1
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 1
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 60,
+        "qualified": 55,
+        "all_p50_ms": 10811.339685998973,
+        "all_p95_ms": 142951.8021919994,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 10300.140989998908,
+        "outcomes": {
+          "pass": 55,
+          "content": 2,
+          "budget": 2,
+          "refusal": 1
+        },
+        "all_p95_speedup_from_baseline": 1.2594628555167422,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 60,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 60,
+            "started": 75,
+            "timed_out": 0,
+            "completed": 75
+          },
+          "generate": {
+            "requests": 54,
+            "started": 54,
+            "timed_out": 0,
+            "completed": 54
+          },
+          "intent": {
+            "requests": 30,
+            "started": 31,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 32,
+            "timed_out": 0,
+            "completed": 32
+          },
+          "grade": {
+            "requests": 29,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "judge": {
+            "requests": 28,
+            "started": 233,
+            "timed_out": 3,
+            "completed": 230
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 1,
+            "completed": 1
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 1
+          }
+        }
+      }
+    },
+    "engine-rag": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 29,
+        "all_p50_ms": 7309.382098999777,
+        "all_p95_ms": 10250.281298000118,
+        "qualified_rank": 29,
+        "qualified_p95_ms": 11598.603116999584,
+        "median_observed_qualified_ms": 7385.362574999817,
+        "outcomes": {
+          "pass": 29,
+          "content": 1
+        },
+        "workload_wall_ms": 53909.7852699997,
+        "all_p95_speedup_from_baseline": 17.562167270484803,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 30,
+            "started": 40,
+            "timed_out": 0,
+            "completed": 40
+          },
+          "generate": {
+            "requests": 28,
+            "started": 28,
+            "timed_out": 0,
+            "completed": 28
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 27,
+        "all_p50_ms": 49952.79626500087,
+        "all_p95_ms": 119501.52538899965,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 49952.79626500087,
+        "outcomes": {
+          "pass": 27,
+          "content": 3
+        },
+        "workload_wall_ms": 452631.5804800015,
+        "all_p95_speedup_from_baseline": 1.5066766050383251,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 36,
+            "timed_out": 0,
+            "completed": 36
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 34,
+            "timed_out": 0,
+            "completed": 34
+          },
+          "grade": {
+            "requests": 30,
+            "started": 32,
+            "timed_out": 0,
+            "completed": 32
+          },
+          "generate": {
+            "requests": 28,
+            "started": 28,
+            "timed_out": 0,
+            "completed": 28
+          },
+          "judge": {
+            "requests": 30,
+            "started": 286,
+            "timed_out": 0,
+            "completed": 286
+          },
+          "rewrite": {
+            "requests": 2,
+            "started": 4,
+            "timed_out": 0,
+            "completed": 4
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 60,
+        "qualified": 56,
+        "all_p50_ms": 11598.603116999584,
+        "all_p95_ms": 106814.02419000005,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 10250.281298000118,
+        "outcomes": {
+          "pass": 56,
+          "content": 4
+        },
+        "all_p95_speedup_from_baseline": 1.6855697213480294,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 60,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 60,
+            "started": 74,
+            "timed_out": 0,
+            "completed": 74
+          },
+          "generate": {
+            "requests": 56,
+            "started": 56,
+            "timed_out": 0,
+            "completed": 56
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 36,
+            "timed_out": 0,
+            "completed": 36
+          },
+          "grade": {
+            "requests": 30,
+            "started": 32,
+            "timed_out": 0,
+            "completed": 32
+          },
+          "judge": {
+            "requests": 30,
+            "started": 286,
+            "timed_out": 0,
+            "completed": 286
+          },
+          "rewrite": {
+            "requests": 2,
+            "started": 4,
+            "timed_out": 0,
+            "completed": 4
+          }
+        }
+      }
+    },
+    "covered": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 30,
+        "all_p50_ms": 7022.279935999904,
+        "all_p95_ms": 10099.73140800139,
+        "qualified_rank": 29,
+        "qualified_p95_ms": 10099.73140800139,
+        "median_observed_qualified_ms": 7022.279935999904,
+        "outcomes": {
+          "pass": 30
+        },
+        "workload_wall_ms": 53468.30928300005,
+        "all_p95_speedup_from_baseline": 17.823954663030324,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 30,
+            "started": 43,
+            "timed_out": 0,
+            "completed": 43
+          },
+          "generate": {
+            "requests": 28,
+            "started": 28,
+            "timed_out": 0,
+            "completed": 28
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 27,
+        "all_p50_ms": 42829.55009199941,
+        "all_p95_ms": 165327.44456100045,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 42312.831174000166,
+        "outcomes": {
+          "pass": 27,
+          "budget": 1,
+          "content": 1,
+          "refusal": 1
+        },
+        "workload_wall_ms": 446451.7950979989,
+        "all_p95_speedup_from_baseline": 1.0890518089606507,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 33,
+            "timed_out": 0,
+            "completed": 33
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 35,
+            "timed_out": 0,
+            "completed": 35
+          },
+          "grade": {
+            "requests": 16,
+            "started": 17,
+            "timed_out": 0,
+            "completed": 17
+          },
+          "generate": {
+            "requests": 26,
+            "started": 26,
+            "timed_out": 0,
+            "completed": 26
+          },
+          "judge": {
+            "requests": 28,
+            "started": 236,
+            "timed_out": 0,
+            "completed": 236
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 0,
+            "completed": 2
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 1
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 60,
+        "qualified": 57,
+        "all_p50_ms": 11120.97547600024,
+        "all_p95_ms": 131110.49377999915,
+        "qualified_rank": 57,
+        "qualified_p95_ms": 141062.96871199994,
+        "median_observed_qualified_ms": 10099.73140800139,
+        "outcomes": {
+          "pass": 57,
+          "budget": 1,
+          "content": 1,
+          "refusal": 1
+        },
+        "all_p95_speedup_from_baseline": 1.3732118597013891,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 60,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 60,
+            "started": 78,
+            "timed_out": 0,
+            "completed": 78
+          },
+          "generate": {
+            "requests": 54,
+            "started": 54,
+            "timed_out": 0,
+            "completed": 54
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 33,
+            "timed_out": 0,
+            "completed": 33
+          },
+          "grade": {
+            "requests": 16,
+            "started": 17,
+            "timed_out": 0,
+            "completed": 17
+          },
+          "judge": {
+            "requests": 28,
+            "started": 236,
+            "timed_out": 0,
+            "completed": 236
+          },
+          "rewrite": {
+            "requests": 1,
+            "started": 2,
+            "timed_out": 0,
+            "completed": 2
+          },
+          "transform": {
+            "requests": 1,
+            "started": 1,
+            "timed_out": 0,
+            "completed": 1
+          }
+        }
+      }
+    },
+    "covered-engine": {
+      "fast": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 29,
+        "all_p50_ms": 7576.442644000053,
+        "all_p95_ms": 11566.626425001232,
+        "qualified_rank": 29,
+        "qualified_p95_ms": 11831.110490000356,
+        "median_observed_qualified_ms": 7576.442644000053,
+        "outcomes": {
+          "pass": 29,
+          "content": 1
+        },
+        "workload_wall_ms": 58143.62214100038,
+        "all_p95_speedup_from_baseline": 15.56349691867748,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 30,
+            "started": 43,
+            "timed_out": 0,
+            "completed": 43
+          },
+          "generate": {
+            "requests": 28,
+            "started": 28,
+            "timed_out": 0,
+            "completed": 28
+          }
+        }
+      },
+      "thinking": {
+        "planned": 30,
+        "transport_ok": 30,
+        "qualified": 27,
+        "all_p50_ms": 44145.44587400087,
+        "all_p95_ms": 102635.58363499942,
+        "qualified_rank": 29,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 43822.49147699986,
+        "outcomes": {
+          "pass": 27,
+          "content": 2,
+          "budget": 1
+        },
+        "workload_wall_ms": 440764.85534899984,
+        "all_p95_speedup_from_baseline": 1.754266368380653,
+        "observed_within_100x_pooled_target": 0,
+        "qualified_within_100x_pooled_target": 0,
+        "known_cost_receipts": 30,
+        "operations_with_receipts": {
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 36,
+            "timed_out": 0,
+            "completed": 36
+          },
+          "retrieval": {
+            "requests": 30,
+            "started": 33,
+            "timed_out": 0,
+            "completed": 33
+          },
+          "grade": {
+            "requests": 17,
+            "started": 19,
+            "timed_out": 0,
+            "completed": 19
+          },
+          "generate": {
+            "requests": 27,
+            "started": 27,
+            "timed_out": 0,
+            "completed": 27
+          },
+          "judge": {
+            "requests": 29,
+            "started": 290,
+            "timed_out": 0,
+            "completed": 290
+          },
+          "rewrite": {
+            "requests": 2,
+            "started": 4,
+            "timed_out": 0,
+            "completed": 4
+          }
+        }
+      },
+      "pooled": {
+        "planned": 60,
+        "transport_ok": 60,
+        "qualified": 56,
+        "all_p50_ms": 11831.110490000356,
+        "all_p95_ms": 99120.14979100059,
+        "qualified_rank": 57,
+        "qualified_p95_ms": null,
+        "median_observed_qualified_ms": 11566.626425001232,
+        "outcomes": {
+          "pass": 56,
+          "content": 3,
+          "budget": 1
+        },
+        "all_p95_speedup_from_baseline": 1.8164065063423325,
+        "observed_within_100x_pooled_target": 2,
+        "qualified_within_100x_pooled_target": 2,
+        "known_cost_receipts": 60,
+        "operations_with_receipts": {
+          "retrieval": {
+            "requests": 60,
+            "started": 76,
+            "timed_out": 0,
+            "completed": 76
+          },
+          "generate": {
+            "requests": 55,
+            "started": 55,
+            "timed_out": 0,
+            "completed": 55
+          },
+          "intent": {
+            "requests": 30,
+            "started": 30,
+            "timed_out": 0,
+            "completed": 30
+          },
+          "agent": {
+            "requests": 30,
+            "started": 36,
+            "timed_out": 0,
+            "completed": 36
+          },
+          "grade": {
+            "requests": 17,
+            "started": 19,
+            "timed_out": 0,
+            "completed": 19
+          },
+          "judge": {
+            "requests": 29,
+            "started": 290,
+            "timed_out": 0,
+            "completed": 290
+          },
+          "rewrite": {
+            "requests": 2,
+            "started": 4,
+            "timed_out": 0,
+            "completed": 4
+          }
+        }
+      }
+    }
+  },
+  "paired_with_baseline": {
+    "candidate": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "holdout_implicit_missing",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing"
+        ],
+        "lost": [
+          "readiness_holdout_comparison_english_boundary",
+          "readiness_holdout_runtime_advice"
+        ],
+        "both_qualified": 9,
+        "faster_on_both": 4,
+        "common_p50_baseline_ms": 74360.47609199976,
+        "common_p50_candidate_ms": 113790.14414299946,
+        "paired_median_speedup": 0.6534878451208512
+      },
+      "thinking": {
+        "recovered": [
+          "holdout_negative",
+          "holdout_comparison_equal",
+          "readiness_holdout_comparison_negative",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing"
+        ],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    },
+    "selective": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_partial_missing"
+        ],
+        "lost": [
+          "holdout_comparison_reverse",
+          "holdout_comparison_negative",
+          "readiness_holdout_prohibition",
+          "readiness_holdout_runtime_advice"
+        ],
+        "both_qualified": 7,
+        "faster_on_both": 3,
+        "common_p50_baseline_ms": 74360.47609199976,
+        "common_p50_candidate_ms": 75812.82652699883,
+        "paired_median_speedup": 0.9554115419958623
+      },
+      "thinking": {
+        "recovered": [],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    },
+    "evidence-led": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "multi_claim",
+          "holdout_implicit_missing",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_multisource",
+          "readiness_holdout_implicit_missing_english",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [
+          "comparison"
+        ],
+        "both_qualified": 10,
+        "faster_on_both": 10,
+        "common_p50_baseline_ms": 72112.93381099995,
+        "common_p50_candidate_ms": 7886.168185001225,
+        "paired_median_speedup": 11.865773204588024
+      },
+      "thinking": {
+        "recovered": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "details",
+          "negation",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_reverse",
+          "holdout_comparison_equal",
+          "holdout_comparison_negative",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_negative",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_comparison_english_boundary",
+          "readiness_holdout_prohibition",
+          "readiness_holdout_runtime_advice",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    },
+    "engine-rag": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "multi_claim",
+          "holdout_implicit_missing",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_multisource",
+          "readiness_holdout_implicit_missing_english",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 11,
+        "faster_on_both": 11,
+        "common_p50_baseline_ms": 74360.47609199976,
+        "common_p50_candidate_ms": 7431.667640999876,
+        "paired_median_speedup": 11.493665204497368
+      },
+      "thinking": {
+        "recovered": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "negation",
+          "holdout_implicit_missing",
+          "holdout_partial",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_reverse",
+          "holdout_comparison_equal",
+          "holdout_comparison_negative",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_negative",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_comparison_english_boundary",
+          "readiness_holdout_prohibition",
+          "readiness_holdout_runtime_advice",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    },
+    "covered": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "multi_claim",
+          "holdout_implicit_missing",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_equal",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_multisource",
+          "readiness_holdout_implicit_missing_english",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 11,
+        "faster_on_both": 11,
+        "common_p50_baseline_ms": 74360.47609199976,
+        "common_p50_candidate_ms": 7022.279935999904,
+        "paired_median_speedup": 10.26916250394848
+      },
+      "thinking": {
+        "recovered": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "details",
+          "negation",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_reverse",
+          "holdout_comparison_equal",
+          "holdout_comparison_negative",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_negative",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_comparison_english_boundary",
+          "readiness_holdout_prohibition",
+          "readiness_holdout_runtime_advice",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    },
+    "covered-engine": {
+      "fast": {
+        "recovered": [
+          "unanswerable",
+          "holdout_implicit_missing",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_equal",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_multisource",
+          "readiness_holdout_implicit_missing_english",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 11,
+        "faster_on_both": 11,
+        "common_p50_baseline_ms": 74360.47609199976,
+        "common_p50_candidate_ms": 7241.6494529988995,
+        "paired_median_speedup": 10.261805005617635
+      },
+      "thinking": {
+        "recovered": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "details",
+          "negation",
+          "holdout_partial",
+          "holdout_multisource",
+          "holdout_negative",
+          "holdout_distractor",
+          "holdout_english_missing",
+          "holdout_comparison_reverse",
+          "holdout_comparison_equal",
+          "holdout_comparison_negative",
+          "holdout_comparison_units_conditions",
+          "holdout_comparison_one_side_missing",
+          "holdout_comparison_english",
+          "readiness_holdout_comparison_reverse",
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_comparison_negative",
+          "readiness_holdout_comparison_units_conditions",
+          "readiness_holdout_comparison_missing",
+          "readiness_holdout_comparison_english_boundary",
+          "readiness_holdout_prohibition",
+          "readiness_holdout_runtime_advice",
+          "readiness_holdout_multisource",
+          "readiness_holdout_partial_missing",
+          "readiness_holdout_purchase_scope"
+        ],
+        "lost": [],
+        "both_qualified": 0,
+        "faster_on_both": 0,
+        "common_p50_baseline_ms": null,
+        "common_p50_candidate_ms": null,
+        "paired_median_speedup": null
+      }
+    }
+  },
+  "source_lines": {
+    "baseline_files": 180,
+    "files": 181,
+    "baseline_nonblank": 39205,
+    "current_nonblank": 38931,
+    "target": 19602,
+    "changes": {
+      "agent/eval/judge.py": 9,
+      "agent/skills/generate/skill.py": -125,
+      "agent/skills/retrieve/skill.py": -76,
+      "core/context/token_budget.py": 9,
+      "core/fast_mode.py": -41,
+      "core/retrieval/bm25_retriever.py": -38,
+      "core/retrieval/comparison.py": 15,
+      "core/retrieval/comparison_plan.py": 26,
+      "core/retrieval/comparison_selection.py": 20,
+      "core/retrieval/evidence.py": 9,
+      "core/retrieval/planner.py": 13,
+      "core/retrieval/workflow.py": -108,
+      "models/inference_engine.py": 21,
+      "models/llm_models.py": -8
+    }
+  }
+}

@@ -25,6 +25,79 @@ def test_typed_comparison_golden_and_budget(monkeypatch):
         assert all(entity not in public for entity in case["entities"])
 
 
+@pytest.mark.parametrize("tail", ["并列出文档给出的数值", "并列出资料中的数值"])
+@pytest.mark.parametrize("missing", [False, True])
+def test_presentation_clause_retrieves_both_owners_by_default(monkeypatch, tail, missing):
+    workflow, calls, scope = make_workflow(monkeypatch, missing=missing)
+    monkeypatch.delenv("RETRIEVAL_TYPED_COMPARISON_ENABLED")
+    result = workflow.retrieve(
+        f"比较甲设备和乙设备的额定压力，{tail}。",
+        final_k=3,
+        filter_expr=scope,
+        include_corrections=False,
+    )
+    assert [call[0] for call in calls[:2]] == ["甲设备 额定压力", "乙设备 额定压力"]
+    assert result.should_generate is (not missing)
+    assert len(calls) == (4 if missing else 2)
+    if missing:
+        assert result.diagnostics["facet_coverage"]["unknown"]
+    else:
+        assert "right.txt" in [doc.metadata["source"] for doc in result.documents]
+
+
+@pytest.mark.parametrize("tail", ["stating each value", "listing both values"])
+def test_typed_presentation_aliases_keep_attribute(monkeypatch, tail):
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "true")
+    plan = RetrievalPlanner().plan(f"Compare the height of Aster and Hazel, {tail}.")
+    assert plan.facets == ("Aster height", "Hazel height")
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Compare the height of Aster and Hazel according to Appendix B, giving each value.",
+        "比较南岭与北湾的高度（仅用附录二），并列出文档给出的数值。",
+        "根据附录二，比较南岭与北湾的高度，并列出资料中的数值。",
+        "比较南岭与北湾的高度，并列出资料中的数值误差。",
+        "Compare the nominal voltage of Cobalt relay and Amber relay using the 2024 service manual, stating both values.",
+        "比较青钧探头和云岚探头的额定电压（以2024版手册为准），并列出资料中的数值。",
+        "比较南岭与北湾的高度（限手册B），并列出资料中的数值。",
+        "Compare the nominal voltages of Cedar relay and Birch relay with reference to the calibration sheet, giving each value.",
+        "比较青柏与白榆的额定电压（参考2024版维护手册），并列出文档给出的数值。",
+        "比较青柏与白榆的额定电压（参考第3页），并列出文档给出的数值。",
+        "比较南岭与北湾的高度和保修期限，并列出资料中的数值。",
+    ],
+)
+def test_source_limit_or_additional_fact_preserves_original_facets(monkeypatch, query):
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "true")
+    plan = RetrievalPlanner().plan(query)
+    assert not plan.facet_anchors
+    assert plan.facets == RetrievalPlanner()._facets(query, RetrievalPlanner()._classify(query))
+
+
+@pytest.mark.parametrize("suffix", ["。", "，并列出资料中的数值。"])
+def test_single_property_containing_conjunction_character(monkeypatch, suffix):
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "true")
+    plan = RetrievalPlanner().plan("比较南岭与北湾的饱和蒸汽温度" + suffix)
+    assert plan.facet_anchors == ("南岭", "北湾")
+    assert plan.facet_attribute == "饱和蒸汽温度"
+
+
+@pytest.mark.parametrize(
+    "question,field",
+    [
+        (
+            "Compare the reference voltages of Cedar relay and Birch relay, giving each value.",
+            "reference voltages",
+        ),
+        ("比较青柏与白榆的参考电压，并列出文档给出的数值。", "参考电压"),
+    ],
+)
+def test_reference_as_property_name_preserves_typed_retrieval(monkeypatch, question, field):
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", "true")
+    assert RetrievalPlanner().plan(question).facet_attribute == field
+
+
 @pytest.mark.parametrize(
     "query",
     [

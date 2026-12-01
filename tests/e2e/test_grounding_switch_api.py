@@ -22,8 +22,9 @@ def close_inference_sampler():
 
 
 @pytest.mark.parametrize("streaming", [False, True])
-def test_disabled_grounding_chat_api(
-    client, monkeypatch, fake_harness, fake_session_memory, streaming
+@pytest.mark.parametrize("compact", [False, True])
+def test_grounding_chat_api(
+    client, monkeypatch, fake_harness, fake_session_memory, streaming, compact, tmp_path, request
 ):
     from agent.guardrails.manager import GuardrailManager
     from agent.skills.base import SkillContext
@@ -31,8 +32,19 @@ def test_disabled_grounding_chat_api(
     from core.intent.classifier import IntentResult, IntentType
     from core.retrieval.evidence import documents_to_evidence
 
-    monkeypatch.setenv("GROUNDING_CHECK_ENABLED", "false")
-    getter = Mock(side_effect=AssertionError("disabled NLI was called"))
+    monkeypatch.setenv("GROUNDING_CHECK_ENABLED", str(compact).lower())
+    if compact:
+        from agent.eval.judge import LLMJudge
+
+        monkeypatch.setenv("PERSONAL_RAG_VERIFICATION_ENABLED", "true")
+        judge = LLMJudge(cache_path=str(tmp_path / "judge.db"))
+        request.addfinalizer(judge.close)
+        assert judge.online_verification
+        ask = AsyncMock(return_value='{"c0":true,"c1":null}')
+        monkeypatch.setattr(judge, "_aask", ask)
+        getter = Mock(return_value=judge)
+    else:
+        getter = Mock(side_effect=AssertionError("disabled NLI was called"))
     monkeypatch.setattr("agent.eval.judge.get_judge", getter)
     monkeypatch.setattr("agent.guardrails.grounding_guardrail._guardrail", None)
     monkeypatch.setattr("langgraph.config.get_stream_writer", lambda: lambda event: None)
@@ -96,7 +108,12 @@ def test_disabled_grounding_chat_api(
     assert "30" in body and "limits.md" in body
     assert "user@example.com" not in body
     assert calls == ["generate"]
-    getter.assert_not_called()
+    if compact:
+        ask.assert_awaited_once()
+        assessment = generated[0].state_updates["shared_state"]["grounding_assessment"]
+        assert assessment["judged"] == 1 and assessment["unknown"] >= 1
+    else:
+        getter.assert_not_called()
     assert generated[0].metadata["grounding_faithfulness"] is None
     assert generated[0].metadata["confidence_degraded"] is True
     history = asyncio.run(fake_session_memory.get_messages("grounding-switch"))

@@ -226,7 +226,7 @@ class TestQueryTransform:
     def test_multi_query_fallback_on_llm_failure(self, monkeypatch):
         from core.retrieval import query_transform as qt
 
-        def boom(prompt):
+        def boom(prompt, policy=""):
             return None
 
         monkeypatch.setattr(qt, "_llm_invoke", boom)

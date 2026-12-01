@@ -1,9 +1,8 @@
 """
 Rewrite Skill
 
-Wraps the existing RewriteNode logic as a skill.
 Rewrites the user's question for better retrieval results,
-then routes back to the agent node for another attempt.
+with bounded retries and request-budget handling.
 """
 
 from __future__ import annotations
@@ -39,13 +38,12 @@ class RewriteSkill(BaseSkill):
     """
     Skill that rewrites the user's question for better retrieval.
 
-    Wraps RewriteNode from graph/rewrite_node.py:
     1. Extracts the original question from messages
     2. Uses the LLM to rewrite it for better search
     3. Returns the rewritten question and increments rewrite_count
 
-    After rewriting, the orchestrator routes back to the agent node
-    for another retrieval attempt.
+    The orchestrator routes successful rewrites back to the agent;
+    rewrite-limit and budget terminal paths proceed to generation.
     """
 
     name = "rewrite"
@@ -65,7 +63,11 @@ class RewriteSkill(BaseSkill):
         """Get the rewrite chain (lazy, cached)."""
         if self._chain is None:
             prompt = ChatPromptTemplate.from_template(self._skill_config.rewrite_prompt)
-            self._chain = prompt | self.llm | StrOutputParser()
+            from models.llm_models import bind_task_policy
+
+            self._chain = (
+                prompt | bind_task_policy(self.llm, "rewrite", source=self.llm) | StrOutputParser()
+            )
         return self._chain
 
     def execute(self, context: SkillContext) -> SkillResult:
@@ -108,25 +110,7 @@ class RewriteSkill(BaseSkill):
                 rewritten = work.run(
                     "rewrite", self.chain.invoke, {"original_question": original_question}
                 )
-                rewritten = strip_think_tags(rewritten)
-
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"RewriteSkill: '{original_question[:50]}...' -> "
-                    f"'{rewritten[:50]}...', {elapsed:.0f}ms"
-                )
-
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[HumanMessage(content=rewritten)],
-                    state_updates={"rewrite_count": rewrite_count + 1},
-                    next_action="agent",
-                    metadata={
-                        "original": original_question,
-                        "rewritten": rewritten,
-                        "elapsed_ms": elapsed,
-                    },
-                )
+                return self._success(original_question, rewritten, rewrite_count, start)
 
             except work.BudgetExceeded:
                 return budget_failure()
@@ -135,34 +119,8 @@ class RewriteSkill(BaseSkill):
                 if attempt < self._skill_config.max_retries:
                     time.sleep(self._skill_config.retry_delay * (attempt + 1))
                 else:
-                    log.error(
-                        f"RewriteSkill failed after {self._skill_config.max_retries + 1} attempts"
-                    )
-
-                    if self._skill_config.preserve_original_on_failure:
-                        return SkillResult(
-                            status=SkillStatus.PARTIAL,
-                            messages=[HumanMessage(content=original_question)],
-                            state_updates={"rewrite_count": rewrite_count + 1},
-                            next_action="agent",
-                            error=str(e),
-                        )
-
-                    return SkillResult(
-                        status=SkillStatus.FAILURE,
-                        messages=[AIMessage(content="查询重写失败，请重新提问。")],
-                        state_updates={"rewrite_count": rewrite_count + 1},
-                        next_action="generate",
-                        error=str(e),
-                    )
-
-        # Should not reach here, but just in case
-        return SkillResult(
-            status=SkillStatus.PARTIAL,
-            messages=[HumanMessage(content=original_question)],
-            state_updates={"rewrite_count": rewrite_count + 1},
-            next_action="agent",
-        )
+                    return self._failed(original_question, rewrite_count, e)
+        return self._failed(original_question, rewrite_count)
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
         """Execute the rewrite skill asynchronously."""
@@ -188,25 +146,7 @@ class RewriteSkill(BaseSkill):
                 rewritten = await work.await_run(
                     "rewrite", self.chain.ainvoke, {"original_question": original_question}
                 )
-                rewritten = strip_think_tags(rewritten)
-
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"RewriteSkill (async): '{original_question[:50]}...' -> "
-                    f"'{rewritten[:50]}...', {elapsed:.0f}ms"
-                )
-
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[HumanMessage(content=rewritten)],
-                    state_updates={"rewrite_count": rewrite_count + 1},
-                    next_action="agent",
-                    metadata={
-                        "original": original_question,
-                        "rewritten": rewritten,
-                        "elapsed_ms": elapsed,
-                    },
-                )
+                return self._success(original_question, rewritten, rewrite_count, start)
 
             except work.BudgetExceeded:
                 return budget_failure()
@@ -215,27 +155,34 @@ class RewriteSkill(BaseSkill):
                 if attempt < self._skill_config.max_retries:
                     await asyncio.sleep(self._skill_config.retry_delay * (attempt + 1))
                 else:
-                    if self._skill_config.preserve_original_on_failure:
-                        return SkillResult(
-                            status=SkillStatus.PARTIAL,
-                            messages=[HumanMessage(content=original_question)],
-                            state_updates={"rewrite_count": rewrite_count + 1},
-                            next_action="agent",
-                            error=str(e),
-                        )
-                    return SkillResult(
-                        status=SkillStatus.FAILURE,
-                        messages=[AIMessage(content="查询重写失败，请重新提问。")],
-                        state_updates={"rewrite_count": rewrite_count + 1},
-                        next_action="generate",
-                        error=str(e),
-                    )
+                    return self._failed(original_question, rewrite_count, e)
+        return self._failed(original_question, rewrite_count)
 
+    @staticmethod
+    def _success(question, rewritten, count, started):
+        rewritten = strip_think_tags(rewritten)
+        elapsed = (time.perf_counter() - started) * 1000
+        log.info("RewriteSkill completed in {:.0f}ms", elapsed)
         return SkillResult(
-            status=SkillStatus.PARTIAL,
-            messages=[HumanMessage(content=original_question)],
-            state_updates={"rewrite_count": rewrite_count + 1},
+            status=SkillStatus.SUCCESS,
+            messages=[HumanMessage(content=rewritten)],
+            state_updates={"rewrite_count": count + 1},
             next_action="agent",
+            metadata={"original": question, "rewritten": rewritten, "elapsed_ms": elapsed},
+        )
+
+    def _failed(self, question, count, exc=None):
+        recover = exc is None or self._skill_config.preserve_original_on_failure
+        return SkillResult(
+            status=SkillStatus.PARTIAL if recover else SkillStatus.FAILURE,
+            messages=[
+                HumanMessage(content=question)
+                if recover
+                else AIMessage(content="查询重写失败，请重新提问。")
+            ],
+            state_updates={"rewrite_count": count + 1},
+            next_action="agent" if recover else "generate",
+            error=str(exc) if exc is not None else None,
         )
 
     # ------------------------------------------------------------------

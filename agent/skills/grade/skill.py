@@ -1,7 +1,6 @@
 """
 Grade Skill
 
-Wraps the grading logic from graph/graph.py create_grade_function().
 Evaluates whether retrieved documents are relevant to the user's question.
 
 This skill acts as a conditional router in the graph:
@@ -12,7 +11,6 @@ This skill acts as a conditional router in the graph:
 from __future__ import annotations
 
 import json
-import os
 import time
 from dataclasses import dataclass
 
@@ -22,6 +20,7 @@ from agent.context.state import Grade, get_last_human_message
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
 from core import request_budget as work
+from core.rag_architecture import enabled as rag_enabled
 from utils.log_utils import log
 
 __all__ = ["GradeSkill", "GradeSkillConfig"]
@@ -41,8 +40,8 @@ class GradeSkill(BaseSkill):
     """
     Skill that grades retrieved documents for relevance.
 
-    Wraps the grading logic from graph/graph.py:
-    1. Extracts the question and retrieved context from messages
+    1. Extracts the question and prefers shared structured retrieval evidence,
+       with message context as a compatibility fallback
     2. Uses structured LLM output (Grade pydantic model) to classify
     3. Returns next_action: "generate" or "rewrite"
 
@@ -79,157 +78,74 @@ class GradeSkill(BaseSkill):
             self._chain = prompt | llm_with_structured
         return self._chain
 
-    def execute(self, context: SkillContext) -> SkillResult:
-        """Grade documents synchronously."""
-        start = time.perf_counter()
-        messages = context.messages
-        if self._terminal(context):
-            return SkillResult(next_action="generate", metadata={"retrieval_terminal": True})
-        if self._approved_exact(context):
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                next_action="generate",
-                metadata={"human_exact_match": True},
-            )
-        if self._supported_comparison(context):
-            return SkillResult(next_action="generate", metadata={"comparison_supported": True})
-
-        # Check rewrite limit first
+    def _prepare_grade(self, context):
+        for check, flag in (
+            (self._terminal, "retrieval_terminal"),
+            (self._approved_exact, "human_exact_match"),
+            (self._supported_comparison, "comparison_supported"),
+        ):
+            if check(context):
+                return SkillResult(next_action="generate", metadata={flag: True})
         if context.is_rewrite_limit_reached:
-            log.warning(
-                f"GradeSkill: rewrite limit reached "
-                f"({context.rewrite_count}/{context.max_rewrites}), forcing generate"
-            )
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                next_action="generate",
-                metadata={"forced": True},
-            )
+            return SkillResult(next_action="generate", metadata={"forced": True})
+        question, text = self._extract_inputs(context.messages)
+        if isinstance(context.shared_state.get("retrieval_evidence"), list):
+            from core.retrieval.evidence import render_untrusted_evidence
 
-        try:
-            question, context_text = self._extract_inputs(messages)
-            if isinstance(context.shared_state.get("retrieval_evidence"), list):
-                from core.retrieval.evidence import render_untrusted_evidence
+            text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
+        return question, text
 
-                context_text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
-            is_relevant = self._grade(question, context_text)
+    @staticmethod
+    def _graded(relevant, started):
+        elapsed = (time.perf_counter() - started) * 1000
+        return SkillResult(
+            status=SkillStatus.PARTIAL if relevant is None else SkillStatus.SUCCESS,
+            next_action="generate" if relevant else "rewrite",
+            metadata={"is_relevant": relevant, "degraded": relevant is None, "elapsed_ms": elapsed},
+        )
 
-            elapsed = (time.perf_counter() - start) * 1000
-            next_action = "generate" if is_relevant else "rewrite"
-
-            log.info(f"GradeSkill: relevant={is_relevant}, next={next_action}, {elapsed:.0f}ms")
-
-            return SkillResult(
-                status=SkillStatus.PARTIAL if is_relevant is None else SkillStatus.SUCCESS,
-                next_action=next_action,
-                metadata={
-                    "is_relevant": is_relevant,
-                    "degraded": is_relevant is None,
-                    "elapsed_ms": elapsed,
-                },
-            )
-
-        except work.BudgetExceeded:
+    @staticmethod
+    def _unavailable(context, started, exc, *, synchronous):
+        if isinstance(exc, work.BudgetExceeded):
             return SkillResult(
                 status=SkillStatus.PARTIAL,
                 next_action="generate",
                 metadata={"budget_exhausted": True},
             )
-        except Exception as e:
-            elapsed = (time.perf_counter() - start) * 1000
-            log.error(f"GradeSkill failed ({elapsed:.0f}ms): {e}")
+        meta = {
+            "elapsed_ms": (time.perf_counter() - started) * 1000,
+            "is_relevant": None,
+            "degraded": True,
+        }
+        if synchronous:
+            meta["fallback"] = True
+        log.error("GradeSkill failed: {}", type(exc).__name__)
+        return SkillResult(
+            status=SkillStatus.PARTIAL,
+            next_action="generate" if context.is_rewrite_limit_reached else "rewrite",
+            error=str(exc),
+            metadata=meta,
+        )
 
-            # On failure, default to rewrite (unless limit reached)
-            if context.is_rewrite_limit_reached:
-                next_action = "generate"
-            else:
-                next_action = "rewrite"
-
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                next_action=next_action,
-                error=str(e),
-                metadata={
-                    "elapsed_ms": elapsed,
-                    "fallback": True,
-                    "is_relevant": None,
-                    "degraded": True,
-                },
-            )
+    def execute(self, context: SkillContext) -> SkillResult:
+        started = time.perf_counter()
+        try:
+            inputs = self._prepare_grade(context)
+            if isinstance(inputs, SkillResult):
+                return inputs
+            return self._graded(self._grade(*inputs), started)
+        except Exception as exc:
+            return self._unavailable(context, started, exc, synchronous=True)
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        """Grade documents asynchronously."""
-        start = time.perf_counter()
-        messages = context.messages
-        if self._terminal(context):
-            return SkillResult(next_action="generate", metadata={"retrieval_terminal": True})
-        if self._approved_exact(context):
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                next_action="generate",
-                metadata={"human_exact_match": True},
-            )
-        if self._supported_comparison(context):
-            return SkillResult(next_action="generate", metadata={"comparison_supported": True})
-
-        # Check rewrite limit
-        if context.is_rewrite_limit_reached:
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                next_action="generate",
-                metadata={"forced": True},
-            )
-
+        started = time.perf_counter()
         try:
-            question, context_text = self._extract_inputs(messages)
-            if isinstance(context.shared_state.get("retrieval_evidence"), list):
-                from core.retrieval.evidence import render_untrusted_evidence
-
-                context_text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
-            is_relevant = await self._agrade(question, context_text)
-
-            elapsed = (time.perf_counter() - start) * 1000
-            next_action = "generate" if is_relevant else "rewrite"
-
-            log.info(
-                f"GradeSkill (async): relevant={is_relevant}, next={next_action}, {elapsed:.0f}ms"
-            )
-
-            return SkillResult(
-                status=SkillStatus.PARTIAL if is_relevant is None else SkillStatus.SUCCESS,
-                next_action=next_action,
-                metadata={
-                    "is_relevant": is_relevant,
-                    "degraded": is_relevant is None,
-                    "elapsed_ms": elapsed,
-                },
-            )
-
-        except work.BudgetExceeded:
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                next_action="generate",
-                metadata={"budget_exhausted": True},
-            )
-        except Exception as e:
-            elapsed = (time.perf_counter() - start) * 1000
-            log.error(f"GradeSkill async failed ({elapsed:.0f}ms): {e}")
-
-            if context.is_rewrite_limit_reached:
-                next_action = "generate"
-            else:
-                next_action = "rewrite"
-
-            return SkillResult(
-                status=SkillStatus.PARTIAL,
-                next_action=next_action,
-                error=str(e),
-                metadata={"elapsed_ms": elapsed, "is_relevant": None, "degraded": True},
-            )
-
-    # ------------------------------------------------------------------
-    # Internal
-    # ------------------------------------------------------------------
+            inputs = self._prepare_grade(context)
+            if isinstance(inputs, SkillResult):
+                return inputs
+            return self._graded(await self._agrade(*inputs), started)
+        except Exception as exc:
+            return self._unavailable(context, started, exc, synchronous=False)
 
     def _extract_inputs(self, messages: list) -> tuple:
         """Extract question and context from messages."""
@@ -350,7 +266,7 @@ class GradeSkill(BaseSkill):
 
     @staticmethod
     def _supported_comparison(context: SkillContext) -> bool:
-        if os.getenv("GRADE_SUPPORTED_COMPARISON_ENABLED", "false").lower() != "true":
+        if not rag_enabled("GRADE_SUPPORTED_COMPARISON_ENABLED"):
             return False
         try:
             from core.retrieval.comparison_selection import comparison_is_supported

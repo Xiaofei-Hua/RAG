@@ -1,5 +1,7 @@
 # WSL 完整部署指南（本地模型，不使用 Docker）
 
+个人架构使用 `deploy/env/wsl-local.env.example` 中的 `RAG_ARCHITECTURE=personal`。当前验收机使用 Ollama 0.24.0-format-backport、Qwen3.5:9b Q4_K_M 和本地 BGE-M3。保留已有模型可重复验证相同权重。算法选择、兼容模式与实测口径见[架构设计](../specs/fixed-personal-rag/design.md)。
+
 本文给出 Windows 11 + WSL2 + Ubuntu 24.04 上的完整部署路径。应用、Ollama、向量库、
 BGE-M3 和 reranker 全部运行在 WSL 内；Windows 浏览器通过 `http://localhost:8000` 使用系统。
 部署默认只监听本机 loopback，不包含局域网或公网开放方案。

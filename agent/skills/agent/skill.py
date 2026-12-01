@@ -1,8 +1,7 @@
 """
 Agent Skill
 
-Wraps the existing AgentNode logic as a skill.
-Decides whether to call retrieval tools or respond directly.
+Plans tool calls and supplies bounded fallback messages.
 Uses MCPClient for tool binding when available, falls back to
 the existing get_retriever_tool().
 """
@@ -10,7 +9,6 @@ the existing get_retriever_tool().
 from __future__ import annotations
 
 import math
-import os
 import re
 import time
 import uuid
@@ -23,6 +21,7 @@ from langchain_core.tools import BaseTool
 from agent.skills.agent.prompts import AGENT_SYSTEM_PROMPT
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from core import request_budget as work
+from core.rag_architecture import enabled as rag_enabled
 from utils.log_utils import log
 
 __all__ = ["AgentSkill", "AgentSkillConfig"]
@@ -42,9 +41,8 @@ class AgentSkill(BaseSkill):
     """
     Skill that wraps the agent decision node.
 
-    Binds retrieval tools to the LLM and lets the model decide
-    whether to call a tool or respond directly. This mirrors
-    AgentNode from graph/agent_node.py.
+    Binds available tools to the LLM and validates its decision through
+    bounded retrieval nudges or an explicitly enabled direct retrieval plan.
     """
 
     name = "agent"
@@ -80,13 +78,17 @@ class AgentSkill(BaseSkill):
     def bound_model(self):
         """Get model with tools bound (lazy, cached)."""
         if self._bound_model is None:
-            self._bound_model = self.llm.bind_tools(self.tools)
+            from models.llm_models import bind_task_policy
+
+            self._bound_model = bind_task_policy(
+                self.llm.bind_tools(self.tools), "agent", source=self.llm
+            )
         return self._bound_model
 
     def execute(self, context: SkillContext) -> SkillResult:
         """Execute the agent skill synchronously."""
         start = time.perf_counter()
-        messages = context.messages
+        messages = self._decision_messages(context)
 
         rewrite_count = context.rewrite_count
         max_rewrites = context.max_rewrites
@@ -212,7 +214,7 @@ class AgentSkill(BaseSkill):
     async def aexecute(self, context: SkillContext) -> SkillResult:
         """Execute the agent skill asynchronously."""
         start = time.perf_counter()
-        messages = context.messages
+        messages = self._decision_messages(context)
 
         last_message = messages[-1] if messages else None
         if last_message is None:
@@ -284,11 +286,38 @@ class AgentSkill(BaseSkill):
     # Internal
     # ------------------------------------------------------------------
 
+    def _decision_messages(self, context: SkillContext) -> list[BaseMessage]:
+        """Resolve current-turn references only in the first ordinary tool decision."""
+        messages = context.messages
+        history = context.shared_state.get("conversation_history") or []
+        if (
+            history
+            and not context.rewrite_count
+            and self._skill_config.system_prompt is None
+            and messages
+            and isinstance(messages[-1], HumanMessage)
+            and messages[-1].content == context.question
+        ):
+            from core.retrieval.query_transform import personal_followup_text
+
+            scoped = personal_followup_text(context.question, history)
+            if scoped != context.question:
+                return [*messages[:-1], HumanMessage(content=scoped)]
+        return messages
+
     def _direct_retrieval(self, context: SkillContext) -> SkillResult | None:
         """Reuse a confirmed first-turn retrieval decision without another model call."""
         from utils.env_utils import LOW_INTENT_THRESHOLD
 
-        planning = os.getenv("RAG_QUERY_PLANNING_ENABLED", "false").lower() == "true"
+        identity = (
+            {}
+            if self._llm is None
+            else {
+                "endpoint": getattr(self._llm, "openai_api_base", None),
+                "model": getattr(self._llm, "model_name", None),
+            }
+        )
+        planning = rag_enabled("RAG_QUERY_PLANNING_ENABLED", **identity)
         query = context.shared_state.get("intent_retrieval_query") if planning else context.question
         if planning and (
             context.shared_state.get("intent_retrieval_only") is not True
@@ -299,7 +328,7 @@ class AgentSkill(BaseSkill):
             return None
         confidence = context.shared_state.get("intent_confidence")
         if (
-            (not planning and os.getenv("RAG_DIRECT_RETRIEVAL_ENABLED", "false").lower() != "true")
+            (not planning and not rag_enabled("RAG_DIRECT_RETRIEVAL_ENABLED", **identity))
             or context.shared_state.get("intent") != "rag_query"
             or type(confidence) not in (int, float)
             or not math.isfinite(confidence)

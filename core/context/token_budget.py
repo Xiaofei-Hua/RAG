@@ -28,6 +28,8 @@ __all__ = [
     "DEFAULT_CONTEXT_RESERVE_FRACTION",
 ]
 
+_CJK_HIGH_BYTES = bytes(range(0x4E, 0xA0))
+
 
 def estimate_tokens(text: str) -> int:
     """
@@ -37,11 +39,23 @@ def estimate_tokens(text: str) -> int:
     This is deliberately conservative (over-estimates slightly) so we err on
     the side of NOT overflowing the model window.
     """
-    if not text:
-        return 0
-    cjk = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
-    other = len(text) - cjk
-    return int(cjk / 1.5 + other / 4) + 1
+    return tokens_for_counts(len(text), count_cjk(text)) if text else 0
+
+
+def count_cjk(text: str) -> int:
+    """Count characters in the token estimator's CJK interval."""
+    cjk = 0
+    if not text.isascii():
+        # UTF-16 高字节 4E..9F 恰好覆盖原汉字区间。分块限制长文临时缓冲。
+        for start in range(0, len(text), 2048):
+            high = text[start : start + 2048].encode("utf-16-le", "surrogatepass")[1::2]
+            cjk += len(high) - len(high.translate(None, _CJK_HIGH_BYTES))
+    return cjk
+
+
+def tokens_for_counts(length: int, cjk: int) -> int:
+    """Estimate a nonempty string from its aggregate character counts."""
+    return int(cjk / 1.5 + (length - cjk) / 4) + 1
 
 
 # Fraction of the model window reserved for system prompt + question + answer.

@@ -19,6 +19,8 @@ rewrite loop); they are exposed for the retrieve skill to use when enabled via
 
 from __future__ import annotations
 
+import json
+import os
 import re
 
 from langchain_core.documents import Document
@@ -78,57 +80,59 @@ def _resolve_model() -> str:
         return "unknown"
 
 
-def _llm_invoke(prompt: str) -> str | None:
-    """Best-effort single LLM call. Returns None on any failure. LRU-cached
-    by (prompt, model) so the rewrite loop doesn't re-call for the same query."""
-    model = _resolve_model()
+def _transform_llm(policy: str):
+    from models.llm_models import bind_task_policy, create_custom_llm
+
+    llm = create_custom_llm(temperature=0.0)
+    return bind_task_policy(llm, "rewrite", source=llm) if policy else llm
+
+
+def _cached_transform(prompt, model):
     cached = _cache_get(prompt, model)
     if cached is not None:
-        try:
-            work.cache_hit("transform")
-        except work.BudgetExceeded:
-            return None
-        return cached
+        work.cache_hit("transform")
+    return cached
+
+
+def _save_transform(prompt, model, response):
+    text = response.content if hasattr(response, "content") else str(response)
+    result = (text or "").strip() or None
+    if result is not None:
+        _cache_put(prompt, model, result)
+    return result
+
+
+def _llm_invoke(prompt: str, policy: str = "") -> str | None:
+    from langchain_core.messages import HumanMessage
+
+    model = f"{_resolve_model()}|{policy}" if policy else _resolve_model()
     try:
-        from langchain_core.messages import HumanMessage
-
-        from models.llm_models import create_custom_llm
-
-        llm = create_custom_llm(temperature=0.0)
-        resp = work.run("transform", llm.invoke, [HumanMessage(content=prompt)])
-        text = resp.content if hasattr(resp, "content") else str(resp)
-        result = (text or "").strip() or None
-        if result is not None:
-            _cache_put(prompt, model, result)
-        return result
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"query-transform LLM call failed: error_type={type(e).__name__}")
+        cached = _cached_transform(prompt, model)
+        if cached is not None:
+            return cached
+        response = work.run(
+            "transform", _transform_llm(policy).invoke, [HumanMessage(content=prompt)]
+        )
+        return _save_transform(prompt, model, response)
+    except Exception as exc:
+        log.debug("Query transform unavailable: {}", type(exc).__name__)
         return None
 
 
-async def _allm_invoke(prompt: str) -> str | None:
-    model = _resolve_model()
-    cached = _cache_get(prompt, model)
-    if cached is not None:
-        try:
-            work.cache_hit("transform")
-        except work.BudgetExceeded:
-            return None
-        return cached
+async def _allm_invoke(prompt: str, policy: str = "") -> str | None:
+    from langchain_core.messages import HumanMessage
+
+    model = f"{_resolve_model()}|{policy}" if policy else _resolve_model()
     try:
-        from langchain_core.messages import HumanMessage
-
-        from models.llm_models import create_custom_llm
-
-        llm = create_custom_llm(temperature=0.0)
-        resp = await work.await_run("transform", llm.ainvoke, [HumanMessage(content=prompt)])
-        text = resp.content if hasattr(resp, "content") else str(resp)
-        result = (text or "").strip() or None
-        if result is not None:
-            _cache_put(prompt, model, result)
-        return result
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"query-transform async LLM call failed: error_type={type(e).__name__}")
+        cached = _cached_transform(prompt, model)
+        if cached is not None:
+            return cached
+        response = await work.await_run(
+            "transform", _transform_llm(policy).ainvoke, [HumanMessage(content=prompt)]
+        )
+        return _save_transform(prompt, model, response)
+    except Exception as exc:
+        log.debug("Async query transform unavailable: {}", type(exc).__name__)
         return None
 
 
@@ -157,6 +161,117 @@ _CONDENSE_PROMPT = (
 def _has_coreference(question: str) -> bool:
     """Heuristic: does the question contain coreference markers?"""
     return bool(_COREF_RE.search(question))
+
+
+_FOLLOWUP_REFERENCE = re.compile(
+    r"(?<!其)他[们俩]?|她[们俩]?|它[们俩]?|这(?:个|项|些|里|种)|那(?:个|项|些|里|种)|"
+    r"前者|后者|上述|\b(?:they|them|it|that|those|these|former|latter)\b",
+    re.I,
+)
+
+
+def personal_followup_candidate(question: str) -> bool:
+    """Check whether this request can benefit from a same-session referent."""
+    from core.prompts.domain_profile import personal_rag_enabled
+
+    return bool(
+        question
+        and len(question) <= 160
+        and _FOLLOWUP_REFERENCE.search(question)
+        and os.getenv("CONVERSATIONAL_RAG_ENABLED", "true").strip().lower()
+        in {"true", "yes", "on", "1"}
+        and personal_rag_enabled("PERSONAL_RAG_CONTROL_ENABLED")
+    )
+
+
+def _last_user_scope(history):
+    return next(
+        (
+            getattr(msg, "content", None)
+            for msg in reversed(history)
+            if getattr(msg, "type", None) == "human"
+        ),
+        None,
+    )
+
+
+def _scope_matches_source(previous: str, source: str) -> bool:
+    """Require a title anchor to consult this source in ordinary retrieval."""
+    from pathlib import PurePath
+
+    title = PurePath(source).stem.casefold()
+    if any(
+        run[i : i + 4] in previous
+        for run in re.findall(r"[\u3400-\u9fff]{4,}", title)
+        for i in range(len(run) - 3)
+    ):
+        return True
+    words = re.findall(r"[a-z0-9]+", previous.casefold())
+    terms = re.findall(r"[a-z0-9]+", title)
+    return bool(set(zip(words, words[1:])).intersection(zip(terms, terms[1:])))
+
+
+async def personal_followup_evidence(question, history):
+    """Consult published evidence when a factual continuation was routed to ordinary chat."""
+    from core.retrieval.workflow import (
+        EvidenceState,
+        get_retrieval_workflow,
+        retrieval_workflow_enabled,
+    )
+
+    previous = _last_user_scope(history)
+    if (
+        not isinstance(previous, str)
+        or not previous.strip()
+        or not retrieval_workflow_enabled()
+        or not re.search(
+            r"哪里|哪儿|何处|何时|几点|多少|多[久远]|\b(?:where|when|how (?:many|much|long|far))\b",
+            question,
+            re.I,
+        )
+        or re.search(r"[,，;；]|然后|接着|再帮|并|\b(?:and|then|also)\b", question, re.I)
+    ):
+        return False
+    try:
+        result = await get_retrieval_workflow().aretrieve(
+            previous[:360] + "\n" + question, final_k=2, include_corrections=False
+        )
+        return (
+            result.state == EvidenceState.ACCEPT
+            and result.should_generate
+            and not result.degraded
+            and any(
+                all(
+                    doc.metadata.get(k)
+                    for k in ("source", "document_id", "ingestion_generation", "chunk_id")
+                )
+                and doc.metadata.get("original_available") is not False
+                and _scope_matches_source(previous, str(doc.metadata["source"]))
+                for doc in result.documents
+            )
+        )
+    except Exception as exc:
+        log.debug("Follow-up evidence unavailable: {}", type(exc).__name__)
+        return False
+
+
+def personal_followup_text(question: str, history: list[BaseMessage]) -> str:
+    """Bind a decision to its last user turn without introducing answer evidence."""
+    if not history or not personal_followup_candidate(question):
+        return question
+    previous = _last_user_scope(history)
+    if not isinstance(previous, str) or not previous.strip():
+        return question
+    from core.prompts.domain_profile import get_active_profile
+
+    return (
+        get_active_profile()
+        .prompts["followup_scope"]
+        .format(
+            previous=json.dumps(previous[:360], ensure_ascii=False),
+            current=json.dumps(question, ensure_ascii=False),
+        )
+    )
 
 
 def _format_history_for_condense(messages: list[BaseMessage]) -> str:
@@ -268,31 +383,36 @@ def _parse_queries(raw: str, n: int) -> list[str]:
     return lines[:n]
 
 
-def multi_query_expand(query: str, n: int = 3) -> list[str]:
-    """Generate N reformulations of the query (sync). Returns [original, ...]."""
-    raw = _llm_invoke(_multi_query_prompt_template().format(query=query[:300], n=n))
+def _expansion_input(query: str, n: int) -> tuple[str, str]:
+    from core.prompts.domain_profile import personal_rag_enabled
+    from models.inference_engine import local_inference_engine
+    from utils.env_utils import OPENAI_BASE_URL
+
+    policy = ""
+    if personal_rag_enabled("PERSONAL_RAG_CONTROL_ENABLED"):
+        endpoint = (OPENAI_BASE_URL or "http://localhost:11434/v1").rstrip("/")
+        engine = local_inference_engine(endpoint)
+        if engine:
+            policy = f"{engine}@{endpoint}"
+    return _multi_query_prompt_template().format(query=query[:300], n=n), policy
+
+
+def _expanded_queries(query: str, raw: str | None, n: int) -> list[str]:
     if not raw:
         return [query]
-    extra = _parse_queries(raw, n)
-    # De-dup, keep original first.
-    out = [query]
-    for q in extra:
-        if q and q not in out:
-            out.append(q)
-    return out[: n + 1]
+    return list(dict.fromkeys([query, *_parse_queries(raw, n)]))[: n + 1]
+
+
+def multi_query_expand(query: str, n: int = 3) -> list[str]:
+    """Generate up to N distinct reformulations, always keeping the original first."""
+    raw = _llm_invoke(*_expansion_input(query, n))
+    return _expanded_queries(query, raw, n)
 
 
 async def amulti_query_expand(query: str, n: int = 3) -> list[str]:
-    """Async variant of multi_query_expand."""
-    raw = await _allm_invoke(_multi_query_prompt_template().format(query=query[:300], n=n))
-    if not raw:
-        return [query]
-    extra = _parse_queries(raw, n)
-    out = [query]
-    for q in extra:
-        if q and q not in out:
-            out.append(q)
-    return out[: n + 1]
+    """Expand using the same decoding and result contract as the synchronous entry point."""
+    raw = await _allm_invoke(*_expansion_input(query, n))
+    return _expanded_queries(query, raw, n)
 
 
 def _rrf_fuse(document_lists: list[list[Document]], k: int = 60) -> list[Document]:

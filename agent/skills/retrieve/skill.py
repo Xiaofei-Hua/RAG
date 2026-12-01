@@ -342,232 +342,145 @@ class RetrieveSkill(BaseSkill):
         )
         return self._raw_to_documents(handler(query, top_k=self._skill_config.top_k))
 
+    def _missing_query(self):
+        return SkillResult(
+            status=SkillStatus.SKIPPED,
+            skill_name=self.name,
+            error="No query found in context",
+            state_updates={"shared_state": self._retrieval_shared_updates([])},
+        )
+
+    def _prepare_scoring(self, context, documents, diagnostics):
+        documents = self._maybe_expand_parents(context, documents)
+        documents = self._inject_memories(context, documents)
+        return self._filter_by_rerank_score(documents, diagnostics)
+
+    def _finish_retrieval(self, context, messages, query, documents, metadata, start, label):
+        result_messages = self._build_result_messages(documents, messages, context)
+        elapsed = (time.perf_counter() - start) * 1000
+        log.info(f"{label}: {len(documents)} docs, {elapsed:.0f}ms")
+        shared = self._retrieval_shared_updates(documents, metadata.get("retrieval_diagnostics"))
+        context.shared_state.update(shared)
+        return SkillResult(
+            status=SkillStatus.SUCCESS if documents else SkillStatus.PARTIAL,
+            messages=result_messages,
+            next_action="grade",
+            state_updates={"shared_state": shared},
+            metadata={
+                "doc_count": len(documents),
+                "query": query,
+                "retrieval_time_ms": elapsed,
+                **metadata,
+            },
+        )
+
+    def _retrieval_failure(self, error, start, cleared_updates, label):
+        elapsed = (time.perf_counter() - start) * 1000
+        log.error(f"{label} failed ({elapsed:.0f}ms): {error}")
+        return SkillResult(
+            status=SkillStatus.FAILURE,
+            skill_name=self.name,
+            error=str(error),
+            messages=[AIMessage(content="检索文档时发生错误，请稍后重试。")],
+            state_updates={"shared_state": cleared_updates},
+        )
+
     def _execute_single(self, context: SkillContext) -> SkillResult:
-        """
-        Retrieve documents synchronously.
-
-        Expects the context to contain a question in the last human message
-        or a tool_call from the agent.
-        """
+        """Retrieve from the selected synchronous source and publish its evidence."""
         start = time.perf_counter()
         messages = context.messages
         cleared_updates = self._retrieval_shared_updates([])
         context.shared_state.update(cleared_updates)
-
         try:
             query = self._extract_query(context)
             if not query:
-                return SkillResult(
-                    status=SkillStatus.SKIPPED,
-                    skill_name=self.name,
-                    error="No query found in context",
-                    state_updates={"shared_state": self._retrieval_shared_updates([])},
-                )
-
-            # Retrieve documents (optional metadata filter + transform from shared_state)
+                return self._missing_query()
             filter_expr = self._extract_filter(context)
             from core.retrieval.workflow import retrieval_workflow_enabled
 
-            workflow_result = None
-            special = self._special_retrieval(context, query)
-            if special is not None:
-                documents = special
-            elif retrieval_workflow_enabled():
-                workflow_result = self.workflow.retrieve(
-                    query,
-                    filter_expr=filter_expr,
-                    final_k=self._skill_config.top_k,
-                    include_corrections=False,
-                )
-                documents = workflow_result.documents
-            else:
-                transform = self._decide_transform(context, query)
-                documents = self._retrieve(query, filter_expr=filter_expr, transform=transform)
-            documents = self._maybe_expand_parents(context, documents)
-            documents = self._inject_memories(context, documents)
-            # Bug2 Layer ④: drop docs below the rerank relevance floor (cuts
-            # weak batches before grading). Empty result is delegated to Layer ⑤.
-            documents = self._filter_by_rerank_score(
-                documents, workflow_result.diagnostics if workflow_result is not None else None
-            )
-            # F3: optional per-document continuous scoring (LLM grade + rerank +
-            # embed sim fusion) for finer-grained filtering + re-ranking.
-            documents = self._maybe_score_per_doc(query, documents, context)
-
-            # Build result messages
-            result_messages = self._build_result_messages(documents, messages, context)
-
-            elapsed = (time.perf_counter() - start) * 1000
-            log.info(f"RetrieveSkill: {len(documents)} docs, {elapsed:.0f}ms")
-
-            # Publish mean retrieval relevance + per-doc scores into shared_state
-            # so the generate node's composite confidence can consume them
-            # cross-node (previously this write was lost between nodes).
-            shared_updates = self._retrieval_shared_updates(
-                documents,
-                workflow_result.diagnostics if workflow_result is not None else None,
-            )
-            context.shared_state.update(shared_updates)
-
-            return SkillResult(
-                status=SkillStatus.SUCCESS if documents else SkillStatus.PARTIAL,
-                messages=result_messages,
-                next_action="grade",
-                state_updates={"shared_state": shared_updates},
-                metadata={
-                    "doc_count": len(documents),
-                    "query": query,
-                    "retrieval_time_ms": elapsed,
-                    **(
-                        {"retrieval_diagnostics": workflow_result.diagnostics}
-                        if workflow_result is not None
-                        else {}
-                    ),
-                },
-            )
-
-        except Exception as e:
-            elapsed = (time.perf_counter() - start) * 1000
-            log.error(f"RetrieveSkill failed ({elapsed:.0f}ms): {e}")
-            return SkillResult(
-                status=SkillStatus.FAILURE,
-                skill_name=self.name,
-                error=str(e),
-                messages=[AIMessage(content="检索文档时发生错误，请稍后重试。")],
-                state_updates={"shared_state": cleared_updates},
-            )
-
-    async def _aexecute_single(self, context: SkillContext) -> SkillResult:
-        """
-        Retrieve documents asynchronously.
-
-        If an MCP client is configured, delegates to the MCP retrieval server.
-        Otherwise falls back to direct retrieval.
-        """
-        start = time.perf_counter()
-        messages = context.messages
-        cleared_updates = self._retrieval_shared_updates([])
-        context.shared_state.update(cleared_updates)
-
-        try:
-            query = self._extract_query(context)
-            if not query:
-                return SkillResult(
-                    status=SkillStatus.SKIPPED,
-                    skill_name=self.name,
-                    error="No query found in context",
-                    state_updates={"shared_state": self._retrieval_shared_updates([])},
-                )
-
-            # Try MCP client first
-            filter_expr = self._extract_filter(context)
-            transform = self._decide_transform(context, query)
-            from core.retrieval.workflow import retrieval_workflow_enabled
-
-            workflow_result = None
-            workflow_diagnostics = None
-            special = await work.await_remaining(
-                asyncio.to_thread, self._special_retrieval, context, query
-            )
-            if special is not None:
-                documents = special
-            elif retrieval_workflow_enabled() and self._mcp_client is not None:
-                try:
-                    raw_results = await self._mcp_client.call_tool(
-                        "rag_retrieve",
-                        {
-                            "query": query,
-                            "top_k": self._skill_config.top_k,
-                            # Forward filtering + query transform so the MCP
-                            # path matches the direct-retrieval path. Previously
-                            # these were dropped, causing a correctness divergence.
-                            "filter_expr": filter_expr,
-                            "transform": transform,
-                            "include_corrections": False,
-                        },
-                    )
-                    documents, workflow_diagnostics = self._raw_workflow_documents(raw_results)
-                except Exception as e:
-                    log.warning(f"MCP retrieval failed, falling back to direct: {e}")
-                    workflow_result = await self.workflow.aretrieve(
+            metadata = {}
+            documents = self._special_retrieval(context, query)
+            if documents is None:
+                if retrieval_workflow_enabled():
+                    result = self.workflow.retrieve(
                         query,
                         filter_expr=filter_expr,
                         final_k=self._skill_config.top_k,
                         include_corrections=False,
                     )
-                    documents = workflow_result.documents
-                    workflow_diagnostics = workflow_result.diagnostics
-            elif retrieval_workflow_enabled():
-                workflow_result = await self.workflow.aretrieve(
-                    query,
-                    filter_expr=filter_expr,
-                    final_k=self._skill_config.top_k,
-                    include_corrections=False,
+                    documents = result.documents
+                    metadata["retrieval_diagnostics"] = result.diagnostics
+                else:
+                    transform = self._decide_transform(context, query)
+                    documents = self._retrieve(query, filter_expr=filter_expr, transform=transform)
+            documents = self._prepare_scoring(
+                context, documents, metadata.get("retrieval_diagnostics")
+            )
+            documents = self._maybe_score_per_doc(query, documents, context)
+            return self._finish_retrieval(
+                context, messages, query, documents, metadata, start, "RetrieveSkill"
+            )
+        except Exception as exc:
+            return self._retrieval_failure(exc, start, cleared_updates, "RetrieveSkill")
+
+    async def _asource_documents(self, query, filter_expr, transform):
+        from core.retrieval.workflow import retrieval_workflow_enabled
+
+        workflow = retrieval_workflow_enabled()
+        if self._mcp_client is not None:
+            options = {
+                "query": query,
+                "top_k": self._skill_config.top_k,
+                "filter_expr": filter_expr,
+                "transform": transform,
+            }
+            if workflow:
+                options["include_corrections"] = False
+            try:
+                raw = await self._mcp_client.call_tool("rag_retrieve", options)
+                if workflow:
+                    return self._raw_workflow_documents(raw)
+                return self._raw_to_documents(raw), None
+            except Exception as exc:
+                log.warning(f"MCP retrieval failed, falling back to direct: {exc}")
+        if workflow:
+            result = await self.workflow.aretrieve(
+                query,
+                filter_expr=filter_expr,
+                final_k=self._skill_config.top_k,
+                include_corrections=False,
+            )
+            return result.documents, result.diagnostics
+        return await self._aretrieve(query, filter_expr, transform), None
+
+    async def _aexecute_single(self, context: SkillContext) -> SkillResult:
+        """Prefer MCP when configured, falling back to the matching local retrieval."""
+        start = time.perf_counter()
+        messages = context.messages
+        cleared_updates = self._retrieval_shared_updates([])
+        context.shared_state.update(cleared_updates)
+        try:
+            query = self._extract_query(context)
+            if not query:
+                return self._missing_query()
+            filter_expr = self._extract_filter(context)
+            transform = self._decide_transform(context, query)
+            diagnostics = None
+            documents = await work.await_remaining(
+                asyncio.to_thread, self._special_retrieval, context, query
+            )
+            if documents is None:
+                documents, diagnostics = await self._asource_documents(
+                    query, filter_expr, transform
                 )
-                documents = workflow_result.documents
-                workflow_diagnostics = workflow_result.diagnostics
-            elif self._mcp_client is not None:
-                try:
-                    raw_results = await self._mcp_client.call_tool(
-                        "rag_retrieve",
-                        {
-                            "query": query,
-                            "top_k": self._skill_config.top_k,
-                            "filter_expr": filter_expr,
-                            "transform": transform,
-                        },
-                    )
-                    documents = self._raw_to_documents(raw_results)
-                except Exception as e:
-                    log.warning(f"MCP retrieval failed, falling back to direct: {e}")
-                    documents = await self._aretrieve(query, filter_expr, transform)
-            else:
-                documents = await self._aretrieve(query, filter_expr, transform)
-            documents = self._maybe_expand_parents(context, documents)
-            documents = self._inject_memories(context, documents)
-            # Bug2 Layer ④: rerank relevance floor (see sync path comment).
-            documents = self._filter_by_rerank_score(documents, workflow_diagnostics)
-            # F3: optional per-document continuous scoring (async).
+            documents = self._prepare_scoring(context, documents, diagnostics)
             documents = await self._amaybe_score_per_doc(query, documents, context)
-
-            # Build result messages
-            result_messages = self._build_result_messages(documents, messages, context)
-
-            elapsed = (time.perf_counter() - start) * 1000
-            log.info(f"RetrieveSkill (async): {len(documents)} docs, {elapsed:.0f}ms")
-
-            # Publish mean retrieval relevance into shared_state (parity with
-            # the sync path) for cross-node composite confidence.
-            shared_updates = self._retrieval_shared_updates(documents, workflow_diagnostics)
-            context.shared_state.update(shared_updates)
-
-            return SkillResult(
-                status=SkillStatus.SUCCESS if documents else SkillStatus.PARTIAL,
-                messages=result_messages,
-                next_action="grade",
-                state_updates={"shared_state": shared_updates},
-                metadata={
-                    "doc_count": len(documents),
-                    "query": query,
-                    "retrieval_time_ms": elapsed,
-                    **(
-                        {"retrieval_diagnostics": workflow_diagnostics}
-                        if workflow_diagnostics is not None
-                        else {}
-                    ),
-                },
+            metadata = {"retrieval_diagnostics": diagnostics} if diagnostics is not None else {}
+            return self._finish_retrieval(
+                context, messages, query, documents, metadata, start, "RetrieveSkill (async)"
             )
-
-        except Exception as e:
-            elapsed = (time.perf_counter() - start) * 1000
-            log.error(f"RetrieveSkill async failed ({elapsed:.0f}ms): {e}")
-            return SkillResult(
-                status=SkillStatus.FAILURE,
-                skill_name=self.name,
-                error=str(e),
-                messages=[AIMessage(content="检索文档时发生错误，请稍后重试。")],
-                state_updates={"shared_state": cleared_updates},
-            )
+        except Exception as exc:
+            return self._retrieval_failure(exc, start, cleared_updates, "RetrieveSkill async")
 
     # ------------------------------------------------------------------
     # Internal helpers

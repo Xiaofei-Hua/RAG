@@ -207,3 +207,49 @@ def test_fast_checks_locally_without_judge(monkeypatch, mode, constructor_fails)
         assert receipt["grounding"]["coverage"] is None
     assert receipt["degraded"] is True
     forbidden.assert_not_called()
+
+
+@pytest.mark.parametrize("mode", ["sync", "async"])
+@pytest.mark.parametrize("construction_times_out", [False, True])
+def test_fast_generation_clock_and_chain_budget(monkeypatch, mode, construction_times_out):
+    import core.fast_mode as fast
+
+    elapsed_ms = 0
+    docs = [Document(page_content="依据", metadata={"source": "manual"})]
+    monkeypatch.setattr(fast, "time", SimpleNamespace(perf_counter=lambda: elapsed_ms / 1000))
+    monkeypatch.setattr(fast, "_retrieve_sync", lambda *_: (docs, None))
+    monkeypatch.setattr(fast, "_retrieve_async", AsyncMock(return_value=(docs, None)))
+    monkeypatch.setattr("models.llm_models.get_llm", lambda: object())
+
+    def generate(_values):
+        nonlocal elapsed_ms
+        elapsed_ms += 11
+        return "<think>草稿</think>正文"
+
+    def build_chain(_llm):
+        nonlocal elapsed_ms
+        elapsed_ms += 7
+        if construction_times_out:
+            raise fast.work.BudgetExceeded("deadline")
+        return SimpleNamespace(invoke=generate, ainvoke=AsyncMock(side_effect=generate))
+
+    def finalize(answer, _docs):
+        nonlocal elapsed_ms
+        elapsed_ms += 3
+        return SimpleNamespace(sanitized_content=answer, metadata={"answer_validation": {}})
+
+    monkeypatch.setattr(fast, "_get_chain", build_chain)
+    monkeypatch.setattr(fast, "_finalize_answer", finalize)
+    if mode == "sync" and construction_times_out:
+        with pytest.raises(fast.work.BudgetExceeded):
+            fast.fast_generate("查询")
+        return
+    if mode == "sync":
+        result = fast.fast_generate("查询")
+        expected_ms = 14
+    else:
+        result = asyncio.run(fast.fast_generate_async("查询"))
+        expected_ms = 10 if construction_times_out else 21
+    assert result.answer == (fast.work.SAFE_BUDGET_MESSAGE if construction_times_out else "正文")
+    assert result.generation_time_ms == pytest.approx(expected_ms)
+    assert [source["source"] for source in result.sources] == ["manual"]

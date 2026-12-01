@@ -37,8 +37,10 @@ import sqlite3
 import threading
 from dataclasses import asdict, dataclass
 from typing import Any
+from urllib.parse import urlparse
 
 from core import request_budget as work
+from core.rag_architecture import enabled as rag_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -106,6 +108,25 @@ class JudgeVerdict:
 
     supported: bool
     rationale: str = ""
+
+
+def online_verdicts(text: str | None, count: int) -> list[JudgeVerdict | None]:
+    """Decode ID-addressed online decisions, preserving missing and duplicate IDs."""
+
+    def unique(pairs):
+        fields = {}
+        for key, value in pairs:
+            fields[key] = None if key in fields else value
+        return fields
+
+    try:
+        fields = json.loads(text or "", object_pairs_hook=unique)
+    except (TypeError, ValueError):
+        fields = {}
+    if not isinstance(fields, dict):
+        fields = {}
+    values = (fields.get(f"c{i}") for i in range(count))
+    return [JudgeVerdict(v) if type(v) is bool else None for v in values]
 
 
 def _coverage_note(total: int, judged: int) -> str:
@@ -388,23 +409,57 @@ class LLMJudge:
         cache_path: str | None = None,
         failure_threshold: int = 5,
     ):
-        from models.llm_models import LLMConfig, _local_ollama
+        from models.inference_engine import local_inference_engine
+        from models.llm_models import LLMConfig
 
         self._model_name = model_name
         self._model_config = LLMConfig(model_name=self.model_name, temperature=0.0)
-        if os.getenv("JUDGE_TOKEN_LIMIT_COMPAT_ENABLED", "false").lower() == "true":
+        engine = local_inference_engine(self._model_config.base_url)
+        if rag_enabled(
+            "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
+            endpoint=self._model_config.base_url,
+            model=self.model_name,
+        ):
             self._model_config.ollama_token_limit_compat = True
-        self._no_think = os.getenv("JUDGE_LLM_NO_THINK_ENABLED", "false").lower() == "true"
-        self._single_contract = os.getenv(
-            "JUDGE_SINGLE_CONTRACT_ENABLED", "false"
-        ).lower() == "true" and _local_ollama(self._model_config.base_url)
-        self._batch_contract = os.getenv(
-            "JUDGE_BATCH_CONTRACT_ENABLED", "false"
-        ).lower() == "true" and _local_ollama(self._model_config.base_url)
+        self._no_think = rag_enabled(
+            "JUDGE_LLM_NO_THINK_ENABLED",
+            endpoint=self._model_config.base_url,
+            model=self.model_name,
+        )
+        self._single_contract = (
+            rag_enabled(
+                "JUDGE_SINGLE_CONTRACT_ENABLED",
+                endpoint=self._model_config.base_url,
+                model=self.model_name,
+            )
+            and engine is not None
+        )
+        self._batch_contract = (
+            rag_enabled(
+                "JUDGE_BATCH_CONTRACT_ENABLED",
+                endpoint=self._model_config.base_url,
+                model=self.model_name,
+            )
+            and engine is not None
+        )
+        from core.prompts.domain_profile import personal_rag_enabled
+
+        self.online_verification = bool(
+            engine
+            and personal_rag_enabled(
+                "PERSONAL_RAG_VERIFICATION_ENABLED",
+                endpoint=self._model_config.base_url,
+                model=self.model_name,
+            )
+        )
         policies = []
+        if engine:
+            endpoint = urlparse(self._model_config.base_url)
+            if engine != "ollama" or endpoint.port != 11434:
+                policies.append(f"{engine}@{endpoint.hostname}:{endpoint.port or 80}")
         if self._no_think:
             policies.append("judge-none")
-        if self._model_config.ollama_token_limit_compat:
+        if self._model_config.ollama_token_limit_compat and engine != "llama_cpp":
             policies.append(f"budget-compat:{self._model_config.max_tokens}")
         self._cache_model_name = self.model_name + ("|" + "|".join(policies) if policies else "")
         self._cache = _VerdictCache(cache_path)
@@ -447,6 +502,13 @@ class LLMJudge:
 
     # -- low-level LLM call with cache ------------------------------------
 
+    def _cache_namespace(self, response_format):
+        if not response_format:
+            return self._cache_model_name
+        if response_format.get("json_schema", {}).get("name") == "online_claims_v1":
+            return self._cache_model_name + "|online-claims-v1"
+        return self._cache_model_name + "|single-contract-v1"
+
     def _ask(self, prompt: str, *, response_format: dict | None = None) -> str | None:
         """
         Ask the judge a single question, returning raw text.
@@ -461,7 +523,7 @@ class LLMJudge:
         if not self.available:
             return None
 
-        cache_model = self._cache_model_name + ("|single-contract-v1" if response_format else "")
+        cache_model = self._cache_namespace(response_format)
         cached = self._cache.get(prompt, cache_model)
         if cached is not None:
             try:
@@ -498,7 +560,7 @@ class LLMJudge:
         if not self.available:
             return None
 
-        cache_model = self._cache_model_name + ("|single-contract-v1" if response_format else "")
+        cache_model = self._cache_namespace(response_format)
         cached = self._cache.get(prompt, cache_model)
         if cached is not None:
             try:
@@ -785,6 +847,43 @@ class LLMJudge:
             else await self._aask(prompt)
         )
         return self._batch_verdicts(text, len(claims), require_rationale=self._batch_contract)
+
+    def online_request(self, claims: list[str], context_blob: str):
+        """Prepare a compact, local-only verification request within the context budget."""
+        from core.prompts.domain_profile import get_active_profile
+
+        keys = [f"c{i}" for i in range(len(claims))]
+        labels = dict(zip(keys, claims))
+        rules = get_active_profile().prompts["online_verification"]
+        prompt = (
+            f"{rules}\n<<<检索内容>>>\n{context_blob}\n<<<结束>>>\n"
+            f"<<<声明>>>\n{json.dumps(labels, ensure_ascii=False)}\n<<<结束>>>"
+        )
+        # 字节数是该本机 tokenizer 的保守上界，给消息模板和输出预留空间。
+        if len(prompt.encode("utf-8")) > 3500 or self._model_config.max_tokens < 12 * len(keys) + 4:
+            return None
+        schema = {
+            "type": "object",
+            "properties": {k: {"type": ["boolean", "null"]} for k in keys},
+            "required": keys,
+            "additionalProperties": False,
+        }
+        return prompt, {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "online_claims_v1",
+                "strict": True,
+                "schema": schema,
+            },
+        }
+
+    def online_entail(self, prompt, schema):
+        text = self._ask(prompt, response_format=schema)
+        return online_verdicts(text, len(schema["json_schema"]["schema"]["required"]))
+
+    async def aonline_entail(self, prompt, schema):
+        text = await self._aask(prompt, response_format=schema)
+        return online_verdicts(text, len(schema["json_schema"]["schema"]["required"]))
 
     def hallucination_score(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
         """

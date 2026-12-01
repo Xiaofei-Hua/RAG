@@ -2,6 +2,26 @@
 
 import re
 
+from core.rag_architecture import enabled as rag_enabled
+
+
+def fast_comparison_plan_enabled() -> bool:
+    return rag_enabled("FAST_COMPARISON_PLAN_ENABLED")
+
+
+def value_presentation_clause(clause: str) -> bool:
+    """Recognize a request to print the values just compared."""
+    return (
+        re.fullmatch(
+            r"(?:并(?:且)?|请)?(?:分别)?(?:给出|列出|提供)"
+            r"(?:(?:文档|资料)(?:给出的|中的))?(?:具体)?数值"
+            r"|(?:giving|listing|stating) (?:each value|both values)",
+            clause.strip().rstrip("。.!！?？"),
+            re.IGNORECASE,
+        )
+        is not None
+    )
+
 
 def comparison_facets(query: str) -> tuple[str, ...]:
     """Return two complete entity/relation queries, or leave ambiguous input unchanged."""

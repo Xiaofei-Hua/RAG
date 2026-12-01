@@ -169,6 +169,37 @@ class RetrievalWorkflow:
             degraded=diagnostics["degraded"],
         )
 
+    def _plan_retrieval(self, query, filter_expr, final_k, channel_health):
+        scope = FilterScope.parse(filter_expr)
+        health = self._effective_channel_health(channel_health)
+        plan = replace(
+            self._planner.plan(query, final_k=final_k, channel_health=health),
+            scope_fingerprint=scope.fingerprint,
+        )
+        if scope.kind is FilterKind.INVALID:
+            return scope, health, plan, "invalid_filter"
+        if _no_active_evidence_channels(plan):
+            return (
+                scope,
+                health,
+                replace(plan, facets=(), query_transform=None, retry_budget=0),
+                "no_active_channel",
+            )
+        return scope, health, plan, None
+
+    def _empty_retrieval(self, plan, scope, reason, started, batch):
+        decision = CorrectiveDecision(
+            EvidenceState.EMPTY, True, None, False, None, reasons=(reason,)
+        )
+        return self._result(batch.documents, plan, decision, scope, None, started, batch.executions)
+
+    @staticmethod
+    def _evaluate_batch(query, plan, batch, *, retry_index, previous=None):
+        documents = previous
+        if previous is None or batch.documents:
+            documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
+        return documents, evaluate_evidence(documents, plan, retry_index=retry_index)
+
     def _retrieve(
         self,
         query: str,
@@ -178,90 +209,31 @@ class RetrievalWorkflow:
         channel_health: dict[str, bool] | None = None,
     ) -> RetrievalWorkflowResult:
         started = time.perf_counter()
-        scope = FilterScope.parse(filter_expr)
-        effective_health = self._effective_channel_health(channel_health)
-        plan = replace(
-            self._planner.plan(query, final_k=final_k, channel_health=effective_health),
-            scope_fingerprint=scope.fingerprint,
+        scope, health, plan, terminal = self._plan_retrieval(
+            query, filter_expr, final_k, channel_health
         )
-        if scope.kind is FilterKind.INVALID:
-            return self._result(
-                [],
-                plan,
-                CorrectiveDecision(
-                    EvidenceState.EMPTY,
-                    True,
-                    None,
-                    False,
-                    None,
-                    reasons=("invalid_filter",),
-                ),
-                scope,
-                None,
-                started,
-            )
-
-        if _no_active_evidence_channels(plan):
-            terminal_plan = replace(plan, facets=(), query_transform=None, retry_budget=0)
-            batch = self._call_retriever(
-                query,
-                filter_expr,
-                terminal_plan,
-                _request_identity(terminal_plan, "no_active_channel", 0),
-            )
-            return self._result(
-                batch.documents,
-                terminal_plan,
-                CorrectiveDecision(
-                    EvidenceState.EMPTY,
-                    True,
-                    None,
-                    False,
-                    None,
-                    reasons=("no_active_channel",),
-                ),
-                scope,
-                None,
-                started,
-                batch.executions,
-            )
-
-        first_identity = _request_identity(plan, "initial", 0)
-        batch = self._retrieve_once(query, filter_expr, plan, first_identity)
-        executions = batch.executions
-        documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
-        decision = evaluate_evidence(documents, plan, retry_index=0)
-        action_used = decision.retry_action
-        active_plan = plan
-
-        if action_used is not None:
-            retry_plan = apply_channel_health(plan.for_retry(action_used), effective_health)
-            retry_identity = _request_identity(retry_plan, action_used, 1)
-            retry_batch = self._retrieve_once(
-                query,
-                filter_expr,
-                retry_plan,
-                retry_identity,
-            )
-            executions += retry_batch.executions
-            if retry_batch.documents:
-                documents = select_supported_comparison(
-                    query, rank_by_authority(retry_batch.documents), retry_plan
+        if terminal:
+            batch = _RetrievalBatch([])
+            if terminal == "no_active_channel":
+                batch = self._call_retriever(
+                    query, filter_expr, plan, _request_identity(plan, terminal, 0)
                 )
-            active_plan = retry_plan
-            decision = evaluate_evidence(
-                documents, active_plan, retry_index=active_plan.retry_budget
-            )
+            return self._empty_retrieval(plan, scope, terminal, started, batch)
 
-        return self._result(
-            documents,
-            active_plan,
-            decision,
-            scope,
-            action_used,
-            started,
-            executions,
-        )
+        batch = self._retrieve_once(query, filter_expr, plan, _request_identity(plan, "initial", 0))
+        executions = batch.executions
+        documents, decision = self._evaluate_batch(query, plan, batch, retry_index=0)
+        action = decision.retry_action
+        if action is not None:
+            plan = apply_channel_health(plan.for_retry(action), health)
+            batch = self._retrieve_once(
+                query, filter_expr, plan, _request_identity(plan, action, 1)
+            )
+            executions += batch.executions
+            documents, decision = self._evaluate_batch(
+                query, plan, batch, retry_index=plan.retry_budget, previous=documents
+            )
+        return self._result(documents, plan, decision, scope, action, started, executions)
 
     async def _aretrieve(
         self,
@@ -272,86 +244,33 @@ class RetrievalWorkflow:
         channel_health: dict[str, bool] | None = None,
     ) -> RetrievalWorkflowResult:
         started = time.perf_counter()
-        scope = FilterScope.parse(filter_expr)
-        effective_health = self._effective_channel_health(channel_health)
-        plan = replace(
-            self._planner.plan(query, final_k=final_k, channel_health=effective_health),
-            scope_fingerprint=scope.fingerprint,
+        scope, health, plan, terminal = self._plan_retrieval(
+            query, filter_expr, final_k, channel_health
         )
-        if scope.kind is FilterKind.INVALID:
-            return self._result(
-                [],
-                plan,
-                CorrectiveDecision(
-                    EvidenceState.EMPTY,
-                    True,
-                    None,
-                    False,
-                    None,
-                    reasons=("invalid_filter",),
-                ),
-                scope,
-                None,
-                started,
-            )
-        if _no_active_evidence_channels(plan):
-            terminal_plan = replace(plan, facets=(), query_transform=None, retry_budget=0)
-            batch = await self._call_aretriever(
-                query,
-                filter_expr,
-                terminal_plan,
-                _request_identity(terminal_plan, "no_active_channel", 0),
-            )
-            return self._result(
-                batch.documents,
-                terminal_plan,
-                CorrectiveDecision(
-                    EvidenceState.EMPTY,
-                    True,
-                    None,
-                    False,
-                    None,
-                    reasons=("no_active_channel",),
-                ),
-                scope,
-                None,
-                started,
-                batch.executions,
-            )
-        first_identity = _request_identity(plan, "initial", 0)
-        batch = await self._aretrieve_once(query, filter_expr, plan, first_identity)
-        executions = batch.executions
-        documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
-        decision = evaluate_evidence(documents, plan, retry_index=0)
-        action_used = decision.retry_action
-        active_plan = plan
-        if action_used is not None:
-            retry_plan = apply_channel_health(plan.for_retry(action_used), effective_health)
-            retry_identity = _request_identity(retry_plan, action_used, 1)
-            retry_batch = await self._aretrieve_once(
-                query,
-                filter_expr,
-                retry_plan,
-                retry_identity,
-            )
-            executions += retry_batch.executions
-            if retry_batch.documents:
-                documents = select_supported_comparison(
-                    query, rank_by_authority(retry_batch.documents), retry_plan
+        if terminal:
+            batch = _RetrievalBatch([])
+            if terminal == "no_active_channel":
+                batch = await self._call_aretriever(
+                    query, filter_expr, plan, _request_identity(plan, terminal, 0)
                 )
-            active_plan = retry_plan
-            decision = evaluate_evidence(
-                documents, active_plan, retry_index=active_plan.retry_budget
-            )
-        return self._result(
-            documents,
-            active_plan,
-            decision,
-            scope,
-            action_used,
-            started,
-            executions,
+            return self._empty_retrieval(plan, scope, terminal, started, batch)
+
+        batch = await self._aretrieve_once(
+            query, filter_expr, plan, _request_identity(plan, "initial", 0)
         )
+        executions = batch.executions
+        documents, decision = self._evaluate_batch(query, plan, batch, retry_index=0)
+        action = decision.retry_action
+        if action is not None:
+            plan = apply_channel_health(plan.for_retry(action), health)
+            batch = await self._aretrieve_once(
+                query, filter_expr, plan, _request_identity(plan, action, 1)
+            )
+            executions += batch.executions
+            documents, decision = self._evaluate_batch(
+                query, plan, batch, retry_index=plan.retry_budget, previous=documents
+            )
+        return self._result(documents, plan, decision, scope, action, started, executions)
 
     def _effective_channel_health(
         self,
@@ -373,6 +292,45 @@ class RetrievalWorkflow:
             health[key] = bool(health.get(key, True) and available)
         return health
 
+    @staticmethod
+    def _facet_plan(plan):
+        return replace(
+            plan,
+            facets=(),
+            facet_anchors=(),
+            facet_attribute="",
+            query_transform=None,
+            final_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.final_k,
+            selection_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.selection_k,
+        )
+
+    @staticmethod
+    def _select_facet_batches(plan, batches):
+        from core.retrieval.coverage import facet_id, mark_facet
+        from core.retrieval.selector import select_evidence
+
+        identifiers = tuple(facet_id(facet, plan.scope_fingerprint) for facet in plan.facets)
+        combined, executions = [], []
+        for i, (facet, batch) in enumerate(zip(plan.facets, batches, strict=True)):
+            executions.extend(batch.executions)
+            for doc in batch.documents:
+                combined.append(
+                    mark_facet(
+                        doc,
+                        identifiers[i],
+                        facet,
+                        anchor=plan.facet_anchors[i] if plan.facet_anchors else "",
+                        attribute=plan.facet_attribute,
+                        peers=plan.facet_anchors,
+                    )
+                )
+        return _RetrievalBatch(
+            select_evidence(
+                combined, final_k=plan.final_k, selection_k=plan.selection_k, facets=identifiers
+            ),
+            tuple(executions),
+        )
+
     def _retrieve_once(
         self,
         query: str,
@@ -381,49 +339,14 @@ class RetrievalWorkflow:
         retry_identity: str,
     ) -> _RetrievalBatch:
         if plan.facets:
-            facet_plan = replace(
-                plan,
-                facets=(),
-                facet_anchors=(),
-                facet_attribute="",
-                query_transform=None,
-                final_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.final_k,
-                selection_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.selection_k,
-            )
-            combined: list[Document] = []
-            executions = ()
-            for index, facet in enumerate(plan.facets):
-                batch = self._call_retriever(
-                    facet,
-                    filter_expr,
-                    facet_plan,
-                    f"{retry_identity}:{_short_hash(facet)}",
+            facet_plan = self._facet_plan(plan)
+            batches = (
+                self._call_retriever(
+                    facet, filter_expr, facet_plan, f"{retry_identity}:{_short_hash(facet)}"
                 )
-                executions += batch.executions
-                for document in batch.documents:
-                    from core.retrieval.coverage import facet_id, mark_facet
-
-                    combined.append(
-                        mark_facet(
-                            document,
-                            facet_id(facet, plan.scope_fingerprint),
-                            facet,
-                            anchor=plan.facet_anchors[index] if plan.facet_anchors else "",
-                            attribute=plan.facet_attribute,
-                            peers=plan.facet_anchors,
-                        )
-                    )
-            from core.retrieval.selector import select_evidence
-
-            return _RetrievalBatch(
-                select_evidence(
-                    combined,
-                    final_k=plan.final_k,
-                    selection_k=plan.selection_k,
-                    facets=tuple(plan.to_metadata()["facet_ids"]),
-                ),
-                executions,
+                for facet in plan.facets
             )
+            return self._select_facet_batches(plan, batches)
         queries = self._transformed_queries(query, plan)
         if len(queries) > 1:
             batches = [
@@ -490,15 +413,7 @@ class RetrievalWorkflow:
         retry_identity: str,
     ) -> _RetrievalBatch:
         if plan.facets:
-            facet_plan = replace(
-                plan,
-                facets=(),
-                facet_anchors=(),
-                facet_attribute="",
-                query_transform=None,
-                final_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.final_k,
-                selection_k=min(200, plan.rerank_k) if plan.facet_anchors else plan.selection_k,
-            )
+            facet_plan = self._facet_plan(plan)
             gathered = await asyncio.gather(
                 *(
                     self._call_aretriever(
@@ -511,36 +426,13 @@ class RetrievalWorkflow:
                 ),
                 return_exceptions=True,
             )
-            combined: list[Document] = []
-            executions = ()
-            for index, (facet, result) in enumerate(zip(plan.facets, gathered)):
-                if isinstance(result, Exception):
-                    result = self._failed_batch(retry_identity, result)
-                executions += result.executions
-                for document in result.documents:
-                    from core.retrieval.coverage import facet_id, mark_facet
-
-                    combined.append(
-                        mark_facet(
-                            document,
-                            facet_id(facet, plan.scope_fingerprint),
-                            facet,
-                            anchor=plan.facet_anchors[index] if plan.facet_anchors else "",
-                            attribute=plan.facet_attribute,
-                            peers=plan.facet_anchors,
-                        )
-                    )
-            from core.retrieval.selector import select_evidence
-
-            return _RetrievalBatch(
-                select_evidence(
-                    combined,
-                    final_k=plan.final_k,
-                    selection_k=plan.selection_k,
-                    facets=tuple(plan.to_metadata()["facet_ids"]),
-                ),
-                executions,
+            batches = (
+                self._failed_batch(retry_identity, result)
+                if isinstance(result, Exception)
+                else result
+                for result in gathered
             )
+            return self._select_facet_batches(plan, batches)
         queries = (
             await work.await_remaining(asyncio.to_thread, self._transformed_queries, query, plan)
             if plan.query_transform is not None

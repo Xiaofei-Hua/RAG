@@ -99,13 +99,19 @@ def runtime_environment(root: Path, model: str, embedding: str, reranker: str) -
 
 
 def configure(root: Path, *, local_required: bool = True) -> dict:
+    from models.inference_engine import local_inference_engine
     from scripts.acceptance_support import validate_paths
 
     if os.environ.get("PYTHON_DOTENV_DISABLED") != "1":
         raise ValueError("acceptance runtime requires isolated environment before imports")
+    endpoint = os.environ.get("OPENAI_BASE_URL")
+    configured_engine = os.environ.get("LLM_INFERENCE_ENGINE", "")
     if local_required and (
         os.environ.get("EMBEDDING_PROVIDER") != "local"
-        or os.environ.get("OPENAI_BASE_URL") != "http://127.0.0.1:11434/v1"
+        or (
+            endpoint != "http://127.0.0.1:11434/v1"
+            and local_inference_engine(endpoint) != configured_engine
+        )
     ):
         raise ValueError("acceptance runtime requires local model endpoint")
     if not root.is_dir() or any(name in sys.modules for name in ("api.main", "utils.env_utils")):
@@ -142,12 +148,14 @@ def configure(root: Path, *, local_required: bool = True) -> dict:
 
 
 def loaded_identity() -> dict:
+    from core.rag_architecture import PERSONAL_OPTIONS, enabled
     from core.retrieval import reranker
     from models import embedding_models, llm_models
 
     embedding = embedding_models._instance
     ranker = reranker._reranker
     llm = llm_models._llm_instance
+    endpoint = getattr(llm, "openai_api_base", None)
     return {
         "embedding": getattr(embedding, "model_path", getattr(embedding, "model_name", None)),
         "embedding_class": type(embedding).__name__ if embedding is not None else None,
@@ -155,7 +163,14 @@ def loaded_identity() -> dict:
         if ranker is not None and ranker._model is not None
         else None,
         "llm": getattr(llm, "model_name", None),
+        "llm_matches_endpoint": bool(endpoint)
+        and str(endpoint).rstrip("/") == os.environ.get("OPENAI_BASE_URL", "").rstrip("/"),
         "session_backend": "isolated_sqlite",
+        "architecture": {
+            "selector": os.getenv("RAG_ARCHITECTURE") or "auto",
+            "explicit_options": sorted(key for key in PERSONAL_OPTIONS if key in os.environ),
+            "effective_options": {key: enabled(key) for key in PERSONAL_OPTIONS},
+        },
     }
 
 

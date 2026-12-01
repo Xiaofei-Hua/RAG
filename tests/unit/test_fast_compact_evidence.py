@@ -49,3 +49,33 @@ def test_compact_template_golden_and_local_fallback(monkeypatch, evidence_led, c
 def test_numeric_data_markers_are_not_public_instructions():
     rules = DomainProfile.general().prompts["fast_numeric_comparison_rules"]
     assert "不要输出内部字段名或数据定界符" in rules
+
+
+def test_personal_writeup_distinguishes_approved_edit_from_original(monkeypatch):
+    from langchain_core.documents import Document
+
+    import core.fast_mode as fast
+
+    for flag in ["FAST_EVIDENCE_LED_ANSWER_ENABLED", "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED"]:
+        monkeypatch.setenv(flag, "true")
+    prompt, _ = fast._get_prompt(None)
+    question = "原订的交接地点在哪里？"
+    original = Document(page_content="原件写西台", metadata={"source": "当班记录.txt"})
+    change = Document(
+        page_content="本月改东台",
+        metadata={"source": "correction:example@1", "correction_id": "example"},
+    )
+
+    def render(documents):
+        values = fast._prompt_values(question, "已保留的编号证据", documents)
+        assert values["question"] == question
+        return prompt.invoke(values).messages[-1].content
+
+    mixed = render([change, original])
+    assert all(fragment in mixed for fragment in ("原件记载", "更正值", "适用范围"))
+    assert "若只看到一方" in mixed
+    assert "若只看到一方" not in render([original])
+    assert "若只看到一方" not in render([change])
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "false")
+    prompt, _ = fast._get_prompt(None)
+    assert "若只看到一方" not in render([original, change])

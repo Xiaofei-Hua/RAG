@@ -134,6 +134,7 @@ require_version() {
     ollama) actual="$(ollama --version | /usr/bin/awk '{print $NF}')" ;;
     *) fail "unsupported version check: $name" ;;
   esac
+  if [[ "$name" == ollama && "$actual" == "$expected-format-backport" ]]; then return; fi
   [[ "$actual" == "$expected" ]] || fail "$name $expected is required (found $actual)"
 }
 

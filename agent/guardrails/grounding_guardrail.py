@@ -19,6 +19,7 @@ import os
 import re
 
 from agent.guardrails.types import _env_bool
+from core.rag_architecture import enabled as rag_enabled
 from utils.log_utils import log
 
 __all__ = ["GroundingResult", "GroundingGuardrail", "check_grounding"]
@@ -54,7 +55,7 @@ def _strip_structural_headings(answer: str) -> str:
 def _online_claims(answer: str) -> list[str]:
     from agent.eval.judge import split_claims
 
-    if os.getenv("GROUNDING_STRUCTURAL_HEADINGS_ENABLED", "false").lower() == "true":
+    if rag_enabled("GROUNDING_STRUCTURAL_HEADINGS_ENABLED"):
         try:
             answer = _strip_structural_headings(answer)
         except Exception as exc:
@@ -131,28 +132,53 @@ class GroundingGuardrail:
         self._judge = judge
         self.max_claims = max_claims
         self.max_concurrency = max_concurrency
-        self._source_mapping = (
-            os.getenv("GROUNDING_SOURCE_MAPPING_ENABLED", "false").lower() == "true"
-        )
+        self._source_mapping = rag_enabled("GROUNDING_SOURCE_MAPPING_ENABLED")
         if batch_size is None:
             value = os.getenv("GROUNDING_BATCH_SIZE", "1")
             batch_size = int(value) if value in {"1", "2", "4"} else 1
         self.batch_size = batch_size if type(batch_size) is int and batch_size in (1, 2, 4) else 1
 
-    def _batches(self, claims):
-        bounded = claims[: self.max_claims]
-        return [bounded[i : i + self.batch_size] for i in range(0, len(bounded), self.batch_size)]
+    def _jobs(self, claims, judge, context_blob, evidence):
+        """Plan independent checks and keep their slots in the full answer."""
+        verdicts = [None] * len(claims)
+        compact = getattr(judge, "online_verification", False) is True
+        pending = []
+        for i, claim in enumerate(claims[: self.max_claims]):
+            if self._source_mapping and (compact or self.batch_size == 1):
+                try:
+                    from agent.guardrails.source_mapping import source_mapping_verdict
 
-    def _source_verdict(self, batch, evidence):
-        if not self._source_mapping or self.batch_size != 1:
-            return None
-        try:
-            from agent.guardrails.source_mapping import source_mapping_verdict
+                    verdicts[i] = source_mapping_verdict(claim, evidence)
+                except Exception as exc:
+                    log.debug("Source mapping unavailable: {}", type(exc).__name__)
+            if verdicts[i] is None:
+                pending.append(i)
 
-            return source_mapping_verdict(batch[0], evidence)
-        except Exception as exc:
-            log.debug("Source mapping unavailable: {}", type(exc).__name__)
-            return None
+        jobs = []
+
+        def regular(ids):
+            batch = [claims[i] for i in ids]
+            name = "entail" if len(batch) == 1 else "entail_many"
+            args = (batch[0] if len(batch) == 1 else batch, context_blob)
+            jobs.append((ids, name, args))
+
+        size = 8 if compact else self.batch_size
+        for start in range(0, len(pending), size):
+            ids = pending[start : start + size]
+            request = (
+                judge.online_request([claims[i] for i in ids], context_blob) if compact else None
+            )
+            if request is not None:
+                jobs.append((ids, "online_entail", request))
+            else:
+                for pos in range(0, len(ids), self.batch_size):
+                    regular(ids[pos : pos + self.batch_size])
+        return verdicts, jobs
+
+    @staticmethod
+    def _assign(verdicts, ids, value):
+        for i, verdict in zip(ids, value if isinstance(value, list) else [value]):
+            verdicts[i] = verdict
 
     @property
     def judge(self):
@@ -220,20 +246,18 @@ class GroundingGuardrail:
             if isinstance(prepared, GroundingResult):
                 return prepared
             claims, judge, context_blob = prepared
-            verdicts = []
-            for batch in self._batches(claims):
+            verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
+            for ids, name, args in jobs:
                 try:
-                    mapped = self._source_verdict(batch, evidence)
-                    if mapped is not None:
-                        verdicts.append(mapped)
-                        continue
-                    verdicts.extend(
-                        [judge.entail(batch[0], context_blob)]
-                        if len(batch) == 1
-                        else judge.entail_many(batch, context_blob)
-                    )
-                except Exception:
-                    verdicts.extend([None] * len(batch))
+                    if name == "entail":
+                        value = judge.entail(*args)
+                    elif name == "entail_many":
+                        value = judge.entail_many(*args)
+                    else:
+                        value = judge.online_entail(*args)
+                    self._assign(verdicts, ids, value)
+                except Exception as exc:
+                    log.debug("Grounding batch unavailable: {}", type(exc).__name__)
             return self._result(claims, verdicts)
         except Exception as exc:
             log.warning(f"GroundingGuardrail check failed: {type(exc).__name__}")
@@ -248,27 +272,22 @@ class GroundingGuardrail:
             claims, judge, context_blob = prepared
             semaphore = asyncio.Semaphore(self.max_concurrency)
 
-            async def entail(batch):
-                async with semaphore:
-                    try:
-                        mapped = self._source_verdict(batch, evidence)
-                        if mapped is not None:
-                            return [mapped]
-                        return (
-                            [await judge.aentail(batch[0], context_blob)]
-                            if len(batch) == 1
-                            else await judge.aentail_many(batch, context_blob)
-                        )
-                    except Exception:
-                        return [None] * len(batch)
+            verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
 
-            batches = await asyncio.gather(
-                *(entail(batch) for batch in self._batches(claims)), return_exceptions=True
-            )
-            for batch in batches:
-                if isinstance(batch, asyncio.CancelledError):
-                    raise batch
-            verdicts = [verdict for batch in batches for verdict in batch]
+            async def entail(ids, name, args):
+                async with semaphore:
+                    if name == "entail":
+                        value = await judge.aentail(*args)
+                    elif name == "entail_many":
+                        value = await judge.aentail_many(*args)
+                    else:
+                        value = await judge.aonline_entail(*args)
+                    self._assign(verdicts, ids, value)
+
+            results = await asyncio.gather(*(entail(*job) for job in jobs), return_exceptions=True)
+            for result in results:
+                if isinstance(result, asyncio.CancelledError):
+                    raise result
             return self._result(claims, verdicts)
         except Exception as exc:
             log.warning(f"GroundingGuardrail acheck failed: {type(exc).__name__}")

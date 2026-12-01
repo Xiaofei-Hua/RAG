@@ -1,12 +1,59 @@
 """Shared evidence-led answer construction without model or retrieval calls."""
 
+import re
+
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.runnables import RunnableLambda
+from langchain_core.runnables import RunnableBranch, RunnableLambda
 
 from utils.log_utils import log
 
 
-def build_evidence_answer_prompt(*, enabled, compact, numeric, fallback):
+def build_evidence_answer_prompt(*, enabled, compact, numeric, fallback, **model_identity):
+    """Use more evidence scaffolding for comparative and verbatim answers."""
+    ordinary = _build(enabled=enabled, compact=compact, numeric=numeric, fallback=fallback)
+    from core.prompts.answer_task import comparison_instruction_applicable
+    from core.prompts.domain_profile import personal_rag_enabled
+
+    if not enabled.get("fast_evidence_led_rules") or not personal_rag_enabled(
+        "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", **model_identity
+    ):
+        return ordinary
+    full = (
+        _build(enabled=enabled, compact=False, numeric=numeric, fallback=fallback)
+        if compact
+        else ordinary
+    )
+    brief = (
+        ordinary
+        if compact
+        else _build(enabled=enabled, compact=True, numeric=numeric, fallback=fallback)
+    )
+
+    def needs_evidence(values):
+        question = values["question"]
+        return comparison_instruction_applicable(question) or bool(
+            re.search(
+                r"原文|逐字|逐句|引文|引用原句|\b(?:quot(?:e|ation)s?|verbatim)\b", question, re.I
+            )
+        )
+
+    def correction_prompt(values):
+        from core.prompts.domain_profile import get_active_profile
+
+        rendered = full[0].invoke(values)
+        rendered.messages[-1].content += (
+            "\n\n" + get_active_profile().prompts["personal_correction_rules"]
+        )
+        return rendered
+
+    return RunnableBranch(
+        (lambda values: values.get("fast_mixed_corrections") is True, correction_prompt),
+        (needs_evidence, full[0]),
+        brief[0],
+    ), full[1] and brief[1]
+
+
+def _build(*, enabled, compact, numeric, fallback):
     """Build explicit answer rules or return the caller's original prompt."""
     if not any(enabled.values()):
         return fallback, False

@@ -1,10 +1,15 @@
 """Reduce unowned backfill only for fully scoped comparison questions."""
 
-import os
 import re
 
+from core.rag_architecture import enabled as rag_enabled
 from core.retrieval.authority import structured_version_conflict
-from core.retrieval.comparison import comparison_witness, typed_comparison
+from core.retrieval.comparison import (
+    _attribute_terms,
+    comparison_witness,
+    typed_comparison,
+    value_presentation_clause,
+)
 from core.retrieval.coverage import evidence_relevance
 from core.retrieval.numeric_comparison import _UNIT
 from utils.log_utils import log
@@ -14,11 +19,20 @@ _REFERENCES = re.compile(
     r"|\[\d+(?:\s*[,–-]\s*\d+)*\]",
     re.IGNORECASE,
 )
+_SCOPED_FIELD = re.compile(
+    r"[（(]\s*(?:限|据|以|来源|参考|根据)|附录|仅用|以.{1,48}为准|参见|详见|见附|依据|按照|"
+    r"(?:参考|根据)(?:资料|文档|附件|手册|版本|报告)|\[\d+(?:\s*[,–-]\s*\d+)*\]|"
+    r"\b(?:appendix|see|according\s+to|refer(?:ring)?\s+to|(?:with\s+)?reference\s+to)\b|"
+    r"\b(?:from|using|in)\b.*\b(?:manual|reports?|notes|edition|appendix)\b",
+    re.IGNORECASE,
+)
 
 
 def comparison_request_is_closed(question, anchors, attribute):
     """Check that a typed comparison covers the complete original request."""
     text = " ".join(question.strip().split()).rstrip(".!?。！？")
+    if any(_SCOPED_FIELD.search(part) for part in (*anchors, attribute)):
+        return False
     a, b = map(re.escape, anchors)
     field = re.escape(attribute)
     english = re.match(
@@ -30,7 +44,7 @@ def comparison_request_is_closed(question, anchors, attribute):
         tail = text[english.end() :]
         for clause in tail.split(",")[1:]:
             clause = clause.strip()
-            if clause.casefold() == "giving each value":
+            if value_presentation_clause(clause):
                 continue
             units = re.fullmatch(
                 rf"(?:express both|expressing (?P<field>.+?)) in {_UNIT}", clause, re.IGNORECASE
@@ -56,13 +70,19 @@ def comparison_request_is_closed(question, anchors, attribute):
                 continue
             return False
         return True
+    tail = re.search(r"[，,]([^，,]*)$", text)
+    if tail and value_presentation_clause(tail[1]):
+        if re.search(r"[和与、及]", attribute) and {"和", "与", "、", "及", "以及"}.intersection(
+            _attribute_terms(attribute)
+        ):
+            return False
+        text = text[: tail.start()]
     return bool(
         re.fullmatch(
             rf"(?:将单位统一为{_UNIT}[，,]\s*)?(?:请\s*)?(?:比较|对比)\s*"
             rf"{a}(?:和|与){b}(?:记录)?的{field}"
             rf"(?:[，,]\s*统一为{_UNIT})?"
-            r"(?:[，,]\s*(?:并说明能否据此判断相同静压下谁的风量更大|"
-            r"并分别给出数值|并列出文档给出的数值))?",
+            r"(?:[，,]\s*并说明能否据此判断相同静压下谁的风量更大)?",
             text,
             re.IGNORECASE,
         )
@@ -99,7 +119,7 @@ def comparison_is_supported(question, documents):
 
 def select_supported_comparison(question, documents, plan):
     """Return a stable subset, or the original evidence when scope is uncertain."""
-    if os.getenv("RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED", "false").lower() != "true":
+    if not rag_enabled("RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED"):
         return documents
     try:
         parsed = typed_comparison(question)

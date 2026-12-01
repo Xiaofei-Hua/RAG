@@ -787,6 +787,53 @@ class HybridRetriever:
         except Exception as e:
             log.debug(f"retrieval cache write skipped: {e}")
 
+    def _cached_request(self, query, filter_expr, scope, budgets, plan, retry_identity):
+        from core.retrieval.filter_scope import FilterKind
+
+        if scope.kind is FilterKind.INVALID:
+            log.warning("Hybrid retrieval excluded invalid filter expression")
+            self._publish_execution(None, budgets=budgets, plan=plan, documents=[], degraded=True)
+            return None, []
+        key = self._cache_key_for(
+            query,
+            filter_expr,
+            budgets,
+            getattr(plan, "fingerprint", "compatibility"),
+            retry_identity,
+        )
+        cached = self._cache_get(key)
+        if cached is not None:
+            self._publish_execution(
+                None, budgets=budgets, plan=plan, documents=cached, cache_hit=True
+            )
+        return key, cached
+
+    def _fused_candidates(self, channels):
+        # 时间衰减必须先于重排，才能影响重排器的混合分数。
+        results = self._rrf_fusion(*self._gate_graph(channels))
+        return self._time_decay([result.document for result in results])
+
+    def _finish_retrieval(self, documents, channels, key, budgets, plan, started):
+        documents = (
+            self._select(documents, budgets)
+            if self._candidate_funnel_enabled()
+            else documents[: budgets.final_k]
+        )
+        dense, sparse, graph = channels
+        log.info(
+            "Hybrid retrieval completed: dense={}, sparse={}, graph={}, final={}, elapsed={:.1f}ms",
+            len(dense),
+            len(sparse),
+            len(graph) if isinstance(graph, list) else 0,
+            len(documents),
+            (time.perf_counter() - started) * 1000,
+        )
+        self._cache_put(key, documents)
+        self._publish_execution(
+            channels, budgets=budgets, plan=plan, documents=documents, degraded=budgets.degraded
+        )
+        return documents
+
     def retrieve(
         self,
         query: str,
@@ -810,44 +857,14 @@ class HybridRetriever:
         budgets = self._resolve_request_budgets(top_k, plan)
         top_k = budgets.final_k
         start_time = time.perf_counter()
-        from core.retrieval.filter_scope import FilterCapability, FilterKind, FilterScope
+        from core.retrieval.filter_scope import FilterCapability, FilterScope
 
         filter_scope = FilterScope.parse(filter_expr)
         policy = self.active_policy(plan)
-        if filter_scope.kind is FilterKind.INVALID:
-            log.warning("Hybrid retrieval excluded invalid filter expression")
-            self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=plan,
-                documents=[],
-                degraded=True,
-            )
-            return []
-
-        # Result cache: identical (query, filter, top_k) returns instantly.
-        # The cache is best-effort; on any failure we fall through to live
-        # retrieval (never break the path over caching).
-        # Result cache: identical (query, filter, top_k, version) returns
-        # instantly. Version-folding + read are centralised in _cache_get /
-        # _cache_key_for so sync and async cannot drift.
-        cache_key_str = self._cache_key_for(
-            query,
-            filter_expr,
-            budgets,
-            getattr(plan, "fingerprint", "compatibility"),
-            retry_identity,
+        cache_key, cached = self._cached_request(
+            query, filter_expr, filter_scope, budgets, plan, retry_identity
         )
-        cached = self._cache_get(cache_key_str)
         if cached is not None:
-            log.debug(f"Hybrid retrieval cache HIT (key={cache_key_str[:8]})")
-            self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=plan,
-                documents=cached,
-                cache_hit=True,
-            )
             return cached
 
         budget_token = _request_budgets.set(budgets)
@@ -861,7 +878,6 @@ class HybridRetriever:
                     self._parallel_retrieve(query, filter_expr),
                     policy,
                 )
-                dense_results, sparse_results, graph_results = channel_results
                 representation = channel_results.representation
             else:
                 representation = None
@@ -908,21 +924,10 @@ class HybridRetriever:
                     graph_execution,
                     representation,
                 )
-                dense_results, sparse_results, graph_results = channel_results
 
             representation_token = _request_representation.set(representation)
 
-            # Fuse results
-            dense_results, sparse_results, graph_results = self._gate_graph(channel_results)
-            fused_results = self._rrf_fusion(dense_results, sparse_results, graph_results)
-
-            # Pipeline order: RRF → time_decay → rerank → MMR. time_decay MUST
-            # run before rerank so the decayed `score` feeds the reranker's
-            # blend signal; running it after rerank left decay with no ranking
-            # effect whenever the reranker was on (its `rerank_score` then
-            # dominated MMR). See time_decay.py docstring (B6).
-            documents = [r.document for r in fused_results]
-            documents = self._time_decay(documents)
+            documents = self._fused_candidates(channel_results)
             documents = self._rerank(query, documents, budgets.rerank_k)
             documents = self._colbert_rerank(documents, budgets.rerank_k)
             if plan is not None:
@@ -930,33 +935,9 @@ class HybridRetriever:
 
                 documents = rank_by_authority(documents)
             documents = self._mmr(query, documents, budgets.selection_k)
-            documents = (
-                self._select(documents, budgets)
-                if self._candidate_funnel_enabled()
-                else documents[: budgets.final_k]
+            return self._finish_retrieval(
+                documents, channel_results, cache_key, budgets, plan, start_time
             )
-
-            elapsed = (time.perf_counter() - start_time) * 1000
-            graph_count = len(graph_results) if isinstance(graph_results, list) else 0
-            log.info(
-                f"Hybrid retrieval completed: "
-                f"dense={len(dense_results)}, sparse={len(sparse_results)}, "
-                f"graph={graph_count}, final={len(documents)}, "
-                f"elapsed={elapsed:.1f}ms"
-            )
-
-            # Persist into the result cache (deep-copy + version folded in the
-            # shared _cache_put helper so sync/async cannot drift).
-            self._cache_put(cache_key_str, documents)
-            self._publish_execution(
-                channel_results,
-                budgets=budgets,
-                plan=plan,
-                documents=documents,
-                degraded=budgets.degraded,
-            )
-
-            return documents
 
         except Exception as e:
             log.error(f"Hybrid retrieval failed: {e}")
@@ -1021,39 +1002,14 @@ class HybridRetriever:
         budgets = self._resolve_request_budgets(top_k, plan)
         top_k = budgets.final_k
         start_time = time.perf_counter()
-        from core.retrieval.filter_scope import FilterKind, FilterScope
+        from core.retrieval.filter_scope import FilterScope
 
         filter_scope = FilterScope.parse(filter_expr)
         policy = self.active_policy(plan)
-        if filter_scope.kind is FilterKind.INVALID:
-            log.warning("Async hybrid retrieval excluded invalid filter expression")
-            self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=plan,
-                documents=[],
-                degraded=True,
-            )
-            return []
-
-        # Result cache (parity with the sync path via the shared helpers).
-        cache_key_str = self._cache_key_for(
-            query,
-            filter_expr,
-            budgets,
-            getattr(plan, "fingerprint", "compatibility"),
-            retry_identity,
+        cache_key, cached = self._cached_request(
+            query, filter_expr, filter_scope, budgets, plan, retry_identity
         )
-        cached = self._cache_get(cache_key_str)
         if cached is not None:
-            log.debug(f"Async hybrid retrieval cache HIT (key={cache_key_str[:8]})")
-            self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=plan,
-                documents=cached,
-                cache_hit=True,
-            )
             return cached
 
         budget_token = _request_budgets.set(budgets)
@@ -1065,17 +1021,9 @@ class HybridRetriever:
                 await self._aparallel_retrieve(query, filter_scope),
                 policy,
             )
-            dense_results, sparse_results, graph_results = channel_results
             representation_token = _request_representation.set(channel_results.representation)
 
-            # Fuse results
-            dense_results, sparse_results, graph_results = self._gate_graph(channel_results)
-            fused_results = self._rrf_fusion(dense_results, sparse_results, graph_results)
-
-            # Pipeline order mirrors the sync path: RRF → time_decay → rerank →
-            # MMR (B6 — decay before rerank so the decayed score feeds rerank).
-            documents = [r.document for r in fused_results]
-            documents = self._time_decay(documents)
+            documents = self._fused_candidates(channel_results)
             documents = await self._arerank(query, documents, budgets.rerank_k)
             documents = await self._acolbert_rerank(documents, budgets.rerank_k)
             if plan is not None:
@@ -1083,31 +1031,9 @@ class HybridRetriever:
 
                 documents = rank_by_authority(documents)
             documents = await self._ammr(query, documents, budgets.selection_k)
-            documents = (
-                self._select(documents, budgets)
-                if self._candidate_funnel_enabled()
-                else documents[: budgets.final_k]
+            return self._finish_retrieval(
+                documents, channel_results, cache_key, budgets, plan, start_time
             )
-
-            elapsed = (time.perf_counter() - start_time) * 1000
-            graph_count = len(graph_results) if isinstance(graph_results, list) else 0
-            log.info(
-                f"Async hybrid retrieval: final={len(documents)}, "
-                f"graph={graph_count}, elapsed={elapsed:.1f}ms"
-            )
-
-            # Persist into the result cache via the shared helper (deep-copy +
-            # version folded in one place).
-            self._cache_put(cache_key_str, documents)
-            self._publish_execution(
-                channel_results,
-                budgets=budgets,
-                plan=plan,
-                documents=documents,
-                degraded=budgets.degraded,
-            )
-
-            return documents
 
         except Exception as e:
             log.error(f"Async hybrid retrieval failed: {e}")
