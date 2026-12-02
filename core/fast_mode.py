@@ -366,16 +366,20 @@ def _prepare_retrieved(query, retrieved, start):
     return _prepare_generation(query, documents, workflow, elapsed), workflow, elapsed
 
 
-def _answer_steps(query, retrieved, start):
+def _answer_steps(query, retrieved, start, *, asynchronous):
     from models.llm_models import get_llm
 
     prepared, workflow, elapsed = _prepare_retrieved(query, retrieved, start)
     if isinstance(prepared, FastModeResult):
         return prepared
     context, documents = prepared
+    # 同步 CLI 的建链时间与建链异常属于调用准备；异步 API 把建链计入生成预算。
+    chain = None if asynchronous else _get_chain(get_llm())
     started = time.perf_counter()
     try:
-        answer = yield "generate", _get_chain(get_llm()), _prompt_values(query, context, documents)
+        if asynchronous:
+            chain = _get_chain(get_llm())
+        answer = yield "generate", chain, _prompt_values(query, context, documents)
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
     return _finish_generation(answer, documents, workflow, elapsed, started, log_time=True)
@@ -385,7 +389,7 @@ def _answer_steps(query, retrieved, start):
 def fast_generate(query: str, top_k: int = 3, *, filter_expr: str | None = None) -> FastModeResult:
     start = time.perf_counter()
     retrieved = _retrieve_sync(query, top_k, filter_expr)
-    return drive(_answer_steps(query, retrieved, start), model_step)
+    return drive(_answer_steps(query, retrieved, start, asynchronous=False), model_step)
 
 
 @request_scope
@@ -394,7 +398,7 @@ async def fast_generate_async(
 ) -> FastModeResult:
     start = time.perf_counter()
     retrieved = await _retrieve_async(query, top_k, filter_expr)
-    return await adrive(_answer_steps(query, retrieved, start), amodel_step)
+    return await adrive(_answer_steps(query, retrieved, start, asynchronous=True), amodel_step)
 
 
 def _done_event(result):
