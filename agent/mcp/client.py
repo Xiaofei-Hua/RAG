@@ -46,7 +46,8 @@ class MCPClient:
         return list(self._servers)
 
     def get_tool(self, name: str) -> dict[str, Any] | None:
-        server = self._servers.get(self._tool_to_server.get(name))
+        owner = self._tool_to_server.get(name)
+        server = self._servers.get(owner) if owner is not None else None
         if server is None:
             return None
         return next((tool for tool in server.list_tools() if tool["name"] == name), None)

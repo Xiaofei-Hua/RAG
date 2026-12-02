@@ -182,3 +182,24 @@ def test_unusable_proposals_and_hidden_sources_cannot_execute(monkeypatch, propo
     if proposal == "unpublished":
         model.invoke.assert_not_called()
         model.ainvoke.assert_not_called()
+
+
+def test_mcp_discovery_binding_and_execution_preserve_server_identity():
+    from agent.mcp.client import MCPClient
+    from agent.mcp.server import InProcessMCPServer, MCPServerConfig
+
+    client = MCPClient()
+    for label in ("first", "second"):
+        server = InProcessMCPServer(MCPServerConfig(name=label))
+        server.register_callable(
+            lambda value=label: value, name="current", description="Which server"
+        )
+        client.add_server(server)
+        [advertised] = server.list_tools()
+        [bound] = server.get_tool_schemas_for_llm()
+        assert bound["function"]["parameters"] == advertised["inputSchema"]
+        assert advertised["inputSchema"]["properties"]["value"]["default"] == label
+    assert client.list_servers() == ["first", "second"]
+    assert asyncio.run(client.call_tool("current", {})) == "second"
+    assert asyncio.run(client.call_tool_on_server("first", "current", {})) == "first"
+    assert [tool.invoke({}) for tool in client.get_all_tools_as_langchain()] == ["first", "second"]

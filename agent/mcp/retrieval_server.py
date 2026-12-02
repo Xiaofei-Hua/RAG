@@ -13,7 +13,7 @@ documents plus redacted workflow diagnostics; see docs/MCP.md.
 from __future__ import annotations
 
 import time
-from functools import partial
+from functools import partial, wraps
 from typing import Any
 
 from langchain_core.documents import Document
@@ -67,13 +67,45 @@ async def alegacy_retrieve(query, retriever, transform, **options):
     return await adrive(requests, lambda lookup: lookup())
 
 
-class MCPRetrievalServer(InProcessMCPServer):
-    """
-    MCP server that exposes RAG retrieval as MCP tools.
+def _retrieval_tool(name):
+    """Apply the same deadline, timing and result contract to each retrieval endpoint."""
 
-    Delegates to the shared RetrievalWorkflow for rag_retrieve and keeps
-    explicit dense/BM25 low-level tools for diagnostics and baselines.
-    """
+    def decorate(handler):
+        @request_scope
+        @wraps(handler)
+        def call(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                response = handler(*args, **kwargs)
+            except work.BudgetExceeded:
+                return []
+            except Exception as exc:
+                log.error(
+                    "MCP {} failed after {:.0f}ms: {}",
+                    name,
+                    (time.perf_counter() - started) * 1000,
+                    type(exc).__name__,
+                )
+                raise
+            docs = response["documents"] if isinstance(response, dict) else response
+            diagnostics = response.get("diagnostics") if isinstance(response, dict) else None
+            state = diagnostics.get("state") if isinstance(diagnostics, dict) else None
+            log.info(
+                "MCP {}: {} docs, {:.0f}ms, state={}",
+                name,
+                len(docs),
+                (time.perf_counter() - started) * 1000,
+                state,
+            )
+            return response
+
+        return call
+
+    return decorate
+
+
+class MCPRetrievalServer(InProcessMCPServer):
+    """Expose the shared workflow plus explicit dense and sparse retrieval tools."""
 
     def __init__(
         self,
@@ -169,7 +201,7 @@ class MCPRetrievalServer(InProcessMCPServer):
             return await work.await_remaining(tool.handler, **arguments)
         return await work.await_remaining(asyncio.to_thread, tool.handler, **arguments)
 
-    @request_scope
+    @_retrieval_tool("rag_retrieve")
     def _hybrid_retrieve(
         self,
         query: str,
@@ -178,112 +210,49 @@ class MCPRetrievalServer(InProcessMCPServer):
         transform: str | None = None,
         include_corrections: bool = True,
     ) -> Any:
-        """
-        Shared adaptive/corrective retrieval, with a legacy hybrid fallback.
+        """Return an adaptive workflow response or the configured legacy hit list."""
+        from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
 
-        ``filter_expr`` is enforced by the workflow's typed capability routing.
-        ``transform`` is a legacy-path compatibility input; the default planner
-        selects its own bounded transform. See docs/MCP.md for both result shapes.
-        """
-        top_k = top_k or self._default_top_k
-
-        start = time.perf_counter()
-        try:
-            from core.retrieval.workflow import (
-                get_retrieval_workflow,
-                retrieval_workflow_enabled,
-            )
-
-            if retrieval_workflow_enabled():
-                workflow_result = get_retrieval_workflow().retrieve(
-                    query,
-                    filter_expr=filter_expr,
-                    final_k=top_k,
-                    include_corrections=include_corrections,
-                )
-                elapsed_ms = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"MCP workflow retrieval: {len(workflow_result.documents)} docs, "
-                    f"{elapsed_ms:.0f}ms, state={workflow_result.state.value}"
-                )
-                return {
-                    "documents": self._format_documents(workflow_result.documents),
-                    "diagnostics": workflow_result.diagnostics,
-                }
-
-            from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-            documents = legacy_retrieve(
+        limit = top_k or self._default_top_k
+        if retrieval_workflow_enabled():
+            result = get_retrieval_workflow().retrieve(
                 query,
-                get_hybrid_retriever(),
-                transform,
-                fallback=False,
-                top_k=top_k,
                 filter_expr=filter_expr,
+                final_k=limit,
+                include_corrections=include_corrections,
             )
-            elapsed_ms = (time.perf_counter() - start) * 1000
+            return {
+                "documents": self._format_documents(result.documents),
+                "diagnostics": result.diagnostics,
+            }
+        from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-            log.info(
-                f"MCP rag_retrieve: {len(documents)} docs, "
-                f"{elapsed_ms:.0f}ms"
-                f"{', filtered=true' if filter_expr else ''}"
-                f"{f', transform={transform}' if transform else ''}"
-            )
-            return self._format_documents(documents)
+        documents = legacy_retrieve(
+            query,
+            get_hybrid_retriever(),
+            transform,
+            fallback=False,
+            top_k=limit,
+            filter_expr=filter_expr,
+        )
+        return self._format_documents(documents)
 
-        except work.BudgetExceeded:
-            return []
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_retrieve failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}"
-            )
-            raise
-
-    @request_scope
+    @_retrieval_tool("rag_search_dense")
     def _dense_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
-        """Dense-only retrieval via MilvusManager."""
-        return self._channel_search(query, top_k, dense=True)
+        from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
 
-    @request_scope
+        limit = top_k or self._default_top_k
+        with RetrieverManager(RetrieverConfig(top_k=limit, use_hybrid=False)) as manager:
+            documents = work.run("retrieval", manager.search, query, top_k=limit)
+        return self._format_documents(documents)
+
+    @_retrieval_tool("rag_search_sparse")
     def _sparse_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
-        """Sparse-only BM25 retrieval.
+        from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-        Uses the hybrid retriever's shared BM25 index (which is auto-synced
-        from Milvus on first access). Previously this constructed a brand-new
-        empty ``BM25Retriever()`` per call, which always returned zero results
-        because the index was never populated.
-        """
-        return self._channel_search(query, top_k, dense=False)
-
-    def _channel_search(self, query, top_k, *, dense):
-        top_k = top_k or self._default_top_k
-        name = "rag_search_dense" if dense else "rag_search_sparse"
-        start = time.perf_counter()
-        try:
-            if dense:
-                from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
-
-                config = RetrieverConfig(top_k=top_k, use_hybrid=False)
-                with RetrieverManager(config) as manager:
-                    documents = work.run("retrieval", manager.search, query, top_k=top_k)
-            else:
-                from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-                retriever = get_hybrid_retriever()
-                results = work.run(
-                    "retrieval", retriever.sparse_retriever.retrieve, query, top_k=top_k
-                )
-                documents = [r.document for r in results]
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.info(f"MCP {name}: {len(documents)} docs, {elapsed_ms:.0f}ms")
-            return self._format_documents(documents)
-        except work.BudgetExceeded:
-            return []
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(f"MCP {name} failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}")
-            raise
+        sparse = get_hybrid_retriever().sparse_retriever
+        hits = work.run("retrieval", sparse.retrieve, query, top_k=top_k or self._default_top_k)
+        return self._format_documents([hit.document for hit in hits])
 
     # ------------------------------------------------------------------
     # Formatting helpers
