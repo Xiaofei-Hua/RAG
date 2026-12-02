@@ -9,12 +9,12 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import sqlite3
 import threading
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Literal
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -25,7 +25,7 @@ DEFAULT_DB_PATH = os.getenv("DOCUMENT_REGISTRY_DB", "./data/documents.db")
 DocumentStatus = Literal["processing", "indexed", "failed"]
 
 
-class DocumentRegistry:
+class DocumentRegistry(SQLiteStore):
     """
     SQLite-backed persistent document registry.
 
@@ -40,11 +40,8 @@ class DocumentRegistry:
         # at def time would freeze the original path and leak real-data reads.
         if db_path is None:
             db_path = DEFAULT_DB_PATH
+        super().__init__(db_path)
         self._db_path = os.path.abspath(db_path)
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) if os.path.dirname(db_path) else ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
         self._conn.execute(
             """CREATE TABLE IF NOT EXISTS documents (
                 id TEXT PRIMARY KEY,
@@ -334,17 +331,6 @@ class DocumentRegistry:
             "SELECT 1 FROM documents WHERE id = ? LIMIT 1", (doc_id,)
         ).fetchone()
         return row is not None
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
-        conn = getattr(self, "_conn", None)
-        if conn is None:
-            return
-        self._conn = None
-        try:
-            conn.close()
-        except Exception:  # noqa: BLE001
-            pass
 
 
 # Module-level singleton

@@ -18,13 +18,12 @@ re-indexing the same source regenerates the same parent ids.
 from __future__ import annotations
 
 import hashlib
-import os
-import sqlite3
 import threading
 from pathlib import Path
 
 from langchain_core.documents import Document
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 __all__ = [
@@ -74,17 +73,13 @@ def resolve_parent_document(source: str, documents: list[dict]) -> dict | None:
     return matches[0] if matches else None
 
 
-class ParentStore:
+class ParentStore(SQLiteStore):
     """Thread-safe SQLite store of parent documents keyed by parent_id."""
 
     def __init__(self, db_path: str | None = None):
         if db_path is None:
             db_path = DEFAULT_DB_PATH
-        self._db_path = db_path
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        super().__init__(db_path)
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS parents (
@@ -112,30 +107,21 @@ class ParentStore:
             self._conn.commit()
 
     def get(self, parent_id: str) -> dict | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM parents WHERE parent_id = ?",
-                (parent_id,),
-            ).fetchone()
+        row = self._row("SELECT * FROM parents WHERE parent_id = ?", (parent_id,))
         return dict(row) if row else None
 
     def get_many(self, parent_ids: list[str]) -> dict[str, dict]:
         if not parent_ids:
             return {}
         placeholders = ",".join("?" for _ in parent_ids)
-        with self._lock:
-            rows = self._conn.execute(
-                f"SELECT * FROM parents WHERE parent_id IN ({placeholders})",
-                parent_ids,
-            ).fetchall()
+        rows = self._rows(f"SELECT * FROM parents WHERE parent_id IN ({placeholders})", parent_ids)
         return {r["parent_id"]: dict(r) for r in rows}
 
     def list_all(self) -> list[dict]:
         """Return every persisted parent section for offline re-indexing."""
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT parent_id, source, title, content FROM parents ORDER BY parent_id"
-            ).fetchall()
+        rows = self._rows(
+            "SELECT parent_id, source, title, content FROM parents ORDER BY parent_id"
+        )
         return [dict(row) for row in rows]
 
     def set_source(self, parent_ids: list[str], source: str) -> None:
@@ -164,17 +150,6 @@ class ParentStore:
                     parent_ids.append((row["parent_id"],))
             self._conn.executemany("DELETE FROM parents WHERE parent_id = ?", parent_ids)
         return len(parent_ids)
-
-    def close(self) -> None:
-        with self._lock:
-            conn = getattr(self, "_conn", None)
-            if conn is None:
-                return
-            self._conn = None
-            try:
-                conn.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 _store: ParentStore | None = None

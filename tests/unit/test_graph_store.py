@@ -325,3 +325,25 @@ class TestPersistenceContract:
         """F-04: conftest redirects via monkeypatching this attribute."""
         assert isinstance(DEFAULT_DB_PATH, str)
         assert DEFAULT_DB_PATH.endswith("graph_store.db")
+
+
+def test_chunk_lookup_batches_candidates_and_keeps_first_scoped_chunk(store):
+    entities = [_ent(f"entity{i}", chunk=f"row {i}") for i in range(40)]
+    entities.extend([_ent("entity0", chunk="a"), _ent("entity0", chunk="z")])
+    store.upsert(entities, [], source="a")
+    store.upsert([_ent("entity0", chunk="separate source")], [], source="b")
+    keys = [(entity.id, "a") for entity in entities] + [(entities[0].id, "b"), ("missing", "a")]
+    expected = {}
+    for key in keys:
+        row = store._conn.execute(
+            "SELECT chunk_text, parent_id FROM entity_chunks WHERE entity_id = ? AND source = ?", key
+        ).fetchone()
+        if row:
+            expected[key] = tuple(row)
+    statements = []
+    store._conn.set_trace_callback(statements.append)
+    try:
+        assert store.chunk_text_for(keys) == expected
+    finally:
+        store._conn.set_trace_callback(None)
+    assert len(statements) == 1

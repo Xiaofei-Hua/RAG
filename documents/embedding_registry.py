@@ -20,9 +20,9 @@ from __future__ import annotations
 
 import hashlib
 import os
-import sqlite3
 import threading
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 __all__ = [
@@ -50,17 +50,13 @@ def _legacy_fingerprint(model_name: str, dimension: int) -> str:
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:12]
 
 
-class EmbeddingRegistry:
+class EmbeddingRegistry(SQLiteStore):
     """Thread-safe SQLite registry of embedding fingerprints per collection."""
 
     def __init__(self, db_path: str | None = None):
         if db_path is None:
             db_path = DEFAULT_DB_PATH
-        self._db_path = db_path
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        super().__init__(db_path)
         self._conn.execute(
             """
             CREATE TABLE IF NOT EXISTS embedding_registry (
@@ -116,11 +112,7 @@ class EmbeddingRegistry:
         return fp
 
     def get(self, collection: str) -> dict | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM embedding_registry WHERE collection = ?",
-                (collection,),
-            ).fetchone()
+        row = self._row("SELECT * FROM embedding_registry WHERE collection = ?", (collection,))
         return dict(row) if row else None
 
     def is_compatible(
