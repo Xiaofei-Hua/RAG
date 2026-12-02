@@ -2,6 +2,10 @@
 
 import asyncio
 import json
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
 
 
 def test_fast_stream_validates_each_citation_once(client, monkeypatch, fake_session_memory):
@@ -77,3 +81,45 @@ def test_empty_fast_answer_takes_precedence_over_source_format(client, monkeypat
     monkeypatch.setattr("core.fast_mode.fast_generate_async", generate)
     response = client.post("/api/chat", json={"message": "查询", "mode": "fast"})
     assert response.status_code == 502
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+def test_general_chat_takeover_uses_one_chronological_history_snapshot(
+    client, monkeypatch, fake_session_memory, fake_harness, fake_llm, streaming
+):
+    from langchain_core.messages import AIMessage, HumanMessage
+
+    raw = [AIMessage(content="较晚"), HumanMessage(content="较早")]
+    read = AsyncMock(return_value=raw)
+    monkeypatch.setattr(fake_session_memory, "get_messages", read)
+    monkeypatch.setattr(
+        "core.memory.summarizer.compress_history",
+        AsyncMock(return_value=[AIMessage(content="只给图的摘要")]),
+    )
+    monkeypatch.setattr(
+        fake_harness,
+        "ainvoke",
+        AsyncMock(return_value={"shared_state": {"fallback_general_chat": True}}),
+    )
+
+    async def graph(*args, **kwargs):
+        yield "updates", {"generate": {"shared_state": {"fallback_general_chat": True}}}
+
+    monkeypatch.setattr(fake_harness, "astream", graph)
+
+    prompts = []
+
+    async def chat(messages):
+        prompts.append([msg.content for msg in messages])
+        return SimpleNamespace(content="完整回退回答")
+
+    async def stream(messages):
+        yield await chat(messages)
+
+    monkeypatch.setattr(fake_llm, "ainvoke", chat)
+    monkeypatch.setattr(fake_llm, "astream", stream, raising=False)
+    endpoint = "/api/chat/stream" if streaming else "/api/chat"
+    response = client.post(endpoint, json={"message": "查询旅程记录", "session_id": "takeover"})
+    assert response.status_code == 200 and "完整回退回答" in response.text
+    assert prompts[0][1:] == ["较早", "较晚", "查询旅程记录"]
+    assert read.await_count == 1

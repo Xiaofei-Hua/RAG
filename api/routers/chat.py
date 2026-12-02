@@ -294,25 +294,8 @@ def _is_identity_capability_query(message: str) -> bool:
     )
 
 
-async def _load_history_for_rag(session_id: str, session_memory) -> list:
-    """Load + compress session history for the multi-turn RAG path (REQ-CR-001).
-
-    Reads history from session_memory, compresses via rolling summary when the
-    conversation is long, and returns messages oldest-first. Degrades to []
-    (single-turn) on any failure — never blocks the RAG path.
-    """
-    try:
-        history = await session_memory.get_messages(session_id)
-        history = list(reversed(history))  # oldest-first
-        if not history:
-            return []
-        if _conversational_rag_enabled():
-            from core.memory.summarizer import compress_history
-
-            return await compress_history(history)
-        return history
-    except Exception:  # noqa: BLE001 — degrade to single-turn
-        return []
+async def _raw_history(session_id, session_memory):
+    return list(reversed(await session_memory.get_messages(session_id)))
 
 
 def _conversational_rag_enabled() -> bool:
@@ -339,7 +322,7 @@ def _current_assistant_text(answer: str, question: str) -> str:
 
 
 async def _run_general_chat(
-    message: str, session_id: str, session_memory, *, streaming: bool = False
+    message: str, session_id: str, session_memory, *, streaming: bool = False, history=None
 ) -> tuple[str, list, float | None, bool, str]:
     """Run the general_chat LLM path (no retrieval).
 
@@ -350,8 +333,8 @@ async def _run_general_chat(
     from models.llm_models import get_llm
 
     llm = get_llm()
-    history = await session_memory.get_messages(session_id)
-    history = list(reversed(history))  # oldest-first
+    if history is None:
+        history = await _raw_history(session_id, session_memory)
     history_msgs = [
         SystemMessage(content=GENERAL_CHAT_SYSTEM_PROMPT),
         *history,
@@ -668,6 +651,7 @@ class _ChatTurn:
     trace_id: str = ""
     started: float = field(default_factory=time.perf_counter)
     message_id: str = field(default_factory=lambda: str(uuid.uuid4()))
+    raw_history: list | None = None
     rag_history: list | None = None
     routed_on_evidence: bool = False
     public_text: str = ""
@@ -678,7 +662,15 @@ class _ChatTurn:
 
     async def history(self):
         if self.rag_history is None:
-            self.rag_history = await _load_history_for_rag(self.session_id, self.session_memory)
+            try:
+                self.raw_history = await _raw_history(self.session_id, self.session_memory)
+                self.rag_history = self.raw_history
+                if self.raw_history and _conversational_rag_enabled():
+                    from core.memory.summarizer import compress_history
+
+                    self.rag_history = await compress_history(self.raw_history)
+            except Exception:
+                self.rag_history = []
         return self.rag_history
 
     async def route(self):
@@ -997,7 +989,11 @@ class _ChatTurn:
                         fields={"force_rag": force_rag if self.streaming or not use_rag else False},
                     )
                     reply.body, *_ = await _run_general_chat(
-                        question, self.session_id, self.session_memory, streaming=self.streaming
+                        question,
+                        self.session_id,
+                        self.session_memory,
+                        streaming=self.streaming,
+                        history=self.raw_history,
                     )
                     if use_rag and not self.streaming:
                         early_cost = work.snapshot("pre_publish")
