@@ -221,8 +221,8 @@ class TestMaxRerankProbSignal:
 
 
 def test_strongest_logit_needs_one_probability_conversion(monkeypatch):
-    from core.retrieval import scoring
     from agent.skills.retrieve.skill import RetrieveSkill
+    from core.retrieval import scoring
 
     sigmoid = scoring.stable_sigmoid
     calls = []
@@ -235,3 +235,22 @@ def test_strongest_logit_needs_one_probability_conversion(monkeypatch):
     monkeypatch.setattr(scoring, "stable_sigmoid", observe)
     assert RetrieveSkill()._compute_max_rerank_prob(docs) == sigmoid(-7.0)
     assert calls == [-7.0]
+
+
+def test_unavailable_maximum_probability_still_checks_other_documents(monkeypatch):
+    from agent.skills.retrieve import skill as retrieval
+
+    def probability(score):
+        if score == 4.0:
+            raise ValueError("unavailable")
+        return 0.7
+
+    monkeypatch.setattr(retrieval, "_sigmoid", probability)
+    skill = retrieval.RetrieveSkill(
+        retrieval.RetrieveSkillConfig(
+            min_rerank_prob=0.35,
+            min_rerank_score=0,
+        )
+    )
+    docs = [_doc(rerank_score=s, rerank_applied=True) for s in (4, 2)]
+    assert skill._filter_by_rerank_score(docs) == [docs[1]]

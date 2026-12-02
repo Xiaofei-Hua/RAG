@@ -46,7 +46,8 @@ def _parse_llm_grade(result) -> float | None:
 def _grade_chain(llm):
     @cache
     def get_chain():
-        return _per_doc_prompt() | llm.with_structured_output(dict, method="json_mode")
+        structured = llm.with_structured_output(dict, method="json_mode")
+        return _per_doc_prompt() | structured
 
     return get_chain
 

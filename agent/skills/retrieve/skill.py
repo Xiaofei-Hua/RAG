@@ -522,21 +522,30 @@ class RetrieveSkill(BaseSkill):
         if not reranked or (rel_thr <= 0 and prob_floor <= 0):
             return documents  # degraded/unconfigured: do not filter, hand to Layer ⑤
         best, hi = max(reranked, key=lambda item: item[1])
-        if prob_floor > 0 and _sigmoid(hi) < prob_floor:
+
+        def probability(score):
+            try:
+                return _sigmoid(score)
+            except ValueError:
+                return None
+
+        top_probability = probability(hi) if prob_floor > 0 else None
+        if top_probability is not None and top_probability < prob_floor:
             return [best, *others] if others else []
         lo = min(score for _, score in reranked)
         span = hi - lo
 
         def _passes(document: Document, s: float) -> bool:
             if prob_floor > 0:
-                try:
-                    if _sigmoid(s) < prob_floor:
-                        return False
-                except ValueError:
+                score_probability = top_probability if s == hi else probability(s)
+                if score_probability is None or score_probability < prob_floor:
                     return False
             if rel_thr > 0 and span >= 1e-9 and ((s - lo) / span) < rel_thr:
                 # 不同方面的分数不可混合 min-max；绝对门槛通过后保留当前方面的有效证据。
-                return bool(required and coverage([document], required, threshold=max(prob_floor, 0.35))["supported"])
+                return bool(
+                    required
+                    and coverage([document], required, threshold=max(prob_floor, 0.35))["supported"]
+                )
             return True
 
         kept = [document for document, score in reranked if _passes(document, score)]
