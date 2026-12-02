@@ -17,6 +17,7 @@ from typing import Any
 from agent.skills.base import SkillContext, SkillResult
 from core import request_budget as work
 from core.async_work import await_owned
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = [
@@ -144,99 +145,52 @@ class LifecycleManager:
                 else:
                     increments[key] = value
 
-    def fire_before_skill(
-        self,
-        skill_name: str,
-        context: SkillContext,
-    ) -> dict[str, Any]:
-        """
-        Fire all before_skill hooks.
-
-        A before-skill hook may optionally return a dict of ``shared_state``
-        increments (and, in principle, any other state fields) that should be
-        persisted into the graph state for downstream nodes to see. The
-        orchestrator merges the collected increments into the node's state
-        update. Returning ``None`` is equivalent to returning no increment.
-
-        This is the mechanism that lets, e.g., the memory-enrichment hook
-        populate ``shared_state["relevant_memories"]`` before the ``agent``
-        node so the ``retrieve`` node (a separate node invocation) can read it.
-        """
-        increments: dict[str, Any] = {}
-        for hook in self._hooks[HookType.BEFORE_SKILL]:
-            work.check_active()
-            try:
-                ret = hook.callback(skill_name, context)
-            except Exception as e:
-                from agent.guardrails.manager import GuardrailBlockError
-
-                if isinstance(e, GuardrailBlockError | work.BudgetExceeded):
-                    raise
-                log.warning("Before-skill hook '{}' failed: {}", hook.name, type(e).__name__)
-                continue
-            self._merge_increments(increments, ret)
-        return increments
-
-    def fire_after_skill(
-        self,
-        skill_name: str,
-        context: SkillContext,
-        result: SkillResult,
-    ) -> None:
-        """Fire all after_skill hooks."""
-        for hook in self._hooks[HookType.AFTER_SKILL]:
-            work.check_active()
-            try:
-                hook.callback(skill_name, context, result)
-            except Exception as e:
-                from agent.guardrails.manager import GuardrailBlockError
-
-                if isinstance(e, GuardrailBlockError | work.BudgetExceeded):
-                    raise
-                log.warning("After-skill hook '{}' failed: {}", hook.name, type(e).__name__)
-
-    async def afire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
-        """Run ordered hooks without blocking the event loop or orphaning mutations."""
+    def _callbacks(self, kind):
         from agent.guardrails.manager import GuardrailBlockError
 
-        increments: dict[str, Any] = {}
-        for hook in self._hooks[HookType.BEFORE_SKILL]:
+        increments = {}
+        for hook in self._hooks[kind]:
             try:
-                ret = await await_owned(hook.callback, skill_name, context)
-            except (GuardrailBlockError, work.BudgetExceeded):
-                raise
+                value = yield hook.callback
             except Exception as exc:
-                log.warning("Before-skill hook '{}' failed: {}", hook.name, type(exc).__name__)
+                if kind != HookType.ON_ERROR and isinstance(
+                    exc, GuardrailBlockError | work.BudgetExceeded
+                ):
+                    raise
+                log.warning("{} hook '{}' failed: {}", kind, hook.name, type(exc).__name__)
                 continue
-            self._merge_increments(increments, ret)
+            if kind == HookType.BEFORE_SKILL:
+                self._merge_increments(increments, value)
         return increments
+
+    def _fire(self, kind, *args):
+        def perform(callback):
+            if kind != HookType.ON_ERROR:
+                work.check_active()
+            return callback(*args)
+
+        return drive(self._callbacks(kind), perform)
+
+    async def _afire(self, kind, *args):
+        return await adrive(self._callbacks(kind), lambda callback: await_owned(callback, *args))
+
+    def fire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
+        """Collect ordered state increments from the hooks preceding the skill."""
+        return self._fire(HookType.BEFORE_SKILL, skill_name, context)
+
+    def fire_after_skill(self, skill_name: str, context: SkillContext, result: SkillResult) -> None:
+        self._fire(HookType.AFTER_SKILL, skill_name, context, result)
+
+    async def afire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
+        return await self._afire(HookType.BEFORE_SKILL, skill_name, context)
 
     async def afire_after_skill(
         self, skill_name: str, context: SkillContext, result: SkillResult
     ) -> None:
-        """Await each callback, preserving publication and persistence ordering."""
-        from agent.guardrails.manager import GuardrailBlockError
+        await self._afire(HookType.AFTER_SKILL, skill_name, context, result)
 
-        for hook in self._hooks[HookType.AFTER_SKILL]:
-            try:
-                await await_owned(hook.callback, skill_name, context, result)
-            except (GuardrailBlockError, work.BudgetExceeded):
-                raise
-            except Exception as exc:
-                log.warning("After-skill hook '{}' failed: {}", hook.name, type(exc).__name__)
-
-    def fire_on_error(
-        self,
-        skill_name: str,
-        context: SkillContext,
-        error: Exception,
-    ) -> None:
-        """Fire all on_error hooks."""
-        for hook in self._hooks[HookType.ON_ERROR]:
-            try:
-                hook.callback(skill_name, context, error)
-            except Exception as e:
-                log.warning(f"Error hook '{hook.name}' failed: {e}")
+    def fire_on_error(self, skill_name: str, context: SkillContext, error: Exception) -> None:
+        self._fire(HookType.ON_ERROR, skill_name, context, error)
 
     # ------------------------------------------------------------------
     # Utilities
