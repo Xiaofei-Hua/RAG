@@ -540,6 +540,9 @@ def test_candidates_share_one_publication_read_per_batch(publication):
         "unknown",
         "history",
         "checkpoint_history",
+        "substring",
+        "storage_prefix",
+        "legacy_id",
         "oversize",
     ],
 )
@@ -552,8 +555,14 @@ def test_only_a_fully_read_named_record_can_skip_another_search(publication, mon
 
     monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
     writer, _ = publication
+    import hashlib
+
+    text = "The box contains a second cable labelled as spare."
+    chunk_id = hashlib.sha256(f"doc:0:{text}".encode()).hexdigest()[:32]
+    if variant == "legacy_id":
+        chunk_id = "chunk"
     writer.begin_ingestion("doc", "one")
-    writer.set_manifest("doc", "one", ["chunk", "second"] if variant == "missing" else ["chunk"])
+    writer.set_manifest("doc", "one", [chunk_id, "second"] if variant == "missing" else [chunk_id])
     writer.publish_ingestion("doc", "one")
     if variant == "ambiguous":
         writer.put("copy", "manual.txt", "indexed", 1, 1, 30, "other")
@@ -561,6 +570,8 @@ def test_only_a_fully_read_named_record_can_skip_another_search(publication, mon
         writer.set_manifest("copy", "copy1", ["other"])
         writer.publish_ingestion("copy", "copy1")
     doc = managed("old" if variant == "old" else "one")
+    doc.metadata["chunk_id"] = chunk_id
+    doc.page_content = text[:13] if variant == "storage_prefix" else text
     if variant == "expanded":
         doc.metadata["child_evidence"] = {"content": "subset"}
     if variant == "oversize":
@@ -576,6 +587,7 @@ def test_only_a_fully_read_named_record_can_skip_another_search(publication, mon
     if variant == "history":
         state["conversation_history"] = [HumanMessage(content="previous request")]
     question = {
+        "substring": "According to oldmanual.txt, what is the storage temperature?",
         "tool": "Read manual.txt, then use the calculator for the total.",
         "other_source": "According to manual.txt and other.txt, what is the threshold?",
     }.get(variant, "According to manual.txt, what is the storage temperature?")

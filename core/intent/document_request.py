@@ -67,7 +67,7 @@ def complete_named_source(question, records):
     if len(re.findall(r"\.(?:txt|md|pdf|docx|pptx|html?)\b", question, re.I)) != 1:
         return False
     ids = set()
-    chunks = set()
+    chunks = {}
     for item in records:
         meta = item["metadata"]
         if (
@@ -91,7 +91,7 @@ def complete_named_source(question, records):
         ids.add(
             tuple(meta.get(key) for key in ("document_id", "file_hash", "ingestion_generation"))
         )
-        chunks.add(meta.get("chunk_id"))
+        chunks[meta.get("chunk_id")] = item["content"]
     if len(ids) != 1 or None in chunks or not all(next(iter(ids))) or len(chunks) != len(records):
         return False
     packed = prepare_evidence(records, token_budget=256)

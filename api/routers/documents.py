@@ -605,6 +605,7 @@ def _cleanup_indexed_document(document, registry, manager):
 
 
 def _tag_generation(documents, document, generation):
+    from documents.document_registry import chunk_identity
     from documents.parent_store import get_parent_store
 
     parents = get_parent_store()
@@ -627,9 +628,7 @@ def _tag_generation(documents, document, generation):
                 "file_hash": document["file_hash"],
                 "document_id": document["id"],
                 "ingestion_generation": generation,
-                "chunk_id": hashlib.sha256(
-                    f"{document['id']}:{index}:{doc.page_content}".encode()
-                ).hexdigest()[:32],
+                "chunk_id": chunk_identity(document["id"], index, doc.page_content),
             }
         )
     parents.remove_ids(raw_ids)

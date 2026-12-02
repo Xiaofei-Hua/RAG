@@ -245,7 +245,11 @@ class GenerateSkill(BaseSkill):
         ids = {call["id"] for call in evidence_tool_calls(context) if call["name"] == tool}
         if any(item["metadata"].get("tool_call_id") in ids for item in evidence):
             return ""
-        question = context.question or GenerateSkill._extract_question(context.messages)
+        question = (
+            context.shared_state.get("correction_original_question")
+            or context.question
+            or GenerateSkill._extract_question(context.messages)
+        )
         action = " ".join(plan["action"].split())[:320]
         language = action_language(question)
         if language == "西班牙语":
@@ -609,7 +613,9 @@ class GenerateSkill(BaseSkill):
         from core.generation import terminal_notice
 
         content, cited, unavailable = terminal_notice(
-            context.question or GenerateSkill._extract_question(context.messages),
+            shared_state.get("correction_original_question")
+            or context.question
+            or GenerateSkill._extract_question(context.messages),
             state,
             diagnostics,
             shared_state.get("retrieval_evidence", []) if packed is None else packed,

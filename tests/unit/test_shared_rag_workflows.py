@@ -183,3 +183,45 @@ def test_retrieval_can_see_the_operand_specified_only_after_the_document_name():
         result.state_updates["shared_state"]["document_action"]["query"]
         == "Read the assembly manual"
     )
+
+
+def test_terminal_after_a_rewrite_answers_the_original_question(monkeypatch):
+    from agent.skills.base import SkillContext
+    from agent.skills.generate.skill import GenerateSkill
+    from core.retrieval.evidence import documents_to_evidence
+
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    registry = Mock()
+    registry.visible_metadata.side_effect = lambda rows: [True] * len(rows)
+    monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+    original = (
+        "What is the storage temperature of the Alder box Q5 according to the shipping notes?"
+    )
+    doc = Document(
+        page_content="The notes specify the width of the lid.",
+        metadata={
+            "source": "Alder box Q5.txt",
+            "document_id": "box",
+            "chunk_id": "lid",
+            "ingestion_generation": "new",
+            "file_hash": "b" * 64,
+        },
+    )
+    ctx = SkillContext(
+        messages=[HumanMessage(content=original), HumanMessage(content="查找该箱子的温度规格")],
+        rewrite_count=1,
+        shared_state={
+            "correction_original_question": original,
+            "retrieval_diagnostics": {"state": "weak", "should_generate": False},
+            "retrieval_evidence": documents_to_evidence([doc]),
+        },
+    )
+    result = GenerateSkill().execute(ctx)
+    assert (
+        "storage temperature" in result.messages[0].content
+        and "[证据1]" in result.messages[0].content
+    )
+    assert (
+        result.state_updates["shared_state"]["generation_evidence"][0]["source"]
+        == "Alder box Q5.txt"
+    )

@@ -25,6 +25,11 @@ DEFAULT_DB_PATH = os.getenv("DOCUMENT_REGISTRY_DB", "./data/documents.db")
 DocumentStatus = Literal["processing", "indexed", "failed"]
 
 
+def chunk_identity(document_id, ordinal, content):
+    """Use the published chunk identity shared by indexing and complete-record lookup."""
+    return hashlib.sha256(f"{document_id}:{ordinal}:{content}".encode()).hexdigest()[:32]
+
+
 class DocumentRegistry(SQLiteStore):
     """
     SQLite-backed persistent document registry.
@@ -260,7 +265,14 @@ class DocumentRegistry(SQLiteStore):
         if len(rows) != 1 or tuple(rows[0][:3]) != (document_id, file_hash, generation):
             return False
         manifest = json.loads(rows[0][3])
-        return bool(chunks) and len(manifest) == len(chunks) and set(manifest) == chunks
+        return (
+            bool(chunks)
+            and len(manifest) == len(chunks)
+            and all(
+                chunk in chunks and chunk_identity(document_id, ordinal, chunks[chunk]) == chunk
+                for ordinal, chunk in enumerate(manifest)
+            )
+        )
 
     def visible_metadata(self, metadata: list[dict]) -> list[bool]:
         """Read current publication state; source-only managed hits fail closed."""
