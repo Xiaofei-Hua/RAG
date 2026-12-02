@@ -603,3 +603,19 @@ def test_batch_contract_keeps_tail_single_and_other_metrics_unbound(monkeypatch,
     assert judge.entail_many(["甲"], "资料")[0].supported
     assert judge._ask("其他指标")
     assert ["response_format" in p for p in wire[0]] == [True, False, False]
+
+
+def test_single_entailment_reads_the_verdict_once(monkeypatch):
+    from agent.eval import judge
+
+    original = judge._extract_json
+    reads = []
+
+    def observe(text):
+        reads.append(text)
+        return original(text)
+
+    monkeypatch.setattr(judge, "_extract_json", observe)
+    answer = '{"supported":false,"rationale":"not present"}'
+    assert judge.LLMJudge._entail_verdict(answer) == judge.JudgeVerdict(False, "not present")
+    assert reads == [answer]

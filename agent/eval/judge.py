@@ -1,31 +1,4 @@
-"""
-Local LLM-as-Judge for trustworthy RAG evaluation.
-
-Uses the project's existing local Qwen3 model (via Ollama / OpenAI-compatible
-endpoint) and the local BGE embedding model — no external dependencies, fully
-offline-capable.
-
-Implemented metrics (all 0.0-1.0):
-  - faithfulness       : fraction of answer claims that are supported by the
-                         retrieved context (RAGAS-style: extract claims, then
-                         judge each via NLI).
-  - answer_relevancy   : cosine similarity (via BGE) between the user question
-                         and a reverse-generated question from the answer.
-  - hallucination_score: fraction of "hard" claims (limits/steps/conclusions)
-                         that contradict the context. 0.0 = none, 1.0 = all
-                         unsupported.
-  - context_precision  : rank-aware relevance of retrieved contexts (when no
-                         golden context ids are provided, judged pairwise).
-  - context_recall     : fraction of golden reference-answer statements
-                         attributable to the retrieved context.
-
-Reliability features:
-  - temperature=0 judge calls
-  - JSON output parsed strictly with regex fallback
-  - SQLite verdict cache keyed on (prompt_hash, model) to cap judge cost
-  - circuit breaker: after N consecutive judge failures, degrade gracefully
-    (metrics become None and the caller falls back to rule-based scoring).
-"""
+"""Evaluate RAG answers and evidence with a local verdict cache and circuit breaker."""
 
 from __future__ import annotations
 
@@ -35,7 +8,7 @@ import os
 import re
 import sqlite3
 import threading
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, fields
 from functools import partial
 from typing import Any
 from urllib.parse import urlparse
@@ -53,55 +26,34 @@ __all__ = [
 ]
 
 
-_SINGLE_ENTAIL_FORMAT = {
-    "type": "json_schema",
-    "json_schema": {
-        "name": "grounding_verdict",
-        "strict": True,
-        "schema": {
-            "type": "object",
-            "properties": {"supported": {"type": "boolean"}, "rationale": {"type": "string"}},
-            "required": ["supported", "rationale"],
-            "additionalProperties": False,
-        },
-    },
-}
+def _required_object(properties):
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
 
 
-_BATCH_ENTAIL_FORMAT = {
-    "type": "json_schema",
-    "json_schema": {
-        "name": "grounding_batch_verdicts",
-        "strict": True,
-        "schema": {
-            "type": "object",
-            "properties": {
-                "verdicts": {
-                    "type": "array",
-                    "minItems": 2,
-                    "maxItems": 4,
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "id": {"type": "integer"},
-                            "supported": {"type": "boolean"},
-                            "rationale": {"type": "string"},
-                        },
-                        "required": ["id", "supported", "rationale"],
-                        "additionalProperties": False,
-                    },
-                }
-            },
-            "required": ["verdicts"],
-            "additionalProperties": False,
-        },
-    },
-}
+def _response_format(name, properties):
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": name, "strict": True, "schema": _required_object(properties)},
+    }
 
 
-# =============================================================================
-# Data types
-# =============================================================================
+def _verdict_fields():
+    return {"supported": {"type": "boolean"}, "rationale": {"type": "string"}}
+
+
+_SINGLE_ENTAIL_FORMAT = _response_format("grounding_verdict", _verdict_fields())
+_BATCH_ENTAIL_FORMAT = _response_format(
+    "grounding_batch_verdicts",
+    {"verdicts": {
+        "type": "array", "minItems": 2, "maxItems": 4,
+        "items": _required_object({"id": {"type": "integer"}, **_verdict_fields()}),
+    }},
+)
 
 
 @dataclass
@@ -149,15 +101,7 @@ class TrustworthyMetrics:
     rationale: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "faithfulness": self.faithfulness,
-            "answer_relevancy": self.answer_relevancy,
-            "hallucination_score": self.hallucination_score,
-            "context_precision": self.context_precision,
-            "context_recall": self.context_recall,
-            "judge_used": self.judge_used,
-            "rationale": self.rationale,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(TrustworthyMetrics)}
 
 
 # =============================================================================
@@ -217,16 +161,13 @@ _NEGATIVE_TOKEN_RE = re.compile(r"(?i)\b(?:no|false)\b|不是|不支持|未支�
 def _parse_bool_answer(
     text: str, default: bool | None = None, *, field: str | None = None
 ) -> bool | None:
-    """
-    Parse a yes/no style answer from free text. Used as a fallback when the
-    judge does not emit strict JSON.
-    """
-    if not text:
+    """Decode an explicit Boolean field or an unambiguous free-text decision."""
+    if not text or not text.strip():
         return default
-    text = text.strip()
-    if not text:
-        return default
-    j = _extract_json(text)
+    return _bool_verdict(text.strip(), _extract_json(text.strip()), field, default)
+
+
+def _bool_verdict(text, j, field, default=None):
     if j is not None:
         keys = (field,) if field else ("supported", "answer", "result", "entailment", "relevant")
         for key in keys:
@@ -645,7 +586,7 @@ class LLMJudge:
         if text is None:
             return None
         data = _extract_json(text)
-        verdict = _parse_bool_answer(text, field="supported")
+        verdict = _bool_verdict(text.strip(), data, "supported")
         if verdict is None:
             return None
         return JudgeVerdict(supported=verdict, rationale=str((data or {}).get("rationale", "")))
@@ -782,20 +723,7 @@ class LLMJudge:
         # 字节数是该本机 tokenizer 的保守上界，给消息模板和输出预留空间。
         if len(prompt.encode("utf-8")) > 3500 or self._model_config.max_tokens < 12 * len(keys) + 4:
             return None
-        schema = {
-            "type": "object",
-            "properties": {k: {"type": ["boolean", "null"]} for k in keys},
-            "required": keys,
-            "additionalProperties": False,
-        }
-        return prompt, {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "online_claims_v1",
-                "strict": True,
-                "schema": schema,
-            },
-        }
+        return prompt, _response_format("online_claims_v1", {k: {"type": ["boolean", "null"]} for k in keys})
 
     def online_entail(self, prompt, schema):
         text = self._ask(prompt, response_format=schema)
@@ -849,35 +777,24 @@ class LLMJudge:
         return text.strip()[:256]
 
     def context_precision(self, question: str, contexts: list[str]) -> tuple[float | None, str]:
-        """
-        Rank-aware context precision: for each context, judge whether it is
-        relevant to the question; weight earlier positions higher (like RAGAS
-        context precision@k).
-        """
-        contexts = [c for c in contexts if c and c.strip()]
-        if not contexts:
-            return None, "no context"
-        relevant_flags: list[bool] = []
+        """Average precision at the ranks with relevant, fully evaluated evidence."""
+        judged = relevant = 0
+        precision_sum = 0.0
         for ctx in contexts:
-            verdict = self._is_context_relevant(question, ctx)
-            if verdict is None:
+            if not ctx or not ctx.strip():
+                continue
+            judged += 1
+            decision = self._is_context_relevant(question, ctx)
+            if decision is None:
                 return None, "judge coverage incomplete — context relevance unknown"
-            relevant_flags.append(verdict)
-
-        judged = len(relevant_flags)
-
-        # 仅在相关位置累加截至该位置的 Precision@k。
-        total_relevant = sum(1 for f in relevant_flags if f)
-        if total_relevant == 0:
+            if decision:
+                relevant += 1
+                precision_sum += relevant / judged
+        if not judged:
+            return None, "no context"
+        if not relevant:
             return 0.0, f"0/{judged} judged relevant"
-        score = 0.0
-        relevant_so_far = 0
-        for k, rel in enumerate(relevant_flags, start=1):
-            if rel:
-                relevant_so_far += 1
-                score += relevant_so_far / k
-        score = score / total_relevant
-        return score, f"{total_relevant}/{judged} 片段相关"
+        return precision_sum / relevant, f"{relevant}/{judged} 片段相关"
 
     def _is_context_relevant(self, question: str, context: str) -> bool | None:
         # Prompt-injection hardened: fence untrusted question/context behind
@@ -945,6 +862,13 @@ class LLMJudge:
         metrics = TrustworthyMetrics(judge_used=True)
         notes: list[str] = []
 
+        def record(name, value, note="", *, label=None):
+            setattr(metrics, name, value)
+            notes.append(f"{label or name}={value}")
+            if note:
+                notes.append(note)
+
+
         if answer.strip() and any(c.strip() for c in contexts):
             # 公开指标允许按实例或子类定制，默认实现共享一次逐声明判定。
             if (
@@ -956,32 +880,14 @@ class LLMJudge:
             else:
                 faith = self.faithfulness(answer, contexts)
                 hallucination = self.hallucination_score(answer, contexts)
-            metrics.faithfulness, f_note = faith
-            metrics.hallucination_score, h_note = hallucination
-            notes.append(f"faithfulness={metrics.faithfulness}")
-            if f_note:
-                notes.append(f_note)
-            notes.append(f"hallucination={metrics.hallucination_score}")
-            if h_note:
-                notes.append(h_note)
+            record("faithfulness", *faith)
+            record("hallucination_score", *hallucination, label="hallucination")
 
-        rel = self.answer_relevancy(question, answer)
-        metrics.answer_relevancy = rel
-        notes.append(f"answer_relevancy={rel}")
-
+        record("answer_relevancy", self.answer_relevancy(question, answer))
         retrieved = contexts if retrieval_contexts is None else retrieval_contexts
-        cp, cp_note = self.context_precision(question, retrieved)
-        metrics.context_precision = cp
-        notes.append(f"context_precision={cp}")
-        if cp_note:
-            notes.append(cp_note)
-
+        record("context_precision", *self.context_precision(question, retrieved))
         if reference_answer.strip():
-            cr, cr_note = self.context_recall(reference_answer, retrieved)
-            metrics.context_recall = cr
-            notes.append(f"context_recall={cr}")
-            if cr_note:
-                notes.append(cr_note)
+            record("context_recall", *self.context_recall(reference_answer, retrieved))
 
         metrics.rationale = " | ".join(notes)
         return metrics
