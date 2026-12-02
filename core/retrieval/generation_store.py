@@ -3,21 +3,65 @@
 from __future__ import annotations
 
 import sqlite3
-import threading
 import time
 
+from documents.sqlite_store import SQLiteStore
 
-class GenerationStore:
+
+class GenerationStore(SQLiteStore):
     _generations: str
     _active: str
     _label: str
 
     def _open_index(self, path: str) -> None:
-        self._lock = threading.RLock()
-        self._conn = sqlite3.connect(path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        super().__init__(path)
         self._conn.execute("PRAGMA foreign_keys = ON")
         self._conn.execute("PRAGMA journal_mode = WAL")
+
+    def _create_schema(self):
+        extra = ", ".join(f"{key} TEXT NOT NULL" for key in self._identity_columns)
+        self._conn.executescript(f"""
+            CREATE TABLE IF NOT EXISTS {self._generations} (
+                generation_id TEXT PRIMARY KEY, source TEXT NOT NULL, {extra},
+                status TEXT NOT NULL CHECK(status IN ('building', 'ready', 'retired')),
+                created_at REAL NOT NULL, ready_at REAL, retired_at REAL
+            );
+            CREATE INDEX IF NOT EXISTS idx_{self._label.lower()}_generation_source
+                ON {self._generations}(source, status);
+            CREATE TABLE IF NOT EXISTS {self._active} (
+                source TEXT PRIMARY KEY,
+                generation_id TEXT NOT NULL REFERENCES {self._generations}(generation_id)
+            );
+            {self._data_schema}
+            PRAGMA user_version = 1;
+        """)
+
+    def _stage_generation(self, generation, source, *identities):
+        columns = ", ".join(self._identity_columns)
+        placeholders = ", ".join("?" for _ in identities)
+        self._conn.execute(
+            f"INSERT INTO {self._generations} (generation_id, source, {columns}, status, created_at)"
+            f" VALUES (?, ?, {placeholders}, 'building', ?)",
+            (generation, source, *identities, time.time()),
+        )
+
+    def _active_rows(self, sources, **identities):
+        clauses = ["g.status = 'ready'"]
+        params = list(sorted(sources))
+        if params:
+            clauses.append(f"g.source IN ({','.join('?' for _ in params)})")
+        for key in self._identity_columns:
+            value = identities.get(key)
+            if value is not None:
+                clauses.append(f"g.{key} = ?")
+                params.append(value)
+        return self._conn.execute(
+            f"SELECT d.*, g.source, {', '.join('g.' + key for key in self._identity_columns)}"
+            f" FROM {self._active} a JOIN {self._generations} g ON g.generation_id = a.generation_id"
+            f" JOIN {self._items} d ON d.generation_id = g.generation_id"
+            f" WHERE {' AND '.join(clauses)}",
+            params,
+        ).fetchall()
 
     def _building_generation(self, generation_id: str) -> sqlite3.Row:
         row = self._conn.execute(

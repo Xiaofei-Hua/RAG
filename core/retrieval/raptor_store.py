@@ -10,7 +10,6 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from langchain_core.documents import Document
@@ -47,62 +46,39 @@ class RaptorStore(GenerationStore):
     _active = "active_generations"
     _label = "RAPTOR"
 
+    _identity_columns = ("content_hash", "embedding_fingerprint")
+    _items = "summary_nodes"
+    _data_schema = """
+        CREATE TABLE IF NOT EXISTS summary_nodes (
+            generation_id TEXT NOT NULL REFERENCES source_generations(generation_id)
+                ON DELETE CASCADE,
+            node_id TEXT NOT NULL,
+            source TEXT NOT NULL,
+            level INTEGER NOT NULL,
+            title_path TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            embedding_json TEXT,
+            PRIMARY KEY (generation_id, node_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_raptor_nodes_source
+            ON summary_nodes(source, generation_id);
+
+        CREATE TABLE IF NOT EXISTS node_provenance (
+            generation_id TEXT NOT NULL,
+            node_id TEXT NOT NULL,
+            ordinal INTEGER NOT NULL,
+            chunk_text TEXT NOT NULL,
+            parent_id TEXT NOT NULL,
+            PRIMARY KEY (generation_id, node_id, ordinal),
+            FOREIGN KEY (generation_id, node_id)
+                REFERENCES summary_nodes(generation_id, node_id) ON DELETE CASCADE
+        );
+    """
+
     def __init__(self, db_path: str | os.PathLike[str] | None = None):
         self._db_path = os.fspath(db_path or RAPTOR_DB_PATH)
-        Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
         self._open_index(self._db_path)
         self._create_schema()
-
-    def _create_schema(self) -> None:
-        with self._lock:
-            self._conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS source_generations (
-                    generation_id TEXT PRIMARY KEY,
-                    source TEXT NOT NULL,
-                    content_hash TEXT NOT NULL,
-                    embedding_fingerprint TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('building', 'ready', 'retired')),
-                    created_at REAL NOT NULL,
-                    ready_at REAL,
-                    retired_at REAL
-                );
-                CREATE INDEX IF NOT EXISTS idx_raptor_generation_source
-                    ON source_generations(source, status);
-
-                CREATE TABLE IF NOT EXISTS active_generations (
-                    source TEXT PRIMARY KEY,
-                    generation_id TEXT NOT NULL REFERENCES source_generations(generation_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS summary_nodes (
-                    generation_id TEXT NOT NULL REFERENCES source_generations(generation_id)
-                        ON DELETE CASCADE,
-                    node_id TEXT NOT NULL,
-                    source TEXT NOT NULL,
-                    level INTEGER NOT NULL,
-                    title_path TEXT NOT NULL,
-                    summary TEXT NOT NULL,
-                    embedding_json TEXT,
-                    PRIMARY KEY (generation_id, node_id)
-                );
-                CREATE INDEX IF NOT EXISTS idx_raptor_nodes_source
-                    ON summary_nodes(source, generation_id);
-
-                CREATE TABLE IF NOT EXISTS node_provenance (
-                    generation_id TEXT NOT NULL,
-                    node_id TEXT NOT NULL,
-                    ordinal INTEGER NOT NULL,
-                    chunk_text TEXT NOT NULL,
-                    parent_id TEXT NOT NULL,
-                    PRIMARY KEY (generation_id, node_id, ordinal),
-                    FOREIGN KEY (generation_id, node_id)
-                        REFERENCES summary_nodes(generation_id, node_id) ON DELETE CASCADE
-                );
-                PRAGMA user_version = 1;
-                """
-            )
-            self._conn.commit()
 
     def build_source(
         self,
@@ -159,56 +135,35 @@ class RaptorStore(GenerationStore):
                     f"RAPTOR summary embeddings unavailable; lexical retrieval retained: "
                     f"{type(exc).__name__}"
                 )
-        with self._lock:
-            with self._conn:
-                self._conn.execute(
-                    """
-                    INSERT INTO source_generations
-                        (generation_id, source, content_hash, embedding_fingerprint,
-                         status, created_at)
-                    VALUES (?, ?, ?, ?, 'building', ?)
-                    """,
+        with self._lock, self._conn:
+            self._stage_generation(
+                generation_id, source, resolved_hash, embedding_fingerprint or ""
+            )
+            self._conn.executemany(
+                "INSERT INTO summary_nodes (generation_id,node_id,source,level,title_path,summary,embedding_json)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (
                     (
                         generation_id,
+                        node["node_id"],
                         source,
-                        resolved_hash,
-                        embedding_fingerprint or "",
-                        time.time(),
-                    ),
-                )
-                for node in nodes:
-                    self._conn.execute(
-                        """
-                        INSERT INTO summary_nodes
-                            (generation_id, node_id, source, level, title_path,
-                             summary, embedding_json)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                        """,
-                        (
-                            generation_id,
-                            node["node_id"],
-                            source,
-                            node["level"],
-                            node["title_path"],
-                            node["summary"],
-                            node.get("embedding_json"),
-                        ),
+                        node["level"],
+                        node["title_path"],
+                        node["summary"],
+                        node.get("embedding_json"),
                     )
-                    for ordinal, provenance in enumerate(node["provenance"]):
-                        self._conn.execute(
-                            """
-                            INSERT INTO node_provenance
-                                (generation_id, node_id, ordinal, chunk_text, parent_id)
-                            VALUES (?, ?, ?, ?, ?)
-                            """,
-                            (
-                                generation_id,
-                                node["node_id"],
-                                ordinal,
-                                provenance[0][:_MAX_RAW_CHARS],
-                                provenance[1],
-                            ),
-                        )
+                    for node in nodes
+                ),
+            )
+            self._conn.executemany(
+                "INSERT INTO node_provenance (generation_id,node_id,ordinal,chunk_text,parent_id)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (
+                    (generation_id, node["node_id"], i, text[:_MAX_RAW_CHARS], parent)
+                    for node in nodes
+                    for i, (text, parent) in enumerate(node["provenance"])
+                ),
+            )
         return generation_id
 
     def publish_generation(self, generation_id: str) -> None:
@@ -256,28 +211,11 @@ class RaptorStore(GenerationStore):
             return RaptorRetrievalResult([], degraded=True, error="unsupported_filter")
         try:
             with self._lock:
-                clauses = ["g.status = 'ready'"]
-                params: list[Any] = []
-                if scope.sources:
-                    placeholders = ",".join("?" for _ in scope.sources)
-                    clauses.append(f"g.source IN ({placeholders})")
-                    params.extend(sorted(scope.sources))
-                if current_content_hash is not None:
-                    clauses.append("g.content_hash = ?")
-                    params.append(current_content_hash)
-                if embedding_fingerprint is not None:
-                    clauses.append("g.embedding_fingerprint = ?")
-                    params.append(embedding_fingerprint)
-                rows = self._conn.execute(
-                    f"""
-                    SELECT n.*, g.content_hash, g.embedding_fingerprint
-                    FROM active_generations a
-                    JOIN source_generations g ON g.generation_id = a.generation_id
-                    JOIN summary_nodes n ON n.generation_id = g.generation_id
-                    WHERE {" AND ".join(clauses)}
-                    """,
-                    params,
-                ).fetchall()
+                rows = self._active_rows(
+                    scope.sources,
+                    content_hash=current_content_hash,
+                    embedding_fingerprint=embedding_fingerprint,
+                )
                 active_count = self._active_count(scope.sources)
                 if not rows:
                     stale_requested = (

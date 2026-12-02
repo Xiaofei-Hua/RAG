@@ -50,6 +50,21 @@ class VisualRetriever(GenerationStore):
     _active = "visual_active"
     _label = "visual"
 
+    _identity_columns = ("file_hash",)
+    _items = "visual_pages"
+    _data_schema = """
+        CREATE TABLE IF NOT EXISTS visual_pages (
+            generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
+                ON DELETE CASCADE,
+            page_number INTEGER NOT NULL,
+            asset_id TEXT NOT NULL,
+            asset_sha256 TEXT NOT NULL,
+            ocr_text TEXT NOT NULL,
+            page_vectors_json TEXT,
+            PRIMARY KEY (generation_id, page_number)
+        );
+    """
+
     def __init__(
         self,
         index_path: str | os.PathLike[str] | None = None,
@@ -59,47 +74,10 @@ class VisualRetriever(GenerationStore):
         self._index_path = os.fspath(index_path or VISUAL_INDEX_PATH)
         self._asset_dir = Path(asset_dir or PDF_ASSET_DIR)
         self._staging_dir = self._asset_dir / ".staging"
-        Path(self._index_path).parent.mkdir(parents=True, exist_ok=True)
         self._staging_dir.mkdir(parents=True, exist_ok=True)
         self._encoder = encoder
         self._open_index(self._index_path)
         self._create_schema()
-
-    def _create_schema(self) -> None:
-        with self._lock:
-            self._conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS visual_generations (
-                    generation_id TEXT PRIMARY KEY,
-                    source TEXT NOT NULL,
-                    file_hash TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('building', 'ready', 'retired')),
-                    created_at REAL NOT NULL,
-                    ready_at REAL,
-                    retired_at REAL
-                );
-                CREATE INDEX IF NOT EXISTS idx_visual_generation_source
-                    ON visual_generations(source, status);
-
-                CREATE TABLE IF NOT EXISTS visual_active (
-                    source TEXT PRIMARY KEY,
-                    generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS visual_pages (
-                    generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
-                        ON DELETE CASCADE,
-                    page_number INTEGER NOT NULL,
-                    asset_id TEXT NOT NULL,
-                    asset_sha256 TEXT NOT NULL,
-                    ocr_text TEXT NOT NULL,
-                    page_vectors_json TEXT,
-                    PRIMARY KEY (generation_id, page_number)
-                );
-                PRAGMA user_version = 1;
-                """
-            )
-            self._conn.commit()
 
     def stage_pages(
         self,
@@ -148,25 +126,13 @@ class VisualRetriever(GenerationStore):
                         vectors_json,
                     )
                 )
-            with self._lock:
-                with self._conn:
-                    self._conn.execute(
-                        """
-                        INSERT INTO visual_generations
-                            (generation_id, source, file_hash, status, created_at)
-                        VALUES (?, ?, ?, 'building', ?)
-                        """,
-                        (generation_id, source, file_hash, time.time()),
-                    )
-                    self._conn.executemany(
-                        """
-                        INSERT INTO visual_pages
-                            (generation_id, page_number, asset_id, asset_sha256,
-                             ocr_text, page_vectors_json)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                        rows,
-                    )
+            with self._lock, self._conn:
+                self._stage_generation(generation_id, source, file_hash)
+                self._conn.executemany(
+                    "INSERT INTO visual_pages (generation_id, page_number, asset_id, asset_sha256,"
+                    " ocr_text, page_vectors_json) VALUES (?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
             return generation_id
         except Exception:
             shutil.rmtree(staging, ignore_errors=True)
@@ -276,22 +242,7 @@ class VisualRetriever(GenerationStore):
             return VisualRetrievalResult([], degraded=True, error="unsupported_filter")
         try:
             with self._lock:
-                params: list[Any] = []
-                source_clause = ""
-                if scope.sources:
-                    placeholders = ",".join("?" for _ in scope.sources)
-                    source_clause = f" AND g.source IN ({placeholders})"
-                    params.extend(sorted(scope.sources))
-                rows = self._conn.execute(
-                    f"""
-                    SELECT g.source, g.file_hash, p.*
-                    FROM visual_active a
-                    JOIN visual_generations g ON g.generation_id = a.generation_id
-                    JOIN visual_pages p ON p.generation_id = g.generation_id
-                    WHERE g.status = 'ready'{source_clause}
-                    """,
-                    params,
-                ).fetchall()
+                rows = self._active_rows(scope.sources)
             if not rows:
                 return VisualRetrievalResult([])
             if self._encoder is not None:
