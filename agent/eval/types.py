@@ -10,7 +10,7 @@ regression comparison.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 # =============================================================================
@@ -147,28 +147,7 @@ class EvalRunSummary:
         return cls(**{"metric_semantics_version": 1, **data})
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "run_id": self.run_id,
-            "timestamp": self.timestamp,
-            "git_commit": self.git_commit,
-            "tag": self.tag,
-            "dataset": self.dataset,
-            "total_cases": self.total_cases,
-            "passed": self.passed,
-            "failed": self.failed,
-            "average_score": self.average_score,
-            "avg_faithfulness": self.avg_faithfulness,
-            "avg_answer_relevancy": self.avg_answer_relevancy,
-            "avg_hallucination": self.avg_hallucination,
-            "avg_context_precision": self.avg_context_precision,
-            "avg_context_recall": self.avg_context_recall,
-            "judge_used": self.judge_used,
-            "detail_path": self.detail_path,
-            "case_ids": self.case_ids,
-            "metric_coverage": self.metric_coverage,
-            "judge_requested": self.judge_requested,
-            "metric_semantics_version": self.metric_semantics_version,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(EvalRunSummary)}
 
 
 @dataclass
@@ -199,14 +178,7 @@ class RegressionReport:
             "baseline_run_id": self.baseline_run_id,
             "current_run_id": self.current_run_id,
             "deltas": [
-                {
-                    "metric": d.metric,
-                    "baseline": d.baseline,
-                    "current": d.current,
-                    "delta": d.delta,
-                    "regressed": d.regressed,
-                }
-                for d in self.deltas
+                {f.name: getattr(d, f.name) for f in fields(MetricDelta)} for d in self.deltas
             ],
             "regressions": [d.metric for d in self.regressions],
             "passed": self.passed,

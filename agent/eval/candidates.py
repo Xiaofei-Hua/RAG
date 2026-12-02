@@ -1,24 +1,11 @@
-"""
-Candidate pool promotion — the feedback flywheel's first step.
-
-When a user flags a response (thumbs_down / correction / flag), the matching
-inference is promoted from the inference store into the candidate pool under
-``data/eval/candidates/``. A candidate is a proto-EvalCase awaiting review:
-
-  - For corrections, ``corrected_answer`` becomes the golden reference_answer
-    directly (zero-cost golden data).
-  - For thumbs_down / flag, the original answer + retrieved contexts are kept
-    so an annotator can decide the expected behaviour.
-
-Candidates are then curated into ``golden.yaml`` via the CLI (or the
-``promote_candidate`` helper here).
-"""
+"""Promote sampled inferences and feedback to reviewable candidates for the golden dataset."""
 
 from __future__ import annotations
 
 import json
 import time
 import uuid
+from dataclasses import dataclass, fields
 from pathlib import Path
 from typing import Any
 
@@ -39,49 +26,27 @@ __all__ = [
 CANDIDATES_DIR = Path("data/eval/candidates")
 
 
+@dataclass(eq=False, repr=False)
 class CandidateRecord:
-    """A candidate awaiting golden-dataset promotion."""
+    """A feedback item awaiting promotion to the golden dataset."""
 
-    def __init__(
-        self,
-        candidate_id: str,
-        trace_id: str,
-        message_id: str,
-        session_id: str,
-        query: str,
-        answer: str,
-        retrieved_docs: list[dict[str, Any]],
-        feedback_type: str,
-        corrected_answer: str = "",
-        source: str = "feedback",
-        created_at: float | None = None,
-    ):
-        self.candidate_id = candidate_id
-        self.trace_id = trace_id
-        self.message_id = message_id
-        self.session_id = session_id
-        self.query = query
-        self.answer = answer
-        self.retrieved_docs = retrieved_docs
-        self.feedback_type = feedback_type
-        self.corrected_answer = corrected_answer
-        self.source = source
-        self.created_at = created_at or time.time()
+    candidate_id: str
+    trace_id: str
+    message_id: str
+    session_id: str
+    query: str
+    answer: str
+    retrieved_docs: list[dict[str, Any]]
+    feedback_type: str
+    corrected_answer: str = ""
+    source: str = "feedback"
+    created_at: float | None = None
+
+    def __post_init__(self):
+        self.created_at = self.created_at or time.time()
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "candidate_id": self.candidate_id,
-            "trace_id": self.trace_id,
-            "message_id": self.message_id,
-            "session_id": self.session_id,
-            "query": self.query,
-            "answer": self.answer,
-            "retrieved_docs": self.retrieved_docs,
-            "feedback_type": self.feedback_type,
-            "corrected_answer": self.corrected_answer,
-            "source": self.source,
-            "created_at": self.created_at,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(CandidateRecord)}
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> CandidateRecord:

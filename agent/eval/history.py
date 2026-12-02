@@ -100,6 +100,13 @@ def _ensure_dirs() -> None:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def _summary_values(report: EvalReport) -> dict[str, Any]:
+    return {
+        name: getattr(report, name)
+        for name in ("total_cases", "passed", "failed", *SUMMARY_METRICS)
+    }
+
+
 def _report_to_summary(
     report: EvalReport,
     run_id: str,
@@ -114,15 +121,7 @@ def _report_to_summary(
         git_commit=git_commit,
         tag=tag,
         dataset=dataset,
-        total_cases=report.total_cases,
-        passed=report.passed,
-        failed=report.failed,
-        average_score=report.average_score,
-        avg_faithfulness=report.avg_faithfulness,
-        avg_answer_relevancy=report.avg_answer_relevancy,
-        avg_hallucination=report.avg_hallucination,
-        avg_context_precision=report.avg_context_precision,
-        avg_context_recall=report.avg_context_recall,
+        **_summary_values(report),
         judge_used=any(r.score.judge_used for r in report.results),
         detail_path=str(detail_path),
         case_ids=[result.case_id for result in report.results],
@@ -187,17 +186,7 @@ def save_run(
         "dataset": dataset,
         "git_commit": git_commit,
         "timestamp": report.timestamp,
-        "summary": {
-            "total_cases": report.total_cases,
-            "passed": report.passed,
-            "failed": report.failed,
-            "average_score": report.average_score,
-            "avg_faithfulness": report.avg_faithfulness,
-            "avg_answer_relevancy": report.avg_answer_relevancy,
-            "avg_hallucination": report.avg_hallucination,
-            "avg_context_precision": report.avg_context_precision,
-            "avg_context_recall": report.avg_context_recall,
-        },
+        "summary": _summary_values(report),
         "results": [_result_to_dict(r) for r in report.results],
     }
     detail_path.write_text(

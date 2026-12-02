@@ -1,20 +1,4 @@
-"""
-Online inference store.
-
-Captures the joined tuple (query, retrieved contexts, answer, trace_id) for a
-sample of production requests, so they can be:
-  - re-evaluated by the LLM-as-judge (flywheel),
-  - promoted into the golden dataset (candidates),
-  - joined to user feedback via trace_id / message_id.
-
-This is the missing "first-class production-conversation log": previously the
-retrieved context only survived inside LangGraph checkpoint msgpack blobs that
-are not queryable for evaluation.
-
-Storage: SQLite at ``data/inferences.db``. The single shared connection is
-guarded by a threading.RLock (the FeedbackCollector in the same project has
-the same shape but lacks the lock — we do not repeat that mistake here).
-"""
+"""Capture production queries, retrieved evidence and answers for evaluation and feedback."""
 
 from __future__ import annotations
 
@@ -24,7 +8,7 @@ import sqlite3
 import threading
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 from utils.log_utils import log
@@ -115,31 +99,23 @@ class InferenceStore:
         if not rec.message_id:
             rec.message_id = uuid.uuid4().hex
         with self._lock:
+            parameters = {f.name: getattr(rec, f.name) for f in fields(InferenceRecord)}
+            parameters.update(
+                retrieved_docs=json.dumps(rec.retrieved_docs, ensure_ascii=False),
+                token_usage=json.dumps(rec.token_usage, ensure_ascii=False),
+                sampled=int(bool(rec.sampled)),
+            )
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO inference
                 (trace_id, message_id, session_id, query, retrieved_docs,
                  answer, reasoning, route, prompt_profile, intent,
                  latency_ms, token_usage, git_commit, sampled, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (:trace_id, :message_id, :session_id, :query, :retrieved_docs,
+                        :answer, :reasoning, :route, :prompt_profile, :intent,
+                        :latency_ms, :token_usage, :git_commit, :sampled, :created_at)
                 """,
-                (
-                    rec.trace_id,
-                    rec.message_id,
-                    rec.session_id,
-                    rec.query,
-                    json.dumps(rec.retrieved_docs, ensure_ascii=False),
-                    rec.answer,
-                    rec.reasoning,
-                    rec.route,
-                    rec.prompt_profile,
-                    rec.intent,
-                    rec.latency_ms,
-                    json.dumps(rec.token_usage, ensure_ascii=False),
-                    rec.git_commit,
-                    1 if rec.sampled else 0,
-                    rec.created_at,
-                ),
+                parameters,
             )
             self._conn.commit()
         log.debug(f"InferenceStore: recorded trace={rec.trace_id[:12]}... route={rec.route}")

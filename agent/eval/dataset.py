@@ -12,6 +12,7 @@ fallback for backward compatibility.
 from __future__ import annotations
 
 import json
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
@@ -108,20 +109,9 @@ def append_cases(path: str, new_cases: list[EvalCase]) -> int:
     import yaml
 
     def _to_dict(c: EvalCase) -> dict[str, Any]:
-        d: dict[str, Any] = {
-            "id": c.id,
-            "query": c.query,
-            "expected_sections": c.expected_sections,
-            "expected_keywords": c.expected_keywords,
-            "expected_intent": c.expected_intent,
-            "expected_min_sources": c.expected_min_sources,
-            "difficulty": c.difficulty,
-            "reference_answer": c.reference_answer,
-            "tags": c.tags,
-            "source": c.source,
-        }
-        if c.expected_context_ids:
-            d["expected_context_ids"] = c.expected_context_ids
+        d = {f.name: getattr(c, f.name) for f in fields(EvalCase)}
+        if context_ids := d.pop("expected_context_ids"):
+            d["expected_context_ids"] = context_ids
         return d
 
     # Preserve existing order, then append new cases.
