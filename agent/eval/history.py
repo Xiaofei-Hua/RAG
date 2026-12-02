@@ -86,7 +86,7 @@ def _ensure_dirs() -> None:
 def _summary_values(report: EvalReport) -> dict[str, Any]:
     return {
         name: getattr(report, name)
-        for name in ("total_cases", "passed", "failed", *SUMMARY_METRICS)
+        for name in ("total_cases", "passed", "failed", "unevaluated", *SUMMARY_METRICS)
     }
 
 
@@ -223,9 +223,13 @@ def _metric_delta(
 def run_integrity_errors(run: EvalRunSummary) -> list[str]:
     """Reject failed or unverifiable runs without inventing numeric scores."""
     errors = []
-    if type(run.metric_semantics_version) is not int or run.metric_semantics_version not in (1, 2):
+    if type(run.metric_semantics_version) is not int or run.metric_semantics_version not in (
+        1,
+        2,
+        3,
+    ):
         errors.append("invalid metric semantics version")
-    if run.total_cases <= 0 or run.passed + run.failed != run.total_cases:
+    if run.total_cases <= 0 or run.passed + run.failed + run.unevaluated != run.total_cases:
         errors.append("invalid case totals")
     if run.failed:
         errors.append("failed cases")

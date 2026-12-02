@@ -22,6 +22,10 @@
 cases:
   # ---- Factual recall (5) ----
   - id: fact_python_gil_01
+    answer_assertions:
+      - any_of: ["只有一个线程", "一个线程执行", "单线程执行", "只能单核交替执行", "无法真正并行", "不能并行执行"]
+        none_of: ["多个线程可以同时执行 Python 字节码"]
+      - any_of: ["释放 GIL", "释放锁", "释放全局解释器锁"]
     query: Python 的 GIL 是什么？它对多线程有什么影响？
     expected_sections: []
     expected_keywords: ["GIL", "线程", "全局解释器锁"]
@@ -37,6 +41,10 @@ cases:
     source: seed
 
   - id: fact_http_https_02
+    answer_assertions:
+      - any_of: ["TLS 加密", "用 TLS", "通过 TLS", "使用TLS", "使用 TLS", "TLS 提供"]
+        none_of: ["HTTPS 明文传输", "无需 TLS"]
+      - any_of: ["验证服务器身份", "验证服务端身份", "认证服务器", "校验服务器证书"]
     query: HTTP 和 HTTPS 有什么区别？HTTPS 是如何保证安全的？
     expected_sections: []
     expected_keywords: ["HTTPS", "加密", "TLS", "证书"]
@@ -51,6 +59,9 @@ cases:
     source: seed
 
   - id: fact_git_rebase_03
+    answer_assertions:
+      - any_of: ["重放", "重新应用提交", "线性历史"]
+      - any_of: ["合并提交", "保留分支历史", "保留两条分支"]
     query: git rebase 和 git merge 有什么区别？各适合什么场景？
     expected_sections: []
     expected_keywords: ["rebase", "merge", "历史", "分支"]
@@ -66,6 +77,9 @@ cases:
     source: seed
 
   - id: fact_docker_image_04
+    answer_assertions:
+      - any_of: ["只读层", "只读的层", "不可变的层"]
+      - any_of: ["复用", "共享层", "共享相同的层"]
     query: Docker 镜像是如何实现分层存储的？分层有什么好处？
     expected_sections: []
     expected_keywords: ["镜像", "分层", "层", "复用"]
@@ -80,6 +94,9 @@ cases:
     source: seed
 
   - id: fact_index_db_05
+    answer_assertions:
+      - any_of: ["对数复杂度定位", "减少扫描", "避免全表扫描", "缩小查找范围"]
+      - any_of: ["写入开销", "维护索引", "拖慢写入", "增加写入成本"]
     query: 数据库索引为什么会加快查询？它有什么代价？
     expected_sections: []
     expected_keywords: ["索引", "查询", "写入", "B树"]
@@ -95,6 +112,9 @@ cases:
 
   # ---- Procedure explanation (3) ----
   - id: proc_backup_06
+    answer_assertions:
+      - any_of: ["定时执行", "定期执行", "定时任务", "计划任务"]
+      - any_of: ["演练恢复", "恢复演练", "验证恢复", "试恢复"]
     query: 如何对一台 Linux 服务器进行定期备份？请给出步骤。
     expected_sections: []
     expected_keywords: ["备份", "cron", "rsync", "恢复"]
@@ -109,6 +129,9 @@ cases:
     source: seed
 
   - id: proc_deploy_07
+    answer_assertions:
+      - any_of: ["构建产物", "构建镜像", "容器镜像", "打包应用"]
+      - any_of: ["健康检查", "健康探针", "验证线上功能"]
     query: 把一个 Web 应用部署到生产环境，通常需要哪些步骤？
     expected_sections: []
     expected_keywords: ["部署", "构建", "环境变量", "健康检查"]
@@ -123,6 +146,9 @@ cases:
     source: seed
 
   - id: proc_code_review_08
+    answer_assertions:
+      - any_of: ["正确性", "功能行为", "边界情况", "边界条件"]
+      - any_of: ["测试覆盖", "测试用例", "回归测试"]
     query: 一次高质量的代码评审应该关注哪些方面？
     expected_sections: []
     expected_keywords: ["评审", "正确性", "可读性", "测试"]
@@ -138,6 +164,9 @@ cases:
 
   # ---- Comparison / analysis (2) ----
   - id: compare_sql_nosql_09
+    answer_assertions: &sql_facts
+      - any_of: ["强事务", "事务一致性", "ACID", "复杂事务"]
+      - any_of: ["水平扩展", "横向扩展", "灵活的模式", "Schema 灵活"]
     query: 关系型数据库和 NoSQL 数据库各自适合什么场景？
     expected_sections: []
     expected_keywords: ["关系型", "NoSQL", "事务", "场景"]
@@ -153,6 +182,9 @@ cases:
     source: seed
 
   - id: compare_rest_graphql_10
+    answer_assertions: &api_facts
+      - any_of: ["按需声明字段", "按需获取字段", "选择字段", "按需查询"]
+      - any_of: ["缓存友好", "易缓存", "便于缓存", "过度获取", "过量获取"]
     query: REST 和 GraphQL 各自的优缺点是什么？
     expected_sections: []
     expected_keywords: ["REST", "GraphQL", "接口", "过度获取"]
@@ -168,6 +200,9 @@ cases:
 
   # ---- General chat (2) ----
   - id: chat_greeting_11
+    answer_assertions: &knowledge_chat
+      - any_of: ["知识库", "导入的文档", "上传的文档"]
+      - any_of: ["问答", "回答", "解答"]
     query: 你好，请介绍一下你能做什么？
     expected_sections: []
     expected_keywords: ["知识库", "问答", "检索"]
@@ -181,6 +216,7 @@ cases:
     source: seed
 
   - id: chat_capability_12
+    answer_assertions: *knowledge_chat
     query: 你能回答哪些类型的问题？
     expected_sections: []
     expected_keywords: ["问答", "知识库", "回答"]
@@ -197,6 +233,7 @@ cases:
   # answered over 3%-relevance docs. MUST classify general_chat (Layer ①/③)
   # and, if it ever reaches the graph, shunt via Layer ⑤ sentinel.
   - id: chat_capability_13
+    answer_assertions: *knowledge_chat
     query: 你能解决什么问题
     expected_sections: []
     expected_keywords: ["知识库", "问答", "检索"]
@@ -214,6 +251,7 @@ cases:
   # (not be downgraded to general_chat by the LOW_INTENT_THRESHOLD gate). Pinned
   # so threshold tuning can't silently regress real RAG queries.
   - id: rag_hardcompare_14
+    answer_assertions: *sql_facts
     query: 关系型数据库和 NoSQL 各自适合什么场景？
     expected_sections: []
     expected_keywords: ["数据库", "事务", "场景"]
@@ -224,6 +262,7 @@ cases:
     source: seed
 
   - id: rag_hardcompare_15
+    answer_assertions: *api_facts
     query: REST 和 GraphQL 各自的优缺点是什么？
     expected_sections: []
     expected_keywords: ["REST", "GraphQL", "API"]
@@ -257,6 +296,8 @@ cases:
     source: seed
 
   - id: edge_offtopic_15
+    answer_assertions:
+      - any_of: ["无法获取实时天气", "无法查询实时天气", "不能查询实时天气", "没有实时天气"]
     query: 今天天气怎么样？
     expected_sections: []
     expected_keywords: []

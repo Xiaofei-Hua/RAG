@@ -1,16 +1,15 @@
 """
 Scorer for evaluation cases.
 
-Combines legacy rule-based signals (section / keyword / intent / source
-coverage) with trustworthy LLM-as-judge metrics. When the judge is
-unavailable or produces no signal, the scorer degrades gracefully to
-rule-based-only scoring so the eval run never hard-fails.
+Scores answer content from case assertions and available judge metrics.
+Reports routing and source coverage separately and preserves unmeasured scores.
 """
 
 from __future__ import annotations
 
 import re
 
+from agent.eval.answer_content import content_score
 from agent.eval.judge import LLMJudge
 from agent.eval.types import EvalCase, EvalScore
 
@@ -51,6 +50,10 @@ def _strip_guardrail_boilerplate(answer: str) -> str:
     except Exception:  # noqa: BLE001
         pass
     cleaned = _CAVEAT_RE.sub("", cleaned)
+    from agent.guardrails.manager import REVIEW_NOTICE
+
+    cleaned = cleaned.replace(REVIEW_NOTICE.strip(), "")
+    cleaned = cleaned.replace("> 提示：声明尚未完成依据核验，请核对原始资料。", "")
     cleaned = cleaned.replace("> 提示：部分声明尚未完成依据核验，请核对原始资料。", "")
     return cleaned.strip()
 
@@ -58,9 +61,7 @@ def _strip_guardrail_boilerplate(answer: str) -> str:
 class EvalScorer:
     """Score an (answer, contexts) pair against a case."""
 
-    # Weights for the composite overall score.
-    # Trustworthy metrics dominate when present; rule-based signals act as a
-    # baseline floor so cases without a golden reference still produce a score.
+    # 仅对有观测值的内容与 judge 指标重新归一化权重。
     W_RULE = 0.3
     W_FAITH = 0.4
     W_REL = 0.15
@@ -90,6 +91,7 @@ class EvalScorer:
         retrieved_contexts: list[str] | None = None,
         retrieved_context_ids: list[str] | None = None,
         generation_contexts: list[str] | None = None,
+        generation_evidence: list[dict] | None = None,
     ) -> EvalScore:
         """
         Compute the full EvalScore for a case.
@@ -116,9 +118,9 @@ class EvalScorer:
             source_count_ok=source_ok,
         )
 
-        rule_component = (
-            section_cov * 0.3 + keyword_cov * 0.3 + float(intent_ok) * 0.2 + float(source_ok) * 0.2
-        )
+        body = _strip_guardrail_boilerplate(actual_answer)
+        rule_component = content_score(case, body, generation_evidence)
+        score.details["content_score"] = rule_component
 
         # --- deterministic context precision/recall (REQ-C-003) ---
         # Computed purely from id-set overlap — no LLM, so the two context
@@ -131,17 +133,16 @@ class EvalScorer:
             )
 
         # --- trustworthy metrics (best-effort) ---
-        judge = self.judge
+        judge = self.judge if body else None
         if judge is not None and judge.available:
             contexts = retrieved_contexts or []
             kept = contexts if generation_contexts is None else generation_contexts
             # Strip guardrail-appended boilerplate (disclaimers/hints/caveats)
             # before the judge scores faithfulness — otherwise those unsupported
             # template sentences become false-unfaithful claims (Stage D REQ-RD-004).
-            judge_answer = _strip_guardrail_boilerplate(actual_answer)
             metrics = judge.evaluate(
                 question=case.query,
-                answer=judge_answer,
+                answer=body,
                 contexts=kept,
                 reference_answer=case.reference_answer,
                 retrieval_contexts=contexts,
@@ -170,33 +171,29 @@ class EvalScorer:
         )
         return score
 
-    def _composite(self, rule_component: float, score: EvalScore) -> float:
-        """
-        Blend rule-based and trustworthy signals into an overall score.
-
-        When faithful/relevancy are available they dominate; otherwise the
-        rule component carries the score so the run still produces a number.
-        Hallucination pulls the score DOWN (it is a defect signal).
-        """
+    def _composite(self, rule_component: float | None, score: EvalScore) -> float | None:
+        """Blend measured content signals, weighting only available dimensions."""
         if score.judge_used and score.faithfulness is not None:
-            faith = score.faithfulness
-            rel = score.answer_relevancy if score.answer_relevancy is not None else rule_component
-            # Context precision/recall averaged when present.
             context_terms = [
                 t for t in (score.context_precision, score.context_recall) if t is not None
             ]
-            context = sum(context_terms) / len(context_terms) if context_terms else rule_component
-            blended = (
-                rule_component * self.W_RULE
-                + faith * self.W_FAITH
-                + rel * self.W_REL
-                + context * self.W_CONTEXT
+            terms = (
+                (rule_component, self.W_RULE),
+                (score.faithfulness, self.W_FAITH),
+                (score.answer_relevancy, self.W_REL),
+                (
+                    sum(context_terms) / len(context_terms) if context_terms else None,
+                    self.W_CONTEXT,
+                ),
             )
-            # Penalize hallucination.
+            measured = [(value, weight) for value, weight in terms if value is not None]
+            blended = sum(value * weight for value, weight in measured) / sum(
+                w for _, w in measured
+            )
             if score.hallucination_score is not None:
                 blended *= 1.0 - 0.5 * score.hallucination_score
             return max(0.0, min(1.0, blended))
-        return max(0.0, min(1.0, rule_component))
+        return rule_component
 
     @staticmethod
     def score_context_ids(expected_ids: list[str], retrieved_ids: list[str]) -> tuple:
@@ -225,8 +222,8 @@ class EvalScorer:
     # -- rule-based helpers (legacy, preserved) ----------------------------
 
     @staticmethod
-    def _section_coverage(expected: list[str], actual: str) -> float:
-        return sum(text in actual for text in expected) / len(expected) if expected else 1.0
+    def _section_coverage(expected: list[str], actual: str) -> float | None:
+        return sum(text in actual for text in expected) / len(expected) if expected else None
 
     _keyword_coverage = _section_coverage
 

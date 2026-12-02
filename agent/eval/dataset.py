@@ -16,7 +16,13 @@ DEFAULT_DATASET_PATH = "data/eval/golden.yaml"
 def _case_from_dict(raw: dict[str, Any]) -> EvalCase:
     """Apply EvalCase defaults to absent fields and normalize legacy collection values."""
     values = {f.name: raw[f.name] for f in fields(EvalCase) if f.name in raw}
-    for key in ("expected_sections", "expected_keywords", "expected_context_ids", "tags"):
+    for key in (
+        "expected_sections",
+        "expected_keywords",
+        "expected_context_ids",
+        "answer_assertions",
+        "tags",
+    ):
         values[key] = list(values.get(key) or [])
     values["expected_min_sources"] = int(values.get("expected_min_sources") or 0)
     values["reference_answer"] = values.get("reference_answer") or ""

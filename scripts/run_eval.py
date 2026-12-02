@@ -58,9 +58,12 @@ def _print_summary(summary: EvalRunSummary) -> None:
     print(f"Run {summary.run_id}  (tag={summary.tag}, commit={summary.git_commit})")
     print("=" * 60)
     print(
-        f"  total / passed / failed : {summary.total_cases} / {summary.passed} / {summary.failed}"
+        f"  total / passed / failed / unevaluated = {summary.total_cases} / {summary.passed} / "
+        f"{summary.failed} / {summary.unevaluated}"
     )
     print(f"  average_score           : {_fmt_metric(summary.average_score)}")
+    print(f"  intent accuracy         = {_fmt_metric(summary.avg_intent_accuracy)}")
+    print(f"  source count pass rate  = {_fmt_metric(summary.source_count_pass_rate)}")
     print(f"  avg_faithfulness        : {_fmt_metric(summary.avg_faithfulness)}")
     print(f"  avg_answer_relevancy    : {_fmt_metric(summary.avg_answer_relevancy)}")
     print(f"  avg_context_precision   : {_fmt_metric(summary.avg_context_precision)}")

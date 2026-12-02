@@ -37,6 +37,7 @@ from agent.eval.history import (  # noqa: E402
     load_history,
     save_run,
 )
+from agent.eval.runner import build_report  # noqa: E402
 from agent.eval.scorer import EvalScorer  # noqa: E402
 from agent.eval.types import EvalCase, EvalReport, EvalResult  # noqa: E402
 from utils.log_utils import log  # noqa: E402
@@ -87,10 +88,8 @@ def record_to_case(rec: dict[str, Any]):
     """
     Convert a replay record into (EvalCase, contexts).
 
-    Replay records carry trustworthy-eval fields (query / answer / contexts /
-    reference_answer). Rule-based golden fields (expected_sections / keywords)
-    are left empty so they do not interfere — section/keyword coverage
-    gracefully default to 1.0 in the scorer.
+    Replay records may include the same content assertions as a golden case.
+    Retrieval contexts and the evidence published with the answer are independent.
 
     Returns:
         (EvalCase, list_of_context_strings)
@@ -101,11 +100,11 @@ def record_to_case(rec: dict[str, Any]):
         id=rec.get("id", ""),
         query=rec.get("query", ""),
         reference_answer=rec.get("reference_answer", "") or "",
-        expected_intent=rec.get("intent", ""),
-        # No rule-based expectations in replay mode.
-        expected_sections=[],
-        expected_keywords=[],
-        expected_min_sources=0,
+        expected_intent=rec.get("expected_intent", rec.get("intent", "")),
+        answer_assertions=list(rec.get("answer_assertions") or []),
+        expected_sections=list(rec.get("expected_sections") or []),
+        expected_keywords=list(rec.get("expected_keywords") or []),
+        expected_min_sources=rec.get("expected_min_sources", 0),
         tags=list(rec.get("tags") or []),
         source="replay",
     )
@@ -141,12 +140,17 @@ class ReplayEvaluator:
         if source_count is None:
             source_count = len(contexts)
 
+        kept = rec.get("generation_evidence")
         score = self._scorer.score(
             case=case,
             actual_answer=answer,
             actual_intent=intent,
             actual_sources=source_count,
             retrieved_contexts=contexts,
+            generation_contexts=[_normalize_context(item) for item in kept]
+            if kept is not None
+            else None,
+            generation_evidence=kept,
         )
         return EvalResult(
             case_id=case.id,
@@ -176,28 +180,7 @@ class ReplayEvaluator:
         return self._build_report(list(results))
 
     def _build_report(self, results: list[EvalResult]) -> EvalReport:
-        total = len(results)
-        valid = [r for r in results if r.error is None]
-        passed = sum(1 for r in valid if r.score.overall_score >= self.pass_threshold)
-        failed = total - passed
-        avg_score = sum(r.score.overall_score for r in valid) / len(valid) if valid else 0.0
-
-        def _avg(attr: str) -> float | None:
-            vals = [getattr(r.score, attr) for r in valid if getattr(r.score, attr) is not None]
-            return sum(vals) / len(vals) if vals else None
-
-        return EvalReport(
-            total_cases=total,
-            passed=passed,
-            failed=failed,
-            average_score=avg_score,
-            avg_faithfulness=_avg("faithfulness"),
-            avg_answer_relevancy=_avg("answer_relevancy"),
-            avg_hallucination=_avg("hallucination_score"),
-            avg_context_precision=_avg("context_precision"),
-            avg_context_recall=_avg("context_recall"),
-            results=results,
-        )
+        return build_report(results, self.pass_threshold, getattr(self._scorer, "_use_judge", None))
 
 
 # =============================================================================
@@ -206,7 +189,7 @@ class ReplayEvaluator:
 
 
 def _fmt(v: float | None) -> str:
-    return f"{v:.3f}" if isinstance(v, (int, float)) else "  n/a"
+    return f"{v:.3f}" if isinstance(v, int | float) else "  n/a"
 
 
 def _print_summary(summary) -> None:
@@ -214,9 +197,12 @@ def _print_summary(summary) -> None:
     print(f"Replay run {summary.run_id}  (tag={summary.tag}, commit={summary.git_commit})")
     print("=" * 60)
     print(
-        f"  total / passed / failed : {summary.total_cases} / {summary.passed} / {summary.failed}"
+        f"  total / passed / failed / unevaluated = {summary.total_cases} / {summary.passed} / "
+        f"{summary.failed} / {summary.unevaluated}"
     )
     print(f"  average_score           : {_fmt(summary.average_score)}")
+    print(f"  intent accuracy         = {_fmt(summary.avg_intent_accuracy)}")
+    print(f"  source count pass rate  = {_fmt(summary.source_count_pass_rate)}")
     print(f"  avg_faithfulness        : {_fmt(summary.avg_faithfulness)}")
     print(f"  avg_answer_relevancy    : {_fmt(summary.avg_answer_relevancy)}")
     print(f"  avg_context_precision   : {_fmt(summary.avg_context_precision)}")

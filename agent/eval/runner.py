@@ -201,6 +201,7 @@ class EvalRunner:
         return answer, intent, sources_count, contexts, context_ids
 
     def _score_result(self, case: EvalCase, result: dict, start: float) -> EvalResult:
+        result = result or {}
         answer, intent, sources, contexts, context_ids = self._extract_result(result, case.query)
         observed = {
             "actual_answer": answer,
@@ -208,10 +209,14 @@ class EvalRunner:
             "actual_sources": sources,
             "retrieved_contexts": contexts,
         }
+        kept = (result.get("shared_state") or {}).get("generation_evidence")
+        if kept is None and result.get("_fast_mode"):
+            kept = result.get("_sources")
         score = self._scorer.score(
             case=case,
             retrieved_context_ids=context_ids,
             generation_contexts=_generation_contexts(result, contexts),
+            generation_evidence=kept,
             **observed,
         )
         return EvalResult(
@@ -294,24 +299,26 @@ class EvalRunner:
     # ------------------------------------------------------------------ report
 
     def _build_report(self, results: list[EvalResult]) -> EvalReport:
-        total = len(results)
-        valid = [r for r in results if r.error is None]
-        passed = sum(1 for r in valid if r.score.overall_score >= self.pass_threshold)
-        failed = total - passed
-        averages = {}
-        for name, attribute in SUMMARY_METRICS.items():
-            values = [value for r in valid if (value := getattr(r.score, attribute)) is not None]
-            averages[name] = sum(values) / len(values) if values else None
+        return build_report(results, self.pass_threshold, getattr(self._scorer, "_use_judge", None))
 
-        report = EvalReport(
-            total_cases=total,
-            passed=passed,
-            failed=failed,
-            **averages,
-            results=results,
-            judge_requested=getattr(self._scorer, "_use_judge", None),
-        )
-        log.info(
-            f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={report.average_score}"
-        )
-        return report
+
+def build_report(
+    results: list[EvalResult], threshold: float, judge_requested: bool | None
+) -> EvalReport:
+    valid = [r for r in results if r.error is None]
+    measured = [r.score.overall_score for r in valid if r.score.overall_score is not None]
+    passed = sum(score > 0 and score >= threshold for score in measured)
+    unknown = len(valid) - len(measured)
+    averages = {}
+    for name, attribute in SUMMARY_METRICS.items():
+        values = [value for r in valid if (value := getattr(r.score, attribute)) is not None]
+        averages[name] = sum(values) / len(values) if values else None
+    return EvalReport(
+        total_cases=len(results),
+        passed=passed,
+        failed=len(results) - passed - unknown,
+        unevaluated=unknown,
+        **averages,
+        results=results,
+        judge_requested=judge_requested,
+    )

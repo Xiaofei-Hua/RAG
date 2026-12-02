@@ -44,6 +44,7 @@ class EvalCase:
     # Metadata
     tags: list[str] = field(default_factory=list)
     source: str = "seed"  # seed | feedback | correction | curated
+    answer_assertions: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -56,8 +57,8 @@ class EvalScore:
     """
 
     # Legacy rule-based
-    section_coverage: float = 0.0
-    keyword_coverage: float = 0.0
+    section_coverage: float | None = None
+    keyword_coverage: float | None = None
     intent_accuracy: bool = False
     source_count_ok: bool = False
     # Trustworthy metrics (0.0-1.0, or None when not computed)
@@ -67,7 +68,7 @@ class EvalScore:
     context_precision: float | None = None
     context_recall: float | None = None
     # Aggregates
-    overall_score: float = 0.0
+    overall_score: float | None = None
     # Whether the trustworthy metrics were computed via judge (vs degraded to rules)
     judge_used: bool = False
     details: dict[str, Any] = field(default_factory=dict)
@@ -94,6 +95,8 @@ SUMMARY_METRICS = {
     "avg_hallucination": "hallucination_score",
     "avg_context_precision": "context_precision",
     "avg_context_recall": "context_recall",
+    "avg_intent_accuracy": "intent_accuracy",
+    "source_count_pass_rate": "source_count_ok",
 }
 
 
@@ -114,6 +117,9 @@ class EvalReport:
     avg_context_recall: float | None = None
     results: list[EvalResult] = field(default_factory=list)
     judge_requested: bool | None = None
+    unevaluated: int = 0
+    avg_intent_accuracy: float | None = None
+    source_count_pass_rate: float | None = None
 
 
 # =============================================================================
@@ -149,7 +155,10 @@ class EvalRunSummary:
     case_ids: list[str] | None = None
     metric_coverage: dict[str, list[str]] | None = None
     judge_requested: bool | None = None
-    metric_semantics_version: int = 2
+    metric_semantics_version: int = 3
+    unevaluated: int = 0
+    avg_intent_accuracy: float | None = None
+    source_count_pass_rate: float | None = None
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> EvalRunSummary:

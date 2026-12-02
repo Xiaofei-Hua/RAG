@@ -227,13 +227,16 @@ def test_historical_semantics_are_not_silently_upgraded(tmp_path, monkeypatch):
     path.write_text(json.dumps(legacy) + "\n" + json.dumps(current.to_dict()) + "\n")
     monkeypatch.setattr(history, "HISTORY_PATH", path)
     old, new = history.load_history()
-    assert old.metric_semantics_version == 1 and new.metric_semantics_version == 2
+    assert old.metric_semantics_version == 1 and new.metric_semantics_version == 3
+    previous = EvalRunSummary.from_dict({**current.to_dict(), "metric_semantics_version": 2})
+    assert history.compare_runs(previous, previous).passed
+    assert not history.compare_runs(previous, new).passed
     assert not history.compare_runs(old, new).passed
     assert history.compare_runs(new, new).passed
     assert EvalRunSummary.from_dict(legacy).metric_semantics_version == 1
 
 
-@pytest.mark.parametrize("version", [None, True, 0, 3, "2"])
+@pytest.mark.parametrize("version", [None, True, 0, 4, "2"])
 def test_invalid_semantic_versions_are_not_comparable(version):
     from agent.eval.history import compare_runs
     from agent.eval.types import EvalRunSummary
