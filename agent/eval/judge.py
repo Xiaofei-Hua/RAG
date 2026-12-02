@@ -36,11 +36,13 @@ import re
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass
+from functools import partial
 from typing import Any
 from urllib.parse import urlparse
 
 from core import request_budget as work
 from core.rag_architecture import enabled as rag_enabled
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = [
@@ -514,52 +516,36 @@ class LLMJudge:
         self._failures.record_success()
         return text
 
-    def _ask(self, prompt: str, *, response_format: dict | None = None) -> str | None:
-        """
-        Ask the judge a single question, returning raw text.
-
-        Returns None if the breaker is tripped or the call fails. Results are
-        cached on (prompt_hash, model).
-        """
+    def _request_steps(self, prompt, response_format):
         cache_model, cached = self._cached_request(prompt, response_format)
         if cache_model is None:
             return cached
-
         from langchain_core.messages import HumanMessage
 
         try:
             llm = self._get_llm()
             if response_format is not None:
                 llm = llm.bind(response_format=response_format)
-            resp = work.run("judge", llm.invoke, [HumanMessage(content=prompt)])
-            return self._record_answer(prompt, cache_model, resp)
+            response = yield llm, [HumanMessage(content=prompt)]
+            return self._record_answer(prompt, cache_model, response)
         except work.BudgetExceeded:
             return None
-        except Exception as e:  # noqa: BLE001 - judge must not crash the run
-            self._failures.record_failure(str(e))
-            log.warning(f"LLMJudge call failed: {e}")
+        except Exception as exc:
+            self._failures.record_failure(str(exc))
+            log.warning("LLMJudge call failed: {}", exc)
             return None
+
+    def _ask(self, prompt: str, *, response_format: dict | None = None) -> str | None:
+        return drive(
+            self._request_steps(prompt, response_format),
+            lambda step: work.run("judge", step[0].invoke, step[1]),
+        )
 
     async def _aask(self, prompt: str, *, response_format: dict | None = None) -> str | None:
-        """Async variant of _ask."""
-        cache_model, cached = self._cached_request(prompt, response_format)
-        if cache_model is None:
-            return cached
-
-        from langchain_core.messages import HumanMessage
-
-        try:
-            llm = self._get_llm()
-            if response_format is not None:
-                llm = llm.bind(response_format=response_format)
-            resp = await work.await_run("judge", llm.ainvoke, [HumanMessage(content=prompt)])
-            return self._record_answer(prompt, cache_model, resp)
-        except work.BudgetExceeded:
-            return None
-        except Exception as e:  # noqa: BLE001
-            self._failures.record_failure(str(e))
-            log.warning(f"LLMJudge async call failed: {e}")
-            return None
+        return await adrive(
+            self._request_steps(prompt, response_format),
+            lambda step: work.await_run("judge", step[0].ainvoke, step[1]),
+        )
 
     # -- public metric API ------------------------------------------------
 
@@ -577,33 +563,39 @@ class LLMJudge:
             return None, f"judge coverage incomplete/unavailable — {note}"
         return rejected, note
 
-    def faithfulness(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
-        """
-        Fraction of answer claims supported by the context.
-
-        Returns (score in 0..1, rationale). Returns (None, reason) if the
-        judge is unavailable or the answer has no claims.
-        """
+    def _claim_scores(self, answer, contexts):
+        """Derive supported and unsupported fractions from the same verdicts."""
         claims = split_claims(answer)
+        total = len(claims)
         if not claims:
-            return None, "no claims extracted; " + _coverage_note(0, 0)
-        if not contexts or all(not c.strip() for c in contexts):
-            return None, "no context provided; " + _coverage_note(len(claims), 0)
-
+            note = _coverage_note(0, 0)
+            return (None, "no claims extracted; " + note), (None, "no verifiable claims; " + note)
         context_blob = "\n\n".join(
-            f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
+            f"[片段{i + 1}] {context.strip()}"
+            for i, context in enumerate(contexts)
+            if context.strip()
         )
         if not context_blob:
-            return None, "context empty after trim; " + _coverage_note(len(claims), 0)
-
+            missing = (None, "no context provided; " + _coverage_note(total, 0))
+            return missing, missing
         rejected, note = self._unsupported_claims(claims, context_blob)
         if rejected is None:
-            return None, note
-        supported = len(claims) - len(rejected)
+            return (None, note), (None, note)
+        unsupported = len(rejected)
+        supported = total - unsupported
         failures = "；".join(f"[未支持] {claim}" for claim in rejected)
-        return supported / len(
-            claims
-        ), f"{supported}/{len(claims)} 条声明被检索内容支持; {note}。{failures}"
+        return (
+            (supported / total, f"{supported}/{total} 条声明被检索内容支持; {note}。{failures}"),
+            (unsupported / total, f"{unsupported}/{total} 条声明缺乏检索支持; {note}"),
+        )
+
+    def faithfulness(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
+        """Fraction of answer claims supported by the context."""
+        return self._claim_scores(answer, contexts)[0]
+
+    def hallucination_score(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
+        """Fraction of verifiable claims unsupported by the context."""
+        return self._claim_scores(answer, contexts)[1]
 
     @staticmethod
     def _entail_prompt(
@@ -658,50 +650,39 @@ class LLMJudge:
             return None
         return JudgeVerdict(supported=verdict, rationale=str((data or {}).get("rationale", "")))
 
-    def _entail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
-        """Single-claim NLI entailment check via the judge."""
-        prompt = self._entail_prompt(claim, context_blob, single_contract=self._single_contract)
+    def _verdict_steps(self, claims, context, ask):
+        count = len(claims)
+        if not 1 <= count <= 4:
+            return [None] * count
+        if count == 1:
+            strict = self._single_contract
+            prompt = self._entail_prompt(claims[0], context, single_contract=strict)
+            schema = _SINGLE_ENTAIL_FORMAT
+        else:
+            strict = self._batch_contract
+            prompt = self._batch_entail_prompt(claims, context, batch_contract=strict)
+            schema = _BATCH_ENTAIL_FORMAT
         if prompt is None:
-            return None
-        text = (
-            self._ask(prompt, response_format=_SINGLE_ENTAIL_FORMAT)
-            if self._single_contract
-            else self._ask(prompt)
-        )
-        return self._entail_verdict(text)
+            return [None] * count
+        text = yield partial(ask, prompt, **({"response_format": schema} if strict else {}))
+        if count == 1:
+            return [self._entail_verdict(text)]
+        return self._batch_verdicts(text, count, require_rationale=strict)
+
+    def _entail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
+        return drive(self._verdict_steps([claim], context_blob, self._ask), lambda call: call())[0]
 
     async def _aentail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
-        """Async single-claim NLI entailment check via the judge.
-
-        Safe to fan out with asyncio.gather so an answer with N hard claims
-        does not pay N sequential round-trips on the event loop.
-        """
-        prompt = self._entail_prompt(claim, context_blob, single_contract=self._single_contract)
-        if prompt is None:
-            return None
-        text = (
-            await self._aask(prompt, response_format=_SINGLE_ENTAIL_FORMAT)
-            if self._single_contract
-            else await self._aask(prompt)
+        verdicts = await adrive(
+            self._verdict_steps([claim], context_blob, self._aask), lambda call: call()
         )
-        return self._entail_verdict(text)
-
-    # ------------------------------------------------------------------
-    # Public entailment API (F17)
-    #
-    # Consumers outside the eval package (notably the online grounding guardrail)
-    # need single-claim NLI. They previously reached into the underscore-private
-    # ``_entail``/``_aentail``, coupling them to the judge's internals. These
-    # public methods provide a stable contract and delegate to the privates, so
-    # a future judge refactor does not silently break the guardrail.
-    # ------------------------------------------------------------------
+        return verdicts[0]
 
     def entail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
-        """Public single-claim NLI entailment check. Delegates to ``_entail``."""
+        """Check a single claim against its evidence."""
         return self._entail(claim, context_blob)
 
     async def aentail(self, claim: str, context_blob: str) -> JudgeVerdict | None:
-        """Public async single-claim NLI entailment check. Delegates to ``_aentail``."""
         return await self._aentail(claim, context_blob)
 
     @staticmethod
@@ -778,37 +759,14 @@ class LLMJudge:
         """Check up to four independent claims in one budgeted model call."""
         if len(claims) == 1:
             return [self.entail(claims[0], context_blob)]
-        if not 2 <= len(claims) <= 4:
-            return [None] * len(claims)
-        prompt = self._batch_entail_prompt(
-            claims, context_blob, batch_contract=self._batch_contract
-        )
-        if prompt is None:
-            return [None] * len(claims)
-        text = (
-            self._ask(prompt, response_format=_BATCH_ENTAIL_FORMAT)
-            if self._batch_contract
-            else self._ask(prompt)
-        )
-        return self._batch_verdicts(text, len(claims), require_rationale=self._batch_contract)
+        return drive(self._verdict_steps(claims, context_blob, self._ask), lambda call: call())
 
     async def aentail_many(self, claims: list[str], context_blob: str) -> list[JudgeVerdict | None]:
-        """Async batch check; incomplete/ambiguous IDs remain unknown."""
         if len(claims) == 1:
             return [await self.aentail(claims[0], context_blob)]
-        if not 2 <= len(claims) <= 4:
-            return [None] * len(claims)
-        prompt = self._batch_entail_prompt(
-            claims, context_blob, batch_contract=self._batch_contract
+        return await adrive(
+            self._verdict_steps(claims, context_blob, self._aask), lambda call: call()
         )
-        if prompt is None:
-            return [None] * len(claims)
-        text = (
-            await self._aask(prompt, response_format=_BATCH_ENTAIL_FORMAT)
-            if self._batch_contract
-            else await self._aask(prompt)
-        )
-        return self._batch_verdicts(text, len(claims), require_rationale=self._batch_contract)
 
     def online_request(self, claims: list[str], context_blob: str):
         """Prepare a compact, local-only verification request within the context budget."""
@@ -846,26 +804,6 @@ class LLMJudge:
     async def aonline_entail(self, prompt, schema):
         text = await self._aask(prompt, response_format=schema)
         return online_verdicts(text, len(schema["json_schema"]["schema"]["required"]))
-
-    def hallucination_score(self, answer: str, contexts: list[str]) -> tuple[float | None, str]:
-        """
-        Fraction of verifiable claims that are unsupported or contradicted.
-        """
-        claims = split_claims(answer)
-        if not claims:
-            return None, "no verifiable claims; " + _coverage_note(0, 0)
-        if not any(c.strip() for c in contexts):
-            return None, "no context provided; " + _coverage_note(len(claims), 0)
-
-        context_blob = "\n\n".join(
-            f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
-        )
-        rejected, note = self._unsupported_claims(claims, context_blob)
-        if rejected is None:
-            return None, note
-        return len(rejected) / len(
-            claims
-        ), f"{len(rejected)}/{len(claims)} 条声明缺乏检索支持; {note}"
 
     def answer_relevancy(self, question: str, answer: str) -> float | None:
         """
@@ -1007,16 +945,23 @@ class LLMJudge:
         metrics = TrustworthyMetrics(judge_used=True)
         notes: list[str] = []
 
-        # Faithfulness + hallucination share claim-level entailment calls.
         if answer.strip() and any(c.strip() for c in contexts):
-            faith, f_note = self.faithfulness(answer, contexts)
-            metrics.faithfulness = faith
-            notes.append(f"faithfulness={faith}")
+            # 公开指标允许按实例或子类定制，默认实现共享一次逐声明判定。
+            if (
+                getattr(self.faithfulness, "__func__", None) is LLMJudge.faithfulness
+                and getattr(self.hallucination_score, "__func__", None)
+                is LLMJudge.hallucination_score
+            ):
+                faith, hallucination = self._claim_scores(answer, contexts)
+            else:
+                faith = self.faithfulness(answer, contexts)
+                hallucination = self.hallucination_score(answer, contexts)
+            metrics.faithfulness, f_note = faith
+            metrics.hallucination_score, h_note = hallucination
+            notes.append(f"faithfulness={metrics.faithfulness}")
             if f_note:
                 notes.append(f_note)
-            hall, h_note = self.hallucination_score(answer, contexts)
-            metrics.hallucination_score = hall
-            notes.append(f"hallucination={hall}")
+            notes.append(f"hallucination={metrics.hallucination_score}")
             if h_note:
                 notes.append(h_note)
 
