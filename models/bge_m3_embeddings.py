@@ -165,9 +165,7 @@ class BGEM3Embeddings(Embeddings):
                 "available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py."
             )
 
-    # ------------------------------------------------------------------
     # 模型加载（懒加载，各自独立失败处理）
-    # ------------------------------------------------------------------
 
     def _ensure_flag_model(self) -> Any:
         """Wait for one initialization, retaining sticky failure semantics."""
@@ -243,10 +241,6 @@ class BGEM3Embeddings(Embeddings):
                 log.error(f"AutoModel load failed: {e}")
                 raise
 
-    # ------------------------------------------------------------------
-    # LangChain Embeddings 接口（dense only）
-    # ------------------------------------------------------------------
-
     def embed_query(self, text: str) -> list[float]:
         """Dense embedding for a single query (LangChain Embeddings interface)."""
         with self._query_count_lock:
@@ -259,19 +253,9 @@ class BGEM3Embeddings(Embeddings):
         results = self.encode_hybrid_batch(texts)
         return [dense for dense, _sparse in results]
 
-    # ------------------------------------------------------------------
-    # Hybrid 编码（dense + sparse，via FlagModel）
-    # ------------------------------------------------------------------
-
     def encode_hybrid(self, text: str) -> tuple[list[float], dict[int, float]]:
-        """单次前向产出 dense (1024d) + sparse (lexical_weights)。
-
-        Returns:
-            (dense_vec, sparse_weights) — sparse 的 key 已从 FlagModel 的 str 转 int，
-            value 转 float，兼容 Milvus SPARSE_FLOAT_VECTOR。
-        """
-        batch = self.encode_hybrid_batch([text])
-        return batch[0]
+        """Encode a single dense vector and Milvus-compatible sparse weights in one forward pass."""
+        return self.encode_hybrid_batch([text])[0]
 
     def encode_query_representation(
         self,
@@ -376,9 +360,7 @@ class BGEM3Embeddings(Embeddings):
                 results.append(matrix[: max(1, int(max_tokens))])
         return results
 
-    # ------------------------------------------------------------------
     # Late chunking（dense only, via AutoModel last_hidden_state）
-    # ------------------------------------------------------------------
 
     def encode_late_chunked(
         self,
@@ -430,38 +412,24 @@ class BGEM3Embeddings(Embeddings):
             # last_hidden_state: (1, seq_len, 1024)
             hidden = outputs.last_hidden_state[0]  # (seq_len, 1024)
 
-        # 对每个 chunk span，找到落在 [start_char, end_char) 内的 token，mean-pool
-        chunk_vecs: list[list[float]] = []
+        # 特殊 token 的偏移为 (0, 0)，整段只需读取一次偏移映射。
+        offsets = [
+            (idx, start, end)
+            for idx, (start, end) in enumerate(offset_mapping.tolist())
+            if start or end
+        ]
+        chunk_vecs = []
         for start_char, end_char in chunk_spans:
-            # F-08: 找 token whose offset falls within [start_char, end_char)
-            # offset_mapping[i] = (char_start, char_end)；特殊 token（CLS/SEP/pad）offset=(0,0) 跳过
-            mask = []
-            for tok_idx, (cs, ce) in enumerate(offset_mapping.tolist()):
-                if cs == 0 and ce == 0:
-                    continue  # 特殊 token
-                # token 与 chunk 区间有重叠即纳入
-                if cs < end_char and ce > start_char:
-                    mask.append(tok_idx)
+            mask = [idx for idx, start, end in offsets if start < end_char and end > start_char]
             if not mask:
                 # F-08 降级: span 映射失败（splitter 归一化/中文重复子串），用全序列 pool 兜底
                 log.warning(
                     f"late chunk span ({start_char},{end_char}) mapped to no tokens; "
                     "falling back to full-sequence pool"
                 )
-                mask = [
-                    i
-                    for i, (cs, ce) in enumerate(offset_mapping.tolist())
-                    if not (cs == 0 and ce == 0)
-                ]
-            token_vecs = hidden[mask]  # (n_tokens_in_chunk, 1024)
-            chunk_vec = token_vecs.mean(dim=0).cpu().tolist()
-            chunk_vecs.append(chunk_vec)
+                mask = [idx for idx, _, _ in offsets]
+            chunk_vecs.append(hidden[mask].mean(dim=0).cpu().tolist())
         return chunk_vecs
-
-
-# ---------------------------------------------------------------------------
-# Singleton（F-07）
-# ---------------------------------------------------------------------------
 
 
 def get_bge_m3_embeddings(

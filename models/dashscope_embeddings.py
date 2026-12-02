@@ -128,19 +128,13 @@ class DashScopeEmbeddings(Embeddings):
         DashScope caps each request at 10 texts; inputs are chunked and results
         reassembled in input order via ``text_index`` (REQ-AO-006).
         """
-        if not texts:
-            return []
-        # Dict-keyed accumulation avoids a None-initialized typed list.
-        placed: dict[int, list[float]] = {}
+        result = []
         for start in range(0, len(texts), self._batch_size):
             chunk = texts[start : start + self._batch_size]
-            vectors = self._embed_batch(chunk, text_type="document")
-            for offset, vector in enumerate(vectors):
+            for vector in self._embed_batch(chunk, text_type="document"):
                 self._echo_check(vector)
-                placed[start + offset] = vector
-        return [placed[i] for i in range(len(texts))]
-
-    # -- internals ----------------------------------------------------------
+                result.append(vector)
+        return result
 
     def _build_payload(self, texts: list[str], text_type: str) -> dict[str, object]:
         parameters: dict[str, object] = {

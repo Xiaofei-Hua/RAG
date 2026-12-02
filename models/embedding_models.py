@@ -1,17 +1,4 @@
-"""Embedding model factory with environment-based configuration.
-
-Provider selection (api-only-deploy, REQ-AO-001/010/011): ``get_embeddings()``
-dispatches on ``EMBEDDING_PROVIDER`` (``auto`` | ``local`` | ``api``).
-- ``local`` → ``HuggingFaceEmbeddings`` (needs torch; ``local-models`` extra).
-- ``api``   → ``DashScopeEmbeddings`` (httpx only; zero torch).
-- ``auto``  → ``local`` when torch + langchain_huggingface are importable, else
-  ``api``. The API-only image therefore picks DashScope automatically.
-
-The ``langchain_huggingface`` import is deliberately lazy (inside
-``_get_local_embeddings``) so that ``import models.embedding_models`` succeeds
-in a torch-less install; a missing extra raises a clear, actionable error at
-use time rather than at module import.
-"""
+"""Select and lazily load local or API embeddings according to EMBEDDING_PROVIDER."""
 
 from __future__ import annotations
 
@@ -23,6 +10,7 @@ from utils.env_utils import (
     EMBEDDING_BATCH_SIZE,
     EMBEDDING_DEVICE,
     EMBEDDING_NORMALIZE,
+    is_model_cache,
     resolve_embedding_settings,
 )
 from utils.log_utils import log
@@ -36,15 +24,7 @@ _instance_lock = threading.RLock()
 def is_embedding_model_cached() -> bool:
     """Return whether the configured local path contains a saved model."""
     settings = resolve_embedding_settings()
-    if settings.provider != "local" or not settings.model_path:
-        return False
-    from pathlib import Path
-
-    local_path = Path(settings.model_path)
-    return local_path.is_dir() and any(
-        (local_path / marker).is_file()
-        for marker in ("modules.json", "config.json", "model.safetensors")
-    )
+    return settings.provider == "local" and is_model_cache(settings.model_path)
 
 
 def get_embedding_model_source() -> str:
@@ -52,18 +32,8 @@ def get_embedding_model_source() -> str:
     return resolve_embedding_settings().model_source
 
 
-# =============================================================================
-# Provider dispatch
-# =============================================================================
-
-
 def _resolve_provider() -> str:
-    """Resolve the embedding provider from the live environment.
-
-    F-05: reads ``os.getenv`` on every call (not the module-level constant) so
-    tests can switch providers with ``monkeypatch.setenv`` + ``reset_embeddings``
-    without coupling to import-time evaluation order.
-    """
+    """Read and validate the current provider, detecting the installed stack for auto."""
     raw = os.getenv("EMBEDDING_PROVIDER", "auto").strip().lower()
     if raw == "auto":
         return "local" if _torch_available() else "api"
@@ -73,9 +43,7 @@ def _resolve_provider() -> str:
 
 
 def _torch_available() -> bool:
-    """True iff the local-inference stack (torch + langchain_huggingface) is
-    importable. Used only to resolve ``auto``; never imports eagerly on the
-    success path of ``local`` (which imports inside ``_get_local_embeddings``)."""
+    """Check whether both torch and its LangChain adapter can be imported."""
     try:
         import langchain_huggingface  # noqa: F401
         import torch  # noqa: F401
@@ -85,12 +53,7 @@ def _torch_available() -> bool:
 
 
 def get_embeddings() -> Any:
-    """Get or create the configured embedding model singleton.
-
-    Dispatches on ``EMBEDDING_PROVIDER`` (auto/local/api). Returns an object
-    implementing the LangChain ``Embeddings`` interface (``embed_query`` /
-    ``embed_documents``).
-    """
+    """Return the shared LangChain embedding provider selected by the current configuration."""
     global _instance
     with _instance_lock:
         if _instance is None:
@@ -103,14 +66,7 @@ def get_embeddings() -> Any:
 
 
 def _get_local_embeddings() -> Any:
-    """Construct the local embedding singleton.
-
-    Dispatches on the effective configured model family. BGE-M3 loads
-    ``BGEM3Embeddings`` (dense+sparse+late-chunk) even when its cache directory
-    has an opaque name; all others load ``HuggingFaceEmbeddings`` (dense only).
-    The ``langchain_huggingface`` import is lazy + guarded so a torch-less
-    install fails with an actionable message.
-    """
+    """Use the configured BGE-M3 adapter for hybrid heads, or HuggingFaceEmbeddings for dense models."""
     try:
         import langchain_huggingface  # noqa: F401
     except ImportError as exc:
@@ -145,17 +101,7 @@ def _get_local_embeddings() -> Any:
 
 
 def _get_api_embeddings() -> Any:
-    """Construct the DashScope API embedding singleton.
-
-    F-02: fail fast on an empty API key — the airgapped image sets
-    EMBEDDING_PROVIDER=api + runtime-injected key, so an empty key here means a
-    misconfiguration (e.g. a bare ``uv sync`` that auto-resolved to api). Surface
-    it at first ``get_embeddings()`` call, not at the first HTTP 401.
-
-    F-05: reads config live from ``os.getenv`` (not the module-level constants)
-    so tests can drive provider switching with ``monkeypatch.setenv`` without
-    coupling to import-time evaluation order.
-    """
+    """Construct a DashScope client from live settings and require its API key before first use."""
     api_key = os.getenv("DASHSCOPE_API_KEY", "")
     if not api_key:
         raise RuntimeError(
@@ -178,12 +124,7 @@ def _get_api_embeddings() -> Any:
 
 
 def get_local_embeddings() -> Any:
-    """Backwards-compatible alias → ``get_embeddings()``.
-
-    Preserved so the 6 existing call sites need no forced rename (PM-08); the
-    dispatch honours ``EMBEDDING_PROVIDER`` and may return either a local or an
-    API-backed instance.
-    """
+    """Legacy alias for get_embeddings, including API deployments."""
     return get_embeddings()
 
 

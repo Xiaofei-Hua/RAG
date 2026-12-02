@@ -10,6 +10,7 @@ import inspect
 import re
 from dataclasses import dataclass, replace
 from enum import Enum
+from functools import partial
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -164,89 +165,45 @@ def inspect_flagembedding(
     if lock_error is not None:
         return lock_error
 
+    unavailable = partial(_unavailable, expected_version=expected_version)
     try:
         distribution = metadata.distribution(_DISTRIBUTION_NAME)
     except metadata.PackageNotFoundError as exc:
-        return _unavailable(
-            FlagEmbeddingReason.MISSING_DISTRIBUTION,
-            expected_version=expected_version,
-            exc=exc,
-        )
+        return unavailable(FlagEmbeddingReason.MISSING_DISTRIBUTION, exc=exc)
     except Exception as exc:  # damaged metadata providers must fail closed
-        return _unavailable(
-            FlagEmbeddingReason.DISTRIBUTION_UNREADABLE,
-            expected_version=expected_version,
-            exc=exc,
-        )
+        return unavailable(FlagEmbeddingReason.DISTRIBUTION_UNREADABLE, exc=exc)
 
     try:
         version = distribution.version
     except Exception as exc:
-        return _unavailable(
-            FlagEmbeddingReason.VERSION_UNREADABLE,
-            expected_version=expected_version,
-            exc=exc,
-        )
+        return unavailable(FlagEmbeddingReason.VERSION_UNREADABLE, exc=exc)
     if not isinstance(version, str) or not _SAFE_VERSION.fullmatch(version):
-        return _unavailable(
-            FlagEmbeddingReason.VERSION_UNREADABLE,
-            expected_version=expected_version,
-        )
+        return unavailable(FlagEmbeddingReason.VERSION_UNREADABLE)
+    unavailable = partial(unavailable, version=version)
     if version != expected_version:
-        return _unavailable(
-            FlagEmbeddingReason.VERSION_MISMATCH,
-            version=version,
-            expected_version=expected_version,
-        )
+        return unavailable(FlagEmbeddingReason.VERSION_MISMATCH)
 
     try:
         files = distribution.files
     except Exception as exc:
-        return _unavailable(
-            FlagEmbeddingReason.FILE_RECORD_UNREADABLE,
-            version=version,
-            expected_version=expected_version,
-            exc=exc,
-        )
+        return unavailable(FlagEmbeddingReason.FILE_RECORD_UNREADABLE, exc=exc)
     if files is None:
-        return _unavailable(
-            FlagEmbeddingReason.MISSING_FILE_RECORD,
-            version=version,
-            expected_version=expected_version,
-        )
+        return unavailable(FlagEmbeddingReason.MISSING_FILE_RECORD)
     try:
         recorded = {str(item).replace("\\", "/"): item for item in files}
     except Exception as exc:
-        return _unavailable(
-            FlagEmbeddingReason.FILE_RECORD_UNREADABLE,
-            version=version,
-            expected_version=expected_version,
-            exc=exc,
-        )
+        return unavailable(FlagEmbeddingReason.FILE_RECORD_UNREADABLE, exc=exc)
 
     for relative, missing_reason in _PAYLOADS:
         record = recorded.get(relative)
         if record is None:
-            return _unavailable(
-                missing_reason,
-                version=version,
-                expected_version=expected_version,
-            )
+            return unavailable(missing_reason)
         try:
             exists = Path(distribution.locate_file(record)).is_file()
         except Exception as exc:
-            return _unavailable(
-                FlagEmbeddingReason.PAYLOAD_PATH_ERROR,
-                version=version,
-                expected_version=expected_version,
-                exc=exc,
-            )
+            return unavailable(FlagEmbeddingReason.PAYLOAD_PATH_ERROR, exc=exc)
         if not exists:
-            return _unavailable(
-                missing_reason,
-                version=version,
-                expected_version=expected_version,
-            )
+            return unavailable(missing_reason)
 
     return FlagEmbeddingStatus(
         required=True,
@@ -266,66 +223,34 @@ def _load_runtime_class() -> Any:
 
 
 def _inspect_runtime_contract(status: FlagEmbeddingStatus) -> FlagEmbeddingStatus:
+    def failure(reason: FlagEmbeddingReason, exc: BaseException | None = None):
+        return replace(
+            status,
+            available=False,
+            degraded=True,
+            reason=reason.value,
+            exception_type=_exception_type(exc) if exc is not None else status.exception_type,
+        )
+
     try:
         model_class = _load_runtime_class()
     except Exception as exc:
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_IMPORT_FAILED.value,
-            exception_type=_exception_type(exc),
-        )
+        return failure(FlagEmbeddingReason.RUNTIME_IMPORT_FAILED, exc)
     if not callable(model_class):
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_CLASS_UNAVAILABLE.value,
-        )
-    try:
-        constructor_parameters = set(inspect.signature(model_class.__init__).parameters)
-    except (TypeError, ValueError) as exc:
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_CONSTRUCTOR_INCOMPATIBLE.value,
-            exception_type=_exception_type(exc),
-        )
-    if not _CONSTRUCTOR_PARAMETERS.issubset(constructor_parameters):
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_CONSTRUCTOR_INCOMPATIBLE.value,
-        )
+        return failure(FlagEmbeddingReason.RUNTIME_CLASS_UNAVAILABLE)
 
-    encode = getattr(model_class, "encode", None)
-    if not callable(encode):
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_ENCODE_INCOMPATIBLE.value,
-        )
-    try:
-        encode_parameters = set(inspect.signature(encode).parameters)
-    except (TypeError, ValueError) as exc:
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_ENCODE_INCOMPATIBLE.value,
-            exception_type=_exception_type(exc),
-        )
-    if not _ENCODE_PARAMETERS.issubset(encode_parameters):
-        return replace(
-            status,
-            available=False,
-            degraded=True,
-            reason=FlagEmbeddingReason.RUNTIME_ENCODE_INCOMPATIBLE.value,
-        )
+    for name, expected, reason in (
+        ("__init__", _CONSTRUCTOR_PARAMETERS, FlagEmbeddingReason.RUNTIME_CONSTRUCTOR_INCOMPATIBLE),
+        ("encode", _ENCODE_PARAMETERS, FlagEmbeddingReason.RUNTIME_ENCODE_INCOMPATIBLE),
+    ):
+        method = getattr(model_class, name, None)
+        if name == "encode" and not callable(method):
+            return failure(reason)
+        try:
+            if not expected.issubset(inspect.signature(method).parameters):
+                return failure(reason)
+        except (TypeError, ValueError) as exc:
+            return failure(reason, exc)
     return status
 
 
