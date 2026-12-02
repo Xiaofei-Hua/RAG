@@ -8,8 +8,6 @@ import pytest
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, ToolMessage
 
-pytest_plugins = ["test_audit_tool_api"]
-
 CASES = [
     (
         "Read the patchwork guide for the stitches per strip and its finishing method, "
