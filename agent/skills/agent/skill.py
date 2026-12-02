@@ -224,7 +224,9 @@ class AgentSkill(BaseSkill):
                 if name in names and names <= RETRIEVAL_TOOL_NAMES | UTILITY_TOOLS | {"http_get"}:
                     return self._retrieval_result(
                         name,
-                        question if context.rewrite_count else plan["query"],
+                        question
+                        if context.rewrite_count or plan["tool"] in names
+                        else plan["query"],
                         plan={**plan, "available": plan["tool"] in names},
                     )
             except Exception as exc:

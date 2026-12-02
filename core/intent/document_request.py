@@ -44,3 +44,60 @@ def mentions_source(question: str, source: str) -> bool:
     return bool(title) and (
         f" {words(filename)} " in f" {text} " or (" " in title and f" {title} " in f" {text} ")
     )
+
+
+def complete_named_source(question, records):
+    """Recognize a fully retained published document within even the smallest generation budget."""
+    from core.retrieval.evidence import prepare_evidence
+    from documents.document_registry import get_document_registry
+
+    if (
+        not records
+        or not explicit_document_query(question)
+        or not simple_document_question(question)
+    ):
+        return False
+    source = records[0]["source"]
+    if (
+        not source
+        or not re.search(r"(?<![\w./-])" + re.escape(source) + r"(?![\w./-])", question, re.I)
+        or PurePath(source).name != source
+    ):
+        return False
+    if len(re.findall(r"\.(?:txt|md|pdf|docx|pptx|html?)\b", question, re.I)) != 1:
+        return False
+    ids = set()
+    chunks = set()
+    for item in records:
+        meta = item["metadata"]
+        if (
+            item["source"] != source
+            or item.get("degraded")
+            or not item.get("content")
+            or any(
+                meta.get(key)
+                for key in (
+                    "child_evidence",
+                    "expanded_from_child",
+                    "is_memory",
+                    "correction_id",
+                    "tool_call_id",
+                    "raptor_node_id",
+                    "visual_id",
+                )
+            )
+        ):
+            return False
+        ids.add(
+            tuple(meta.get(key) for key in ("document_id", "file_hash", "ingestion_generation"))
+        )
+        chunks.add(meta.get("chunk_id"))
+    if len(ids) != 1 or None in chunks or not all(next(iter(ids))) or len(chunks) != len(records):
+        return False
+    packed = prepare_evidence(records, token_budget=256)
+    return (
+        not packed["truncated"]
+        and not packed["degraded"]
+        and packed["evidence"] == records
+        and get_document_registry().covers_published_file(source, *ids.pop(), chunks)
+    )

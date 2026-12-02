@@ -21,11 +21,13 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from core import request_budget as work
+from core.model_steps import amodel_step, model_step
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
 from core.rag_architecture import enabled as rag_enabled
 from core.rag_architecture import model_identity
 from core.request_scope import request_scope
 from core.retrieval.comparison import fast_comparison_plan_enabled
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 from utils.think_tag_utils import IncrementalThinkFilter, strip_think_tags
 
@@ -132,50 +134,34 @@ def _planned_result(query, documents, kept_documents, workflow_result, retrieval
     )
 
 
-def _retrieve_sync(query: str, top_k: int, filter_expr: str | None = None):
+def _retrieval_backend(top_k, filter_expr):
     from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
 
     if retrieval_workflow_enabled():
-        result = get_retrieval_workflow().retrieve(
-            query,
-            final_k=top_k,
-            filter_expr=filter_expr,
-        )
-        return result.documents, result
+        return get_retrieval_workflow(), {"final_k": top_k, "filter_expr": filter_expr}, True
     from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
+    return get_hybrid_retriever, {"top_k": top_k, "filter_expr": filter_expr}, False
+
+
+def _retrieve_sync(query: str, top_k: int, filter_expr: str | None = None):
+    backend, options, workflow = _retrieval_backend(top_k, filter_expr)
+    if workflow:
+        result = backend.retrieve(query, **options)
+        return result.documents, result
     try:
-        return work.run(
-            "retrieval",
-            get_hybrid_retriever().retrieve,
-            query,
-            top_k=top_k,
-            filter_expr=filter_expr,
-        ), None
+        return work.run("retrieval", backend().retrieve, query, **options), None
     except work.BudgetExceeded:
         return [], None
 
 
 async def _retrieve_async(query: str, top_k: int, filter_expr: str | None = None):
-    from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
-
-    if retrieval_workflow_enabled():
-        result = await get_retrieval_workflow().aretrieve(
-            query,
-            final_k=top_k,
-            filter_expr=filter_expr,
-        )
+    backend, options, workflow = _retrieval_backend(top_k, filter_expr)
+    if workflow:
+        result = await backend.aretrieve(query, **options)
         return result.documents, result
-    from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
     try:
-        return await work.await_run(
-            "retrieval",
-            get_hybrid_retriever().aretrieve,
-            query,
-            top_k=top_k,
-            filter_expr=filter_expr,
-        ), None
+        return await work.await_run("retrieval", backend().aretrieve, query, **options), None
     except work.BudgetExceeded:
         return [], None
 
@@ -374,44 +360,56 @@ def _finish_generation(answer, kept_documents, workflow_result, retrieval_ms, st
     )
 
 
-@request_scope
-def fast_generate(
-    query: str,
-    top_k: int = 3,
-    *,
-    filter_expr: str | None = None,
-) -> FastModeResult:
-    """
-    Fast mode: direct retrieve + generate (synchronous).
-    Uses /no_think to suppress Qwen3 reasoning for lower latency.
+def _prepare_retrieved(query, retrieved, start):
+    documents, workflow = retrieved
+    elapsed = (time.perf_counter() - start) * 1000
+    return _prepare_generation(query, documents, workflow, elapsed), workflow, elapsed
 
-    Args:
-        query: User question
-        top_k: Number of documents to retrieve
 
-    Returns:
-        FastModeResult with answer, sources, and timing info
-    """
-    t0 = time.perf_counter()
-    documents, workflow_result = _retrieve_sync(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
-    log.info(f"Fast mode retrieval: {len(documents)} docs, {retrieval_ms:.0f}ms")
-    prepared = _prepare_generation(query, documents, workflow_result, retrieval_ms)
-    if isinstance(prepared, FastModeResult):
-        return prepared
-    context, kept_documents = prepared
-
+def _answer_steps(query, retrieved, start):
     from models.llm_models import get_llm
 
-    chain = _get_chain(get_llm())
-    t1 = time.perf_counter()
+    prepared, workflow, elapsed = _prepare_retrieved(query, retrieved, start)
+    if isinstance(prepared, FastModeResult):
+        return prepared
+    context, documents = prepared
+    started = time.perf_counter()
     try:
-        answer = work.run("generate", chain.invoke, _prompt_values(query, context, kept_documents))
+        answer = yield "generate", _get_chain(get_llm()), _prompt_values(query, context, documents)
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
-    return _finish_generation(
-        answer, kept_documents, workflow_result, retrieval_ms, t1, log_time=True
-    )
+    return _finish_generation(answer, documents, workflow, elapsed, started, log_time=True)
+
+
+@request_scope
+def fast_generate(query: str, top_k: int = 3, *, filter_expr: str | None = None) -> FastModeResult:
+    start = time.perf_counter()
+    retrieved = _retrieve_sync(query, top_k, filter_expr)
+    return drive(_answer_steps(query, retrieved, start), model_step)
+
+
+@request_scope
+async def fast_generate_async(
+    query: str, top_k: int = 3, *, filter_expr: str | None = None
+) -> FastModeResult:
+    start = time.perf_counter()
+    retrieved = await _retrieve_async(query, top_k, filter_expr)
+    return await adrive(_answer_steps(query, retrieved, start), amodel_step)
+
+
+def _done_event(result):
+    data = {
+        "type": "done",
+        "full_response": result.answer,
+        "sources": result.sources,
+        "processing_time_ms": result.retrieval_time_ms + result.generation_time_ms,
+        "request_cost": result.request_cost,
+    }
+    if result.retrieval_diagnostics is not None:
+        data["retrieval_diagnostics"] = result.retrieval_diagnostics
+    if result.answer_validation is not None:
+        data["answer_validation"] = result.answer_validation
+    return data
 
 
 @request_scope
@@ -421,41 +419,13 @@ async def fast_generate_stream(
     *,
     filter_expr: str | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
-    """
-    Fast mode: direct retrieve + streaming generate.
-
-    Yields SSE-style event dicts:
-        {"type": "status", ...}
-        {"type": "token", "content": ...}
-        {"type": "sources", "data": [...]}
-        {"type": "done", ...}
-
-    Args:
-        query: User question
-        top_k: Number of documents to retrieve
-    """
-    # --- Retrieve ---
+    """Emit status while drafting and publish only checked text."""
     t0 = time.perf_counter()
-    documents, workflow_result = await _retrieve_async(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
-
-    log.info(f"Fast mode retrieval: {len(documents)} docs, {retrieval_ms:.0f}ms")
-
-    prepared = _prepare_generation(query, documents, workflow_result, retrieval_ms)
+    retrieved = await _retrieve_async(query, top_k, filter_expr)
+    prepared, workflow_result, retrieval_ms = _prepare_retrieved(query, retrieved, t0)
     if isinstance(prepared, FastModeResult):
         yield {"type": "token", "content": prepared.answer}
-        done = {
-            "type": "done",
-            "full_response": prepared.answer,
-            "sources": prepared.sources,
-            "processing_time_ms": retrieval_ms + prepared.generation_time_ms,
-            "request_cost": prepared.request_cost,
-        }
-        if prepared.retrieval_diagnostics is not None:
-            done["retrieval_diagnostics"] = prepared.retrieval_diagnostics
-        if prepared.answer_validation is not None:
-            done["answer_validation"] = prepared.answer_validation
-        yield done
+        yield _done_event(prepared)
         return
     context, kept_documents = prepared
 
@@ -489,53 +459,14 @@ async def fast_generate_stream(
 
     verdict = _finalize_answer(full_response, kept_documents)
     full_response = verdict.sanitized_content
-    work.mark_checked_body()
-    yield {"type": "token", "content": full_response}
-
-    log.info(f"Fast mode stream done: {len(full_response)} chars, {gen_ms:.0f}ms")
-
-    yield {
-        "type": "done",
-        "full_response": full_response,
-        "sources": _docs_to_sources(kept_documents),
-        "processing_time_ms": retrieval_ms + gen_ms,
-        "answer_validation": verdict.metadata["answer_validation"],
-        "request_cost": work.snapshot("pre_publish"),
-        **(
-            {"retrieval_diagnostics": workflow_result.diagnostics}
-            if workflow_result is not None
-            else {}
-        ),
-    }
-
-
-@request_scope
-async def fast_generate_async(
-    query: str,
-    top_k: int = 3,
-    *,
-    filter_expr: str | None = None,
-) -> FastModeResult:
-    """Native async fast mode for non-streaming API calls."""
-    t0 = time.perf_counter()
-    documents, workflow_result = await _retrieve_async(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
-    prepared = _prepare_generation(query, documents, workflow_result, retrieval_ms)
-    if isinstance(prepared, FastModeResult):
-        return prepared
-    context, kept_documents = prepared
-
-    from models.llm_models import get_llm
-
-    t1 = time.perf_counter()
-    try:
-        answer = await work.await_run(
-            "generate",
-            _get_chain(get_llm()).ainvoke,
-            _prompt_values(query, context, kept_documents),
-        )
-    except work.BudgetExceeded:
-        answer = work.SAFE_BUDGET_MESSAGE
-    return _finish_generation(
-        answer, kept_documents, workflow_result, retrieval_ms, t1, log_time=False
+    result = FastModeResult(
+        full_response,
+        _docs_to_sources(kept_documents),
+        len(kept_documents),
+        retrieval_ms,
+        gen_ms,
+        retrieval_diagnostics=workflow_result.diagnostics if workflow_result is not None else None,
+        answer_validation=verdict.metadata["answer_validation"],
     )
+    yield {"type": "token", "content": full_response}
+    yield _done_event(result)

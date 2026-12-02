@@ -14,6 +14,7 @@ import json
 import time
 from dataclasses import dataclass
 
+from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 
 from agent.context.state import Grade, get_last_human_message
@@ -85,6 +86,7 @@ class GradeSkill(BaseSkill):
             (self._terminal, "retrieval_terminal"),
             (self._approved_exact, "human_exact_match"),
             (self._supported_comparison, "comparison_supported"),
+            (self._complete_named_source, "complete_named_source"),
         ):
             if check(context):
                 return SkillResult(next_action="generate", metadata={flag: True})
@@ -142,7 +144,14 @@ class GradeSkill(BaseSkill):
     async def aexecute(self, context: SkillContext) -> SkillResult:
         started = time.perf_counter()
         try:
-            inputs = self._prepare_grade(context)
+            from core.async_work import await_owned
+            from core.intent.document_request import explicit_document_query
+
+            inputs = (
+                await await_owned(self._prepare_grade, context)
+                if explicit_document_query(context.question)
+                else self._prepare_grade(context)
+            )
             if isinstance(inputs, SkillResult):
                 return inputs
             return self._graded(await self._agrade(*inputs), started)
@@ -235,6 +244,44 @@ class GradeSkill(BaseSkill):
                 return None
             verdicts.add(verdict)
         return verdicts.pop() if len(verdicts) == 1 else None
+
+    def _complete_named_source(self, context):
+        from agent.mcp.tool_calls import RETRIEVAL_TOOL_NAMES, current_tool_calls
+        from core.intent.document_request import complete_named_source, explicit_document_query
+        from core.prompts.domain_profile import personal_rag_enabled
+        from core.rag_architecture import model_identity
+
+        shared = context.shared_state
+        diagnostics = shared.get("retrieval_diagnostics") or {}
+        if (
+            context.rewrite_count
+            or not explicit_document_query(context.question)
+            or sum(isinstance(m, HumanMessage) for m in context.messages) != 1
+            or diagnostics.get("state") != "accept"
+            or diagnostics.get("degraded") is not False
+            or diagnostics.get("should_generate") is not True
+            or (diagnostics.get("corrections") or {}).get("matched")
+            or any(
+                shared.get(key)
+                for key in (
+                    "document_action",
+                    "conversation_history",
+                    "relevant_memories",
+                    "tool_evidence",
+                )
+            )
+            or any(
+                call["name"] not in RETRIEVAL_TOOL_NAMES
+                for call in current_tool_calls(context.messages)
+            )
+            or not personal_rag_enabled("PERSONAL_RAG_CONTROL_ENABLED", **model_identity(self._llm))
+        ):
+            return False
+        try:
+            return complete_named_source(context.question, shared.get("retrieval_evidence"))
+        except Exception as exc:
+            log.debug("Named source completeness unavailable: {}", type(exc).__name__)
+            return False
 
     @staticmethod
     def _supported_comparison(context: SkillContext) -> bool:

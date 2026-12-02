@@ -165,3 +165,21 @@ def test_source_lookup_failure_is_unknown_and_never_cites_private_text(monkeypat
             result.state_updates["shared_state"]["generation_evidence"],
         )
     assert not sources and "private" not in answer and "[证据" not in answer
+
+
+def test_retrieval_can_see_the_operand_specified_only_after_the_document_name():
+    from agent.skills.agent.skill import AgentSkill
+    from agent.skills.base import SkillContext
+
+    tools = [SimpleNamespace(name=name) for name in ("rag_retrieve", "calculator")]
+    agent = AgentSkill(tools=tools)
+    question = (
+        "Read the assembly manual, then use the calculator for the wire length of nine coils."
+    )
+    result = agent.execute(SkillContext(messages=[HumanMessage(content=question)]))
+    call = result.messages[0].tool_calls[0]
+    assert call["name"] == "rag_retrieve" and "wire length" in call["args"]["query"]
+    assert (
+        result.state_updates["shared_state"]["document_action"]["query"]
+        == "Read the assembly manual"
+    )

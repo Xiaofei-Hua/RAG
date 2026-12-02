@@ -539,6 +539,7 @@ def test_candidates_share_one_publication_read_per_batch(publication):
         "tool",
         "unknown",
         "history",
+        "checkpoint_history",
         "oversize",
     ],
 )
@@ -579,6 +580,8 @@ def test_only_a_fully_read_named_record_can_skip_another_search(publication, mon
         "other_source": "According to manual.txt and other.txt, what is the threshold?",
     }.get(variant, "According to manual.txt, what is the storage temperature?")
     ctx = SkillContext(messages=[HumanMessage(content=question)], shared_state=state)
+    if variant == "checkpoint_history":
+        ctx.messages.insert(0, HumanMessage(content="previous request in this thread"))
     decision = GradeSkill()._prepare_grade(ctx)
     if variant == "complete":
         assert decision.next_action == "generate" and decision.metadata["complete_named_source"]
