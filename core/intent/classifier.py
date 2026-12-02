@@ -7,6 +7,7 @@ Uses LLM-based structured output for accurate classification.
 
 from __future__ import annotations
 
+import asyncio
 import re
 import time
 from dataclasses import dataclass
@@ -155,23 +156,45 @@ class IntentClassifier:
         """Classify intent via keywords. Returns None if uncertain (fall through to LLM)."""
         text = query.lower()
         if any(kw in text for kw in self._RAG_KEYWORDS):
-            log.debug("Intent shortcut: rag_query (keyword match)")
-            return IntentResult(
-                intent=IntentType.RAG_QUERY,
-                confidence=0.9,
-                reasoning="Keyword-based classification",
-            )
-        if any(
+            intent = IntentType.RAG_QUERY
+        elif any(
             re.search(rf"(?<!\w){re.escape(kw)}(?!\w)", text) if kw.isascii() else kw in text
             for kw in self._CHAT_KEYWORDS
         ):
-            log.debug("Intent shortcut: general_chat (keyword match)")
+            intent = IntentType.GENERAL_CHAT
+        else:
+            return None
+        log.debug(f"Intent shortcut: {intent.value} (keyword match)")
+        return IntentResult(intent=intent, confidence=0.9, reasoning="Keyword-based classification")
+
+    @staticmethod
+    def _classified(result: IntentResult, started: float) -> IntentResult:
+        elapsed = (time.perf_counter() - started) * 1000
+        log.info(
+            f"Intent classified: {result.intent.value} "
+            f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
+        )
+        return result
+
+    def _failed_attempt(self, exc: Exception, attempt: int, label: str) -> IntentResult | None:
+        if isinstance(exc, work.BudgetExceeded):
             return IntentResult(
-                intent=IntentType.GENERAL_CHAT,
-                confidence=0.9,
-                reasoning="Keyword-based classification",
+                intent=IntentType.RAG_QUERY,
+                confidence=None,
+                force_rag=True,
+                reasoning="Conservative route: work budget unavailable",
             )
-        return None
+        log.warning(f"{label} attempt {attempt} failed: {exc}")
+        if attempt <= self.config.max_retries:
+            return None
+        log.error(f"Intent classification failed, using fallback: {self.config.fallback_intent}")
+        return IntentResult(
+            intent=IntentType.RAG_QUERY,
+            confidence=None,
+            force_rag=True,
+            reasoning="Conservative route: classification unavailable",
+            suggested_action="Proceed with fallback handling",
+        )
 
     def classify(self, query: str) -> IntentResult:
         """
@@ -185,43 +208,16 @@ class IntentClassifier:
         """
         log.debug(f"Classifying intent: query_length={len(query)}")
 
-        for attempt in range(self.config.max_retries + 1):
+        for attempt in range(1, self.config.max_retries + 2):
             try:
-                start_time = time.perf_counter()
-
+                started = time.perf_counter()
                 result = work.run("intent", self.chain.invoke, {"query": query})
-
-                elapsed = (time.perf_counter() - start_time) * 1000
-                log.info(
-                    f"Intent classified: {result.intent.value} "
-                    f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
-                )
-
-                return result
-
-            except work.BudgetExceeded:
-                return IntentResult(
-                    intent=IntentType.RAG_QUERY,
-                    confidence=None,
-                    force_rag=True,
-                    reasoning="Conservative route: work budget unavailable",
-                )
-            except Exception as e:
-                log.warning(f"Classification attempt {attempt + 1} failed: {e}")
-
-                if attempt < self.config.max_retries:
-                    time.sleep(self.config.retry_delay * (attempt + 1))
-                else:
-                    log.error(
-                        f"Intent classification failed, using fallback: {self.config.fallback_intent}"
-                    )
-                    return IntentResult(
-                        intent=IntentType.RAG_QUERY,
-                        confidence=None,
-                        force_rag=True,
-                        reasoning="Conservative route: classification unavailable",
-                        suggested_action="Proceed with fallback handling",
-                    )
+                return self._classified(result, started)
+            except Exception as exc:
+                failure = self._failed_attempt(exc, attempt, "Classification")
+                if failure is not None:
+                    return failure
+                time.sleep(self.config.retry_delay * attempt)
 
         return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
 
@@ -242,45 +238,16 @@ class IntentClassifier:
         if result is not None:
             return result
 
-        for attempt in range(self.config.max_retries + 1):
+        for attempt in range(1, self.config.max_retries + 2):
             try:
-                start_time = time.perf_counter()
-
+                started = time.perf_counter()
                 result = await work.await_run("intent", self.chain.ainvoke, {"query": query})
-
-                elapsed = (time.perf_counter() - start_time) * 1000
-                log.info(
-                    f"Intent classified: {result.intent.value} "
-                    f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
-                )
-
-                return result
-
-            except work.BudgetExceeded:
-                return IntentResult(
-                    intent=IntentType.RAG_QUERY,
-                    confidence=None,
-                    force_rag=True,
-                    reasoning="Conservative route: work budget unavailable",
-                )
-            except Exception as e:
-                log.warning(f"Async classification attempt {attempt + 1} failed: {e}")
-
-                if attempt < self.config.max_retries:
-                    import asyncio
-
-                    await asyncio.sleep(self.config.retry_delay * (attempt + 1))
-                else:
-                    log.error(
-                        f"Intent classification failed, using fallback: {self.config.fallback_intent}"
-                    )
-                    return IntentResult(
-                        intent=IntentType.RAG_QUERY,
-                        confidence=None,
-                        force_rag=True,
-                        reasoning="Conservative route: classification unavailable",
-                        suggested_action="Proceed with fallback handling",
-                    )
+                return self._classified(result, started)
+            except Exception as exc:
+                failure = self._failed_attempt(exc, attempt, "Async classification")
+                if failure is not None:
+                    return failure
+                await asyncio.sleep(self.config.retry_delay * attempt)
 
         return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
 
