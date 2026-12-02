@@ -131,7 +131,7 @@ require_version() {
     uv) actual="$(uv --version | /usr/bin/awk '{print $2}')" ;;
     node) actual="$(node --version | /usr/bin/sed 's/^v//')" ;;
     npm) actual="$(npm --version)" ;;
-    ollama) actual="$(ollama --version | /usr/bin/awk '{print $NF}')" ;;
+    ollama) actual="$(ollama --version | /usr/bin/awk '$1 == "ollama" && $2 == "version" {print $NF}')" ;;
     *) fail "unsupported version check: $name" ;;
   esac
   if [[ "$name" == ollama && "$actual" == "$expected-format-backport" ]]; then return; fi

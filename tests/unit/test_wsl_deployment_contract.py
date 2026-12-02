@@ -65,6 +65,31 @@ def test_wsl_preflight_pins_documented_ollama_version() -> None:
     assert 'actual_ollama_version="$(ollama --version' in ollama_script
 
 
+@pytest.mark.parametrize("server,accepted", [("0.24.0-format-backport", True), ("0.31.2", False)])
+def test_wsl_checks_the_server_when_ollama_also_prints_a_client_version(tmp_path, server, accepted):
+    ollama = tmp_path / "ollama"
+    ollama.write_text(
+        f"""#!/bin/sh
+echo 'ollama version is {server}'
+echo 'Warning: client version is 0.24.0'
+"""
+    )
+    ollama.chmod(0o755)
+    probe = subprocess.run(
+        [
+            "bash",
+            "-c",
+            'source "$1"; PATH="$2:$PATH"; require_version ollama "$OLLAMA_VERSION"',
+            "test",
+            str(ROOT / "deploy_wsl.sh"),
+            str(tmp_path),
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert (probe.returncode == 0) is accepted, probe.stderr
+
+
 def test_wsl_script_stages_release_and_does_not_copy_or_source_env() -> None:
     script = _read("deploy_wsl.sh")
     for expected in (
