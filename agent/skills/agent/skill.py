@@ -86,6 +86,39 @@ class AgentSkill(BaseSkill):
             )
         return self._bound_model
 
+    def _failure(self, message: str, error: str | None = None) -> SkillResult:
+        return SkillResult(
+            status=SkillStatus.FAILURE,
+            skill_name=self.name,
+            error=error,
+            messages=[AIMessage(content=message)],
+        )
+
+    @staticmethod
+    def _direct_answer(response) -> bool:
+        calls = getattr(response, "tool_calls", None) or []
+        content = (getattr(response, "content", "") or "").strip()
+        return not calls and bool(content)
+
+    @staticmethod
+    def _nudge(messages, response):
+        return [
+            *messages,
+            response,
+            HumanMessage(content="请使用检索工具(rag_retriever)查询相关文档后再回答。"),
+        ]
+
+    @staticmethod
+    def _decision_result(response, elapsed, nudged, *, attempt=None, unrecovered=False):
+        metadata = {} if attempt is None else {"attempt": attempt}
+        metadata.update(elapsed_ms=elapsed, no_tool_call_nudged=nudged)
+        if unrecovered:
+            response = AIMessage(
+                content="我需要先检索相关文档才能准确回答您的问题。请稍候，正在为您检索知识库中的相关内容。"
+            )
+            metadata["no_tool_call_unrecovered"] = True
+        return SkillResult(status=SkillStatus.SUCCESS, messages=[response], metadata=metadata)
+
     def execute(self, context: SkillContext) -> SkillResult:
         """Execute the agent skill synchronously."""
         start = time.perf_counter()
@@ -94,14 +127,8 @@ class AgentSkill(BaseSkill):
         rewrite_count = context.rewrite_count
         max_rewrites = context.max_rewrites
 
-        last_message = messages[-1] if messages else None
-        if last_message is None:
-            return SkillResult(
-                status=SkillStatus.FAILURE,
-                skill_name=self.name,
-                error="No messages in context",
-                messages=[AIMessage(content="请输入您的问题。")],
-            )
+        if not messages or messages[-1] is None:
+            return self._failure("请输入您的问题。", "No messages in context")
 
         log.info(f"AgentSkill: messages={len(messages)}, rewrites={rewrite_count}/{max_rewrites}")
 
@@ -111,65 +138,34 @@ class AgentSkill(BaseSkill):
 
         # Invoke with retry
         no_tool_call_retries = 0
-        max_no_tool_call_retries = 1  # one nudge, then give up (avoid loops)
         for attempt in range(self._skill_config.max_retries + 1):
             try:
                 response = self._invoke_model(messages)
                 elapsed = (time.perf_counter() - start) * 1000
 
-                # Guard (Stage C, REQ-RC-004): if the LLM answered directly
-                # without a tool_call, the answer bypasses retrieval/grounding/
-                # refusal (tools_condition routes straight to END, and the output
-                # guardrail skips non-generate nodes). Nudge it to retrieve once.
-                tool_calls = getattr(response, "tool_calls", None) or []
-                content = (getattr(response, "content", "") or "").strip()
-                if not tool_calls and content and no_tool_call_retries < max_no_tool_call_retries:
-                    no_tool_call_retries += 1
-                    log.warning(
-                        "AgentSkill: LLM returned no tool_calls (direct answer); "
-                        "nudging to retrieve (attempt %d)",
-                        no_tool_call_retries,
-                    )
-                    messages = list(messages) + [
-                        response,
-                        HumanMessage(content="请使用检索工具(rag_retriever)查询相关文档后再回答。"),
-                    ]
-                    continue
-
-                # Nudge exhausted but still no tool_call: do NOT pass through the
-                # LLM's direct answer — it skipped retrieval/grounding/refusal and
-                # the output guardrail won't catch it (non-generate node). Return a
-                # safe nudge instead so the unverified answer is never shown as-is
-                # (critic F-RC-02: was `return SUCCESS(response)`).
-                if not tool_calls and content and no_tool_call_retries >= max_no_tool_call_retries:
+                # 无检索的直接回答缺少核验。只提示一次，之后返回安全消息。
+                direct_answer = self._direct_answer(response)
+                if direct_answer:
+                    if not no_tool_call_retries:
+                        no_tool_call_retries += 1
+                        log.warning(
+                            "AgentSkill: LLM returned no tool_calls (direct answer); "
+                            "nudging to retrieve (attempt %d)",
+                            no_tool_call_retries,
+                        )
+                        messages = self._nudge(messages, response)
+                        continue
                     log.warning(
                         "AgentSkill: no tool_calls after %d nudge(s); returning safe "
                         "nudge instead of an unverified direct answer",
                         no_tool_call_retries,
                     )
-                    return SkillResult(
-                        status=SkillStatus.SUCCESS,
-                        messages=[
-                            AIMessage(
-                                content="我需要先检索相关文档才能准确回答您的问题。请稍候，正在为您检索知识库中的相关内容。"
-                            )
-                        ],
-                        metadata={
-                            "attempt": attempt,
-                            "elapsed_ms": elapsed,
-                            "no_tool_call_nudged": no_tool_call_retries,
-                            "no_tool_call_unrecovered": True,
-                        },
-                    )
-
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[response],
-                    metadata={
-                        "attempt": attempt,
-                        "elapsed_ms": elapsed,
-                        "no_tool_call_nudged": no_tool_call_retries,
-                    },
+                return self._decision_result(
+                    response,
+                    elapsed,
+                    no_tool_call_retries,
+                    attempt=attempt,
+                    unrecovered=direct_answer,
                 )
 
             except work.BudgetExceeded:
@@ -186,45 +182,24 @@ class AgentSkill(BaseSkill):
                     if attempt < self._skill_config.max_retries:
                         time.sleep(min(wait_time, 30))
                     else:
-                        return SkillResult(
-                            status=SkillStatus.FAILURE,
-                            skill_name=self.name,
-                            error=f"Rate limited: wait {wait_time}s",
-                            messages=[
-                                AIMessage(
-                                    content=f"API请求频率受限，请等待约 {wait_time} 秒后再试。"
-                                )
-                            ],
+                        return self._failure(
+                            f"API请求频率受限，请等待约 {wait_time} 秒后再试。",
+                            f"Rate limited: wait {wait_time}s",
                         )
                 elif attempt < self._skill_config.max_retries:
                     time.sleep(self._skill_config.retry_delay * (attempt + 1))
                 else:
-                    return SkillResult(
-                        status=SkillStatus.FAILURE,
-                        skill_name=self.name,
-                        error=str(e),
-                        messages=[AIMessage(content="抱歉，处理您的请求时遇到问题，请稍后重试。")],
-                    )
+                    return self._failure("抱歉，处理您的请求时遇到问题，请稍后重试。", str(e))
 
-        return SkillResult(
-            status=SkillStatus.FAILURE,
-            skill_name=self.name,
-            messages=[AIMessage(content="处理请求失败。")],
-        )
+        return self._failure("处理请求失败。")
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
         """Execute the agent skill asynchronously."""
         start = time.perf_counter()
         messages = self._decision_messages(context)
 
-        last_message = messages[-1] if messages else None
-        if last_message is None:
-            return SkillResult(
-                status=SkillStatus.FAILURE,
-                skill_name=self.name,
-                error="No messages in context",
-                messages=[AIMessage(content="请输入您的问题。")],
-            )
+        if not messages or messages[-1] is None:
+            return self._failure("请输入您的问题。", "No messages in context")
 
         try:
             direct = self._direct_retrieval(context)
@@ -233,55 +208,23 @@ class AgentSkill(BaseSkill):
             response = await self._ainvoke_model(messages)
             elapsed = (time.perf_counter() - start) * 1000
 
-            # Guard (Stage C, REQ-RC-004): nudge once if the LLM answered
-            # directly without a tool_call (bypasses retrieval/grounding).
-            tool_calls = getattr(response, "tool_calls", None) or []
-            content = (getattr(response, "content", "") or "").strip()
-            nudged = False
-            if not tool_calls and content:
+            nudged = self._direct_answer(response)
+            unrecovered = False
+            if nudged:
                 log.warning("AgentSkill async: no tool_calls; nudging to retrieve")
-                nudged = True
-                nudged_msgs = list(messages) + [
-                    response,
-                    HumanMessage(content="请使用检索工具(rag_retriever)查询相关文档后再回答。"),
-                ]
-                response = await self._ainvoke_model(nudged_msgs)
+                response = await self._ainvoke_model(self._nudge(messages, response))
                 elapsed = (time.perf_counter() - start) * 1000
-                # After nudge, if STILL no tool_call, do not pass the direct answer
-                # through (critic F-RC-02). Return a safe nudge instead.
-                if not (getattr(response, "tool_calls", None) or []):
+                unrecovered = not (getattr(response, "tool_calls", None) or [])
+                if unrecovered:
                     log.warning("AgentSkill async: no tool_calls after nudge; safe nudge")
-                    return SkillResult(
-                        status=SkillStatus.SUCCESS,
-                        messages=[
-                            AIMessage(
-                                content="我需要先检索相关文档才能准确回答您的问题。请稍候，正在为您检索知识库中的相关内容。"
-                            )
-                        ],
-                        metadata={
-                            "elapsed_ms": elapsed,
-                            "no_tool_call_nudged": nudged,
-                            "no_tool_call_unrecovered": True,
-                        },
-                    )
-
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                messages=[response],
-                metadata={"elapsed_ms": elapsed, "no_tool_call_nudged": nudged},
-            )
+            return self._decision_result(response, elapsed, nudged, unrecovered=unrecovered)
 
         except work.BudgetExceeded:
             return budget_failure()
         except Exception as e:
             elapsed = (time.perf_counter() - start) * 1000
             log.error(f"AgentSkill async failed ({elapsed:.0f}ms): {e}")
-            return SkillResult(
-                status=SkillStatus.FAILURE,
-                skill_name=self.name,
-                error=str(e),
-                messages=[AIMessage(content="抱歉，处理您的请求时遇到问题，请稍后重试。")],
-            )
+            return self._failure("抱歉，处理您的请求时遇到问题，请稍后重试。", str(e))
 
     # ------------------------------------------------------------------
     # Internal

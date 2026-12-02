@@ -56,36 +56,38 @@ class MCPRetrievalServer(InProcessMCPServer):
         # --- rag_retrieve: hybrid retrieval ---
         from core.prompts.domain_profile import get_active_profile
 
-        self.register_tool(
-            name="rag_retrieve",
-            description=get_active_profile().retriever_tool_description,
-            input_schema={
+        def search_schema(**extra):
+            return {
                 "type": "object",
                 "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
+                    "query": {"type": "string", "description": "Search query string"},
                     "top_k": {
                         "type": "integer",
                         "description": "Number of results to return",
                         "default": self._default_top_k,
                     },
-                    "filter_expr": {
-                        "type": "string",
-                        "description": (
-                            "Optional Milvus boolean expression to pre-filter "
-                            'dense candidates, e.g. source == "engine_manual"'
-                        ),
-                    },
-                    "transform": {
-                        "type": "string",
-                        "description": ("Optional query transform: 'hyde' or 'multi_query'"),
-                    },
-                    "include_corrections": {"type": "boolean", "default": True},
+                    **extra,
                 },
                 "required": ["query"],
-            },
+            }
+
+        self.register_tool(
+            name="rag_retrieve",
+            description=get_active_profile().retriever_tool_description,
+            input_schema=search_schema(
+                filter_expr={
+                    "type": "string",
+                    "description": (
+                        "Optional Milvus boolean expression to pre-filter "
+                        'dense candidates, e.g. source == "engine_manual"'
+                    ),
+                },
+                transform={
+                    "type": "string",
+                    "description": "Optional query transform: 'hyde' or 'multi_query'",
+                },
+                include_corrections={"type": "boolean", "default": True},
+            ),
             handler=self._hybrid_retrieve,
         )
 
@@ -96,21 +98,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                 "Dense vector search in the knowledge base. "
                 "Returns documents ranked by semantic similarity."
             ),
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
-                    "top_k": {
-                        "type": "integer",
-                        "description": "Number of results to return",
-                        "default": self._default_top_k,
-                    },
-                },
-                "required": ["query"],
-            },
+            input_schema=search_schema(),
             handler=self._dense_search,
         )
 
@@ -121,21 +109,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                 "Sparse (BM25) keyword search in the knowledge base. "
                 "Returns documents ranked by keyword matching."
             ),
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
-                    "top_k": {
-                        "type": "integer",
-                        "description": "Number of results to return",
-                        "default": self._default_top_k,
-                    },
-                },
-                "required": ["query"],
-            },
+            input_schema=search_schema(),
             handler=self._sparse_search,
         )
 
@@ -241,28 +215,7 @@ class MCPRetrievalServer(InProcessMCPServer):
     @request_scope
     def _dense_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
         """Dense-only retrieval via MilvusManager."""
-        top_k = top_k or self._default_top_k
-
-        start = time.perf_counter()
-        try:
-            from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
-
-            config = RetrieverConfig(top_k=top_k, use_hybrid=False)
-            with RetrieverManager(config) as manager:
-                documents = work.run("retrieval", manager.search, query, top_k=top_k)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            log.info(f"MCP rag_search_dense: {len(documents)} docs, {elapsed_ms:.0f}ms")
-            return self._format_documents(documents)
-
-        except work.BudgetExceeded:
-            return []
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_search_dense failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}"
-            )
-            raise
+        return self._channel_search(query, top_k, dense=True)
 
     @request_scope
     def _sparse_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
@@ -273,28 +226,35 @@ class MCPRetrievalServer(InProcessMCPServer):
         empty ``BM25Retriever()`` per call, which always returned zero results
         because the index was never populated.
         """
-        top_k = top_k or self._default_top_k
+        return self._channel_search(query, top_k, dense=False)
 
+    def _channel_search(self, query, top_k, *, dense):
+        top_k = top_k or self._default_top_k
+        name = "rag_search_dense" if dense else "rag_search_sparse"
         start = time.perf_counter()
         try:
-            from core.retrieval.hybrid_retriever import get_hybrid_retriever
+            if dense:
+                from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
 
-            retriever = get_hybrid_retriever()
-            results = work.run("retrieval", retriever.sparse_retriever.retrieve, query, top_k=top_k)
-            documents = [r.document for r in results]
+                config = RetrieverConfig(top_k=top_k, use_hybrid=False)
+                with RetrieverManager(config) as manager:
+                    documents = work.run("retrieval", manager.search, query, top_k=top_k)
+            else:
+                from core.retrieval.hybrid_retriever import get_hybrid_retriever
+
+                retriever = get_hybrid_retriever()
+                results = work.run(
+                    "retrieval", retriever.sparse_retriever.retrieve, query, top_k=top_k
+                )
+                documents = [r.document for r in results]
             elapsed_ms = (time.perf_counter() - start) * 1000
-
-            log.info(f"MCP rag_search_sparse: {len(documents)} docs, {elapsed_ms:.0f}ms")
+            log.info(f"MCP {name}: {len(documents)} docs, {elapsed_ms:.0f}ms")
             return self._format_documents(documents)
-
         except work.BudgetExceeded:
             return []
         except Exception as exc:
             elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_search_sparse failed ({elapsed_ms:.0f}ms), "
-                f"error_type={type(exc).__name__}"
-            )
+            log.error(f"MCP {name} failed ({elapsed_ms:.0f}ms), error_type={type(exc).__name__}")
             raise
 
     # ------------------------------------------------------------------

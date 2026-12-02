@@ -970,44 +970,23 @@ class GenerateSkill(BaseSkill):
         """
         from core.context.token_budget import estimate_tokens
 
-        # Split into evidence chunks on the blank-line separator the formatter
-        # emits between chunks.
-        chunks = ctx.split("\n\n")
-
-        budget_tokens = self._skill_config.max_context_tokens
-        budget_chars = self._skill_config.max_context_length
-        use_tokens = bool(budget_tokens and budget_tokens > 0)
-
-        if use_tokens and estimate_tokens(ctx) <= budget_tokens:
-            return ctx
-        if not use_tokens and len(ctx) <= budget_chars:
+        token_limit = self._skill_config.max_context_tokens
+        if token_limit and token_limit > 0:
+            measure, limit, marker = estimate_tokens, token_limit, "...[内容已按 token 预算截断]"
+        else:
+            measure, limit, marker = len, self._skill_config.max_context_length, "...[内容已截断]"
+        if measure(ctx) <= limit:
             return ctx
 
-        kept: list[str] = []
-        used_tokens = 0
-        used_chars = 0
-        for chunk in chunks:
-            if use_tokens:
-                cost = estimate_tokens(chunk) + 2  # +2 for the separator
-                if used_tokens + cost > budget_tokens and kept:
-                    break
-                used_tokens += cost
-            else:
-                cost = len(chunk) + 2
-                if used_chars + cost > budget_chars and kept:
-                    break
-                used_chars += cost
+        kept = []
+        used = 0
+        for chunk in ctx.split("\n\n"):
+            cost = measure(chunk) + 2
+            # 旧接口保留完整的首块，即使它自身超过预算。
+            if used + cost > limit and kept:
+                break
             kept.append(chunk)
-
-        if not kept:
-            # Budget too small for even one chunk: keep the first chunk's head.
-            if chunks:
-                head = chunks[0]
-                if use_tokens:
-                    return head[: budget_tokens * 2] + "\n...[内容已按 token 预算截断]"
-                return head[:budget_chars] + "\n...[内容已截断]"
-            return ""
-        marker = "...[内容已按 token 预算截断]" if use_tokens else "...[内容已截断]"
+            used += cost
         return "\n\n".join(kept) + "\n" + marker
 
     @staticmethod
