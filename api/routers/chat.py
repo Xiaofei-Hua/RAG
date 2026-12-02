@@ -139,50 +139,6 @@ def _confidence_level(confidence: float | None) -> str:
     return "low"
 
 
-async def _capture(
-    http_request: Request | None,
-    request_message: str,
-    answer: str,
-    sources: list,
-    reasoning: str,
-    route: str,
-    prompt_profile: str,
-    intent: str,
-    metadata: dict,
-    latency_ms: float,
-    trace_id: str,
-    session_id: str,
-) -> None:
-    """
-    Capture this inference for the evaluation flywheel (sampled).
-
-    Never raises — capture failures are logged but never break the chat
-    response. The sampled trace_id / message_id are written back into
-    ``metadata`` so the client can reference them when submitting feedback.
-    """
-    try:
-        from agent.eval.capture import maybe_capture_inference
-
-        await asyncio.to_thread(
-            maybe_capture_inference,
-            request_message=request_message,
-            answer=answer,
-            sources=sources,
-            # Reasoning is deliberately excluded from the public/evaluation
-            # boundary; only the sanitized answer is persisted here.
-            reasoning="",
-            route=route,
-            prompt_profile=prompt_profile,
-            intent=intent,
-            metadata=metadata,
-            latency_ms=latency_ms,
-            trace_id=trace_id,
-            session_id=session_id,
-        )
-    except Exception as exc:  # noqa: BLE001 - capture must not break chat
-        log.debug("inference capture skipped: {}", type(exc).__name__)
-
-
 def _extract_sources(messages: list) -> list[SourceDocument]:
     """Extract source documents from graph result messages."""
     from core.retrieval.scoring import finite_real
@@ -459,10 +415,11 @@ async def _run_general_chat(
     llm = get_llm()
     history = await session_memory.get_messages(session_id)
     history = list(reversed(history))  # oldest-first
-    history_msgs = [SystemMessage(content=GENERAL_CHAT_SYSTEM_PROMPT)]
-    for hm in history:
-        history_msgs.append(hm)
-    history_msgs.append(HumanMessage(content=message))
+    history_msgs = [
+        SystemMessage(content=GENERAL_CHAT_SYSTEM_PROMPT),
+        *history,
+        HumanMessage(content=message),
+    ]
     try:
         if streaming:
             chunks = []
@@ -508,31 +465,6 @@ def _history_sources(additional_kwargs):
             except ValidationError:
                 continue
     return restored
-
-
-async def _save_exchange(session_memory, session_id: str, question: str, answer: str, sources=None):
-    """Persist one complete exchange and return true/false/unknown."""
-    try:
-        result = await session_memory.save_exchange(
-            session_id,
-            HumanMessage(content=question),
-            AIMessage(
-                content=answer,
-                additional_kwargs={
-                    "sources": [
-                        source.model_dump()
-                        if isinstance(source, SourceDocument)
-                        else SourceDocument(**source).model_dump()
-                        for source in sources or []
-                    ]
-                },
-            ),
-        )
-        persisted = getattr(result, "persisted", None)
-        return persisted if persisted is True or persisted is False else None
-    except Exception as exc:  # noqa: BLE001 - history never breaks an answer
-        log.warning("Session exchange save failed: {}", type(exc).__name__)
-        return None
 
 
 def _public_answer_or_502(value: str) -> str:
@@ -613,11 +545,9 @@ def _build_metadata(
     message_id: str,
     trace_id: str,
     intent_confidence: float | None,
-    intent_reasoning: str,
     source_count: int,
     structured_answer,
     force_rag: bool = False,
-    reasoning: str = "",
     confidence=None,
     confidence_level: str | None = None,
     refused: bool = False,
@@ -681,22 +611,6 @@ def _build_metadata(
     return meta
 
 
-def _degraded_metadata(*, message_id: str, trace_id: str, history_persisted: bool | None) -> dict:
-    """Metadata for the circuit-breaker degraded response path (chat + stream)."""
-    return _build_metadata(
-        route="degraded",
-        prompt_profile="degraded",
-        message_id=message_id,
-        trace_id=trace_id,
-        intent_confidence=None,
-        intent_reasoning="",
-        source_count=0,
-        structured_answer=None,
-        history_persisted=history_persisted,
-        degradation_code="circuit_breaker_open",
-    )
-
-
 # =============================================================================
 # Dependencies
 # =============================================================================
@@ -757,7 +671,6 @@ class _ChatTurn:
     message_id: str
     trace_id: str
     session_memory: object
-    http_request: Request | None = None
 
     rag_history: list | None = None
     routed_on_evidence: bool = False
@@ -795,36 +708,97 @@ class _ChatTurn:
             override = self.routed_on_evidence
         return intent, use_rag or override, forced or override, override
 
+    def graph_state(self, intent):
+        return {
+            "intent_confidence": None if self.routed_on_evidence else intent.confidence,
+            "intent": intent.intent.value,
+            "intent_retrieval_only": getattr(intent, "retrieval_only", None),
+            "intent_retrieval_query": getattr(intent, "retrieval_query", None),
+        }
+
     async def save(self, answer, sources=None):
         if sources is not None and not self.request.include_sources:
             sources = []
-        return await _save_exchange(
-            self.session_memory, self.session_id, self.request.message, answer, sources
-        )
+        try:
+            result = await self.session_memory.save_exchange(
+                self.session_id,
+                HumanMessage(content=self.request.message),
+                AIMessage(
+                    content=answer,
+                    additional_kwargs={
+                        "sources": [
+                            source.model_dump()
+                            if isinstance(source, SourceDocument)
+                            else SourceDocument(**source).model_dump()
+                            for source in sources or []
+                        ]
+                    },
+                ),
+            )
+            persisted = getattr(result, "persisted", None)
+            return persisted if persisted is True or persisted is False else None
+        except Exception as exc:  # noqa: BLE001 - history never breaks an answer
+            log.warning("Session exchange save failed: {}", type(exc).__name__)
+            return None
 
     def metadata(self, **fields):
         return _build_metadata(message_id=self.message_id, trace_id=self.trace_id, **fields)
 
     def degraded(self, persisted):
-        return _degraded_metadata(
-            message_id=self.message_id, trace_id=self.trace_id, history_persisted=persisted
+        return self.metadata(
+            route="degraded",
+            prompt_profile="degraded",
+            intent_confidence=None,
+            source_count=0,
+            structured_answer=None,
+            history_persisted=persisted,
+            degradation_code="circuit_breaker_open",
         )
 
-    async def capture(self, answer, sources, intent, metadata, elapsed, *, reasoning=""):
-        await _capture(
-            self.http_request,
-            self.request.message,
-            answer,
-            sources,
-            reasoning,
-            metadata["route"],
-            metadata["prompt_profile"],
-            intent,
-            metadata,
-            elapsed,
-            self.trace_id,
-            self.session_id,
+    async def capture(self, answer, sources, intent, metadata, elapsed):
+        """Sample the sanitized answer and reflect the recorded IDs into response metadata."""
+        try:
+            from agent.eval.capture import maybe_capture_inference
+
+            await asyncio.to_thread(
+                maybe_capture_inference,
+                request_message=self.request.message,
+                answer=answer,
+                sources=sources,
+                # Reasoning is deliberately excluded from the public/evaluation
+                # boundary; only the sanitized answer is persisted here.
+                reasoning="",
+                route=metadata["route"],
+                prompt_profile=metadata["prompt_profile"],
+                intent=intent,
+                metadata=metadata,
+                latency_ms=elapsed,
+                trace_id=self.trace_id,
+                session_id=self.session_id,
+            )
+        except Exception as exc:  # noqa: BLE001 - capture must not break chat
+            log.debug("inference capture skipped: {}", type(exc).__name__)
+
+    async def response(self, answer, sources, intent, metadata, elapsed):
+        await self.capture(answer, sources, intent, metadata, elapsed)
+        return ChatResponse(
+            response=answer,
+            session_id=self.session_id,
+            intent=intent,
+            sources=sources if self.request.include_sources else [],
+            processing_time_ms=elapsed,
+            metadata=metadata,
         )
+
+    async def stream_done(self, answer, sources, intent, metadata, elapsed):
+        await self.capture(answer, sources, intent, metadata, elapsed)
+        return {
+            "type": "done",
+            "full_response": answer,
+            "sources": sources if self.request.include_sources else [],
+            "processing_time_ms": elapsed,
+            "metadata": metadata,
+        }
 
 
 @router.post("", response_model=ChatResponse)
@@ -845,22 +819,18 @@ async def chat(
 
     # Generate or use existing session ID
     session_id = request.session_id or str(uuid.uuid4())
-    route = "general_chat"
-    prompt_profile = "base"
-    force_rag = False
     # trace_id propagated by the tracing middleware; message_id minted here so
     # feedback can later point back at this exact answer.
     trace_id = (
         getattr(getattr(http_request, "state", None), "trace_id", "") or str(uuid.uuid4())[:16]
     )
     message_id = str(uuid.uuid4())
-    turn = _ChatTurn(request, session_id, message_id, trace_id, session_memory, http_request)
+    turn = _ChatTurn(request, session_id, message_id, trace_id, session_memory)
     # Answer trustworthiness, populated by the generate skill (RAG route).
     gen_confidence = None
     gen_refused = False
     answer_validation = None
     retrieval_diagnostics = None
-    reasoning_text = ""  # initialised for general_chat / fast branches (RAG fills it)
 
     log.info(
         "Chat request: session={}... chars={} trace={}",
@@ -878,20 +848,11 @@ async def chat(
                 route="general_chat",
                 prompt_profile=_profile().prompt_profile_identity,
                 intent_confidence=1.0,
-                intent_reasoning="Identity/capability shortcut",
                 source_count=0,
                 structured_answer=None,
                 history_persisted=history_persisted,
             )
-            await turn.capture(answer, [], "general_chat", identity_meta, processing_time)
-            return ChatResponse(
-                response=answer,
-                session_id=session_id,
-                intent="general_chat",
-                sources=[],
-                processing_time_ms=processing_time,
-                metadata=identity_meta,
-            )
+            return await turn.response(answer, [], "general_chat", identity_meta, processing_time)
 
         # Fast mode: skip intent classification / agent / grading, directly retrieve + generate
         if request.mode == "fast":
@@ -906,7 +867,6 @@ async def chat(
                 route="fast",
                 prompt_profile=_profile().prompt_profile_fast,
                 intent_confidence=1.0,
-                intent_reasoning="Fast mode (no classification)",
                 source_count=result.retrieval_count,
                 answer_validation=getattr(result, "answer_validation", None),
                 retrieval_diagnostics=getattr(result, "retrieval_diagnostics", None),
@@ -916,14 +876,8 @@ async def chat(
             # Fast mode surfaces retrieval/generation timing for the client.
             fast_meta["retrieval_time_ms"] = result.retrieval_time_ms
             fast_meta["generation_time_ms"] = result.generation_time_ms
-            await turn.capture(answer, fast_sources, "rag_query", fast_meta, processing_time)
-            return ChatResponse(
-                response=answer,
-                session_id=session_id,
-                intent="rag_query",
-                sources=fast_sources if request.include_sources else [],
-                processing_time_ms=processing_time,
-                metadata=fast_meta,
+            return await turn.response(
+                answer, fast_sources, "rag_query", fast_meta, processing_time
             )
 
         intent_result, use_rag, force_rag, _ = await turn.route()
@@ -932,7 +886,7 @@ async def chat(
 
         if not use_rag:
             # Direct LLM response without retrieval
-            answer, sources, _gen_conf, _gen_refused, reasoning_text = await _run_general_chat(
+            answer, sources, _, _, _ = await _run_general_chat(
                 request.message, session_id, session_memory
             )
             route = "general_chat"
@@ -955,14 +909,7 @@ async def chat(
             result = await harness.ainvoke(
                 request.message,
                 thread_id=session_id,
-                shared_state={
-                    "intent_confidence": None
-                    if turn.routed_on_evidence
-                    else intent_result.confidence,
-                    "intent": intent_val,
-                    "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
-                    "intent_retrieval_query": getattr(intent_result, "retrieval_query", None),
-                },
+                shared_state=turn.graph_state(intent_result),
                 history=rag_history,
             )
 
@@ -970,7 +917,7 @@ async def chat(
             # misrouted general question, re-run the general_chat LLM path.
             shared_after = result.get("shared_state") or {}
             if shared_after.get("fallback_general_chat"):
-                answer, sources, gen_conf, gen_refused, reasoning_text = await _run_general_chat(
+                answer, sources, gen_conf, gen_refused, _ = await _run_general_chat(
                     request.message, session_id, session_memory
                 )
                 route = "general_chat"
@@ -979,7 +926,6 @@ async def chat(
                     route=route,
                     prompt_profile=prompt_profile,
                     intent_confidence=intent_result.confidence,
-                    intent_reasoning=intent_result.reasoning or "",
                     source_count=0,
                     structured_answer=None,
                 )
@@ -989,21 +935,10 @@ async def chat(
                 answer = _public_answer_or_502(answer)
                 history_persisted = await turn.save(answer)
                 rag_meta["history_persisted"] = history_persisted
-                await turn.capture(answer, [], "general_chat", rag_meta, processing_time)
-                return ChatResponse(
-                    response=answer,
-                    session_id=session_id,
-                    intent="general_chat",
-                    sources=[],
-                    processing_time_ms=processing_time,
-                    metadata=rag_meta,
-                )
+                return await turn.response(answer, [], "general_chat", rag_meta, processing_time)
 
             # Extract response and sources
             messages = result.get("messages", [])
-            reasoning_text = ""
-            gen_confidence = None
-            gen_refused = False
             if messages:
                 last_message = messages[-1]
                 raw = (
@@ -1015,7 +950,6 @@ async def chat(
                     kwargs = last_message.additional_kwargs
                     if kwargs.get("generation_failed"):
                         answer = ""
-                    reasoning_text = kwargs.get("reasoning", "") or ""
                     gen_confidence = kwargs.get("confidence")
                     gen_refused = bool(kwargs.get("refused", False))
             else:
@@ -1048,32 +982,21 @@ async def chat(
             route=route,
             prompt_profile=prompt_profile,
             intent_confidence=intent_result.confidence,
-            intent_reasoning=intent_result.reasoning,
             source_count=len(sources),
             structured_answer=structured_answer,
             force_rag=force_rag,
-            reasoning=reasoning_text,
             confidence=gen_confidence,
             refused=gen_refused,
             answer_validation=answer_validation,
             retrieval_diagnostics=retrieval_diagnostics,
             history_persisted=history_persisted,
         )
-        await turn.capture(
+        return await turn.response(
             answer,
             sources,
             intent_result.intent.value,
             main_meta,
             processing_time,
-            reasoning=reasoning_text,
-        )
-        return ChatResponse(
-            response=answer,
-            session_id=session_id,
-            intent=intent_result.intent.value,
-            sources=sources if request.include_sources else [],
-            processing_time_ms=processing_time,
-            metadata=main_meta,
         )
 
     except HTTPException:
@@ -1092,14 +1015,8 @@ async def chat(
             history_persisted = await turn.save(degraded_answer)
             degraded_meta = turn.degraded(history_persisted)
             # Degraded responses are always sampled (importance sampling).
-            await turn.capture(degraded_answer, [], "degraded", degraded_meta, degraded_time)
-            return ChatResponse(
-                response=degraded_answer,
-                session_id=session_id,
-                intent="degraded",
-                sources=[],
-                processing_time_ms=degraded_time,
-                metadata=degraded_meta,
+            return await turn.response(
+                degraded_answer, [], "degraded", degraded_meta, degraded_time
             )
 
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
@@ -1176,6 +1093,10 @@ async def clear_session(
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
 
 
+class _StreamAnswerError(Exception):
+    """A terminal answer error with a public SSE message."""
+
+
 @router.post("/stream")
 async def chat_stream(
     request: ChatRequest,
@@ -1201,14 +1122,33 @@ async def chat_stream(
         trace_id = str(uuid.uuid4())[:16]
         turn = _ChatTurn(request, session_id, message_id, trace_id, session_memory)
         public_emitted = False
+        full_response = ""
+
+        def tokens(content, node=None):
+            nonlocal full_response, public_emitted
+            if content:
+                if node and not full_response:
+                    yield _sse({"type": "node", "name": node})
+                    yield _sse({"type": "status", "message": "正在生成回答..."})
+                full_response += content
+                public_emitted = True
+                yield _sse({"type": "token", "content": content})
+
+        def complete_snapshot(snapshot):
+            if snapshot:
+                if not snapshot.startswith(full_response):
+                    raise _StreamAnswerError("回答内容不一致，请重试")
+                yield from tokens(snapshot[len(full_response) :])
+            if not full_response.strip():
+                raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
+
         try:
             yield _sse({"type": "session", "session_id": session_id})
 
             if _is_identity_capability_query(request.message):
                 answer = sanitize_model_text(_profile().identity_response)
                 if not answer:
-                    yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
-                    return
+                    raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
                 yield _sse(
                     {
                         "type": "intent",
@@ -1227,20 +1167,14 @@ async def chat_stream(
                     route="general_chat",
                     prompt_profile=_profile().prompt_profile_identity,
                     intent_confidence=1.0,
-                    intent_reasoning="Identity/capability shortcut",
                     source_count=0,
                     structured_answer=None,
                     history_persisted=history_persisted,
                 )
-                await turn.capture(answer, [], "general_chat", identity_meta, processing_time_ms)
                 yield _sse(
-                    {
-                        "type": "done",
-                        "full_response": answer,
-                        "sources": [],
-                        "processing_time_ms": processing_time_ms,
-                        "metadata": identity_meta,
-                    }
+                    await turn.stream_done(
+                        answer, [], "general_chat", identity_meta, processing_time_ms
+                    )
                 )
                 return
 
@@ -1260,30 +1194,22 @@ async def chat_stream(
                 yield _sse({"type": "status", "message": "正在检索知识库..."})
 
                 parser = IncrementalThinkFilter()
-                full_response = ""
                 terminal_response = ""
                 answer_validation = None
                 retrieval_diagnostics = None
                 sources_data: list = []
-                generation_announced = False
                 saw_done = False
                 async for event in fast_generate_stream(request.message):
                     event_type = event.get("type")
                     if event_type == "token":
-                        public = parser.push(str(event.get("content", "")))
-                        if public and not generation_announced:
-                            yield _sse({"type": "node", "name": "fast_generate"})
-                            yield _sse({"type": "status", "message": "正在生成回答..."})
-                            generation_announced = True
-                        if public:
-                            full_response += public
-                            public_emitted = True
-                            yield _sse({"type": "token", "content": public})
+                        for frame in tokens(
+                            parser.push(str(event.get("content", ""))), "fast_generate"
+                        ):
+                            yield frame
                     elif event_type == "status":
                         yield _sse({"type": "status", "message": "正在生成并核验回答..."})
                     elif event_type == "error":
-                        yield _sse({"type": "error", "message": "服务暂时不可用，请稍后重试"})
-                        return
+                        raise _StreamAnswerError("服务暂时不可用，请稍后重试")
                     elif event_type == "done":
                         saw_done = True
                         terminal_response = sanitize_model_text(str(event.get("full_response", "")))
@@ -1291,31 +1217,12 @@ async def chat_stream(
                         answer_validation = event.get("answer_validation")
                         retrieval_diagnostics = event.get("retrieval_diagnostics")
 
-                tail = parser.finish()
-                if tail:
-                    full_response += tail
-                    public_emitted = True
-                    yield _sse({"type": "token", "content": tail})
+                for frame in tokens(parser.finish()):
+                    yield frame
                 if not saw_done:
-                    yield _sse({"type": "error", "message": "回答在完成前中断，请重试"})
-                    return
-                if terminal_response:
-                    if not full_response:
-                        full_response = terminal_response
-                        public_emitted = True
-                        yield _sse({"type": "token", "content": terminal_response})
-                    elif terminal_response.startswith(full_response):
-                        suffix = terminal_response[len(full_response) :]
-                        if suffix:
-                            full_response = terminal_response
-                            public_emitted = True
-                            yield _sse({"type": "token", "content": suffix})
-                    elif terminal_response != full_response:
-                        yield _sse({"type": "error", "message": "回答内容不一致，请重试"})
-                        return
-                if not full_response.strip():
-                    yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
-                    return
+                    raise _StreamAnswerError("回答在完成前中断，请重试")
+                for frame in complete_snapshot(terminal_response):
+                    yield frame
 
                 sources_data = [SourceDocument(**item).model_dump() for item in sources_data]
                 history_persisted = await turn.save(full_response, sources_data)
@@ -1326,24 +1233,16 @@ async def chat_stream(
                     route="fast",
                     prompt_profile=_profile().prompt_profile_fast,
                     intent_confidence=1.0,
-                    intent_reasoning="Fast mode (no classification)",
                     source_count=len(sources_data),
                     answer_validation=answer_validation,
                     retrieval_diagnostics=retrieval_diagnostics,
                     structured_answer=structured_answer,
                     history_persisted=history_persisted,
                 )
-                await turn.capture(
-                    full_response, sources_data, "rag_query", fast_meta, processing_time_ms
-                )
                 yield _sse(
-                    {
-                        "type": "done",
-                        "full_response": full_response,
-                        "sources": sources_data if request.include_sources else [],
-                        "processing_time_ms": processing_time_ms,
-                        "metadata": fast_meta,
-                    }
+                    await turn.stream_done(
+                        full_response, sources_data, "rag_query", fast_meta, processing_time_ms
+                    )
                 )
                 return
 
@@ -1365,45 +1264,7 @@ async def chat_stream(
                 }
             )
 
-            # Step 2: Route based on intent
-            if not use_rag:
-                yield _sse({"type": "status", "message": "正在生成回答..."})
-
-                full_response, _, _, _, _ = await _run_general_chat(
-                    request.message, session_id, session_memory, streaming=True
-                )
-                if not full_response.strip():
-                    yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
-                    return
-
-                public_emitted = True
-                yield _sse({"type": "token", "content": full_response})
-                history_persisted = await turn.save(full_response)
-
-                structured_answer = _extract_structured_answer(full_response)
-                processing_time_ms = (time.perf_counter() - start_time) * 1000
-                general_meta = turn.metadata(
-                    route="general_chat",
-                    prompt_profile=_profile().prompt_profile_general,
-                    intent_confidence=intent_result.confidence,
-                    intent_reasoning=intent_result.reasoning,
-                    source_count=0,
-                    structured_answer=structured_answer,
-                    force_rag=force_rag,
-                    history_persisted=history_persisted,
-                )
-                await turn.capture(
-                    full_response, [], intent_result.intent.value, general_meta, processing_time_ms
-                )
-                done_payload = {
-                    "type": "done",
-                    "full_response": full_response,
-                    "sources": [],
-                    "processing_time_ms": processing_time_ms,
-                    "metadata": general_meta,
-                }
-
-            else:
+            if use_rag:
                 from agent.harness import get_agent_harness
 
                 harness = get_agent_harness()
@@ -1412,7 +1273,6 @@ async def chat_stream(
                 rag_history = await turn.history()
 
                 parser = IncrementalThinkFilter()
-                full_response = ""
                 final_snapshot = ""
                 collected_messages = []
                 gen_confidence = None
@@ -1421,7 +1281,6 @@ async def chat_stream(
                 generation_evidence = []
                 answer_validation = None
                 retrieval_diagnostics = {}
-                generation_announced = False
                 generation_failed = False
 
                 async for event in harness.astream(
@@ -1429,14 +1288,7 @@ async def chat_stream(
                     thread_id=session_id,
                     stream_mode=["updates", "custom"],
                     # Bug2 Layer ⑤: inject intent_confidence for the A/B shunt.
-                    shared_state={
-                        "intent_confidence": None
-                        if turn.routed_on_evidence
-                        else intent_result.confidence,
-                        "intent": intent_val,
-                        "intent_retrieval_only": getattr(intent_result, "retrieval_only", None),
-                        "intent_retrieval_query": getattr(intent_result, "retrieval_query", None),
-                    },
+                    shared_state=turn.graph_state(intent_result),
                     history=rag_history,
                 ):
                     if isinstance(event, tuple) and len(event) == 2 and event[0] == "custom":
@@ -1444,15 +1296,10 @@ async def chat_stream(
                         if custom_event.get("type") == "status":
                             yield _sse({"type": "status", "message": "正在生成并核验回答..."})
                         if custom_event.get("type") == "token":
-                            public = parser.push(str(custom_event.get("content", "")))
-                            if public and not generation_announced:
-                                yield _sse({"type": "node", "name": "generate"})
-                                yield _sse({"type": "status", "message": "正在生成回答..."})
-                                generation_announced = True
-                            if public:
-                                full_response += public
-                                public_emitted = True
-                                yield _sse({"type": "token", "content": public})
+                            for frame in tokens(
+                                parser.push(str(custom_event.get("content", ""))), "generate"
+                            ):
+                                yield frame
                         continue
 
                     if isinstance(event, tuple) and len(event) == 2:
@@ -1513,119 +1360,89 @@ async def chat_stream(
                                 if ak.get("refused"):
                                     gen_refused = True
 
-                tail = parser.finish()
-                if tail:
-                    full_response += tail
-                    public_emitted = True
-                    yield _sse({"type": "token", "content": tail})
+                for frame in tokens(parser.finish()):
+                    yield frame
 
                 if generation_failed:
-                    yield _sse({"type": "error", "message": "回答生成失败，请重试"})
-                    return
+                    raise _StreamAnswerError("回答生成失败，请重试")
 
-                if fallback_general_chat:
-                    if full_response.strip():
-                        yield _sse({"type": "error", "message": "回答路径发生冲突，请重试"})
-                        return
-                    yield _sse({"type": "status", "message": "正在重新组织回答..."})
-                    full_response, _, _, _, _ = await _run_general_chat(
-                        request.message, session_id, session_memory, streaming=True
+                if fallback_general_chat and full_response.strip():
+                    raise _StreamAnswerError("回答路径发生冲突，请重试")
+                if not fallback_general_chat:
+                    for frame in complete_snapshot(final_snapshot):
+                        yield frame
+
+                    sources = (
+                        _extract_sources_from_evidence(generation_evidence)
+                        if isinstance(generation_evidence, list)
+                        else _extract_sources(collected_messages)
                     )
-                    if not full_response.strip():
-                        yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
-                        return
-                    public_emitted = True
-                    yield _sse({"type": "token", "content": full_response})
-                    history_persisted = await turn.save(full_response)
+                    history_persisted = await turn.save(full_response, sources)
+                    structured_answer = _extract_structured_answer(full_response)
+                    # Capture the streamed RAG inference into the eval flywheel
+                    # (parity with the non-streaming chat() path). Without this,
+                    # negative feedback on a streamed answer has no inference to
+                    # re-judge. Best-effort: never blocks the stream.
                     processing_time_ms = (time.perf_counter() - start_time) * 1000
                     rag_meta = turn.metadata(
-                        route="general_chat",
-                        prompt_profile=_profile().prompt_profile_general,
+                        route="rag",
+                        prompt_profile=_profile().prompt_profile_generate,
                         intent_confidence=intent_result.confidence,
-                        intent_reasoning=intent_result.reasoning or "",
-                        source_count=0,
-                        structured_answer=None,
+                        source_count=len(sources),
+                        structured_answer=structured_answer,
                         force_rag=force_rag,
+                        confidence=gen_confidence,
+                        refused=gen_refused,
+                        answer_validation=answer_validation,
+                        retrieval_diagnostics=retrieval_diagnostics,
                         history_persisted=history_persisted,
                     )
-                    await turn.capture(
-                        full_response, [], "general_chat", rag_meta, processing_time_ms
-                    )
                     yield _sse(
-                        {
-                            "type": "done",
-                            "full_response": full_response,
-                            "sources": [],
-                            "processing_time_ms": processing_time_ms,
-                            "metadata": rag_meta,
-                        }
+                        await turn.stream_done(
+                            full_response,
+                            [source.model_dump() for source in sources],
+                            "rag_query",
+                            rag_meta,
+                            processing_time_ms,
+                        )
                     )
                     return
+                yield _sse({"type": "status", "message": "正在重新组织回答..."})
+            else:
+                yield _sse({"type": "status", "message": "正在生成回答..."})
 
-                if final_snapshot:
-                    if not full_response:
-                        full_response = final_snapshot
-                        public_emitted = True
-                        yield _sse({"type": "token", "content": final_snapshot})
-                    elif final_snapshot.startswith(full_response):
-                        suffix = final_snapshot[len(full_response) :]
-                        if suffix:
-                            full_response = final_snapshot
-                            public_emitted = True
-                            yield _sse({"type": "token", "content": suffix})
-                    elif final_snapshot != full_response:
-                        yield _sse({"type": "error", "message": "回答内容不一致，请重试"})
-                        return
-                if not full_response.strip():
-                    yield _sse({"type": "error", "message": EMPTY_PUBLIC_MESSAGE})
-                    return
+            full_response, _, _, _, _ = await _run_general_chat(
+                request.message, session_id, session_memory, streaming=True
+            )
+            if not full_response.strip():
+                raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
 
-                sources = (
-                    _extract_sources_from_evidence(generation_evidence)
-                    if isinstance(generation_evidence, list)
-                    else _extract_sources(collected_messages)
-                )
-                history_persisted = await turn.save(full_response, sources)
-                structured_answer = _extract_structured_answer(full_response)
-                # Capture the streamed RAG inference into the eval flywheel
-                # (parity with the non-streaming chat() path). Without this,
-                # negative feedback on a streamed answer has no inference to
-                # re-judge. Best-effort: never blocks the stream.
-                processing_time_ms = (time.perf_counter() - start_time) * 1000
-                rag_meta = turn.metadata(
-                    route="rag",
-                    prompt_profile=_profile().prompt_profile_generate,
-                    intent_confidence=intent_result.confidence,
-                    intent_reasoning=intent_result.reasoning,
-                    source_count=len(sources),
-                    structured_answer=structured_answer,
-                    force_rag=force_rag,
-                    confidence=gen_confidence,
-                    refused=gen_refused,
-                    answer_validation=answer_validation,
-                    retrieval_diagnostics=retrieval_diagnostics,
-                    history_persisted=history_persisted,
-                )
-                await turn.capture(
+            public_emitted = True
+            yield _sse({"type": "token", "content": full_response})
+            history_persisted = await turn.save(full_response)
+
+            structured_answer = None if use_rag else _extract_structured_answer(full_response)
+            processing_time_ms = (time.perf_counter() - start_time) * 1000
+            general_meta = turn.metadata(
+                route="general_chat",
+                prompt_profile=_profile().prompt_profile_general,
+                intent_confidence=intent_result.confidence,
+                source_count=0,
+                structured_answer=structured_answer,
+                force_rag=force_rag,
+                history_persisted=history_persisted,
+            )
+            yield _sse(
+                await turn.stream_done(
                     full_response,
-                    [s.model_dump() for s in sources],
-                    "rag_query",
-                    rag_meta,
+                    [],
+                    "general_chat" if use_rag else intent_val,
+                    general_meta,
                     processing_time_ms,
                 )
-                done_payload = {
-                    "type": "done",
-                    "full_response": full_response,
-                    "sources": (
-                        [s.model_dump() for s in sources] if request.include_sources else []
-                    ),
-                    "processing_time_ms": processing_time_ms,
-                    "metadata": rag_meta,
-                }
-
-            # Send completion signal
-            yield _sse(done_payload)
-
+            )
+        except _StreamAnswerError as exc:
+            yield _sse({"type": "error", "message": str(exc)})
         except Exception as e:
             from core.fallback.circuit_breaker import CircuitBreakerError
 
@@ -1636,17 +1453,11 @@ async def chat_stream(
                 history_persisted = await turn.save(answer)
                 processing_time_ms = (time.perf_counter() - start_time) * 1000
                 degraded_meta = turn.degraded(history_persisted)
-                await turn.capture(answer, [], "degraded", degraded_meta, processing_time_ms)
-                yield _sse({"type": "token", "content": answer})
-                yield _sse(
-                    {
-                        "type": "done",
-                        "full_response": answer,
-                        "sources": [],
-                        "processing_time_ms": processing_time_ms,
-                        "metadata": degraded_meta,
-                    }
+                done = await turn.stream_done(
+                    answer, [], "degraded", degraded_meta, processing_time_ms
                 )
+                yield _sse({"type": "token", "content": answer})
+                yield _sse(done)
                 return
             log.error("Stream error: {} trace={}", type(e).__name__, trace_id)
             yield _sse({"type": "error", "message": "服务暂时不可用，请稍后重试"})
