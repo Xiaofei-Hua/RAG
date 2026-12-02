@@ -79,6 +79,11 @@ class LifecycleManager:
     # Registration
     # ------------------------------------------------------------------
 
+    def _register(self, hook_type: str, callback: Callable, name: str, priority: int):
+        hooks = self._hooks[hook_type]
+        hooks.append(LifecycleHook(name or callback.__name__, hook_type, callback, priority))
+        hooks.sort(key=lambda hook: hook.priority)
+
     def on_before_skill(
         self,
         callback: Callable,
@@ -96,15 +101,7 @@ class LifecycleManager:
         orchestrator merges into the graph state so downstream nodes see them.
         Returning ``None`` (the default) is a no-op.
         """
-        self._hooks[HookType.BEFORE_SKILL].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.BEFORE_SKILL,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.BEFORE_SKILL].sort(key=lambda h: h.priority)
+        self._register(HookType.BEFORE_SKILL, callback, name, priority)
 
     def on_after_skill(
         self,
@@ -118,15 +115,7 @@ class LifecycleManager:
         Callback signature:
             (skill_name: str, context: SkillContext, result: SkillResult) -> None
         """
-        self._hooks[HookType.AFTER_SKILL].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.AFTER_SKILL,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.AFTER_SKILL].sort(key=lambda h: h.priority)
+        self._register(HookType.AFTER_SKILL, callback, name, priority)
 
     def on_error(
         self,
@@ -140,19 +129,20 @@ class LifecycleManager:
         Callback signature:
             (skill_name: str, context: SkillContext, error: Exception) -> None
         """
-        self._hooks[HookType.ON_ERROR].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.ON_ERROR,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.ON_ERROR].sort(key=lambda h: h.priority)
+        self._register(HookType.ON_ERROR, callback, name, priority)
 
     # ------------------------------------------------------------------
     # Execution
     # ------------------------------------------------------------------
+
+    @staticmethod
+    def _merge_increments(increments: dict, update) -> None:
+        if isinstance(update, dict):
+            for key, value in update.items():
+                if key == "shared_state" and isinstance(value, dict):
+                    increments.setdefault(key, {}).update(value)
+                else:
+                    increments[key] = value
 
     def fire_before_skill(
         self,
@@ -184,14 +174,7 @@ class LifecycleManager:
                     raise
                 log.warning("Before-skill hook '{}' failed: {}", hook.name, type(e).__name__)
                 continue
-            if isinstance(ret, dict) and ret:
-                # Shallow-merge each hook's increment; later hooks win per key.
-                for key, value in ret.items():
-                    if key == "shared_state" and isinstance(value, dict):
-                        inc = increments.setdefault("shared_state", {})
-                        inc.update(value)
-                    else:
-                        increments[key] = value
+            self._merge_increments(increments, ret)
         return increments
 
     def fire_after_skill(
@@ -225,12 +208,7 @@ class LifecycleManager:
             except Exception as exc:
                 log.warning("Before-skill hook '{}' failed: {}", hook.name, type(exc).__name__)
                 continue
-            if isinstance(ret, dict):
-                for key, value in ret.items():
-                    if key == "shared_state" and isinstance(value, dict):
-                        increments.setdefault("shared_state", {}).update(value)
-                    else:
-                        increments[key] = value
+            self._merge_increments(increments, ret)
         return increments
 
     async def afire_after_skill(

@@ -17,6 +17,7 @@ import contextvars
 import sqlite3
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 from weakref import WeakValueDictionary
@@ -637,6 +638,40 @@ class AgentHarness:
                 return
             writer({"type": "token", "content": result.messages[-1].content, "node": "generate"})
 
+    def _traced_skill(self, skill_name, skill, context):
+        trace = self.traces.begin(skill_name)
+        result = skill._timed_execute(context)
+
+        trace.finish(
+            status=result.status.value,
+            error=result.error,
+            metadata=result.metadata,
+        )
+        return result
+
+    async def _atraced_skill(self, skill_name, skill, context):
+        trace = self.traces.begin(skill_name)
+        from core.tracing import trace_context
+
+        with trace_context(
+            f"agent.skill.{skill_name}",
+            **{"agent.skill.name": skill_name},
+        ) as span:
+            result = await skill._timed_aexecute(context)
+            span.set_attribute("agent.skill.status", result.status.value)
+            for key, value in result.metadata.items():
+                if isinstance(value, str | bool | int | float):
+                    span.set_attribute(f"agent.skill.{key}", value)
+            if result.error:
+                span.record_exception(Exception(result.error))
+
+        trace.finish(
+            status=result.status.value,
+            error=result.error,
+            metadata=result.metadata,
+        )
+        return result
+
     def _skill_to_node(self, skill_name: str, skill: BaseSkill):
         harness = self
 
@@ -662,14 +697,7 @@ class AgentHarness:
                 ).to_state_update()
 
             # Execute with tracing
-            trace = harness.traces.begin(skill_name)
-            result = skill._timed_execute(context)
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
+            result = harness._traced_skill(skill_name, skill, context)
 
             # Fire after hooks
             harness._validate_generated_result(skill_name, context, result)
@@ -694,26 +722,7 @@ class AgentHarness:
                     messages=[AIMessage(content="请求被安全策略拦截，请重新描述您的问题。")],
                 ).to_state_update()
 
-            trace = harness.traces.begin(skill_name)
-            from core.tracing import trace_context
-
-            with trace_context(
-                f"agent.skill.{skill_name}",
-                **{"agent.skill.name": skill_name},
-            ) as span:
-                result = await skill._timed_aexecute(context)
-                span.set_attribute("agent.skill.status", result.status.value)
-                for key, value in result.metadata.items():
-                    if isinstance(value, str | bool | int | float):
-                        span.set_attribute(f"agent.skill.{key}", value)
-                if result.error:
-                    span.record_exception(Exception(result.error))
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
+            result = await harness._atraced_skill(skill_name, skill, context)
             if skill_name == "generate":
                 from core.async_work import await_owned
 
@@ -775,14 +784,7 @@ class AgentHarness:
             before_increments = harness._lifecycle.fire_before_skill(skill_name, context)
             _assert_no_state_lost(before_increments, _EMPTY_SKILLRESULT)
 
-            trace = harness.traces.begin(skill_name)
-            result = skill._timed_execute(context)
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
+            result = harness._traced_skill(skill_name, skill, context)
 
             harness._lifecycle.fire_after_skill(skill_name, context, result)
             _assert_no_state_lost(None, result)
@@ -794,27 +796,7 @@ class AgentHarness:
             context = harness._skill_context(state, config)
             before_increments = await harness._lifecycle.afire_before_skill(skill_name, context)
             _assert_no_state_lost(before_increments, _EMPTY_SKILLRESULT)
-            trace = harness.traces.begin(skill_name)
-
-            from core.tracing import trace_context
-
-            with trace_context(
-                f"agent.skill.{skill_name}",
-                **{"agent.skill.name": skill_name},
-            ) as span:
-                result = await skill._timed_aexecute(context)
-                span.set_attribute("agent.skill.status", result.status.value)
-                for key, value in result.metadata.items():
-                    if isinstance(value, str | bool | int | float):
-                        span.set_attribute(f"agent.skill.{key}", value)
-                if result.error:
-                    span.record_exception(Exception(result.error))
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
+            result = await harness._atraced_skill(skill_name, skill, context)
             await harness._lifecycle.afire_after_skill(skill_name, context, result)
             _assert_no_state_lost(None, result)
             return result.next_action or "generate"
@@ -856,6 +838,14 @@ class AgentHarness:
         _run_trace_ctx.set(collector)
         collector.begin_run()
         return collector
+
+    @contextmanager
+    def _run_trace(self):
+        collector = self._begin_run()
+        try:
+            yield
+        finally:
+            self._end_run(collector)
 
     def _end_run(self, collector: TraceCollector) -> None:
         """Finalise a run's trace and log the summary, then clear the var."""
@@ -981,6 +971,20 @@ class AgentHarness:
             log.warning("Checkpoint validation failed: {}", type(exc).__name__)
             raise GuardrailBlockError("checkpoint_unavailable", degraded=True) from None
 
+    def _graph_request(self, question, thread_id, max_rewrites, shared_state, history):
+        config = {"configurable": {"thread_id": thread_id or self._config.thread_id}}
+        inputs = {
+            "messages": [HumanMessage(content=question)],
+            "rewrite_count": 0,
+            "max_rewrites": max_rewrites or self._config.max_rewrites,
+            "shared_state": _build_request_shared_state(shared_state, history, question),
+        }
+        return inputs, config
+
+    def _session_lock(self, config):
+        thread_id = config["configurable"]["thread_id"]
+        return budget_lock(self._async_thread_locks.setdefault(thread_id, asyncio.Lock()))
+
     @request_scope
     def invoke(
         self,
@@ -1012,37 +1016,23 @@ class AgentHarness:
             return self.invoke_fast(question, thread_id=thread_id)
 
         # Thinking mode: use the full graph
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
 
-        config = {
-            "configurable": {
-                "thread_id": thread_id,
-            }
-        }
-
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history, question),
-        }
-
-        run_collector = self._begin_run()
-        try:
-            # Serialize sync graph invocations — the shared sync SQLite
-            # checkpointer connection is not safe for concurrent writes.
-            with sync_budget_lock(self._sync_invoke_lock):
-                try:
-                    self._require_clean_checkpoint(config)
-                    result = self.graph.invoke(inputs, config=config)
-                except GuardrailBlockError as exc:
-                    result = _blocked_result(question, exc.degraded)
-                    self._repair_blocked_checkpoint(config, result)
-        except work.BudgetExceeded:
-            result = _budget_result(question)
-        finally:
-            self._end_run(run_collector)
+        with self._run_trace():
+            try:
+                # Serialize sync graph invocations — the shared sync SQLite
+                # checkpointer connection is not safe for concurrent writes.
+                with sync_budget_lock(self._sync_invoke_lock):
+                    try:
+                        self._require_clean_checkpoint(config)
+                        result = self.graph.invoke(inputs, config=config)
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        self._repair_blocked_checkpoint(config, result)
+            except work.BudgetExceeded:
+                result = _budget_result(question)
         return {
             **result,
             "shared_state": {**result.get("shared_state", {}), "request_cost": work.snapshot()},
@@ -1073,38 +1063,24 @@ class AgentHarness:
             State updates during execution
         """
         _validate_stream_mode(stream_mode)
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
 
-        config = {
-            "configurable": {
-                "thread_id": thread_id,
-            }
-        }
-
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history, question),
-        }
-
-        run_collector = self._begin_run()
-        try:
-            # Serialize sync graph streams — checkpoints are written throughout
-            # streaming, so the lock spans the whole generator.
-            with sync_budget_lock(self._sync_invoke_lock):
-                try:
-                    self._require_clean_checkpoint(config)
-                    yield from self.graph.stream(inputs, config=config, stream_mode=stream_mode)
-                except GuardrailBlockError as exc:
-                    result = _blocked_result(question, exc.degraded)
-                    self._repair_blocked_checkpoint(config, result)
-                    yield from _blocked_events(result, stream_mode)
-        except work.BudgetExceeded:
-            yield from _blocked_events(_budget_result(question), stream_mode)
-        finally:
-            self._end_run(run_collector)
+        with self._run_trace():
+            try:
+                # Serialize sync graph streams — checkpoints are written throughout
+                # streaming, so the lock spans the whole generator.
+                with sync_budget_lock(self._sync_invoke_lock):
+                    try:
+                        self._require_clean_checkpoint(config)
+                        yield from self.graph.stream(inputs, config=config, stream_mode=stream_mode)
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        self._repair_blocked_checkpoint(config, result)
+                        yield from _blocked_events(result, stream_mode)
+            except work.BudgetExceeded:
+                yield from _blocked_events(_budget_result(question), stream_mode)
 
     @request_scope
     async def ainvoke(
@@ -1148,29 +1124,21 @@ class AgentHarness:
             }
 
         await self.astart()
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-        inputs: dict[str, Any] = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history, question),
-        }
-        config = {"configurable": {"thread_id": thread_id}}
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
 
-        run_collector = self._begin_run()
-        try:
-            async with budget_lock(self._async_thread_locks.setdefault(thread_id, asyncio.Lock())):
-                try:
-                    await self._arequire_clean_checkpoint(config)
-                    result = await self.graph.ainvoke(inputs, config=config)
-                except GuardrailBlockError as exc:
-                    result = _blocked_result(question, exc.degraded)
-                    await self._arepair_blocked_checkpoint(config, result)
-        except work.BudgetExceeded:
-            result = _budget_result(question)
-        finally:
-            self._end_run(run_collector)
+        with self._run_trace():
+            try:
+                async with self._session_lock(config):
+                    try:
+                        await self._arequire_clean_checkpoint(config)
+                        result = await self.graph.ainvoke(inputs, config=config)
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        await self._arepair_blocked_checkpoint(config, result)
+            except work.BudgetExceeded:
+                result = _budget_result(question)
         return {
             **result,
             "shared_state": {**result.get("shared_state", {}), "request_cost": work.snapshot()},
@@ -1192,42 +1160,29 @@ class AgentHarness:
         ``history`` (REQ-CR-002): conversation history for multi-turn RAG."""
         _validate_stream_mode(stream_mode)
         await self.astart()
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history, question),
-        }
-        config = {"configurable": {"thread_id": thread_id}}
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
 
-        run_collector = self._begin_run()
-        try:
-            async with budget_lock(self._async_thread_locks.setdefault(thread_id, asyncio.Lock())):
-                try:
-                    await self._arequire_clean_checkpoint(config)
-                    async for event in self.graph.astream(
-                        inputs,
-                        config=config,
-                        stream_mode=stream_mode,
-                    ):
-                        yield event
-                except GuardrailBlockError as exc:
-                    result = _blocked_result(question, exc.degraded)
-                    await self._arepair_blocked_checkpoint(config, result)
-                    for event in _blocked_events(result, stream_mode):
-                        yield event
-        except work.BudgetExceeded:
-            for event in _blocked_events(_budget_result(question), stream_mode):
-                yield event
-        finally:
-            # Align with invoke/ainvoke/invoke_fast: reset the per-run
-            # contextvar (so traces never bleed into a subsequent run on the
-            # same task) and emit the run summary. The prior code only called
-            # end_run() directly, leaving _run_trace_ctx pointing at the
-            # finished collector and skipping log_summary() — see B1.
-            self._end_run(run_collector)
+        with self._run_trace():
+            try:
+                async with self._session_lock(config):
+                    try:
+                        await self._arequire_clean_checkpoint(config)
+                        async for event in self.graph.astream(
+                            inputs,
+                            config=config,
+                            stream_mode=stream_mode,
+                        ):
+                            yield event
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        await self._arepair_blocked_checkpoint(config, result)
+                        for event in _blocked_events(result, stream_mode):
+                            yield event
+            except work.BudgetExceeded:
+                for event in _blocked_events(_budget_result(question), stream_mode):
+                    yield event
 
     @request_scope
     def invoke_fast(self, query: str, thread_id: str | None = None) -> dict[str, Any]:
@@ -1246,11 +1201,8 @@ class AgentHarness:
         """
         from core.fast_mode import fast_generate
 
-        run_collector = self._begin_run()
-        try:
+        with self._run_trace():
             result = fast_generate(query, top_k=3)
-        finally:
-            self._end_run(run_collector)
 
         # Convert FastModeResult to a state-like dict
         ai_message = AIMessage(content=result.answer)
@@ -1277,12 +1229,9 @@ class AgentHarness:
         """
         from core.fast_mode import fast_generate_stream
 
-        run_collector = self._begin_run()
-        try:
+        with self._run_trace():
             async for event in fast_generate_stream(query, top_k=top_k):
                 yield event
-        finally:
-            self._end_run(run_collector)
 
     # ------------------------------------------------------------------
     # Session management

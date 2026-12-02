@@ -868,18 +868,6 @@ class GenerateSkill(BaseSkill):
             answer = work.run("generate", chain.invoke, values)
             return answer, ""
 
-    async def _ainvoke_with_reasoning(self, question: str, context: str) -> tuple:
-        """
-        Async version of reasoning capture.
-
-        Uses the sync version in a thread executor since the OpenAI
-        sync client doesn't have native async.
-        """
-        import asyncio
-
-        loop = asyncio.get_running_loop()
-        return await loop.run_in_executor(None, self._invoke_with_reasoning, question, context)
-
     # ------------------------------------------------------------------
     # Context/question extraction (from GenerateNode)
     # ------------------------------------------------------------------
