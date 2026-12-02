@@ -348,6 +348,7 @@
   },
   "qa": {
     "offline": "2921 passed, 6 skipped, 3 warnings in 75.95s (0:01:15)",
+    "combined_final_tree": "2977 passed, 6 skipped, 3 warnings in 80.11s (0:01:20)",
     "live_ollama": "6 passed, 25 deselected, 1 warning in 77.30s (0:01:17)",
     "integration_probes": "56 passed, 1 warning in 4.39s",
     "playwright": {
