@@ -6,7 +6,6 @@ import hashlib
 import json
 import os
 import sqlite3
-import threading
 import time
 import uuid
 from dataclasses import dataclass
@@ -14,7 +13,7 @@ from typing import Any
 
 from langchain_core.documents import Document
 
-from core.retrieval.generation_store import GenerationStore
+from core.retrieval.generation_store import DefaultIndex, GenerationStore
 from core.retrieval.scoring import lexical_terms as _terms
 from core.retrieval.settings import env_enabled
 from utils.log_utils import log
@@ -398,28 +397,15 @@ def _summarize(texts: list[str], summarizer: Any | None) -> str:
     return _extractive_summary(texts)
 
 
-_store: RaptorStore | None = None
-_store_lock = threading.Lock()
+_default = DefaultIndex(lambda: RaptorStore(RAPTOR_DB_PATH))
 
 
 def get_raptor_store() -> RaptorStore:
-    global _store
-    if _store is None:
-        with _store_lock:
-            if _store is None:
-                _store = RaptorStore(RAPTOR_DB_PATH)
-    return _store
+    return _default.get()
 
 
 def reset_raptor_store() -> None:
-    global _store
-    previous = _store
-    _store = None
-    if previous is not None:
-        try:
-            previous.close()
-        except Exception:
-            pass
+    _default.reset()
 
 
 def raptor_enabled() -> bool:

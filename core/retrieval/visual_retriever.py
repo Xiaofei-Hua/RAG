@@ -8,7 +8,6 @@ import json
 import os
 import shutil
 import sqlite3
-import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -18,7 +17,7 @@ from typing import Any
 
 from langchain_core.documents import Document
 
-from core.retrieval.generation_store import GenerationStore
+from core.retrieval.generation_store import DefaultIndex, GenerationStore
 from core.retrieval.scoring import lexical_terms as _terms
 from core.retrieval.settings import env_enabled
 from utils.log_utils import log
@@ -452,30 +451,21 @@ def _sha256_path(path: Path) -> str:
     return digest.hexdigest()
 
 
-_retriever: VisualRetriever | None = None
-_retriever_lock = threading.Lock()
+def _open_local_index() -> VisualRetriever:
+    model_path = os.getenv("COLPALI_MODEL_PATH", "models/local_models/colpali")
+    encoder = _LocalColPaliEncoder(model_path) if Path(model_path).is_dir() else None
+    return VisualRetriever(encoder=encoder)
+
+
+_default = DefaultIndex(_open_local_index)
 
 
 def get_visual_retriever() -> VisualRetriever:
-    global _retriever
-    if _retriever is None:
-        with _retriever_lock:
-            if _retriever is None:
-                model_path = os.getenv("COLPALI_MODEL_PATH", "models/local_models/colpali")
-                encoder = _LocalColPaliEncoder(model_path) if Path(model_path).is_dir() else None
-                _retriever = VisualRetriever(encoder=encoder)
-    return _retriever
+    return _default.get()
 
 
 def reset_visual_retriever() -> None:
-    global _retriever
-    previous = _retriever
-    _retriever = None
-    if previous is not None:
-        try:
-            previous.close()
-        except Exception:
-            pass
+    _default.reset()
 
 
 def visual_enabled() -> bool:

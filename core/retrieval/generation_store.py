@@ -3,9 +3,37 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 import time
+from collections.abc import Callable
+from contextlib import suppress
+from typing import Generic, TypeVar
 
 from documents.sqlite_store import SQLiteStore
+
+Index = TypeVar("Index", bound="GenerationStore")
+
+
+class DefaultIndex(Generic[Index]):
+    """Process-local optional index, detached before its backing store is closed."""
+
+    def __init__(self, factory: Callable[[], Index]):
+        self._factory = factory
+        self._lock = threading.Lock()
+        self._index: Index | None = None
+
+    def get(self) -> Index:
+        if self._index is None:
+            with self._lock:
+                if self._index is None:
+                    self._index = self._factory()
+        return self._index
+
+    def reset(self) -> None:
+        previous, self._index = self._index, None
+        if previous is not None:
+            with suppress(Exception):
+                previous.close()
 
 
 class GenerationStore(SQLiteStore):
