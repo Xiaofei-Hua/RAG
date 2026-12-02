@@ -13,7 +13,7 @@ from langchain_core.documents import Document
 
 from core import request_budget as work
 from core.request_scope import request_scope
-from core.retrieval.authority import rank_by_authority
+from core.retrieval.authority import rank_by_authority, structured_version_conflict
 from core.retrieval.comparison_selection import select_supported_comparison
 from core.retrieval.corrective import CorrectiveDecision, EvidenceState, evaluate_evidence
 from core.retrieval.filter_scope import FilterKind, FilterScope
@@ -206,11 +206,39 @@ class RetrievalWorkflow:
         return self._result(batch.documents, plan, decision, scope, None, started, batch.executions)
 
     @staticmethod
-    def _evaluate_batch(query, plan, batch, *, retry_index, previous=None):
-        documents = previous
-        if previous is None or batch.documents:
-            documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
-        return documents, evaluate_evidence(documents, plan, retry_index=retry_index)
+    def _evaluate_batch(query, plan, batch, *, retry_index, previous, first_window):
+        from core.retrieval.coverage import coverage, facet_id
+        from core.retrieval.selector import select_evidence
+        from documents.publication import select_visible
+
+        candidates = batch.documents or (previous or [])
+        conflicting = []
+        if plan.facets:
+            required = [facet_id(facet, plan.scope_fingerprint) for facet in plan.facets]
+            fresh = {id(doc) for doc in batch.documents}
+            union = [*first_window, *batch.documents] if first_window else candidates
+            visible = select_visible(union)
+            if not visible.available:
+                return [], CorrectiveDecision(
+                    EvidenceState.WEAK,
+                    True,
+                    None,
+                    False,
+                    None,
+                    reasons=("publication_unavailable",),
+                )
+            if structured_version_conflict(visible.documents):
+                conflicting = visible.documents
+            candidates = [
+                doc
+                for doc in visible.documents
+                if not first_window or id(doc) in fresh or coverage([doc], required)["supported"]
+            ]
+            candidates = select_evidence(
+                candidates, final_k=plan.final_k, selection_k=plan.selection_k, facets=required
+            )
+        documents = select_supported_comparison(query, rank_by_authority(candidates), plan)
+        return documents, evaluate_evidence(conflicting or documents, plan, retry_index=retry_index)
 
     def _retrieve(self, query, **options):
         return drive(self._retrieval_steps(query, **options, indexed_single=False), self._perform)
@@ -235,10 +263,11 @@ class RetrievalWorkflow:
         action, documents, executions = None, None, ()
         attempted_grade = False
         measured = []
+        first_window, missing = [], ()
         for attempt in range(2):
             identity = _request_identity(plan, action or "initial", attempt)
             batch = yield from self._search_steps(
-                query, filter_expr, plan, identity, indexed_single
+                query, filter_expr, plan, identity, indexed_single, missing
             )
             executions += batch.executions
             if measured:
@@ -249,6 +278,7 @@ class RetrievalWorkflow:
                 batch,
                 retry_index=plan.retry_budget if attempt else 0,
                 previous=documents,
+                first_window=first_window,
             )
             if (
                 not attempted_grade
@@ -269,14 +299,17 @@ class RetrievalWorkflow:
             if attempt or decision.retry_action is None:
                 break
             action = decision.retry_action
+            if decision.uncovered_facets and len(decision.uncovered_facets) < len(plan.facets):
+                first_window, missing = batch.documents, decision.uncovered_facets
             plan = apply_channel_health(plan.for_retry(action), health)
         return self._result(documents, plan, decision, scope, action, started, executions)
 
-    def _search_steps(self, query, expression, plan, identity, indexed_single):
+    def _search_steps(self, query, expression, plan, identity, indexed_single, missing):
         if plan.facets:
-            variants = tuple((facet, f"{identity}:{_short_hash(facet)}") for facet in plan.facets)
+            facets = missing or plan.facets
+            variants = tuple((facet, f"{identity}:{_short_hash(facet)}") for facet in facets)
             batches = yield _Lookups(self._facet_plan(plan), expression, identity, variants)
-            return self._select_facet_batches(plan, batches)
+            return self._mark_facet_batches(plan, facets, batches)
 
         queries = [query]
         if plan.query_transform is not None or not indexed_single:
@@ -358,31 +391,26 @@ class RetrievalWorkflow:
         )
 
     @staticmethod
-    def _select_facet_batches(plan, batches):
+    def _mark_facet_batches(plan, facets, batches):
         from core.retrieval.coverage import facet_id, mark_facet
-        from core.retrieval.selector import select_evidence
 
-        identifiers = tuple(facet_id(facet, plan.scope_fingerprint) for facet in plan.facets)
         combined, executions = [], []
-        for i, (facet, batch) in enumerate(zip(plan.facets, batches, strict=True)):
+        for facet, batch in zip(facets, batches, strict=True):
+            identity = facet_id(facet, plan.scope_fingerprint)
+            anchor = plan.facet_anchors[plan.facets.index(facet)] if plan.facet_anchors else ""
             executions.extend(batch.executions)
             for doc in batch.documents:
                 combined.append(
                     mark_facet(
                         doc,
-                        identifiers[i],
+                        identity,
                         facet,
-                        anchor=plan.facet_anchors[i] if plan.facet_anchors else "",
+                        anchor=anchor,
                         attribute=plan.facet_attribute,
                         peers=plan.facet_anchors,
                     )
                 )
-        return _RetrievalBatch(
-            select_evidence(
-                combined, final_k=plan.final_k, selection_k=plan.selection_k, facets=identifiers
-            ),
-            tuple(executions),
-        )
+        return _RetrievalBatch(combined, tuple(executions))
 
     def _backend_steps(self, operation, query, filter_expr, plan, identity):
         from core.retrieval.hybrid_retriever import _request_execution_info
@@ -626,6 +654,8 @@ class RetrievalWorkflow:
         diagnostics["uncovered_facets"] = [
             facet_id(facet, plan.scope_fingerprint) for facet in decision.uncovered_facets
         ]
+        if "publication_unavailable" in decision.reasons:
+            diagnostics["publication"] = {"available": False, "reason": "publication_unavailable"}
         diagnostics = recheck_coverage(documents, diagnostics)
         return RetrievalWorkflowResult(
             documents=documents,

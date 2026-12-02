@@ -198,7 +198,7 @@ def test_corrective_round_uses_current_plan_and_same_selection(enabled, asynchro
         if asynchronous
         else workflow.retrieve(QUESTION, **args)
     )
-    assert retriever.calls == 4
+    assert retriever.calls == 3
     assert result.should_generate
     assert [d.page_content for d in result.documents] == [d.page_content for d in docs[:2]]
 

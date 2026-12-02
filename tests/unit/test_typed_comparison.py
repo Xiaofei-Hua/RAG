@@ -38,7 +38,7 @@ def test_presentation_clause_retrieves_both_owners_by_default(monkeypatch, tail,
     )
     assert [call[0] for call in calls[:2]] == ["甲设备 额定压力", "乙设备 额定压力"]
     assert result.should_generate is (not missing)
-    assert len(calls) == (4 if missing else 2)
+    assert [call[0] for call in calls[2:]] == (["乙设备 额定压力"] if missing else [])
     if missing:
         assert result.diagnostics["facet_coverage"]["unknown"]
     else:
@@ -232,7 +232,7 @@ def test_reservoir_entity_and_score_survive_selection(
     )
     assert result.should_generate is accepted
     assert len(result.documents) <= 3
-    assert len(calls) == (2 if accepted else 4)
+    assert [call[0] for call in calls[2:]] == ([] if accepted else ["乙设备 额定压力"])
     assert all(call[1] == call[3].rerank_k and call[2] == scope for call in calls)
     assert all(call[3].candidate_k <= 24 for call in calls)
     if accepted:

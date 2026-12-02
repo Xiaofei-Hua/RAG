@@ -50,7 +50,7 @@ def select_evidence(
             ranked.append(copied)
             by_child[key] = copied
     selected: list[Document] = []
-    selected_keys: set[str] = set()
+    selected_keys: set = set()
 
     def add(document: Document) -> bool:
         key = _evidence_key(document)
@@ -92,10 +92,20 @@ def select_evidence(
     return selected[:final_k]
 
 
-def _evidence_key(document: Document) -> str:
+def _evidence_key(document: Document) -> str | tuple:
     metadata = document.metadata if isinstance(document.metadata, dict) else {}
     parent_id = metadata.get("parent_id")
-    if parent_id and not metadata.get("facet_support"):
+    if metadata.get("facet_support"):
+        return (
+            "facet",
+            *(
+                str(metadata.get(k) or "")
+                for k in ("source", "document_id", "ingestion_generation", "file_hash")
+            ),
+            str(metadata.get("chunk_id") or metadata.get("id") or metadata.get("page") or ""),
+            document.page_content,
+        )
+    if parent_id:
         return f"parent:{parent_id}"
     explicit = metadata.get("chunk_id") or metadata.get("id")
     if explicit:

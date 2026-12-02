@@ -162,3 +162,58 @@ async def test_concurrent_api_lookups_share_one_support_grade(monkeypatch):
     assert result.should_generate
     counts = budget.snapshot()["operations"]["support_grade"]
     assert counts["started"] == counts["denied"] == 1
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "variant", ["complement", "shared", "different_source", "revoked", "conflict"]
+)
+def test_retry_searches_only_the_missing_facet_and_rechecks_union(
+    monkeypatch, asynchronous, variant
+):
+    facets = ("Alpha", "Beta")
+    workflow = fixed_workflow([], facets=facets, budget=1)
+    calls = []
+    shared = {"status": "active", "authority": "official", "document_family": "limit"}
+    a = passage("甲乙限值见表", "manual", 0.9, chunk_id="A", revision="1", **shared)
+    b = passage("乙限值为十", "later", 0.9, chunk_id="B", revision="1", **shared)
+    if variant == "shared":
+        b = a
+    if variant == "different_source":
+        b = Document(page_content=a.page_content, metadata={**a.metadata, "source": "later"})
+
+    def retrieve(query, **kwargs):
+        calls.append((query, kwargs["filter_expr"]))
+        if len(calls) == 1:
+            return [a]
+        if len(calls) == 2:
+            return []
+        if variant == "conflict":
+            other = passage("乙限值为九", "older", 0.7, chunk_id="C", revision="2", **shared)
+            return [b, other]
+        return [b]
+
+    workflow._retriever.retrieve = retrieve
+    if variant == "revoked":
+        registry = SimpleNamespace(
+            visible_metadata=lambda rows: [
+                not (len(calls) >= 3 and row.get("chunk_id") == "A") for row in rows
+            ]
+        )
+        monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+    scope = 'source in ["manual", "later", "older"]'
+    options = dict(include_corrections=False, final_k=2, filter_expr=scope)
+    result = (
+        asyncio.run(workflow.aretrieve("Alpha vs Beta", **options))
+        if asynchronous
+        else workflow.retrieve("Alpha vs Beta", **options)
+    )
+    assert calls == [(facet, scope) for facet in ("Alpha", "Beta", "Beta")]
+    assert result.should_generate is (variant in {"complement", "shared", "different_source"})
+    if result.should_generate:
+        assert len(result.diagnostics["facet_coverage"]["supported"]) == 2
+        assert len(result.documents) == (1 if variant == "shared" else 2)
+    if variant == "conflict":
+        assert result.state.value == "conflict"
+    if variant == "revoked":
+        assert all(doc.metadata["chunk_id"] != "A" for doc in result.documents)

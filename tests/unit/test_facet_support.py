@@ -14,20 +14,33 @@ from core.retrieval.planner import RetrievalPlanner
 from core.retrieval.workflow import RetrievalWorkflow
 
 
-def test_comparison_presentation_tail_golden():
+def test_comparison_presentation_tail_golden(monkeypatch):
+    monkeypatch.setenv("RAG_ARCHITECTURE", "configured")
     cases = json.loads((Path(__file__).parents[1] / "fixtures/comparison_facets.json").read_text())
     for case in cases:
         assert list(RetrievalPlanner().plan(case["query"]).facets) == case["facets"]
 
 
 @pytest.mark.parametrize("missing_second", [False, True])
-def test_comparison_delivery_request_is_not_missing_evidence(missing_second):
+@pytest.mark.parametrize("typed", [False, True])
+def test_comparison_delivery_request_is_not_missing_evidence(monkeypatch, missing_second, typed):
+    monkeypatch.setenv("RAG_ARCHITECTURE", "configured")
+    monkeypatch.setenv("RETRIEVAL_TYPED_COMPARISON_ENABLED", str(typed))
+
     class Retriever:
         def retrieve(self, query, **kwargs):
-            if query == "晨星泵":
-                return [Document(page_content="压力1.8", metadata={"rerank_probability": 0.95})]
-            if query == "暮云泵的额定压力" and not missing_second:
-                return [Document(page_content="压力2.4", metadata={"rerank_probability": 0.95})]
+            if query == ("晨星泵 额定压力" if typed else "晨星泵"):
+                return [
+                    Document(
+                        page_content="晨星泵额定压力1.8 MPa", metadata={"rerank_probability": 0.95}
+                    )
+                ]
+            if query == ("暮云泵 额定压力" if typed else "暮云泵的额定压力") and not missing_second:
+                return [
+                    Document(
+                        page_content="暮云泵额定压力2.4 MPa", metadata={"rerank_probability": 0.95}
+                    )
+                ]
             return []
 
     result = RetrievalWorkflow(retriever=Retriever()).retrieve(
