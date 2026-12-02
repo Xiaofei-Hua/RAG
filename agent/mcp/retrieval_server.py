@@ -13,6 +13,7 @@ documents plus redacted workflow diagnostics; see docs/MCP.md.
 from __future__ import annotations
 
 import time
+from functools import partial
 from typing import Any
 
 from langchain_core.documents import Document
@@ -20,9 +21,50 @@ from langchain_core.documents import Document
 from agent.mcp.server import InProcessMCPServer, MCPServerConfig
 from core import request_budget as work
 from core.request_scope import request_scope
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = ["MCPRetrievalServer"]
+
+
+def _legacy_requests(query, retriever, transform, options, *, asynchronous, fallback):
+    """Plan a legacy transformed lookup, retaining the caller's error contract."""
+    run = work.await_run if asynchronous else work.run
+
+    def search(text):
+        lookup = retriever.aretrieve if asynchronous else retriever.retrieve
+        return partial(run, "retrieval", lookup, text, **options)
+
+    try:
+        if transform == "multi_query":
+            from core.retrieval.query_transform import amulti_query_retrieve, multi_query_retrieve
+
+            expand = amulti_query_retrieve if asynchronous else multi_query_retrieve
+            return (yield partial(expand, query, retriever, **options))
+        if transform == "hyde":
+            from core.retrieval.query_transform import ahyde, hyde
+
+            expanded = yield partial(ahyde if asynchronous else hyde, query)
+            return (yield search(expanded))
+    except Exception as exc:
+        if not fallback:
+            raise
+        log.debug("Query transform failed, retrying original query: {}", type(exc).__name__)
+    return (yield search(query))
+
+
+def legacy_retrieve(query, retriever, transform, *, fallback=True, **options):
+    requests = _legacy_requests(
+        query, retriever, transform, options, asynchronous=False, fallback=fallback
+    )
+    return drive(requests, lambda lookup: lookup())
+
+
+async def alegacy_retrieve(query, retriever, transform, **options):
+    requests = _legacy_requests(
+        query, retriever, transform, options, asynchronous=True, fallback=True
+    )
+    return await adrive(requests, lambda lookup: lookup())
 
 
 class MCPRetrievalServer(InProcessMCPServer):
@@ -171,28 +213,14 @@ class MCPRetrievalServer(InProcessMCPServer):
 
             from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-            retriever = get_hybrid_retriever()
-            if transform == "multi_query":
-                from core.retrieval.query_transform import multi_query_retrieve
-
-                documents = multi_query_retrieve(
-                    query, retriever, top_k=top_k, filter_expr=filter_expr
-                )
-            elif transform == "hyde":
-                from core.retrieval.query_transform import hyde
-
-                hyde_query = hyde(query)
-                documents = work.run(
-                    "retrieval",
-                    retriever.retrieve,
-                    hyde_query,
-                    top_k=top_k,
-                    filter_expr=filter_expr,
-                )
-            else:
-                documents = work.run(
-                    "retrieval", retriever.retrieve, query, top_k=top_k, filter_expr=filter_expr
-                )
+            documents = legacy_retrieve(
+                query,
+                get_hybrid_retriever(),
+                transform,
+                fallback=False,
+                top_k=top_k,
+                filter_expr=filter_expr,
+            )
             elapsed_ms = (time.perf_counter() - start) * 1000
 
             log.info(

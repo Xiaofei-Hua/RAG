@@ -51,7 +51,9 @@ def tool_chat(client, monkeypatch):
 
     generate._chain = SimpleNamespace(astream=astream)
     monkeypatch.setattr(harness_module, "get_agent_harness", lambda: harness)
-    yield SimpleNamespace(client=client, calls=calls, contexts=contexts, documents=documents)
+    yield SimpleNamespace(
+        client=client, harness=harness, calls=calls, contexts=contexts, documents=documents
+    )
     harness.close()
 
 
@@ -137,3 +139,94 @@ def test_chat_api_oversized_parent_falls_back_to_child(tool_chat, monkeypatch):
     assert tool_chat.contexts and "压力限制为99 MPa。" in tool_chat.contexts[0]
     assert "长" * 3500 not in tool_chat.contexts[0]
     assert response.json()["sources"][0]["source"] == "manual.md"
+
+
+@pytest.mark.parametrize("quantity", [4, 13])
+@pytest.mark.parametrize("tool_ok", [True, False])
+def test_chart_read_then_real_calculator_receipt(tool_chat, monkeypatch, quantity, tool_ok):
+    import re
+
+    from langchain_core.messages import ToolMessage
+
+    from core.intent.classifier import IntentResult
+
+    monkeypatch.setattr(
+        "core.intent.classifier.get_intent_classifier",
+        lambda: SimpleNamespace(
+            aclassify=AsyncMock(return_value=IntentResult(intent="rag_query", confidence=0.9))
+        ),
+    )
+    tool_chat.documents.append(
+        Document(
+            page_content=f"Each reel contains {quantity} metres of silver cord.",
+            metadata={"source": "weaving-chart.md", "rerank_score": 4.0},
+        )
+    )
+    agent = tool_chat.harness.registry.require("agent")
+    receipts = []
+    tool_chat.harness.lifecycle.on_after_skill(
+        lambda _, _ctx, result: receipts.extend(result.messages), name="observe_tool_receipts"
+    )
+
+    async def plan(messages):
+        text = messages[-1].content
+        assert "<<<RETRIEVED_EVIDENCE>>>" in text and "6 reels" in text
+        length = re.search(r"Each reel contains (\d+) metres", text)[1]
+        expression = f"6*{length}" if tool_ok else "1/0"
+        return AIMessage(
+            content="",
+            tool_calls=[
+                {"name": "calculator", "id": "meter-total", "args": {"expression": expression}}
+            ],
+        )
+
+    monkeypatch.setattr(agent, "document_tool_model", lambda _tool: SimpleNamespace(ainvoke=plan))
+    result = tool_chat.client.post(
+        "/api/chat",
+        json={
+            "message": "Read the weaving chart in the manual, then use the calculator for 6 reels.",
+            "mode": "thinking",
+        },
+    )
+    assert result.status_code == 200
+    data = result.json()
+    assert data["sources"][0]["source"] == "weaving-chart.md"
+    tool = next(
+        m for m in receipts if isinstance(m, ToolMessage) and m.tool_call_id == "meter-total"
+    )
+    assert tool.status == ("success" if tool_ok else "error")
+    if tool_ok:
+        assert tool.content == str(6 * quantity)
+        assert data["sources"][1]["source"] == "tool:calculator"
+        assert data["sources"][1]["score"] is None
+    else:
+        assert [item["source"] for item in data["sources"]] == ["weaving-chart.md"]
+        assert "calculator" in data["response"].lower()
+
+
+def test_unconfigured_external_action_preserves_lookup_and_reports_no_write(tool_chat, monkeypatch):
+    from core.intent.classifier import IntentResult
+
+    monkeypatch.setattr(
+        "core.intent.classifier.get_intent_classifier",
+        lambda: SimpleNamespace(
+            aclassify=AsyncMock(return_value=IntentResult(intent="rag_query", confidence=0.9))
+        ),
+    )
+    tool_chat.documents.append(
+        Document(
+            page_content="Fold the sail, then fasten its strap.", metadata={"source": "sailing.md"}
+        )
+    )
+    response = tool_chat.client.post(
+        "/api/chat",
+        json={
+            "message": "Read the sailing manual for the folding steps, then add them to the maintenance spreadsheet.",
+            "mode": "thinking",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert [item["source"] for item in body["sources"]] == ["sailing.md"]
+    assert "maintenance spreadsheet" in body["response"].lower()
+    assert tool_chat.contexts and "Fold the sail" in tool_chat.contexts[0]

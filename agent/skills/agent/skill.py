@@ -18,11 +18,13 @@ from typing import Any
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_core.tools import BaseTool
 
+from agent.mcp.tool_calls import RETRIEVAL_TOOL_NAMES, UTILITY_TOOLS, document_action
 from agent.skills.agent.prompts import AGENT_SYSTEM_PROMPT
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from core import request_budget as work
 from core.rag_architecture import enabled as rag_enabled
 from core.rag_architecture import model_identity
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = ["AgentSkill", "AgentSkillConfig"]
@@ -86,6 +88,12 @@ class AgentSkill(BaseSkill):
             )
         return self._bound_model
 
+    def document_tool_model(self, tool):
+        """Bind only the user-requested utility while filling arguments from source evidence."""
+        from models.llm_models import bind_task_policy
+
+        return bind_task_policy(self.llm.bind_tools([tool]), "agent", source=self.llm)
+
     def _failure(self, message: str, error: str | None = None) -> SkillResult:
         return SkillResult(
             status=SkillStatus.FAILURE,
@@ -119,116 +127,64 @@ class AgentSkill(BaseSkill):
             metadata["no_tool_call_unrecovered"] = True
         return SkillResult(status=SkillStatus.SUCCESS, messages=[response], metadata=metadata)
 
-    def execute(self, context: SkillContext) -> SkillResult:
-        """Execute the agent skill synchronously."""
-        start = time.perf_counter()
+    def _decisions(self, context, *, asynchronous):
+        started = time.perf_counter()
         messages = self._decision_messages(context)
-
-        rewrite_count = context.rewrite_count
-        max_rewrites = context.max_rewrites
-
         if not messages or messages[-1] is None:
             return self._failure("请输入您的问题。", "No messages in context")
-
-        log.info(f"AgentSkill: messages={len(messages)}, rewrites={rewrite_count}/{max_rewrites}")
-
-        direct = self._direct_retrieval(context)
-        if direct is not None:
-            return direct
-
-        # Invoke with retry
-        no_tool_call_retries = 0
-        for attempt in range(self._skill_config.max_retries + 1):
+        nudged = False
+        attempts = 2 if asynchronous else self._skill_config.max_retries + 1
+        for attempt in range(attempts):
             try:
-                response = self._invoke_model(messages)
-                elapsed = (time.perf_counter() - start) * 1000
-
-                # 无检索的直接回答缺少核验。只提示一次，之后返回安全消息。
+                if attempt == 0:
+                    direct = self._direct_retrieval(context)
+                    if direct is not None:
+                        return direct
+                response = yield messages
                 direct_answer = self._direct_answer(response)
-                if direct_answer:
-                    if not no_tool_call_retries:
-                        no_tool_call_retries += 1
-                        log.warning(
-                            "AgentSkill: LLM returned no tool_calls (direct answer); "
-                            "nudging to retrieve (attempt %d)",
-                            no_tool_call_retries,
-                        )
-                        messages = self._nudge(messages, response)
-                        continue
-                    log.warning(
-                        "AgentSkill: no tool_calls after %d nudge(s); returning safe "
-                        "nudge instead of an unverified direct answer",
-                        no_tool_call_retries,
-                    )
+                if direct_answer and not nudged:
+                    nudged = True
+                    messages = self._nudge(messages, response)
+                    continue
+                unrecovered = (
+                    not getattr(response, "tool_calls", None)
+                    if asynchronous and nudged
+                    else direct_answer
+                )
                 return self._decision_result(
                     response,
-                    elapsed,
-                    no_tool_call_retries,
-                    attempt=attempt,
-                    unrecovered=direct_answer,
+                    (time.perf_counter() - started) * 1000,
+                    nudged if asynchronous else int(nudged),
+                    attempt=None if asynchronous else attempt,
+                    unrecovered=unrecovered,
                 )
-
             except work.BudgetExceeded:
                 return budget_failure()
-            except Exception as e:
-                error_str = str(e)
-                log.warning(f"AgentSkill attempt {attempt + 1} failed: {e}")
-
-                # Handle rate limiting (429)
-                if "429" in error_str or "rate limit" in error_str.lower():
-                    wait_match = re.search(r"wait[:\s]+(\d+)\s*seconds", error_str, re.IGNORECASE)
-                    wait_time = int(wait_match.group(1)) if wait_match else 60
-
-                    if attempt < self._skill_config.max_retries:
-                        time.sleep(min(wait_time, 30))
-                    else:
+            except Exception as exc:
+                log.warning(
+                    "Agent decision failed on attempt {}: {}", attempt + 1, type(exc).__name__
+                )
+                error = str(exc)
+                if not asynchronous and ("429" in error or "rate limit" in error.lower()):
+                    wait = re.search(r"wait[:\s]+(\d+)\s*seconds", error, re.IGNORECASE)
+                    seconds = int(wait[1]) if wait else 60
+                    if attempt + 1 == attempts:
                         return self._failure(
-                            f"API请求频率受限，请等待约 {wait_time} 秒后再试。",
-                            f"Rate limited: wait {wait_time}s",
+                            f"API请求频率受限，请等待约 {seconds} 秒后再试。",
+                            f"Rate limited: wait {seconds}s",
                         )
-                elif attempt < self._skill_config.max_retries:
+                    time.sleep(min(seconds, 30))
+                elif not asynchronous and attempt + 1 < attempts:
                     time.sleep(self._skill_config.retry_delay * (attempt + 1))
                 else:
-                    return self._failure("抱歉，处理您的请求时遇到问题，请稍后重试。", str(e))
-
+                    return self._failure("抱歉，处理您的请求时遇到问题，请稍后重试。", error)
         return self._failure("处理请求失败。")
 
+    def execute(self, context: SkillContext) -> SkillResult:
+        return drive(self._decisions(context, asynchronous=False), self._invoke_model)
+
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        """Execute the agent skill asynchronously."""
-        start = time.perf_counter()
-        messages = self._decision_messages(context)
-
-        if not messages or messages[-1] is None:
-            return self._failure("请输入您的问题。", "No messages in context")
-
-        try:
-            direct = self._direct_retrieval(context)
-            if direct is not None:
-                return direct
-            response = await self._ainvoke_model(messages)
-            elapsed = (time.perf_counter() - start) * 1000
-
-            nudged = self._direct_answer(response)
-            unrecovered = False
-            if nudged:
-                log.warning("AgentSkill async: no tool_calls; nudging to retrieve")
-                response = await self._ainvoke_model(self._nudge(messages, response))
-                elapsed = (time.perf_counter() - start) * 1000
-                unrecovered = not (getattr(response, "tool_calls", None) or [])
-                if unrecovered:
-                    log.warning("AgentSkill async: no tool_calls after nudge; safe nudge")
-            return self._decision_result(response, elapsed, nudged, unrecovered=unrecovered)
-
-        except work.BudgetExceeded:
-            return budget_failure()
-        except Exception as e:
-            elapsed = (time.perf_counter() - start) * 1000
-            log.error(f"AgentSkill async failed ({elapsed:.0f}ms): {e}")
-            return self._failure("抱歉，处理您的请求时遇到问题，请稍后重试。", str(e))
-
-    # ------------------------------------------------------------------
-    # Internal
-    # ------------------------------------------------------------------
+        return await adrive(self._decisions(context, asynchronous=True), self._ainvoke_model)
 
     def _decision_messages(self, context: SkillContext) -> list[BaseMessage]:
         """Resolve current-turn references only in the first ordinary tool decision."""
@@ -253,6 +209,26 @@ class AgentSkill(BaseSkill):
         """Reuse a confirmed first-turn retrieval decision without another model call."""
         from utils.env_utils import LOW_INTENT_THRESHOLD
 
+        question = context.question
+        if self._skill_config.system_prompt is not None or not isinstance(question, str):
+            return None
+        plan = (
+            context.shared_state.get("document_action")
+            if context.rewrite_count
+            else document_action(question)
+        )
+        if plan and isinstance(context.last_message, HumanMessage):
+            try:
+                names = {tool.name for tool in self.tools}
+                name = "rag_retrieve" if "rag_retrieve" in names else "rag_retriever"
+                if name in names and names <= RETRIEVAL_TOOL_NAMES | UTILITY_TOOLS | {"http_get"}:
+                    return self._retrieval_result(
+                        name,
+                        question if context.rewrite_count else plan["query"],
+                        plan={**plan, "available": plan["tool"] in names},
+                    )
+            except Exception as exc:
+                log.warning("Document tool routing unavailable: {}", type(exc).__name__)
         identity = model_identity(self._llm)
         planning = rag_enabled("RAG_QUERY_PLANNING_ENABLED", **identity)
         query = context.shared_state.get("intent_retrieval_query") if planning else context.question
@@ -276,7 +252,6 @@ class AgentSkill(BaseSkill):
             or not isinstance(context.messages[0], HumanMessage)
             or not isinstance(context.question, str)
             or not context.question.strip()
-            or self._skill_config.system_prompt is not None
         ):
             return None
         try:
@@ -296,21 +271,8 @@ class AgentSkill(BaseSkill):
                 return None
             if planning:
                 log.info("Query plan applied: first retrieval uses intent plan")
-            return SkillResult(
-                status=SkillStatus.SUCCESS,
-                messages=[
-                    AIMessage(
-                        content="",
-                        tool_calls=[
-                            {
-                                "id": "retrieval-" + uuid.uuid4().hex,
-                                "name": name,
-                                "args": {"query": query.strip() if planning else query},
-                            }
-                        ],
-                    )
-                ],
-                metadata={"direct_retrieval": True, "query_plan_applied": planning},
+            return self._retrieval_result(
+                name, query.strip() if planning else query, planning=planning
             )
         except Exception as exc:
             log.warning(
@@ -318,27 +280,31 @@ class AgentSkill(BaseSkill):
             )
             return None
 
-    def _invoke_model(self, messages: list[BaseMessage]) -> AIMessage:
-        """Invoke the model with system prompt and message window."""
+    @staticmethod
+    def _retrieval_result(name, query, *, plan=None, planning=False):
+        call = {"id": "retrieval-" + uuid.uuid4().hex, "name": name, "args": {"query": query}}
+        return SkillResult(
+            messages=[AIMessage(content="", tool_calls=[call])],
+            state_updates={
+                "shared_state": {"document_action": {**plan, "retrieval_id": call["id"]}}
+            }
+            if plan
+            else {},
+            metadata={"direct_retrieval": True, "query_plan_applied": planning},
+        )
+
+    def _prompt_messages(self, messages):
         window = self._skill_config.message_window
         recent = messages[-window:] if len(messages) > window else messages
+        return [
+            SystemMessage(content=self._skill_config.system_prompt or AGENT_SYSTEM_PROMPT),
+            *recent,
+        ]
 
-        system_prompt = self._skill_config.system_prompt or AGENT_SYSTEM_PROMPT
-        system_msg = SystemMessage(content=system_prompt)
-        recent_with_system = [system_msg] + recent
-
-        response = work.run("agent", self.bound_model.invoke, recent_with_system)
-        log.debug(f"AgentSkill response type: {type(response).__name__}")
-        return response
+    def _invoke_model(self, messages: list[BaseMessage]) -> AIMessage:
+        return work.run("agent", self.bound_model.invoke, self._prompt_messages(messages))
 
     async def _ainvoke_model(self, messages: list[BaseMessage]) -> AIMessage:
-        """Async model invocation."""
-        window = self._skill_config.message_window
-        recent = messages[-window:] if len(messages) > window else messages
-
-        system_prompt = self._skill_config.system_prompt or AGENT_SYSTEM_PROMPT
-        system_msg = SystemMessage(content=system_prompt)
-        recent_with_system = [system_msg] + recent
-
-        response = await work.await_run("agent", self.bound_model.ainvoke, recent_with_system)
-        return response
+        return await work.await_run(
+            "agent", self.bound_model.ainvoke, self._prompt_messages(messages)
+        )

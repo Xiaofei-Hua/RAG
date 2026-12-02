@@ -1,11 +1,4 @@
-"""
-MCP Client
-
-Connects to MCP servers (in-process for now) and provides:
-- Tool lookup across servers
-- Tool execution via call_tool()
-- LangChain tool collection for LLM binding
-"""
+"""Dispatch MCP tools through their registered in-process servers."""
 
 from __future__ import annotations
 
@@ -20,199 +13,73 @@ __all__ = ["MCPClient"]
 
 
 class MCPClient:
-    """
-    MCP Client for connecting to in-process MCP servers.
-
-    Aggregates tools from multiple servers and provides:
-    - Unified tool lookup by name
-    - Tool execution delegating to the owning server
-    - LangChain tool collection for LLM binding
-
-    Example:
-        >>> client = MCPClient()
-        >>> client.add_server(retrieval_server)
-        >>> lc_tools = client.get_all_tools_as_langchain()
-        >>> bound_llm = llm.bind_tools(lc_tools)
-    """
+    """Look up, bind and execute tools across a set of named servers."""
 
     def __init__(self):
         self._servers: dict[str, InProcessMCPServer] = {}
-        # Reverse index: tool_name -> server_name
         self._tool_to_server: dict[str, str] = {}
 
-    # ------------------------------------------------------------------
-    # Server management
-    # ------------------------------------------------------------------
-
     def add_server(self, server: InProcessMCPServer) -> None:
-        """
-        Register an MCP server with this client.
-
-        Args:
-            server: The server to add
-        """
-        server_name = server.config.name
-        self._servers[server_name] = server
-
-        # Build reverse index for tool lookup
-        for tool_info in server.list_tools():
-            tool_name = tool_info["name"]
-            if tool_name in self._tool_to_server:
-                existing = self._tool_to_server[tool_name]
-                log.warning(
-                    f"Tool '{tool_name}' already registered by server '{existing}', "
-                    f"overwriting with server '{server_name}'"
-                )
-            self._tool_to_server[tool_name] = server_name
-
-        log.info(f"MCPClient: added server '{server_name}' ({len(server.list_tools())} tools)")
+        name = server.config.name
+        self._servers[name] = server
+        tools = server.list_tools()
+        for entry in tools:
+            tool = entry["name"]
+            previous = self._tool_to_server.get(tool)
+            if previous is not None:
+                log.warning("Tool '{}' moved from server '{}' to '{}'", tool, previous, name)
+            self._tool_to_server[tool] = name
+        log.info("MCPClient: added server '{}' ({} tools)", name, len(tools))
 
     def remove_server(self, server_name: str) -> None:
-        """Remove a server and its tools from the client."""
-        if server_name in self._servers:
-            server = self._servers[server_name]
-            # Remove reverse index entries
-            for tool_info in server.list_tools():
-                self._tool_to_server.pop(tool_info["name"], None)
+        server = self._servers.get(server_name)
+        if server is not None:
+            for tool in server.list_tools():
+                self._tool_to_server.pop(tool["name"], None)
             del self._servers[server_name]
-            log.info(f"MCPClient: removed server '{server_name}'")
+            log.info("MCPClient: removed server '{}'", server_name)
 
     def get_server(self, server_name: str) -> InProcessMCPServer | None:
-        """Get a registered server by name."""
         return self._servers.get(server_name)
 
     def list_servers(self) -> list[str]:
-        """List all registered server names."""
-        return list(self._servers.keys())
-
-    # ------------------------------------------------------------------
-    # Tool lookup and execution
-    # ------------------------------------------------------------------
+        return list(self._servers)
 
     def get_tool(self, name: str) -> dict[str, Any] | None:
-        """
-        Look up a tool by name across all servers.
-
-        Returns:
-            Tool info dict with name, description, inputSchema,
-            or None if not found.
-        """
-        server_name = self._tool_to_server.get(name)
-        if server_name is None:
-            return None
-
-        server = self._servers.get(server_name)
+        server = self._servers.get(self._tool_to_server.get(name))
         if server is None:
             return None
+        return next((tool for tool in server.list_tools() if tool["name"] == name), None)
 
-        for tool_info in server.list_tools():
-            if tool_info["name"] == name:
-                return tool_info
+    async def _call(self, server_name, tool_name, arguments, error_label):
+        server = self._servers.get(server_name)
+        if server is None:
+            raise KeyError(f"Server '{server_name}' not found")
+        result = await server.call_tool(tool_name, arguments)
+        if not result.success:
+            raise RuntimeError(f"{error_label} failed: {result.error}")
+        return result.result
 
-        return None
-
-    async def call_tool(
-        self,
-        tool_name: str,
-        arguments: dict[str, Any],
-    ) -> Any:
-        """
-        Execute a tool by name.
-
-        Automatically finds the owning server and delegates.
-
-        Args:
-            tool_name: Name of the tool to execute
-            arguments: Arguments to pass to the tool
-
-        Returns:
-            Tool result
-
-        Raises:
-            KeyError: If tool is not found
-        """
+    async def call_tool(self, tool_name: str, arguments: dict[str, Any]) -> Any:
+        """Execute a tool on its indexed owner."""
         server_name = self._tool_to_server.get(tool_name)
         if server_name is None:
             raise KeyError(f"Tool '{tool_name}' not found in any MCP server")
-
-        server = self._servers.get(server_name)
-        if server is None:
-            raise KeyError(f"Server '{server_name}' not found")
-
-        result = await server.call_tool(tool_name, arguments)
-
-        if not result.success:
-            raise RuntimeError(f"Tool '{tool_name}' failed: {result.error}")
-
-        return result.result
+        return await self._call(server_name, tool_name, arguments, f"Tool '{tool_name}'")
 
     async def call_tool_on_server(
-        self,
-        server_name: str,
-        tool_name: str,
-        arguments: dict[str, Any],
+        self, server_name: str, tool_name: str, arguments: dict[str, Any]
     ) -> Any:
-        """
-        Execute a tool on a specific server.
-
-        Args:
-            server_name: Name of the target server
-            tool_name: Name of the tool to execute
-            arguments: Arguments to pass to the tool
-
-        Returns:
-            Tool result
-        """
-        server = self._servers.get(server_name)
-        if server is None:
-            raise KeyError(f"Server '{server_name}' not found")
-
-        result = await server.call_tool(tool_name, arguments)
-
-        if not result.success:
-            raise RuntimeError(
-                f"Tool '{tool_name}' on server '{server_name}' failed: {result.error}"
-            )
-
-        return result.result
-
-    # ------------------------------------------------------------------
-    # LangChain integration
-    # ------------------------------------------------------------------
+        """Execute on the explicitly selected server, even when another server shadows the name."""
+        label = f"Tool '{tool_name}' on server '{server_name}'"
+        return await self._call(server_name, tool_name, arguments, label)
 
     def get_all_tools_as_langchain(self) -> list[BaseTool]:
-        """
-        Collect LangChain tools from all registered servers.
-
-        Returns:
-            Combined list of LangChain tools from all servers
-        """
-        all_tools: list[BaseTool] = []
-        for server in self._servers.values():
-            if isinstance(server, MCPServer):
-                all_tools.extend(server.get_tools_as_langchain())
-        return all_tools
+        return [tool for name in self._servers for tool in self.get_server_tools_as_langchain(name)]
 
     def get_server_tools_as_langchain(self, server_name: str) -> list[BaseTool]:
-        """
-        Get LangChain tools from a specific server.
-
-        Args:
-            server_name: Name of the server
-
-        Returns:
-            List of LangChain tools from that server
-        """
         server = self._servers.get(server_name)
-        if server is None:
-            return []
-        if isinstance(server, MCPServer):
-            return server.get_tools_as_langchain()
-        return []
+        return server.get_tools_as_langchain() if isinstance(server, MCPServer) else []
 
     def list_all_tools(self) -> list[dict[str, Any]]:
-        """List all tools from all servers."""
-        all_tools: list[dict[str, Any]] = []
-        for server in self._servers.values():
-            all_tools.extend(server.list_tools())
-        return all_tools
+        return [tool for server in self._servers.values() for tool in server.list_tools()]
