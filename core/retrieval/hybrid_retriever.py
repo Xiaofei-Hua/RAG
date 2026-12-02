@@ -12,6 +12,7 @@ import hashlib
 import json
 import time
 from collections.abc import Iterator
+from contextlib import ExitStack
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field, fields, replace
 from functools import partial
@@ -20,7 +21,9 @@ from typing import Any
 from langchain_core.documents import Document
 
 from core.retrieval.bm25_retriever import BM25Retriever
+from core.retrieval.scoring import reciprocal_rank_fusion
 from core.retrieval.settings import env_enabled as _env_bool
+from core.workflow_steps import adrive, drive
 from documents.milvus_db import MilvusManager
 from utils.env_utils import (
     GRAPH_RAG_ENABLED,
@@ -42,6 +45,7 @@ __all__ = [
     "RetrievalBudgets",
     "RetrievalExecutionInfo",
     "get_current_retrieval_execution_info",
+    "reset_hybrid_retriever",
 ]
 
 
@@ -474,24 +478,13 @@ class HybridRetriever:
         documents[:] = publication.documents
         degraded |= not publication.available or bool(publication.removed)
         policy = self.active_policy(plan)
-        if cache_hit:
+        default = "cache_hit" if cache_hit else "unavailable_or_no_match"
+        if channels is None or cache_hit:
             statuses = {
-                "dense": "cache_hit" if policy.dense else "disabled",
-                "sparse": "cache_hit" if policy.sparse else "disabled",
-                "graph": "cache_hit" if policy.graph else "disabled",
-            }
-        elif channels is None:
-            statuses = {
-                "dense": "unavailable_or_no_match" if policy.dense else "disabled",
-                "sparse": "unavailable_or_no_match" if policy.sparse else "disabled",
-                "graph": "unavailable_or_no_match" if policy.graph else "disabled",
+                name: default if getattr(policy, name) else "disabled" for name in _CHANNELS
             }
         else:
-            statuses = {
-                "dense": channels.dense.status,
-                "sparse": channels.sparse.status,
-                "graph": channels.graph.status,
-            }
+            statuses = {name: getattr(channels, name).status for name in _CHANNELS}
             degraded |= channels.graph.status.startswith("publication_")
         if publication.reason:
             statuses["publication"] = publication.reason
@@ -557,33 +550,21 @@ class HybridRetriever:
             getattr(value, "representation", None),
         )
 
-    def retrieve_with_info(self, *args: Any, **kwargs: Any) -> HybridRetrievalOutcome:
-        documents = self.retrieve(*args, **kwargs)
-        info = get_current_retrieval_execution_info()
-        if info is None:
-            budgets = self.config.resolve_budgets(kwargs.get("top_k"))
-            info = self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=kwargs.get("plan"),
-                documents=documents,
-                degraded=not documents,
-            )
+    def _outcome(self, documents, kwargs):
+        info = get_current_retrieval_execution_info() or self._publish_execution(
+            None,
+            budgets=self.config.resolve_budgets(kwargs.get("top_k")),
+            plan=kwargs.get("plan"),
+            documents=documents,
+            degraded=not documents,
+        )
         return HybridRetrievalOutcome(documents, info)
 
+    def retrieve_with_info(self, *args: Any, **kwargs: Any) -> HybridRetrievalOutcome:
+        return self._outcome(self.retrieve(*args, **kwargs), kwargs)
+
     async def aretrieve_with_info(self, *args: Any, **kwargs: Any) -> HybridRetrievalOutcome:
-        documents = await self.aretrieve(*args, **kwargs)
-        info = get_current_retrieval_execution_info()
-        if info is None:
-            budgets = self.config.resolve_budgets(kwargs.get("top_k"))
-            info = self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=kwargs.get("plan"),
-                documents=documents,
-                degraded=not documents,
-            )
-        return HybridRetrievalOutcome(documents, info)
+        return self._outcome(await self.aretrieve(*args, **kwargs), kwargs)
 
     @property
     def dense_manager(self) -> MilvusManager:
@@ -832,110 +813,10 @@ class HybridRetriever:
         plan: Any | None = None,
         retry_identity: str | None = None,
     ) -> list[Document]:
-        """
-        Perform hybrid retrieval synchronously.
-
-        Args:
-            query: Search query
-            top_k: Number of results (default from config)
-            filter_expr: optional Milvus boolean expression to pre-filter
-                dense candidates (e.g. ``source == "engine_manual"``).
-
-        Returns:
-            List of retrieved documents
-        """
-        budgets = self._resolve_request_budgets(top_k, plan)
-        top_k = budgets.final_k
-        start_time = time.perf_counter()
-        from core.retrieval.filter_scope import FilterCapability, FilterScope
-
-        filter_scope = FilterScope.parse(filter_expr)
-        policy = self.active_policy(plan)
-        cache_key, cached = self._cached_request(
-            query, filter_expr, filter_scope, budgets, plan, retry_identity
+        """Run the hybrid ranking pipeline with synchronous channel and model calls."""
+        return drive(
+            self._ranking_steps(query, top_k, filter_expr, plan, retry_identity, False), _call
         )
-        if cached is not None:
-            return cached
-
-        budget_token = _request_budgets.set(budgets)
-        plan_token = _request_plan.set(plan)
-        retry_token = _request_retry_identity.set(retry_identity)
-        representation_token = None
-        try:
-            # Perform retrievals
-            if self.config.enable_parallel:
-                channel_results = self._coerce_channel_results(
-                    self._parallel_retrieve(query, filter_expr),
-                    policy,
-                )
-                representation = channel_results.representation
-            else:
-                representation = None
-                if self._needs_shared_representation(filter_scope):
-                    representation = self._prepare_query_representation(query)
-                calls = self._channel_calls(
-                    query, filter_expr, filter_scope, policy, representation, budgets.candidate_k
-                )
-                executions = {
-                    name: self._execute_channel(True, call, name=name)
-                    for name, call in calls.items()
-                }
-                channel_results = _ChannelResults.collected(executions, representation)
-
-            representation_token = _request_representation.set(representation)
-
-            documents = self._fused_candidates(channel_results)
-            documents = self._rerank(query, documents, budgets.rerank_k)
-            documents = self._colbert_rerank(documents, budgets.rerank_k)
-            if plan is not None:
-                from core.retrieval.authority import rank_by_authority
-
-                documents = rank_by_authority(documents)
-            documents = self._mmr(query, documents, budgets.selection_k)
-            return self._finish_retrieval(
-                documents, channel_results, cache_key, budgets, plan, start_time
-            )
-
-        except Exception as e:
-            log.error(f"Hybrid retrieval failed: {e}")
-            dense_execution = self._execute_channel(
-                policy.dense and filter_scope.supports(FilterCapability.MILVUS_EXPRESSION),
-                lambda: self._dense_retrieve(query, filter_expr, top_k=top_k),
-                name="dense fallback",
-            )
-            sparse_capability = (
-                FilterCapability.MILVUS_EXPRESSION
-                if self.config.enable_native_sparse
-                else FilterCapability.SOURCE_SET
-            )
-            sparse_execution = self._execute_channel(
-                not dense_execution.results
-                and policy.sparse
-                and filter_scope.supports(sparse_capability),
-                lambda: self._sparse_retrieve(query, filter_expr, top_k=top_k),
-                name="sparse fallback",
-            )
-            fallback_results = [*dense_execution.results, *sparse_execution.results]
-            documents = [result.document for result in fallback_results[:top_k]]
-            channel_results = _ChannelResults(
-                dense_execution,
-                sparse_execution,
-                ChannelExecution.disabled() if not policy.graph else ChannelExecution(),
-            )
-            self._publish_execution(
-                channel_results,
-                budgets=budgets,
-                plan=plan,
-                documents=documents,
-                degraded=True,
-            )
-            return documents
-        finally:
-            if representation_token is not None:
-                _request_representation.reset(representation_token)
-            _request_retry_identity.reset(retry_token)
-            _request_plan.reset(plan_token)
-            _request_budgets.reset(budget_token)
 
     async def aretrieve(
         self,
@@ -945,69 +826,85 @@ class HybridRetriever:
         plan: Any | None = None,
         retry_identity: str | None = None,
     ) -> list[Document]:
-        """
-        Perform hybrid retrieval asynchronously.
+        """Run the same ranking pipeline with native asynchronous calls."""
+        return await adrive(
+            self._ranking_steps(query, top_k, filter_expr, plan, retry_identity, True), _call
+        )
 
-        Args:
-            query: Search query
-            top_k: Number of results
-            filter_expr: optional Milvus boolean expression to pre-filter.
-
-        Returns:
-            List of retrieved documents
-        """
-        budgets = self._resolve_request_budgets(top_k, plan)
-        top_k = budgets.final_k
-        start_time = time.perf_counter()
+    def _ranking_steps(self, query, top_k, expression, plan, retry_identity, asynchronous):
+        from core.retrieval.authority import rank_by_authority
         from core.retrieval.filter_scope import FilterScope
 
-        filter_scope = FilterScope.parse(filter_expr)
+        started = time.perf_counter()
+        budgets = self._resolve_request_budgets(top_k, plan)
+        scope = FilterScope.parse(expression)
         policy = self.active_policy(plan)
-        cache_key, cached = self._cached_request(
-            query, filter_expr, filter_scope, budgets, plan, retry_identity
-        )
+        key, cached = self._cached_request(query, expression, scope, budgets, plan, retry_identity)
         if cached is not None:
             return cached
 
-        budget_token = _request_budgets.set(budgets)
-        plan_token = _request_plan.set(plan)
-        retry_token = _request_retry_identity.set(retry_identity)
-        representation_token = None
-        try:
-            channel_results = self._coerce_channel_results(
-                await self._aparallel_retrieve(query, filter_scope),
-                policy,
-            )
-            representation_token = _request_representation.set(channel_results.representation)
+        with ExitStack() as bindings:
+            for variable, value in (
+                (_request_budgets, budgets),
+                (_request_plan, plan),
+                (_request_retry_identity, retry_identity),
+            ):
+                bindings.callback(variable.reset, variable.set(value))
+            try:
+                if asynchronous:
+                    raw = yield partial(self._aparallel_retrieve, query, scope)
+                else:
+                    raw = yield partial(self._parallel_retrieve, query, expression)
+                channels = self._coerce_channel_results(raw, policy)
+                bindings.callback(
+                    _request_representation.reset,
+                    _request_representation.set(channels.representation),
+                )
 
-            documents = self._fused_candidates(channel_results)
-            documents = await self._arerank(query, documents, budgets.rerank_k)
-            documents = await self._acolbert_rerank(documents, budgets.rerank_k)
-            if plan is not None:
-                from core.retrieval.authority import rank_by_authority
+                documents = self._fused_candidates(channels)
+                rerank = self._arerank if asynchronous else self._rerank
+                colbert = self._acolbert_rerank if asynchronous else self._colbert_rerank
+                diversify = self._ammr if asynchronous else self._mmr
+                documents = yield partial(rerank, query, documents, budgets.rerank_k)
+                documents = yield partial(colbert, documents, budgets.rerank_k)
+                if plan is not None:
+                    documents = rank_by_authority(documents)
+                documents = yield partial(diversify, query, documents, budgets.selection_k)
+                return self._finish_retrieval(documents, channels, key, budgets, plan, started)
+            except Exception as exc:
+                log.error(f"Hybrid retrieval failed: {exc}")
+                channels, documents = None, []
+                if not asynchronous:
+                    channels, documents = self._fallback(
+                        query, expression, scope, policy, budgets.final_k
+                    )
+                self._publish_execution(
+                    channels, budgets=budgets, plan=plan, documents=documents, degraded=True
+                )
+                return documents
 
-                documents = rank_by_authority(documents)
-            documents = await self._ammr(query, documents, budgets.selection_k)
-            return self._finish_retrieval(
-                documents, channel_results, cache_key, budgets, plan, start_time
-            )
+    def _fallback(self, query, expression, scope, policy, top_k):
+        from core.retrieval.filter_scope import FilterCapability
 
-        except Exception as e:
-            log.error(f"Async hybrid retrieval failed: {e}")
-            self._publish_execution(
-                None,
-                budgets=budgets,
-                plan=plan,
-                documents=[],
-                degraded=True,
-            )
-            return []
-        finally:
-            if representation_token is not None:
-                _request_representation.reset(representation_token)
-            _request_retry_identity.reset(retry_token)
-            _request_plan.reset(plan_token)
-            _request_budgets.reset(budget_token)
+        dense = self._execute_channel(
+            policy.dense and scope.supports(FilterCapability.MILVUS_EXPRESSION),
+            partial(self._dense_retrieve, query, expression, top_k=top_k),
+            name="dense fallback",
+        )
+        sparse_capability = (
+            FilterCapability.MILVUS_EXPRESSION
+            if self.config.enable_native_sparse
+            else FilterCapability.SOURCE_SET
+        )
+        sparse = self._execute_channel(
+            not dense.results and policy.sparse and scope.supports(sparse_capability),
+            partial(self._sparse_retrieve, query, expression, top_k=top_k),
+            name="sparse fallback",
+        )
+        graph = ChannelExecution() if policy.graph else ChannelExecution.disabled()
+        return _ChannelResults(dense, sparse, graph), [
+            r.document for r in (dense.results or sparse.results)[:top_k]
+        ]
 
     def _dense_retrieve(
         self,
@@ -1019,7 +916,7 @@ class HybridRetriever:
     ) -> list[RetrievalResult]:
         """Perform dense (vector) retrieval, optionally pre-filtered."""
         try:
-            limit = top_k or (_request_budgets.get() or self.config.resolve_budgets()).candidate_k
+            limit = top_k or self._candidate_limit()
             if query_representation is not None:
                 query_dense = getattr(query_representation, "dense", None)
                 if query_dense is None:
@@ -1036,15 +933,7 @@ class HybridRetriever:
                     filter_expr=filter_expr,
                 )
 
-            return [
-                RetrievalResult(
-                    document=r.to_document(),
-                    score=r.score,
-                    source="dense",
-                    rank=i + 1,
-                )
-                for i, r in enumerate(results)
-            ]
+            return _ranked_hits(results, "dense")
         except Exception as e:
             log.warning(f"Dense retrieval failed: {e}")
             return []
@@ -1075,18 +964,7 @@ class HybridRetriever:
                 query_representation=query_representation,
                 top_k=top_k,
             )
-        try:
-            from core.retrieval.filter_scope import FilterCapability, FilterScope
-
-            scope = FilterScope.parse(filter_expr)
-            if not scope.supports(FilterCapability.SOURCE_SET):
-                return []
-            limit = top_k or (_request_budgets.get() or self.config.resolve_budgets()).candidate_k
-            allowed = set(scope.sources) if scope.sources else None
-            return self.sparse_retriever.retrieve(query, limit, allowed_sources=allowed)
-        except Exception as e:
-            log.warning(f"Sparse (BM25) retrieval failed: {e}")
-            return []
+        return self._legacy_sparse_fallback(query, filter_expr, top_k)
 
     def _sparse_retrieve_m3(
         self,
@@ -1114,21 +992,13 @@ class HybridRetriever:
                 sparse = emb.encode_query_representation(query)["sparse"]
             if not sparse:
                 return self._legacy_sparse_fallback(query, filter_expr, top_k)
-            limit = top_k or (_request_budgets.get() or self.config.resolve_budgets()).candidate_k
+            limit = top_k or self._candidate_limit()
             results = self.dense_manager.sparse_search(
                 query_sparse=sparse,
                 top_k=limit,
                 filter_expr=filter_expr,
             )
-            return [
-                RetrievalResult(
-                    document=r.to_document(),
-                    score=r.score,
-                    source="sparse",
-                    rank=i + 1,
-                )
-                for i, r in enumerate(results)
-            ]
+            return _ranked_hits(results, "sparse")
         except Exception as e:
             if query_representation is None:
                 log.warning(f"Sparse M3 retrieval failed, degraded to empty: {e}")
@@ -1148,7 +1018,7 @@ class HybridRetriever:
         if not scope.supports(FilterCapability.SOURCE_SET):
             return []
         try:
-            limit = top_k or (_request_budgets.get() or self.config.resolve_budgets()).candidate_k
+            limit = top_k or self._candidate_limit()
             allowed = set(scope.sources) if scope.sources else None
             return self.sparse_retriever.retrieve(query, limit, allowed_sources=allowed)
         except Exception as exc:  # hot-path degradation
@@ -1182,7 +1052,7 @@ class HybridRetriever:
                 return []
             limit = top_k or min(
                 self.config.graph_top_k,
-                (_request_budgets.get() or self.config.resolve_budgets()).candidate_k,
+                self._candidate_limit(),
             )
             kwargs = {"top_k": limit, "filter_expr": filter_expr}
             plan = _request_plan.get()
@@ -1255,6 +1125,10 @@ class HybridRetriever:
         documents: list[Document],
         top_k: int,
     ) -> list[Document]:
+        from core.retrieval.colbert_reranker import colbert_rerank_enabled
+
+        if not documents or not colbert_rerank_enabled():
+            return documents
         return await asyncio.to_thread(self._colbert_rerank, documents, top_k)
 
     def _time_decay(self, documents: list[Document]) -> list[Document]:
@@ -1431,51 +1305,56 @@ class HybridRetriever:
             if enabled and scope.supports(capability)
         }
 
-    async def _aparallel_retrieve(self, query: str, filter_scope: Any) -> _ChannelResults:
-        budgets = _request_budgets.get() or self.config.resolve_budgets()
+    def _candidate_limit(self):
+        return (_request_budgets.get() or self.config.resolve_budgets()).candidate_k
+
+    def _channel_steps(self, query, expression, scope, *, parallel):
         policy = self.active_policy(_request_plan.get())
         representation = None
-        if self._needs_shared_representation(filter_scope):
-            representation = await asyncio.to_thread(self._prepare_query_representation, query)
+        if self._needs_shared_representation(scope):
+            representation = yield partial(self._prepare_query_representation, query)
         calls = self._channel_calls(
-            query, filter_scope.raw_expr, filter_scope, policy, representation, budgets.candidate_k
+            query, expression, scope, policy, representation, self._candidate_limit()
         )
-        results = {}
-        gathered = await asyncio.gather(
-            *(asyncio.to_thread(call) for call in calls.values()), return_exceptions=True
-        )
-        for name, value in zip(calls, gathered, strict=True):
-            if isinstance(value, Exception):
-                log.warning(f"{name} retrieval failed, degraded to empty: {value}")
-            else:
-                results[name] = ChannelExecution.from_results(value)
-        return _ChannelResults.collected(results, representation, policy)
+        results = yield {
+            name: partial(self._execute_channel, True, call, name=name)
+            for name, call in calls.items()
+        }
+        return _ChannelResults.collected(results, representation, policy if parallel else None)
 
     def _parallel_retrieve(self, query: str, filter_expr: str | None = None) -> _ChannelResults:
-        """Retrieve each eligible channel in its own copy of the request context."""
         from core.retrieval.filter_scope import FilterScope
 
-        scope = FilterScope.parse(filter_expr)
-        budgets = _request_budgets.get() or self.config.resolve_budgets()
-        policy = self.active_policy(_request_plan.get())
-        representation = (
-            self._prepare_query_representation(query)
-            if self._needs_shared_representation(scope)
-            else None
+        def retrieve(step):
+            if callable(step):
+                return step()
+            if not self.config.enable_parallel:
+                return {name: call() for name, call in step.items()}
+            futures = {
+                name: self._executor.submit(copy_context().run, call) for name, call in step.items()
+            }
+            return {name: future.result() for name, future in futures.items()}
+
+        return drive(
+            self._channel_steps(
+                query,
+                filter_expr,
+                FilterScope.parse(filter_expr),
+                parallel=self.config.enable_parallel,
+            ),
+            retrieve,
         )
-        calls = self._channel_calls(
-            query, filter_expr, scope, policy, representation, budgets.candidate_k
+
+    async def _aparallel_retrieve(self, query: str, filter_scope: Any) -> _ChannelResults:
+        async def retrieve(step):
+            if callable(step):
+                return await asyncio.to_thread(step)
+            values = await asyncio.gather(*(asyncio.to_thread(call) for call in step.values()))
+            return dict(zip(step, values, strict=True))
+
+        return await adrive(
+            self._channel_steps(query, filter_scope.raw_expr, filter_scope, parallel=True), retrieve
         )
-        futures = {
-            name: self._executor.submit(copy_context().run, call) for name, call in calls.items()
-        }
-        results = {}
-        for name, future in futures.items():
-            try:
-                results[name] = ChannelExecution.from_results(future.result())
-            except Exception as exc:
-                log.warning(f"{name} retrieval leg failed, degraded to empty: {exc}")
-        return _ChannelResults.collected(results, representation, policy)
 
     def _rrf_fusion(
         self,
@@ -1483,75 +1362,27 @@ class HybridRetriever:
         sparse_results: list[RetrievalResult],
         graph_results: list[RetrievalResult] | None = None,
     ) -> list[RetrievalResult]:
-        """
-        Reciprocal Rank Fusion (RRF) to combine retrieval results.
-
-        RRF(d) = Σ w_i / (k + rank_i(d))
-
-        The GraphRAG leg (``graph_results``) joins as a third retriever when
-        ``enable_graph`` is on and the leg produced hits. F-04 gate: when graph
-        is off (or empty), ``graph_weight`` is excluded from the normalisation
-        denominator so dense/sparse weights stay byte-for-byte identical to the
-        pre-graph implementation (REQ-GR-008 zero-change default).
-
-        Args:
-            dense_results: Results from dense retrieval
-            sparse_results: Results from sparse retrieval
-            graph_results: Results from the graph leg (optional)
-
-        Returns:
-            Fused and ranked results
-        """
-        # F-04 weight normalisation. The graph weight participates only when
-        # the leg is both enabled AND non-empty; otherwise the denominator is
-        # dense+sparse so the existing two-leg scores are unchanged.
-        plan = _request_plan.get()
-        policy = self.active_policy(plan)
-        dense_weight = policy.dense_weight if policy.dense else 0.0
-        sparse_weight = policy.sparse_weight if policy.sparse else 0.0
-        configured_graph_weight = policy.graph_weight if policy.graph else 0.0
-        use_graph = bool(graph_results) and policy.graph and configured_graph_weight > 0
-        if use_graph:
-            total = dense_weight + sparse_weight + configured_graph_weight
-        else:
-            total = dense_weight + sparse_weight
+        """Fuse channel ranks, counting graph weight only when the graph contributes."""
+        policy = self.active_policy(_request_plan.get())
+        channels = [
+            (dense_results, policy.dense_weight if policy.dense else 0),
+            (sparse_results, policy.sparse_weight if policy.sparse else 0),
+        ]
+        total = channels[0][1] + channels[1][1]
+        if graph_results and policy.graph and policy.graph_weight > 0:
+            channels.append((graph_results, policy.graph_weight))
+            total += policy.graph_weight
         if total <= 0:
             return []
-        dense_w = dense_weight / total
-        sparse_w = sparse_weight / total
-        graph_w = configured_graph_weight / total if use_graph else 0.0
-
-        # Build document ID to result mapping
-        doc_scores: dict[str, tuple[float, RetrievalResult]] = {}
-
-        def _fold(results: list[RetrievalResult], weight: float) -> None:
-            if not weight:
-                return
-            for result in results:
-                doc_id = self._get_doc_id(result.document)
-                rrf_score = weight / (self.config.rrf_k + max(result.rank, 1))
-                if doc_id in doc_scores:
-                    existing_score, existing_result = doc_scores[doc_id]
-                    doc_scores[doc_id] = (existing_score + rrf_score, existing_result)
-                else:
-                    doc_scores[doc_id] = (rrf_score, result)
-
-        _fold(dense_results, dense_w)
-        _fold(sparse_results, sparse_w)
-        if use_graph:
-            _fold(graph_results or [], graph_w)
-
-        # Stable tie-break by document identity. ANN/native-sparse backends may
-        # return equal-score hits in backend-dependent order; allowing dict
-        # insertion order to decide would create false AB/BA benchmark drift.
-        sorted_results = sorted(
-            doc_scores.items(),
-            key=lambda item: (-item[1][0], item[0]),
+        ordered = reciprocal_rank_fusion(
+            ((items, weight / total) for items, weight in channels),
+            lambda hit: self._get_doc_id(hit.document),
+            self.config.rrf_k,
+            rank=lambda hit: max(hit.rank, 1),
+            ties_by_identity=True,
         )
-
-        # Create final results with updated scores
         fused_results = []
-        for rank, (_doc_id, (score, result)) in enumerate(sorted_results, 1):
+        for rank, (score, result) in enumerate(ordered, 1):
             result.score = score
             result.source = "hybrid"
             result.rank = rank
@@ -1585,6 +1416,20 @@ class HybridRetriever:
         return hashlib.md5(content.encode()).hexdigest()[:16]
 
 
+_CHANNELS = ("dense", "sparse", "graph")
+
+
+def _call(operation):
+    return operation()
+
+
+def _ranked_hits(results, source):
+    return [
+        RetrievalResult(hit.to_document(), hit.score, source, rank)
+        for rank, hit in enumerate(results, 1)
+    ]
+
+
 # Module-level instance
 _hybrid_retriever: HybridRetriever | None = None
 
@@ -1595,3 +1440,11 @@ def get_hybrid_retriever(config: HybridRetrieverConfig | None = None) -> HybridR
     if _hybrid_retriever is None or config is not None:
         _hybrid_retriever = HybridRetriever(config=config)
     return _hybrid_retriever
+
+
+def reset_hybrid_retriever() -> None:
+    """Release an existing process retriever and its channel pool."""
+    global _hybrid_retriever
+    previous, _hybrid_retriever = _hybrid_retriever, None
+    if previous is not None:
+        previous.close()
