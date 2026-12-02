@@ -200,21 +200,24 @@ class GroundingGuardrail:
             total = 0
         return GroundingResult(None, total=total, judged=0, degraded=True, reason=reason)
 
-    def _prepare(self, answer: str, contexts: list[str]):
+    def _prepare(self, answer: str, contexts: list[str], evidence):
         if not _env_bool("GROUNDING_CHECK_ENABLED", True):
             return GroundingResult(None, degraded=True, reason="disabled")
         claims = _online_claims(answer)
         if not claims:
             return GroundingResult(None, degraded=True, reason="no_verifiable_claims")
         if not any(c.strip() for c in contexts):
-            return self._unavailable(answer, "empty contexts")
+            return GroundingResult(None, total=len(claims), degraded=True, reason="empty contexts")
         judge = self.judge
         if judge is None or not judge.available:
-            return self._unavailable(answer, "judge unavailable (circuit open)")
+            return GroundingResult(
+                None, total=len(claims), degraded=True, reason="judge unavailable (circuit open)"
+            )
         context_blob = "\n\n".join(
             f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
         )
-        return claims, judge, context_blob
+        verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
+        return self._result(claims, verdicts) if not jobs else (claims, judge, verdicts, jobs)
 
     @staticmethod
     def _result(claims: list[str], verdicts: list) -> GroundingResult:
@@ -242,19 +245,13 @@ class GroundingGuardrail:
     def check(self, answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
         """Check bounded claims; unavailable evidence is never a perfect score."""
         try:
-            prepared = self._prepare(answer, contexts)
+            prepared = self._prepare(answer, contexts, evidence)
             if isinstance(prepared, GroundingResult):
                 return prepared
-            claims, judge, context_blob = prepared
-            verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
+            claims, judge, verdicts, jobs = prepared
             for ids, name, args in jobs:
                 try:
-                    if name == "entail":
-                        value = judge.entail(*args)
-                    elif name == "entail_many":
-                        value = judge.entail_many(*args)
-                    else:
-                        value = judge.online_entail(*args)
+                    value = getattr(judge, name)(*args)
                     self._assign(verdicts, ids, value)
                 except Exception as exc:
                     log.debug("Grounding batch unavailable: {}", type(exc).__name__)
@@ -266,22 +263,15 @@ class GroundingGuardrail:
     async def acheck(self, answer: str, contexts: list[str], *, evidence=None) -> GroundingResult:
         """Check bounded claims concurrently, preserving cancellation ownership."""
         try:
-            prepared = self._prepare(answer, contexts)
+            prepared = self._prepare(answer, contexts, evidence)
             if isinstance(prepared, GroundingResult):
                 return prepared
-            claims, judge, context_blob = prepared
+            claims, judge, verdicts, jobs = prepared
             semaphore = asyncio.Semaphore(self.max_concurrency)
-
-            verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
 
             async def entail(ids, name, args):
                 async with semaphore:
-                    if name == "entail":
-                        value = await judge.aentail(*args)
-                    elif name == "entail_many":
-                        value = await judge.aentail_many(*args)
-                    else:
-                        value = await judge.aonline_entail(*args)
+                    value = await getattr(judge, f"a{name}")(*args)
                     self._assign(verdicts, ids, value)
 
             results = await asyncio.gather(*(entail(*job) for job in jobs), return_exceptions=True)

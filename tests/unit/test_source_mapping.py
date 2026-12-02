@@ -200,3 +200,20 @@ def test_sync_generate_passes_only_current_kept_metadata(monkeypatch):
     assert skill._grounding_faithfulness("声明", ["本次资料"], state) == 1.0
     assert seen == [{"evidence": kept}] and seen[0]["evidence"] is kept
     assert state["grounding_assessment"]["total"] == 1
+
+
+def test_all_mapped_claims_finish_without_scheduling_model_jobs(monkeypatch):
+    monkeypatch.setenv("GROUNDING_SOURCE_MAPPING_ENABLED", "true")
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("No judge work should be scheduled for an entirely mapped answer")
+
+    monkeypatch.setattr(asyncio, "gather", unexpected)
+    judge = Judge()
+    result = asyncio.run(
+        GroundingGuardrail(judge).acheck(
+            "[证据1] 来源=甲.txt", ["资料"], evidence=evidence("甲.txt")
+        )
+    )
+    assert (result.supported, result.judged, result.total) == (1, 1, 1)
+    assert judge.calls == []
