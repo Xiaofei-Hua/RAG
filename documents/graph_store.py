@@ -446,16 +446,7 @@ class GraphStore:
 
                 # F-09: record the embedding fingerprint so a later model swap
                 # is detectable instead of silently corrupting cosine scores.
-                if embedding_model:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_model", embedding_model),
-                    )
-                if embedding_dim:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_dim", str(int(embedding_dim))),
-                    )
+                self._record_embedding_metadata(embedding_model, embedding_dim)
                 self._conn.execute(
                     "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
                     ("built_at", str(now)),
@@ -564,25 +555,21 @@ class GraphStore:
                         (blob, eid),
                     )
                     updated += 1
-                if embedding_model:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_model", embedding_model),
-                    )
-                if embedding_dim:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_dim", str(int(embedding_dim))),
-                    )
+                self._record_embedding_metadata(embedding_model, embedding_dim)
         return updated
+
+    def _record_embedding_metadata(self, model: str | None, dimension: int | None) -> None:
+        statement = "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)"
+        if model:
+            self._conn.execute(statement, ("embedding_model", model))
+        if dimension:
+            self._conn.execute(statement, ("embedding_dim", str(int(dimension))))
 
     def all_entity_names(self) -> list[tuple[str, str]]:
         """Load all ``(entity_id, name)`` pairs for batch re-embedding (F-03)."""
-        rows: list[tuple[str, str]] = []
         with self._lock:
-            cur = self._conn.execute("SELECT id, name FROM entities ORDER BY id")
-            rows = [(r["id"], r["name"]) for r in cur.fetchall()]
-        return rows
+            rows = self._conn.execute("SELECT id, name FROM entities ORDER BY id")
+            return [(row["id"], row["name"]) for row in rows]
 
     def get_meta(self, key: str) -> str | None:
         """Read a graph_meta value (e.g. embedding_dim for migration checks)."""
@@ -722,11 +709,8 @@ class GraphStore:
 
     def meta(self, key: str, default: str = "") -> str:
         """Read a ``graph_meta`` value (F-09 fingerprint)."""
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT value FROM graph_meta WHERE key = ?", (key,)
-            ).fetchone()
-        return row["value"] if row else default
+        value = self.get_meta(key)
+        return default if value is None else value
 
     def count(self) -> int:
         with self._lock:

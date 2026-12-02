@@ -341,3 +341,31 @@ class TestKeywordSeedCache:
         store.upsert([e], [], source="m.md", embedding_model="m", embedding_dim=8)
         r = GraphRetriever(store=store, embedding=fake_embedding)
         assert r._keyword_seeds("泵", []) == set()
+
+
+def test_one_hop_query_reuses_scoped_scores_for_neighbor_weights(store, retriever, monkeypatch):
+    shared_a = Entity(name="shared", type="T", chunk_text="a", embedding=[1.0, 0.0])
+    shared_b = Entity(name="shared", type="T", chunk_text="b", embedding=[0.0, 1.0])
+    other = Entity(name="other", type="T", chunk_text="other", embedding=[1.0, 0.0])
+    relation = Relation(src=shared_a.id, tgt=other.id, relation_type="link", weight=1.0)
+    _seed_graph(store, [shared_a, other], [relation], source="a", dim=2)
+    _seed_graph(store, [shared_b], source="b", dim=2)
+    retriever.reload()
+    query = np.array([1.0, 0.0], dtype=np.float32)
+    matrix, ids, sources = retriever._matrix_snapshot()
+    # 重复实体以矩阵中的最后一行确定权重，仍应保留每个源的证据。
+    expected = dict(zip(ids, matrix @ query, strict=True))
+    base = sum(float(value) for value in expected.values()) / len(expected)
+    calls = []
+    original = np.linalg.norm
+
+    def norm(array, *args, **kwargs):
+        if array.ndim == 2:
+            calls.append(len(array))
+        return original(array, *args, **kwargs)
+
+    monkeypatch.setattr(np.linalg, "norm", norm)
+    results = retriever._high_level("", query, 5, set(sources))
+    assert {doc.page_content for doc, score in results} == {"a", "b", "other"}
+    assert all(score == base * 0.5 for _, score in results)
+    assert len(calls) <= 1
