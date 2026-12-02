@@ -5,9 +5,9 @@ import asyncio
 import copy
 import json
 import os
-import tarfile
 import subprocess
 import sys
+import tarfile
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,14 +67,24 @@ def configure_frozen_arm(arm):
         ).read_text().rstrip("\n")
     if arm in {"E6", "E7"}:
         from core.prompts.domain_profile import get_active_profile
-        get_active_profile().prompts["fast_numeric_comparison_rules"] = (
-            ROOT / "docs/specs/fast-conversion-attribution/validation/e6-numeric-rule.txt"
-        ).read_text().rstrip("\n")
+
+        profile = get_active_profile()
+        if arm == "E6":
+            profile.prompts["fast_evidence_led_rules"] = (
+                (ROOT / "docs/specs/rag-evidence-led-answer/validation/evidence-rules-v3.txt")
+                .read_text()
+                .rstrip("\n")
+            )
+        profile.prompts["fast_numeric_comparison_rules"] = (
+            (ROOT / "docs/specs/fast-conversion-attribution/validation/e6-numeric-rule.txt")
+            .read_text()
+            .rstrip("\n")
+        )
     if arm != "E5":
         return
+    import core.prompts.answer_language as language
     import core.retrieval.comparison as comparison
     import core.retrieval.numeric_comparison as numeric
-    import core.prompts.answer_language as language
     from core.prompts.domain_profile import get_active_profile
 
     with tarfile.open(ROOT / "docs/specs/fast-record-answer/validation/frozen-e5-baseline.tar.gz") as archive:

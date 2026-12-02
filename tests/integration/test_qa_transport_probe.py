@@ -680,9 +680,9 @@ def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e
     opts = options_for_entry(SimpleNamespace(protocol=protocol_path, output=Path("/tmp")), protocol, dict(protocol["schedule"]["sequence"][0], arm=frozen_e5))
     for env, value in policy_environment(opts).items():
         monkeypatch.setenv(env, value)
-    oldrun = Path("data/eval/readiness-recovery-20261025/fast-record-pilot-v1-20261029") / f"r1-{frozen_e5}-c1/fast-c1"
-    rows = json.loads((oldrun / "result.json").read_text())["passes"][0]["samples"]
-    wires = [json.loads(line)["payload"] for line in (oldrun / "model-http-responses.jsonl").read_text().splitlines()]
+    archive = json.loads(Path("tests/fixtures/record_answer_pilot_wires.json").read_text())
+    recorded = archive["arms"][frozen_e5]
+    wires = recorded["requests"]
     seen = []
     def response(request):
         seen.append(json.loads(request.content))
@@ -692,7 +692,7 @@ def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e
     async def run():
         try:
             for case in protocol["cases"]:
-                sample = next(row for row in rows if row["case_id"] == case["id"])
+                sources = recorded["sources_by_case"][case["id"]]
                 matching = [wire for wire in wires if case["query"] in wire["messages"][1]["content"]]
                 if frozen_e5 == "E5" and case["id"] in {"fresh_v1_firmware_versions","fresh_v1_comparison_missing_attribute"}:
                     assert not matching
@@ -707,7 +707,7 @@ def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e
                 old = matching[0]
                 text = old["messages"][1]["content"]
                 context = text.split("上下文:\n",1)[1].split("\n\n问题:",1)[0]
-                values={"question":case["query"],"context":context,"fast_kept_evidence":sample["sources"]}
+                values={"question":case["query"],"context":context,"fast_kept_evidence":sources}
                 prompt, _ = fast._get_prompt(llm)
                 from models.llm_models import bind_task_policy
                 selected = bind_task_policy(llm,"fast",source=llm)

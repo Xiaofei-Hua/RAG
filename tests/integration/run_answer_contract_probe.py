@@ -63,8 +63,8 @@ async def run(args):
     from models.llm_models import bind_task_policy
     from utils.think_tag_utils import strip_think_tags
 
-    if args.arm in {"E1", "E2"}:
-        version = "v1" if args.arm == "E1" else "v2"
+    if args.arm in {"E1", "E2", "E3", "E3T", "E4", "E5"}:
+        version = {"E1": "v1", "E2": "v2"}.get(args.arm, "v3")
         get_active_profile().prompts["fast_evidence_led_rules"] = (
             (
                 ROOT
