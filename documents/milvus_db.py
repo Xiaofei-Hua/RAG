@@ -5,15 +5,17 @@ from __future__ import annotations
 import gc
 import time
 from collections.abc import Callable, Sequence
+from contextlib import closing, suppress
 from dataclasses import dataclass, field
 from enum import Enum
-from functools import wraps
+from functools import partial, wraps
 from typing import Any, TypeVar
 
 from langchain_core.documents import Document
 from pymilvus import DataType, MilvusClient, MilvusException
 from pymilvus.client.types import MetricType
 
+from utils import env_utils as settings
 from utils.env_utils import COLLECTION_NAME
 from utils.log_utils import log
 
@@ -29,46 +31,15 @@ class SearchMode(Enum):
     HYBRID = "hybrid"
 
 
-def _env(name: str, default: Any) -> Any:
-    """Read a live attribute from utils.env_utils so test harnesses can
-    redirect paths at runtime (AGENTS.md §6/§10 path sealability). Bypasses
-    the def-time binding of a module-level constant default."""
-    try:
-        import utils.env_utils as _env_mod
-
-        return getattr(_env_mod, name)
-    except (ImportError, AttributeError):
-        return default
-
-
-def _env_int(name: str, default: int) -> int:
-    return int(_env(name, default))
-
-
-def _env_bool(name: str, default: bool) -> bool:
-    """Read a bool attribute from utils.env_utils live (test-sealable)."""
-    return bool(_env(name, default))
-
-
 @dataclass
 class MilvusConfig:
     """Milvus connection, vector index, search and resource limits for a local deployment."""
 
-    uri: str = field(
-        default_factory=lambda: __import__(
-            "utils.env_utils", fromlist=["resolve_milvus_uri"]
-        ).resolve_milvus_uri()
-    )
+    uri: str = field(default_factory=lambda: settings.resolve_milvus_uri())
     collection_name: str = field(
-        default_factory=lambda: _env("COLLECTION_NAME", "rag_knowledge_base")
+        default_factory=lambda: getattr(settings, "COLLECTION_NAME", "rag_knowledge_base")
     )
-    dense_dim: int = field(
-        default_factory=lambda: (
-            __import__("utils.env_utils", fromlist=["resolve_embedding_settings"])
-            .resolve_embedding_settings()
-            .dimension
-        )
-    )
+    dense_dim: int = field(default_factory=lambda: settings.resolve_embedding_settings().dimension)
     max_text_length: int = 4000  # Reduced from 6000
     max_metadata_length: int = 500  # Reduced from 1000
     batch_size: int = 20  # Small batch size for low memory
@@ -109,23 +80,11 @@ class MilvusConfig:
         "document_family",
     )
 
-    # Contextual index changes vector/sparse contents and therefore must be used
-    # only with a new collection. Dynamic fields keep legacy schemas readable.
     contextual_index: bool = field(
-        default_factory=lambda: _env_bool("CONTEXTUAL_INDEX_ENABLED", False)
+        default_factory=lambda: bool(getattr(settings, "CONTEXTUAL_INDEX_ENABLED", False))
     )
-
-    # Native sparse vector (docs/specs/retrieval-backend-modernization, F-02).
-    # When True, the collection gains a SPARSE_FLOAT_VECTOR field + SPARSE_INVERTED_INDEX,
-    # and the sparse retrieval leg uses Milvus sparse_search (BGE-M3 lexical_weights)
-    # instead of the self-implemented BM25. F-01: filter goes through search(filter=),
-    # a first-class param — NOT hybrid_search's top-level filter (pymilvus 2.5.18 drops it).
     enable_sparse: bool = field(
-        default_factory=lambda: (
-            __import__("utils.env_utils", fromlist=["resolve_embedding_settings"])
-            .resolve_embedding_settings()
-            .sparse_enabled
-        )
+        default_factory=lambda: settings.resolve_embedding_settings().sparse_enabled
     )
 
     def __post_init__(self):
@@ -290,33 +249,24 @@ class MilvusManager:
             raise MilvusConnectionError(f"Connection failed: {e}") from e
 
     def close(self) -> None:
-        """
-        Explicitly close connections and free memory.
-
-        Call this when done to release resources.
-        """
-        if self._client is not None:
-            client = self._client
-            try:
-                if self._collection_loaded:
-                    try:
-                        client.release_collection(self.config.collection_name)
-                    except Exception:
-                        pass
-            except Exception:
-                pass
-            finally:
-                try:
-                    client.close()
-                except Exception:
-                    pass
-                self._client = None
-                self._collection_loaded = False
-
+        """Release the loaded collection, client and cached model reference."""
+        self._close_client(release=True)
         self._embedding_fn = None
-
         gc.collect()
         log.debug("MilvusManager resources released")
+
+    def _close_client(self, *, release: bool = False) -> None:
+        client = self._client
+        if client is not None:
+            try:
+                with suppress(Exception):
+                    if release and self._collection_loaded:
+                        client.release_collection(self.config.collection_name)
+            finally:
+                with suppress(Exception):
+                    client.close()
+                self._client = None
+                self._collection_loaded = False
 
     def __enter__(self) -> MilvusManager:
         """Context manager entry."""
@@ -334,10 +284,8 @@ class MilvusManager:
         if self.config.collection_name in self.client.list_collections():
             if drop_if_exists:
                 log.info("Dropping existing collection")
-                try:
+                with suppress(Exception):
                     self.client.release_collection(self.config.collection_name)
-                except Exception:
-                    pass
                 self.client.drop_collection(self.config.collection_name)
             else:
                 log.info("Collection already exists")
@@ -404,10 +352,8 @@ class MilvusManager:
                 sparse_enabled=self.config.enable_sparse,
             )
         except Exception as e:
-            try:
+            with suppress(Exception):
                 self.client.drop_collection(self.config.collection_name)
-            except Exception:  # noqa: BLE001 - preserve the registry root cause
-                pass
             raise MilvusOperationError(
                 "Collection creation aborted because embedding fingerprint registration failed"
             ) from e
@@ -417,14 +363,12 @@ class MilvusManager:
 
     def _embedding_model_name(self) -> str:
         """The actual embedding loader source used for fingerprinting."""
-        from utils.env_utils import resolve_embedding_settings
-
-        settings = resolve_embedding_settings()
-        source = settings.model_source
+        model = settings.resolve_embedding_settings()
+        source = model.model_source
         enable_sparse = getattr(
             getattr(self, "config", None),
             "enable_sparse",
-            settings.sparse_enabled,
+            model.sparse_enabled,
         )
         if enable_sparse:
             from models.bge_m3_embeddings import bge_m3_hybrid_asset_fingerprint
@@ -492,193 +436,131 @@ class MilvusManager:
         )
 
     def _ensure_collection_loaded(self) -> None:
-        """Ensure collection exists and is loaded into memory."""
-        if not self._collection_loaded:
-            try:
-                collections = self.client.list_collections()
-                if self.config.collection_name not in collections:
-                    log.warning(
-                        f"Collection '{self.config.collection_name}' not found, creating..."
-                    )
-                    self.create_collection(drop_if_exists=False)
+        """Load an existing or new collection, reconnecting once on a stale client."""
+        if self._collection_loaded:
+            return
 
-                self.client.load_collection(self.config.collection_name)
-                self._collection_loaded = True
-                log.debug(f"Collection '{self.config.collection_name}' loaded successfully")
-            except Exception as e:
-                log.warning(f"Collection load failed, reconnecting: {e}")
-                # Reset stale connection and retry once
-                self._reset_connection()
-                collections = self.client.list_collections()
-                if self.config.collection_name not in collections:
-                    self.create_collection(drop_if_exists=False)
-                self.client.load_collection(self.config.collection_name)
-                self._collection_loaded = True
+        def load():
+            name = self.config.collection_name
+            if name not in self.client.list_collections():
+                self.create_collection(drop_if_exists=False)
+            self.client.load_collection(name)
+            self._collection_loaded = True
+
+        try:
+            load()
+        except Exception as exc:
+            log.warning(f"Collection load failed, reconnecting: {exc}")
+            self._reset_connection()
+            load()
 
     def _reset_connection(self) -> None:
-        """Reset Milvus client connection to recover from stale gRPC channels."""
-        try:
-            if self._client is not None:
-                self._client.close()
-        except Exception:
-            pass
-        self._client = None
+        self._close_client()
         self._collection_loaded = False
-        # Force new connection on next access
         _ = self.client
-        log.debug("Milvus connection reset")
 
     @retry_on_failure()
     def add_documents(
         self, documents: list[Document], batch_size: int | None = None, show_progress: bool = True
     ) -> dict[str, Any]:
         """Embed and insert chunks in bounded batches, reporting partial and unknown writes."""
-        if not documents:
-            return {"inserted": 0, "failed": 0, "total": 0, "write_outcome_unknown": False}
-
-        batch_size = batch_size or self.config.batch_size
         total = len(documents)
-        inserted = 0
-        failed = 0
-        write_outcome_unknown = False
-
-        log.info(f"Adding {total} documents (batch_size={batch_size})")
-
+        result = {"inserted": 0, "failed": 0, "total": total, "write_outcome_unknown": False}
+        if not total:
+            return result
+        size = batch_size or self.config.batch_size
         self._ensure_collection_loaded()
         self._assert_collection_compatible()
-
-        # Pre-load embedding model only after the compatibility gate. This
-        # avoids spending model memory for a write that must be rejected.
-        _ = self.embedding_function
-
-        total_batches = (total + batch_size - 1) // batch_size
-        for i in range(0, total, batch_size):
+        embedding = self.embedding_function
+        for offset in range(0, total, size):
+            batch = documents[offset : offset + size]
+            number = offset // size + 1
             write_started = False
-            batch = documents[i : i + batch_size]
-            batch_num = (i // batch_size) + 1
-
             try:
-                # Generate embeddings for this batch. When the embedding function
-                # is BGEM3Embeddings and sparse is enabled, produce dense+sparse
-                # in one forward (encode_hybrid_batch); otherwise dense-only.
-                # Late chunking (§3.5): when a chunk carries a pre-computed
-                # _late_chunk_dense vector (from markdown_parser), use it instead
-                # of re-embedding — it carries global section context. Sparse is
-                # still computed per-chunk (F-05: lexical BoW needs per-doc TF).
-                if self.config.contextual_index:
-                    from core.retrieval.contextual_text import contextualize_document
-
-                    indexed_batch = [contextualize_document(doc) for doc in batch]
-                else:
-                    indexed_batch = batch
-                texts = [
-                    value
-                    if isinstance(value := doc.metadata.get("index_text"), str)
-                    else doc.page_content
-                    for doc in indexed_batch
-                ]
-                sparse_vecs: list[dict[int, float]] | None = None
-                emb_fn = self.embedding_function
-                late_dense = [doc.metadata.get("_late_chunk_dense") for doc in indexed_batch]
-                has_late = (not self.config.contextual_index) and any(
-                    v is not None for v in late_dense
-                )
-
-                if self.config.enable_sparse and hasattr(emb_fn, "encode_hybrid_batch"):
-                    hybrid = emb_fn.encode_hybrid_batch(texts)
-                    sparse_vecs = [sparse for _dense, sparse in hybrid]
-                    if has_late:
-                        # Dense from late chunking; sparse from per-chunk encode.
-                        embeddings = [
-                            late_dense[idx] if late_dense[idx] is not None else hybrid[idx][0]
-                            for idx in range(len(batch))
-                        ]
-                    else:
-                        embeddings = [dense for dense, _sparse in hybrid]
-                else:
-                    if has_late:
-                        embeddings = [
-                            late_dense[idx]
-                            if late_dense[idx] is not None
-                            else emb_fn.embed_query(texts[idx])
-                            for idx in range(len(batch))
-                        ]
-                    else:
-                        embeddings = emb_fn.embed_documents(texts)
-
-                import numpy as np
-
-                dense = np.asarray(embeddings, dtype=np.float32)
-                if (
-                    dense.shape != (len(batch), self.config.dense_dim)
-                    or not np.all(np.isfinite(dense))
-                    or not np.all(np.linalg.norm(dense, axis=1) > 0)
-                    or (sparse_vecs is not None and len(sparse_vecs) != len(batch))
-                ):
-                    raise ValueError("Incomplete or invalid embedding batch")
-                data = []
-                for idx, (doc, emb) in enumerate(zip(indexed_batch, embeddings, strict=True)):
-                    row = {
-                        "text": str(doc.metadata.get("display_text", doc.page_content))[
-                            : self.config.max_text_length
-                        ],
-                        "dense": emb,
-                        "source": doc.metadata.get("source", "")[: self.config.max_metadata_length],
-                        "title": doc.metadata.get("title", "")[: self.config.max_metadata_length],
-                    }
-                    # F-02: write sparse vector when the collection has the field.
-                    if sparse_vecs is not None:
-                        row["sparse"] = sparse_vecs[idx]
-                    # Add additional metadata as dynamic fields (skip the internal
-                    # _late_chunk_dense key — it's not metadata, just an embedding carrier).
-                    for k, v in doc.metadata.items():
-                        if k == "_late_chunk_dense":
-                            continue
-                        if k not in row and isinstance(v, str | int | float | bool):
-                            row[k] = v
-                    data.append(row)
-
+                rows = self._insertion_rows(batch, embedding)
                 write_started = True
-                receipt = self.client.insert(collection_name=self.config.collection_name, data=data)
+                receipt = self.client.insert(collection_name=self.config.collection_name, data=rows)
+                ids = receipt.get("ids") if isinstance(receipt, dict) else None
                 if (
-                    not isinstance(receipt, dict)
+                    not isinstance(ids, Sequence)
+                    or isinstance(ids, str | bytes)
                     or type(receipt.get("insert_count")) is not int
                     or receipt["insert_count"] != len(batch)
-                    or not isinstance(receipt.get("ids"), Sequence)
-                    or isinstance(receipt.get("ids"), str | bytes)
-                    or len(receipt["ids"]) != len(batch)
-                    or len(set(receipt["ids"])) != len(batch)
+                    or len(ids) != len(batch)
+                    or len(set(ids)) != len(batch)
                 ):
                     raise ValueError("Incomplete or unknown insert receipt")
-                inserted += len(batch)
-
+                result["inserted"] += len(batch)
+                del rows
                 if show_progress:
-                    log.info(f"Batch {batch_num}/{total_batches}: {inserted}/{total} docs")
-
-                # Clean up to free memory
-                del embeddings
-                del data
-
-                # Periodic garbage collection
-                if batch_num % 5 == 0:
+                    log.info(
+                        f"Batch {number}/{(total + size - 1) // size}: {result['inserted']}/{total} docs"
+                    )
+                if number % 5 == 0:
                     gc.collect()
-
-            except Exception as e:
-                failed += len(batch)
-                write_outcome_unknown |= write_started
-                log.error(f"Batch {batch_num} failed: {e}")
-                continue
-
-        result = {
-            "inserted": inserted,
-            "failed": failed,
-            "total": total,
-            "write_outcome_unknown": write_outcome_unknown,
-            "success_rate": inserted / total if total > 0 else 0,
-        }
-
-        log.info(f"Insertion complete: inserted={inserted}, failed={failed}")
+            except Exception as exc:
+                result["failed"] += len(batch)
+                result["write_outcome_unknown"] |= write_started
+                log.error(f"Batch {number} failed: {exc}")
+        result["success_rate"] = result["inserted"] / total
         return result
+
+    def _insertion_rows(self, batch: list[Document], embedding) -> list[dict]:
+        import numpy as np
+
+        if self.config.contextual_index:
+            from core.retrieval.contextual_text import contextualize_document
+
+            batch = [contextualize_document(document) for document in batch]
+        texts = [
+            value if isinstance(value := doc.metadata.get("index_text"), str) else doc.page_content
+            for doc in batch
+        ]
+        late = [doc.metadata.get("_late_chunk_dense") for doc in batch]
+        use_late = not self.config.contextual_index and any(v is not None for v in late)
+        sparse = None
+        if self.config.enable_sparse and hasattr(embedding, "encode_hybrid_batch"):
+            pairs = embedding.encode_hybrid_batch(texts)
+            sparse = [vector for _, vector in pairs]
+            vectors = [vector for vector, _ in pairs]
+            if use_late:
+                vectors = [v if v is not None else vectors[i] for i, v in enumerate(late)]
+        elif use_late:
+            vectors = [
+                v if v is not None else embedding.embed_query(t) for v, t in zip(late, texts)
+            ]
+        else:
+            vectors = embedding.embed_documents(texts)
+        dense = np.asarray(vectors, dtype=np.float32)
+        if (
+            dense.shape != (len(batch), self.config.dense_dim)
+            or not np.all(np.isfinite(dense))
+            or not np.all(np.linalg.norm(dense, axis=1) > 0)
+            or (sparse is not None and len(sparse) != len(batch))
+        ):
+            raise ValueError("Incomplete or invalid embedding batch")
+        rows = []
+        for i, (doc, vector) in enumerate(zip(batch, vectors, strict=True)):
+            meta = doc.metadata
+            row = {
+                "text": str(meta.get("display_text", doc.page_content))[
+                    : self.config.max_text_length
+                ],
+                "dense": vector,
+                "source": meta.get("source", "")[: self.config.max_metadata_length],
+                "title": meta.get("title", "")[: self.config.max_metadata_length],
+            }
+            if sparse is not None:
+                row["sparse"] = sparse[i]
+            row.update(
+                (k, v)
+                for k, v in meta.items()
+                if k not in row
+                and k != "_late_chunk_dense"
+                and isinstance(v, str | int | float | bool)
+            )
+            rows.append(row)
+        return rows
 
     def verify_documents(self, documents: list[Document]) -> bool:
         """Strong raw manifest readback, used under the ingestion lease."""
@@ -688,21 +570,21 @@ class MilvusManager:
             raise ValueError("Empty manifest")
         metadata = documents[0].metadata
         doc_id, generation = metadata["document_id"], metadata["ingestion_generation"]
+        identity = ("document_id", "ingestion_generation", "file_hash")
+
+        def belongs(row):
+            return all(row.get(key) == metadata.get(key) for key in identity)
+
         chunks = [doc.metadata["chunk_id"] for doc in documents]
-        if len(set(chunks)) != len(chunks) or any(
-            doc.metadata.get("document_id") != doc_id
-            or doc.metadata.get("ingestion_generation") != generation
-            or doc.metadata.get("file_hash") != metadata.get("file_hash")
-            for doc in documents
-        ):
+        if len(set(chunks)) != len(chunks) or not all(belongs(doc.metadata) for doc in documents):
             raise ValueError("Inconsistent chunk manifest")
-        scope = f"document_id == {json.dumps(doc_id)} and ingestion_generation == {json.dumps(generation)}"
-        count = self.client.query(
+        query = partial(
+            self.client.query,
             collection_name=self.config.collection_name,
-            filter=scope,
-            output_fields=["count(*)"],
             consistency_level="Strong",
         )
+        scope = f"document_id == {json.dumps(doc_id)} and ingestion_generation == {json.dumps(generation)}"
+        count = query(filter=scope, output_fields=["count(*)"])
         if (
             len(count) != 1
             or type(count[0].get("count(*)")) is not int
@@ -711,22 +593,15 @@ class MilvusManager:
             raise ValueError("Stored chunk count differs from manifest")
         for offset in range(0, len(chunks), 256):
             expected = chunks[offset : offset + 256]
-            rows = self.client.query(
-                collection_name=self.config.collection_name,
+            rows = query(
                 filter=f"({scope}) and chunk_id in {json.dumps(expected)}",
-                output_fields=["chunk_id", "document_id", "ingestion_generation", "file_hash"],
+                output_fields=["chunk_id", *identity],
                 limit=len(expected) + 1,
-                consistency_level="Strong",
             )
             if (
                 len(rows) != len(expected)
                 or {row.get("chunk_id") for row in rows} != set(expected)
-                or any(
-                    row.get("document_id") != doc_id
-                    or row.get("ingestion_generation") != generation
-                    or row.get("file_hash") != metadata.get("file_hash")
-                    for row in rows
-                )
+                or not all(belongs(row) for row in rows)
             ):
                 raise ValueError("Stored chunks differ from manifest")
         return True
@@ -870,11 +745,9 @@ class MilvusManager:
             batch_size=512,
             consistency_level="Strong",
         )
-        try:
+        with closing(iterator):
             while rows := iterator.next():
                 yield from rows
-        finally:
-            iterator.close()
 
     def delete_document_rows(self, document_id: str, sources: tuple[str, ...]) -> None:
         """Remove canonical rows and exactly attributed legacy rows, then verify."""
