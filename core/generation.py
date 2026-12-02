@@ -24,6 +24,8 @@ def action_language(question):
     target = answer_language_hint(question)
     if target:
         return target
+    if re.match(r"(?:por favor[, ]+)?(?:consulta|lee|revisa|según|comprueba)\b", question, re.I):
+        return "西班牙语"
     if re.search(r"[\u3400-\u9fff]", question):
         return "中文"
     if re.match(
@@ -31,6 +33,55 @@ def action_language(question):
     ):
         return "英语"
     return None
+
+
+def _named_evidence(question, evidence):
+    from core.retrieval.evidence import normalize_evidence_list
+
+    records, _ = normalize_evidence_list(evidence)
+    return [
+        item
+        for item in records or []
+        if isinstance(item.get("source"), str)
+        and mentions_source(question, item["source"])
+        and all(
+            item["metadata"].get(k)
+            for k in ("document_id", "file_hash", "chunk_id", "ingestion_generation")
+        )
+        and not item["metadata"].get("correction_id")
+    ]
+
+
+def unfiltered_read(diagnostics, shared):
+    return (
+        isinstance(diagnostics, dict)
+        and diagnostics.get("filter_fingerprint") == "none"
+        and not shared.get("filter_expr")
+        and diagnostics.get("degraded") is False
+        and (diagnostics.get("publication") or {}).get("available") is not False
+        and not (diagnostics.get("publication") or {}).get("reason")
+    )
+
+
+def source_before_rewrite(context):
+    """Keep one earlier source for a scoped refusal within this question."""
+    shared = context.shared_state
+    diag = shared.get("retrieval_diagnostics") or {}
+    question = shared.get("correction_original_question")
+    if (
+        not question
+        or diag.get("state") != "accept"
+        or not unfiltered_read(diag, shared)
+        or not personal_rag_enabled("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED")
+    ):
+        return None
+    try:
+        matches = _named_evidence(question, shared.get("retrieval_evidence", []))
+        identities = {(item["source"], item["metadata"]["document_id"]) for item in matches}
+        return matches[0] if len(identities) == 1 else None
+    except Exception as exc:
+        log.debug("Earlier original source unavailable: {}", type(exc).__name__)
+        return None
 
 
 def terminal_notice(question, state, diagnostics, evidence, *, empty, weak, token_budget=2048):
@@ -75,21 +126,10 @@ def terminal_notice(question, state, diagnostics, evidence, *, empty, weak, toke
             [],
             False,
         )
-    from core.retrieval.evidence import normalize_evidence_list, prepare_evidence
+    from core.retrieval.evidence import prepare_evidence
 
     try:
-        records, _ = normalize_evidence_list(evidence)
-        named = [
-            item
-            for item in records or []
-            if isinstance(item.get("source"), str)
-            and mentions_source(question, item["source"])
-            and all(
-                item["metadata"].get(key)
-                for key in ("document_id", "chunk_id", "ingestion_generation")
-            )
-            and not item["metadata"].get("correction_id")
-        ]
+        named = _named_evidence(question, evidence)
         prepared = prepare_evidence(named, token_budget=token_budget) if named else {}
         if (prepared.get("publication") or {}).get("available") is False:
             return unavailable_text, [], True

@@ -94,13 +94,22 @@ class RewriteSkill(BaseSkill):
             rewritten = yield from model_attempts(
                 "rewrite", lambda: self.chain, {"original_question": question}, self._skill_config
             )
-            if self._skill_config.max_retries < 0:
-                return self._failed(question, count)
-            return self._success(question, rewritten, count, start)
+            result = (
+                self._failed(question, count)
+                if self._skill_config.max_retries < 0
+                else self._success(question, rewritten, count, start)
+            )
         except work.BudgetExceeded:
             return budget_failure()
         except Exception as exc:
-            return self._failed(question, count, exc)
+            result = self._failed(question, count, exc)
+        if result.next_action == "agent":
+            from core.generation import source_before_rewrite
+
+            source = source_before_rewrite(context)
+            if source:
+                result.state_updates["shared_state"] = {"retrieval_checked_source": source}
+        return result
 
     def execute(self, context: SkillContext) -> SkillResult:
         return drive(self._rewrite_steps(context, use_history=True), model_step)

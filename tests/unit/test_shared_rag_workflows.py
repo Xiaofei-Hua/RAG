@@ -225,3 +225,95 @@ def test_terminal_after_a_rewrite_answers_the_original_question(monkeypatch):
         result.state_updates["shared_state"]["generation_evidence"][0]["source"]
         == "Alder box Q5.txt"
     )
+
+
+@pytest.mark.parametrize("retired,filtered", [(False, False), (True, False), (False, True)])
+def test_document_checked_before_rewrite_only_supports_a_current_scoped_refusal(
+    monkeypatch, retired, filtered
+):
+    from langchain_core.messages import AIMessage, ToolMessage
+
+    from agent.harness.orchestrator import _build_request_shared_state
+    from agent.skills.base import SkillContext
+    from agent.skills.generate.skill import GenerateSkill
+    from agent.skills.grade.skill import GradeSkill
+    from core.retrieval.evidence import documents_to_evidence
+
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    registry = Mock()
+    registry.visible_metadata.side_effect = lambda rows: [not retired] * len(rows)
+    monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+    question = "What is the voltage of the Larch spool Q8 according to the repair notes?"
+    doc = Document(
+        page_content="The repair notes specify the winding direction.",
+        metadata={
+            "source": "Larch spool Q8.txt",
+            "document_id": "spool",
+            "chunk_id": "one",
+            "ingestion_generation": "g1",
+            "file_hash": "a" * 64,
+        },
+    )
+    call = {"name": "rag_retrieve", "id": "r", "args": {"query": question}}
+    ctx = SkillContext(
+        messages=[
+            HumanMessage(content=question),
+            AIMessage(content="", tool_calls=[call]),
+            ToolMessage(content="source checked", tool_call_id="r"),
+        ],
+        shared_state={
+            **_build_request_shared_state(question=question),
+            "retrieval_diagnostics": {
+                "state": "accept",
+                "should_generate": True,
+                "degraded": False,
+                "filter_fingerprint": "none",
+            },
+            "retrieval_evidence": documents_to_evidence([doc]),
+        },
+    )
+    grader = GradeSkill()
+    monkeypatch.setattr(grader, "_grade", lambda *args: False)
+    first = grader.execute(ctx)
+    assert first.next_action == "rewrite"
+    from agent.skills.rewrite.skill import RewriteSkill
+
+    rewrite = RewriteSkill()
+    rewrite._chain = SimpleNamespace(invoke=lambda _vals: "another lookup")
+    updated = rewrite.execute(ctx)
+    ctx.shared_state.update(updated.state_updates.get("shared_state", {}))
+    ctx.shared_state.update(
+        retrieval_evidence=[],
+        retrieval_diagnostics={
+            "state": "weak",
+            "should_generate": False,
+            "degraded": False,
+            "filter_fingerprint": "changed" if filtered else "none",
+        },
+    )
+    ctx.messages.append(HumanMessage(content="尝试查找更多资料"))
+    ctx.rewrite_count = 1
+    final = GenerateSkill().execute(ctx)
+    sources = final.state_updates["shared_state"]["generation_evidence"]
+    assert [s["source"] for s in sources] == (
+        [] if (retired or filtered) else ["Larch spool Q8.txt"]
+    )
+    assert ("[证据1]" in final.messages[0].content) is bool(sources)
+    assert not _build_request_shared_state(ctx.shared_state, question="Next request").get(
+        "retrieval_checked_source"
+    )
+
+
+@pytest.mark.parametrize(
+    "query,source",
+    [
+        ("According to North Bay Dispatch.txt, when is the review?", "North Bay.txt"),
+        ("According to West Meadow Notes.txt, when does the desk close?", "Meadow Notes.txt"),
+        ("Using Sky Hill.docx, what was the fee?", "Sky Hill.pdf"),
+        ("查《海岑物料盘二号.txt》的状态？", "海岑物料盘.txt"),
+    ],
+)
+def test_named_receipt_never_substitutes_a_similar_filename(query, source):
+    from core.intent.document_request import mentions_source
+
+    assert not mentions_source(query, source)

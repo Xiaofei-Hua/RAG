@@ -18,6 +18,14 @@ _COMPOUND = re.compile(
 )
 
 
+_EXTENSION = r"\.(?:txt|md|pdf|docx?|pptx?|xlsx?|csv|html?)"
+_NAMED_FILE = re.compile(
+    r"(?:\b(?:according to|based on|from|in|using|read|consult|check)\s+(?:the\s+)?|[《“\x22])"
+    r"([^《》“”\x22,;!?，；！？\n]{1,180}?" + _EXTENSION + r")(?=$|[\s》”\x22.,;!?，。；！？])",
+    re.I,
+)
+
+
 def explicit_document_query(question: str) -> bool:
     return isinstance(question, str) and _LOOKUP.search(question) is not None
 
@@ -37,10 +45,15 @@ def mentions_source(question: str, source: str) -> bool:
     if len(stem) < 2:
         return False
     text, title = words(question), words(stem)
-    if re.search(r"[\u3400-\u9fff]", stem):
-        return stem in question and (
-            len(stem) >= 4 or f"《{stem}》" in question or filename in question
+    if re.search(_EXTENSION + r"\b", question, re.I):
+        return any(
+            name.strip().casefold() == filename.casefold() for name in _NAMED_FILE.findall(question)
         )
+    quoted = re.findall(r"《([^《》]+)》", question)
+    if quoted:
+        return any(words(name) in {words(filename), title} for name in quoted)
+    if re.search(r"[\u3400-\u9fff]", stem):
+        return filename in question
     return bool(title) and (
         f" {words(filename)} " in f" {text} " or (" " in title and f" {title} " in f" {text} ")
     )
@@ -58,11 +71,7 @@ def complete_named_source(question, records):
     ):
         return False
     source = records[0]["source"]
-    if (
-        not source
-        or not re.search(r"(?<![\w./-])" + re.escape(source) + r"(?![\w./-])", question, re.I)
-        or PurePath(source).name != source
-    ):
+    if not source or not mentions_source(question, source) or PurePath(source).name != source:
         return False
     if len(re.findall(r"\.(?:txt|md|pdf|docx|pptx|html?)\b", question, re.I)) != 1:
         return False

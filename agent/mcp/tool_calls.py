@@ -135,3 +135,55 @@ def selected_tool_calls(messages: list, *, retrieval: bool) -> Iterator[tuple[di
         for position, call in enumerate(calls)
         if (call["name"] in RETRIEVAL_TOOL_NAMES) == retrieval
     )
+
+
+def retained_calculation(context, evidence):
+    """Return an observed operation only when this turn and its final evidence agree."""
+    plan = context.shared_state.get("document_action") or {}
+    if plan.get("tool") != "calculator" or not plan.get("available") or len(evidence) < 2:
+        return None
+    if re.search(
+        r"\b(?:then|also|después)\b|然后|随后|再(?:帮|把|用|发)", plan.get("action", ""), re.I
+    ):
+        return None
+    calls = evidence_tool_calls(context)
+    if (
+        len(calls) != 2
+        or calls[0]["id"] != plan.get("retrieval_id")
+        or calls[1]["name"] != "calculator"
+    ):
+        return None
+    call = calls[1]
+    expression = call["args"].get("expression")
+    if not isinstance(expression, str) or not re.fullmatch(r"[0-9+*/%(). \-]{1,96}", expression):
+        return None
+    tool = evidence[-1]
+    value = tool["content"]
+    if (
+        tool["source"] != "tool:calculator"
+        or tool["metadata"].get("tool_call_id") != call["id"]
+        or not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][+-]?\d+)?", value)
+        or any(
+            item["metadata"].get("tool_call_id")
+            or item["metadata"].get("correction_id")
+            or item["metadata"].get("is_memory")
+            for item in evidence[:-1]
+        )
+    ):
+        return None
+    replies = []
+    for message in reversed(context.messages):
+        if isinstance(message, HumanMessage):
+            break
+        if isinstance(message, ToolMessage) and message.tool_call_id == call["id"]:
+            replies.append(message)
+    if (
+        len(replies) == 1
+        and replies[0].status == "success"
+        and replies[0].name == "calculator"
+        and replies[0].content == value
+    ):
+        action = _POLITE.sub("", plan["action"].lstrip())
+        requested = _USE_TOOL.match(action)
+        return expression.strip(), value, action[requested.end() :].strip() if requested else ""
+    return None

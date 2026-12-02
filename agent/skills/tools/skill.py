@@ -55,7 +55,7 @@ class ToolsSkill(BaseSkill):
         documents = []
         for message in messages:
             content = message.content if isinstance(message.content, str) else str(message.content)
-            if message.status == "error":
+            if message.status == "error" or not content.strip():
                 continue
             documents.append(
                 Document(

@@ -119,6 +119,7 @@ def _build_request_shared_state(
     return {
         **controls,
         "retrieval_evidence": [],
+        "retrieval_checked_source": None,
         "retrieval_diagnostics": None,
         "generation_evidence": [],
         "generation_coverage": None,

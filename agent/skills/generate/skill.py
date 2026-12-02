@@ -326,12 +326,42 @@ class GenerateSkill(BaseSkill):
         shared_state["generation_evidence"] = prepared["evidence"]
         shared_state["retrieved_contexts"] = grounding_contexts
         shared_state["sources"] = grounding_sources
-        note = self._action_note(context, prepared["evidence"])
-        if note:
-            from core.generation import action_language
+        from agent.mcp.tool_calls import retained_calculation
+        from core.generation import action_language
+        from core.prompts.domain_profile import personal_rag_enabled
+        from core.retrieval.evidence import render_untrusted_evidence
 
-            language = action_language(question)
+        evidence = prepared["evidence"]
+        note = self._action_note(context, evidence)
+        receipt = retained_calculation(context, evidence)
+        if receipt and (
+            prepared.get("truncated")
+            or prepared.get("degraded")
+            or context.shared_state.get("conversation_history")
+            or self._skill_config.system_prompt != GENERATE_SYSTEM_PROMPT
+            or self._skill_config.human_prompt != GENERATE_HUMAN_PROMPT
+            or not personal_rag_enabled(
+                "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", **model_identity(self._llm)
+            )
+        ):
+            receipt = None
+        if note or receipt:
+            language = action_language(
+                context.shared_state.get("correction_original_question") or question
+            )
             question = context.shared_state["document_action"]["query"]
+            if receipt:
+                expression, value, subject = receipt
+                note = {
+                    "英语": f"The calculator evaluated `{expression}` and returned {value}",
+                    "西班牙语": f"La calculadora evaluó `{expression}` y devolvió {value}",
+                }.get(language, f"计算器实际执行 `{expression}`，返回 {value}")
+                prepared["calculation_receipt"] = f"{note} [证据{len(evidence)}]"
+                prepared["context"] = render_untrusted_evidence(evidence[:-1])
+                question += "\n" + get_active_profile().prompts["document_source_facts"].format(
+                    subject=subject
+                )
+                note = ""
             if language:
                 question += {
                     "英语": "\nPlease answer in English.",
@@ -369,6 +399,8 @@ class GenerateSkill(BaseSkill):
                 if answer is None:
                     answer, reasoning = yield "draft", (question, prepared)
                 answer = add_conflict_notice(answer, prepared["evidence"])
+                if receipt := prepared.get("calculation_receipt"):
+                    answer += "\n\n" + receipt
                 faith = yield "ground", (answer, shared["retrieved_contexts"], shared)
                 if note:
                     answer += "\n\n" + note
@@ -610,15 +642,25 @@ class GenerateSkill(BaseSkill):
         if not isinstance(diagnostics, dict) or diagnostics.get("should_generate") is not False:
             return None
         state = str(diagnostics.get("state", "empty"))
-        from core.generation import terminal_notice
+        from core.generation import terminal_notice, unfiltered_read
 
+        records = shared_state.get("retrieval_evidence", []) if packed is None else packed
+        previous = shared_state.get("retrieval_checked_source")
+        if (
+            packed is None
+            and state == "weak"
+            and context.rewrite_count
+            and previous
+            and unfiltered_read(diagnostics, shared_state)
+        ):
+            records = [*records, previous]
         content, cited, unavailable = terminal_notice(
             shared_state.get("correction_original_question")
             or context.question
             or GenerateSkill._extract_question(context.messages),
             state,
             diagnostics,
-            shared_state.get("retrieval_evidence", []) if packed is None else packed,
+            records,
             empty=REFUSAL_MESSAGE,
             weak="现有资料不足以可靠回答该问题，请补充更具体的范围或相关文档。",
             token_budget=token_budget,
