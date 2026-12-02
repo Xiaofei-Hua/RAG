@@ -32,6 +32,7 @@ from core.prompts.profile_prompts import (
     PER_DOC_GRADE_HUMAN_PROMPT,
     PER_DOC_GRADE_SYSTEM_PROMPT,
 )
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 from utils.think_tag_utils import IncrementalThinkFilter, sanitize_model_text
 
@@ -52,11 +53,6 @@ def _profile():
     from core.prompts.domain_profile import get_active_profile
 
     return get_active_profile()
-
-
-# =============================================================================
-# Request/Response Models
-# =============================================================================
 
 
 class ChatMessage(BaseModel):
@@ -100,11 +96,6 @@ class ChatHistoryResponse(BaseModel):
     backend: str
 
 
-# =============================================================================
-# Helpers
-# =============================================================================
-
-
 def _confidence_level(confidence: float | None) -> str:
     """Map a numeric confidence to a coarse level for the UI."""
     if confidence is None:
@@ -123,62 +114,45 @@ def _extract_sources(messages: list) -> list[SourceDocument]:
     sources = []
     seen = set()
     for msg in messages:
-        if isinstance(msg, ToolMessage):
-            content = msg.content
-            if isinstance(content, list):
-                content = " ".join(
-                    item.get("text", "") if isinstance(item, dict) else str(item)
-                    for item in content
-                )
-            if content and content not in seen:
-                seen.add(content)
-                # ToolMessage may not have metadata attribute or it may be None
-                meta = getattr(msg, "metadata", None) or {}
-                if isinstance(meta, dict):
-                    source = meta.get("source")
-                    title = meta.get("title")
-                    score = finite_real(meta.get("score"))
-                else:
-                    source, title, score = None, None, None
-                if not source:
-                    source = _extract_line_value(content, "Source")
-                if not title:
-                    title = _extract_line_value(content, "Title")
-                parsed_score = _extract_line_value(content, "Score")
-                if parsed_score:
-                    parsed_value = finite_real(parsed_score)
-                    if parsed_value is not None:
-                        score = parsed_value
-                sources.append(
-                    SourceDocument(
-                        content=content[:500],
-                        source=source,
-                        title=title,
-                        score=score,
-                    )
-                )
+        if not isinstance(msg, ToolMessage):
+            continue
+        content = msg.content
+        if isinstance(content, list):
+            content = " ".join(
+                item.get("text", "") if isinstance(item, dict) else str(item) for item in content
+            )
+        if not content or content in seen:
+            continue
+        seen.add(content)
+        metadata = getattr(msg, "metadata", None)
+        meta = metadata if isinstance(metadata, dict) else {}
+        explicit_score = finite_real(_extract_line_value(content, "Score"))
+        sources.append(
+            SourceDocument(
+                content=content[:500],
+                source=meta.get("source") or _extract_line_value(content, "Source"),
+                title=meta.get("title") or _extract_line_value(content, "Title"),
+                score=finite_real(meta.get("score")) if explicit_score is None else explicit_score,
+            )
+        )
     return sources
 
 
 def _extract_sources_from_evidence(evidence: list[dict]) -> list[SourceDocument]:
+    from core.retrieval.citations import citation_snapshot
+
     sources = []
     for item in evidence:
-        if not isinstance(item, dict):
-            continue
-        from core.retrieval.citations import citation_snapshot
-
-        metadata = item.get("metadata") if isinstance(item.get("metadata"), dict) else {}
-        sources.append(
-            SourceDocument(
-                **citation_snapshot(
-                    item.get("content"),
-                    metadata,
-                    source=item.get("source"),
-                    title=item.get("title"),
-                    score=item.get("score"),
-                )
+        if isinstance(item, dict):
+            meta = item.get("metadata")
+            snapshot = citation_snapshot(
+                item.get("content"),
+                meta if isinstance(meta, dict) else {},
+                source=item.get("source"),
+                title=item.get("title"),
+                score=item.get("score"),
             )
-        )
+            sources.append(SourceDocument(**snapshot))
     return sources
 
 
@@ -227,43 +201,20 @@ def _active_sections() -> list[str]:
 
 
 def _extract_structured_answer(answer: str) -> StructuredAnswer | None:
-    """
-    Extract structured answer blocks from a generated response.
-
-    The section order is sourced from the active domain profile's
-    ``section_template``. When the profile defines no sections (e.g. the
-    general profile), this returns None — the answer is treated as free-form.
-    """
-    section_order = _active_sections()
-    if not section_order:
+    """Map the active profile's ordered headings to the public answer fields."""
+    headings = _active_sections()
+    sections = {
+        title: _extract_section(answer, title, headings[i + 1 :])
+        for i, title in enumerate(headings)
+    }
+    if not any(sections.values()):
         return None
-
-    extracted: dict[str, str] = {}
-    for idx, section in enumerate(section_order):
-        extracted[section] = _extract_section(answer, section, section_order[idx + 1 :])
-
-    if not any(extracted.values()):
-        return None
-
-    # Map extracted sections into the StructuredAnswer schema. Fields are
-    # domain-neutral positional slots; the active profile's section labels fill
-    # them positionally (summary, details, steps, notes, sources, gaps). The
-    # UI renders the profile's own captions via ``section_labels`` (F-C1), so
-    # these field names carry no domain semantics. Profiles with fewer
-    # sections simply leave later fields empty.
-    vals = list(extracted.values())
-
-    def _at(i: int) -> str:
-        return vals[i] if i < len(vals) else ""
-
-    return StructuredAnswer(
-        summary=_at(0),
-        details=_extract_numbered_items(_at(1)),
-        steps=_extract_numbered_items(_at(2)),
-        notes=_at(3),
-        sources=_extract_numbered_items(_at(4)),
-        gaps=_at(5),
-    )
+    fields = {}
+    for name, content in zip(StructuredAnswer.model_fields, sections.values()):
+        fields[name] = (
+            _extract_numbered_items(content) if name in {"details", "steps", "sources"} else content
+        )
+    return StructuredAnswer(**fields)
 
 
 def _matches_profile(message, keywords, patterns):
@@ -299,18 +250,6 @@ async def _raw_history(session_id, session_memory):
     return list(reversed(await session_memory.get_messages(session_id)))
 
 
-def _conversational_rag_enabled() -> bool:
-    """Whether multi-turn RAG (history injection + condensation) is enabled."""
-    import os
-
-    return os.getenv("CONVERSATIONAL_RAG_ENABLED", "true").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
-
-
 def _current_assistant_text(answer: str, question: str) -> str:
     """Stop at a complete model-generated user turn in ordinary chat prose."""
     if "<|im_start|>" in question or "<|endoftext|>" in question:
@@ -324,13 +263,8 @@ def _current_assistant_text(answer: str, question: str) -> str:
 
 async def _run_general_chat(
     message: str, session_id: str, session_memory, *, streaming: bool = False, history=None
-) -> tuple[str, list, float | None, bool, str]:
-    """Run the general_chat LLM path (no retrieval).
-
-    Bug2 Layer ⑤: shared by the direct general_chat route (intent=general_chat)
-    and the sentinel takeover (generate node shunted a misrouted general
-    question). Returns (answer, sources, confidence, refused, reasoning).
-    """
+) -> str:
+    """Generate and check the public general-chat body for direct and redirected requests."""
     from models.llm_models import get_llm
 
     llm = get_llm()
@@ -369,7 +303,7 @@ async def _run_general_chat(
             work.check_active()
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
-    return answer, [], None, False, ""
+    return answer
 
 
 def _history_sources(additional_kwargs):
@@ -513,30 +447,11 @@ def _build_metadata(
     return meta
 
 
-# =============================================================================
-# Dependencies
-# =============================================================================
-
-
 async def get_session_memory():
     """Get session memory instance."""
     from core.memory.redis_memory import get_session_memory
 
     return get_session_memory()
-
-
-async def get_intent_classifier():
-    """Get intent classifier instance."""
-    from core.intent.classifier import get_intent_classifier
-
-    return get_intent_classifier()
-
-
-async def get_rag_graph():
-    """Get agent harness instance."""
-    from agent.harness import get_agent_harness
-
-    return get_agent_harness()
 
 
 def prompt_status():
@@ -564,11 +479,6 @@ def prompt_status():
 async def get_prompt_status():
     """Return current prompt profile and signature for runtime verification."""
     return prompt_status()
-
-
-# =============================================================================
-# Endpoints
-# =============================================================================
 
 
 @dataclass
@@ -666,7 +576,7 @@ class _ChatTurn:
             try:
                 self.raw_history = await _raw_history(self.session_id, self.session_memory)
                 self.rag_history = self.raw_history
-                if self.raw_history and _conversational_rag_enabled():
+                if self.raw_history and env_enabled("CONVERSATIONAL_RAG_ENABLED", True):
                     from core.memory.summarizer import compress_history
 
                     self.rag_history = await compress_history(self.raw_history)
@@ -989,7 +899,7 @@ class _ChatTurn:
                         sections=not use_rag,
                         fields={"force_rag": force_rag if self.streaming or not use_rag else False},
                     )
-                    reply.body, *_ = await _run_general_chat(
+                    reply.body = await _run_general_chat(
                         question,
                         self.session_id,
                         self.session_memory,
