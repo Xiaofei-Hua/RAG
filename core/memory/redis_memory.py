@@ -18,6 +18,7 @@ import threading
 import time
 import uuid
 from dataclasses import dataclass
+from functools import partial, wraps
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
@@ -178,23 +179,16 @@ class RedisSessionMemory:
         timestamp = time.time()
         user_id = f"{exchange_id}:user"
         assistant_id = f"{exchange_id}:assistant"
-        user_json = json.dumps(
-            self._serialize_message(
-                user_message,
-                timestamp=timestamp,
-                exchange_id=exchange_id,
-                message_id=user_id,
-            ),
-            ensure_ascii=False,
-        )
-        assistant_json = json.dumps(
-            self._serialize_message(
-                assistant_message,
-                timestamp=timestamp,
-                exchange_id=exchange_id,
-                message_id=assistant_id,
-            ),
-            ensure_ascii=False,
+
+        def encode(message, identity):
+            payload = self._serialize_message(
+                message, timestamp=timestamp, exchange_id=exchange_id, message_id=identity
+            )
+            return json.dumps(payload, ensure_ascii=False)
+
+        user_json, assistant_json = (
+            encode(user_message, user_id),
+            encode(assistant_message, assistant_id),
         )
         title = user_message.content[:50].replace("\n", " ").strip()
         # History is retained in complete user/assistant pairs.  An odd
@@ -328,19 +322,12 @@ class RedisSessionMemory:
                 # 缺少可选依赖会关闭 Redis；构造失败仍表示未读到已配置的主分片。
                 primary_unavailable = self._redis_configured
 
-        async def read(name: str, backend: Any):
-            try:
-                rows = await asyncio.wait_for(
-                    backend.lrange(key, 0, self.config.max_messages - 1),
-                    timeout=self.config.operation_timeout_seconds,
-                )
-                return name, list(rows), None
-            except Exception as exc:
-                log.warning("Session shard read failed ({}): {}", name, type(exc).__name__)
-                return name, [], exc
-
-        results = await asyncio.gather(*(read(name, backend) for name, backend in shards))
-        successes = [(name, rows) for name, rows, error in results if error is None]
+        successes, all_read, backend = await self._read_shards(
+            [
+                (name, partial(store.lrange, key, 0, self.config.max_messages - 1))
+                for name, store in shards
+            ]
+        )
         if not successes:
             return SessionReadResult([], False, False, True, "unavailable")
 
@@ -363,8 +350,7 @@ class RedisSessionMemory:
                     log.warning("Session message decode skipped: {}", type(exc).__name__)
 
         messages.sort(key=self._message_sort_key, reverse=True)
-        complete = not primary_unavailable and len(successes) == len(shards) and not decode_failed
-        backend = "combined" if len(successes) > 1 else successes[0][0]
+        complete = not primary_unavailable and all_read and not decode_failed
         return SessionReadResult(messages[:limit], True, complete, not complete, backend)
 
     async def get_messages(
@@ -402,6 +388,23 @@ class RedisSessionMemory:
             for sid, (_, updated), title in zip(ids, rows, titles, strict=True)
         ]
 
+    async def _read_shards(self, reads):
+        async def read(name, operation):
+            try:
+                rows = await asyncio.wait_for(
+                    operation(), timeout=self.config.operation_timeout_seconds
+                )
+                return name, list(rows)
+            except Exception as exc:
+                log.warning("Session shard read failed ({}): {}", name, type(exc).__name__)
+                return None
+
+        results = await asyncio.gather(*(read(name, operation) for name, operation in reads))
+        successes = [result for result in results if result is not None]
+        names = [name for name, _ in successes]
+        backend = "combined" if len(names) > 1 else next(iter(names), "unavailable")
+        return successes, len(successes) == len(reads), backend
+
     async def read_session_list(self, skip: int = 0, limit: int = 20) -> SessionListResult:
         """Merge lightweight registries before pagination; read only page histories."""
         if self._redis_configured:
@@ -410,18 +413,7 @@ class RedisSessionMemory:
         if self._redis_configured:
             reads.insert(0, ("primary", self._read_redis_registry))
 
-        async def read(name, operation):
-            try:
-                rows = await asyncio.wait_for(
-                    operation(), timeout=self.config.operation_timeout_seconds
-                )
-                return name, rows, True
-            except Exception as exc:
-                log.warning("Session registry read failed ({}): {}", name, type(exc).__name__)
-                return name, [], False
-
-        results = await asyncio.gather(*(read(name, operation) for name, operation in reads))
-        successes = [(name, rows) for name, rows, success in results if success]
+        successes, complete, backend = await self._read_shards(reads)
         if not successes:
             return SessionListResult([], 0, False, False, True, "unavailable")
         merged: dict[str, dict[str, Any]] = {}
@@ -448,12 +440,10 @@ class RedisSessionMemory:
             merged.values(), key=lambda row: (-(row.get("last_active") or 0), row["session_id"])
         )
         page = ordered[max(0, skip) : max(0, skip) + limit]
-        complete = len(successes) == len(reads)
         for row in page:
             history = await self.read_messages(row["session_id"])
             row["message_count"] = len(history.messages) if history.complete else None
             complete = complete and history.complete
-        backend = "combined" if len(successes) > 1 else successes[0][0]
         return SessionListResult(page, len(merged), True, complete, not complete, backend)
 
     async def list_sessions(self, skip: int = 0, limit: int = 20):
@@ -593,6 +583,20 @@ class RedisSessionMemory:
         log.debug("Session backends closed")
 
 
+def _sqlite_operation(method):
+    """Run a complete fallback operation under the connection lock in a worker."""
+
+    @wraps(method)
+    async def call(store, *args, **kwargs):
+        def transaction():
+            with store._lock, store._conn:
+                return method(store, *args, **kwargs)
+
+        return await asyncio.to_thread(transaction)
+
+    return call
+
+
 class _SQLiteStore:
     """
     SQLite-based persistent fallback when Redis is unavailable.
@@ -606,6 +610,7 @@ class _SQLiteStore:
         db_path = db_path or DEFAULT_SESSION_DB_PATH
         os.makedirs(os.path.dirname(db_path) if os.path.dirname(db_path) else ".", exist_ok=True)
         self._conn = sqlite3.connect(db_path, check_same_thread=False, timeout=0.25)
+        self._conn.row_factory = sqlite3.Row
         self._lock = threading.RLock()
         self._conn.execute("PRAGMA busy_timeout=250")
         try:
@@ -652,49 +657,36 @@ class _SQLiteStore:
         except Exception:
             return None
 
-    async def lpush(self, key: str, value: str):
-        await asyncio.to_thread(self._lpush_sync, key, value)
+    @_sqlite_operation
+    def lpush(self, key: str, value: str):
+        self._conn.execute("UPDATE sessions SET idx = idx + 1 WHERE key = ?", (key,))
+        self._conn.execute(
+            "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
+            (key, value, self._json_message_id(value)),
+        )
 
-    def _lpush_sync(self, key: str, value: str) -> None:
-        with self._lock:
-            self._conn.execute("UPDATE sessions SET idx = idx + 1 WHERE key = ?", (key,))
-            self._conn.execute(
-                "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
-                (key, value, self._json_message_id(value)),
-            )
-            self._conn.commit()
+    @_sqlite_operation
+    def lrange(self, key: str, start: int, end: int) -> list[str]:
+        rows = self._conn.execute(
+            "SELECT value FROM sessions WHERE key = ? ORDER BY idx LIMIT ? OFFSET ?",
+            (key, end - start + 1, start),
+        )
+        return [value for (value,) in rows]
 
-    async def lrange(self, key: str, start: int, end: int) -> list[str]:
-        return await asyncio.to_thread(self._lrange_sync, key, start, end)
-
-    def _lrange_sync(self, key: str, start: int, end: int) -> list[str]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT value FROM sessions WHERE key = ? ORDER BY idx LIMIT ? OFFSET ?",
-                (key, end - start + 1, start),
-            ).fetchall()
-            return [r[0] for r in rows]
-
-    async def ltrim(self, key: str, start: int, end: int):
-        await asyncio.to_thread(self._ltrim_sync, key, start, end)
-
-    def _ltrim_sync(self, key: str, start: int, end: int) -> None:
-        with self._lock:
-            self._conn.execute(
-                "DELETE FROM sessions WHERE key = ? AND idx NOT IN "
-                "(SELECT idx FROM sessions WHERE key = ? ORDER BY idx LIMIT ? OFFSET ?)",
-                (key, key, end - start + 1, start),
-            )
-            rows = self._conn.execute(
-                "SELECT rowid FROM sessions WHERE key = ? ORDER BY idx",
-                (key,),
-            ).fetchall()
-            for new_idx, (rowid,) in enumerate(rows):
-                self._conn.execute(
-                    "UPDATE sessions SET idx = ? WHERE rowid = ?",
-                    (new_idx, rowid),
-                )
-            self._conn.commit()
+    @_sqlite_operation
+    def ltrim(self, key: str, start: int, end: int):
+        self._conn.execute(
+            "DELETE FROM sessions WHERE key = ? AND idx NOT IN "
+            "(SELECT idx FROM sessions WHERE key = ? ORDER BY idx LIMIT ? OFFSET ?)",
+            (key, key, end - start + 1, start),
+        )
+        rows = self._conn.execute(
+            "SELECT rowid FROM sessions WHERE key = ? ORDER BY idx", (key,)
+        ).fetchall()
+        self._conn.executemany(
+            "UPDATE sessions SET idx = ? WHERE rowid = ?",
+            ((idx, rowid) for idx, (rowid,) in enumerate(rows)),
+        )
 
     async def save_exchange(
         self,
@@ -730,74 +722,53 @@ class _SQLiteStore:
         if not user_id or not assistant_id:
             raise ValueError("exchange messages require stable IDs")
 
-        with self._lock:
-            try:
-                self._conn.execute("BEGIN IMMEDIATE")
-                rows = self._conn.execute(
-                    "SELECT message_id FROM sessions WHERE key = ? AND message_id IN (?, ?)",
-                    (key, user_id, assistant_id),
-                ).fetchall()
-                found = {row[0] for row in rows}
-                if found == {user_id, assistant_id}:
-                    self._conn.commit()
-                    return
-                if found:
-                    raise RuntimeError("inconsistent exchange")
-
-                self._conn.execute("UPDATE sessions SET idx = idx + 2 WHERE key = ?", (key,))
-                self._conn.execute(
-                    "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 1, ?, ?)",
-                    (key, user_json, user_id),
-                )
-                self._conn.execute(
-                    "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
-                    (key, assistant_json, assistant_id),
-                )
-                self._conn.execute(
-                    "DELETE FROM sessions WHERE key = ? AND idx >= ?", (key, max_messages)
-                )
-                if session_id:
-                    self._upsert_session(session_id, title, time.time())
-                self._conn.commit()
-            except Exception:
-                self._conn.rollback()
-                raise
-
-    async def llen(self, key: str) -> int:
-        return await asyncio.to_thread(self._llen_sync, key)
-
-    def _llen_sync(self, key: str) -> int:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT COUNT(*) FROM sessions WHERE key = ?", (key,)
-            ).fetchone()
-            return row[0] if row else 0
-
-    async def delete(self, key: str):
-        await asyncio.to_thread(self._delete_sync, key)
-
-    def _delete_sync(self, key: str) -> None:
-        with self._lock:
-            self._conn.execute("DELETE FROM sessions WHERE key = ?", (key,))
-            self._conn.commit()
-
-    async def exists(self, key: str) -> int:
-        return await asyncio.to_thread(self._exists_sync, key)
-
-    def _exists_sync(self, key: str) -> int:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT 1 FROM sessions WHERE key = ? LIMIT 1", (key,)
-            ).fetchone()
-            return 1 if row else 0
-
-    async def register_session(self, session_id: str, title: str = ""):
-        await asyncio.to_thread(self._register_session_sync, session_id, title)
-
-    def _register_session_sync(self, session_id: str, title: str = "") -> None:
-        now = time.time()
         with self._lock, self._conn:
-            self._upsert_session(session_id, title, now)
+            self._conn.execute("BEGIN IMMEDIATE")
+            rows = self._conn.execute(
+                "SELECT message_id FROM sessions WHERE key = ? AND message_id IN (?, ?)",
+                (key, user_id, assistant_id),
+            ).fetchall()
+            found = {row[0] for row in rows}
+            if found == {user_id, assistant_id}:
+                return
+            if found:
+                raise RuntimeError("inconsistent exchange")
+
+            self._conn.execute("UPDATE sessions SET idx = idx + 2 WHERE key = ?", (key,))
+            self._conn.execute(
+                "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 1, ?, ?)",
+                (key, user_json, user_id),
+            )
+            self._conn.execute(
+                "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
+                (key, assistant_json, assistant_id),
+            )
+            self._conn.execute(
+                "DELETE FROM sessions WHERE key = ? AND idx >= ?", (key, max_messages)
+            )
+            if session_id:
+                self._upsert_session(session_id, title, time.time())
+
+    @_sqlite_operation
+    def llen(self, key: str) -> int:
+        return self._conn.execute("SELECT COUNT(*) FROM sessions WHERE key = ?", (key,)).fetchone()[
+            0
+        ]
+
+    @_sqlite_operation
+    def delete(self, key: str):
+        self._conn.execute("DELETE FROM sessions WHERE key = ?", (key,))
+
+    @_sqlite_operation
+    def exists(self, key: str) -> int:
+        return int(
+            self._conn.execute("SELECT 1 FROM sessions WHERE key = ? LIMIT 1", (key,)).fetchone()
+            is not None
+        )
+
+    @_sqlite_operation
+    def register_session(self, session_id: str, title: str = ""):
+        self._upsert_session(session_id, title, time.time())
 
     def _upsert_session(self, session_id: str, title: str, now: float) -> None:
         self._conn.execute(
@@ -808,41 +779,26 @@ class _SQLiteStore:
             (session_id, now, now, title),
         )
 
-    async def list_sessions(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
-        return await asyncio.to_thread(self._list_sessions_sync, skip, limit)
+    @_sqlite_operation
+    def read_registry(self) -> list[dict[str, Any]]:
+        rows = self._conn.execute(
+            "SELECT session_id, created_at, last_active, title FROM session_meta"
+        )
+        return [dict(row) for row in rows]
 
-    async def read_registry(self) -> list[dict[str, Any]]:
-        return await asyncio.to_thread(self._read_registry_sync)
+    @_sqlite_operation
+    def list_sessions(self, skip: int = 0, limit: int = 20):
+        rows = self._conn.execute(
+            "SELECT m.session_id, (SELECT COUNT(*) FROM sessions WHERE key = 'rag:session:' || m.session_id) AS message_count,"
+            " m.created_at, m.last_active, m.title FROM session_meta AS m ORDER BY m.last_active DESC LIMIT ? OFFSET ?",
+            (limit, skip),
+        )
+        total = self._conn.execute("SELECT COUNT(*) FROM session_meta").fetchone()[0]
+        return [dict(row) for row in rows], total
 
-    def _read_registry_sync(self) -> list[dict[str, Any]]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT session_id, created_at, last_active, title FROM session_meta"
-            ).fetchall()
-        return [
-            dict(zip(("session_id", "created_at", "last_active", "title"), row, strict=True))
-            for row in rows
-        ]
-
-    def _list_sessions_sync(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT m.session_id, (SELECT COUNT(*) FROM sessions "
-                "WHERE key = 'rag:session:' || m.session_id), m.created_at, m.last_active, m.title "
-                "FROM session_meta AS m ORDER BY m.last_active DESC LIMIT ? OFFSET ?",
-                (limit, skip),
-            ).fetchall()
-            total = self._conn.execute("SELECT COUNT(*) FROM session_meta").fetchone()[0]
-        fields = ("session_id", "message_count", "created_at", "last_active", "title")
-        return [dict(zip(fields, row, strict=True)) for row in rows], total
-
-    async def unregister_session(self, session_id: str):
-        await asyncio.to_thread(self._unregister_session_sync, session_id)
-
-    def _unregister_session_sync(self, session_id: str) -> None:
-        with self._lock:
-            self._conn.execute("DELETE FROM session_meta WHERE session_id = ?", (session_id,))
-            self._conn.commit()
+    @_sqlite_operation
+    def unregister_session(self, session_id: str):
+        self._conn.execute("DELETE FROM session_meta WHERE session_id = ?", (session_id,))
 
     async def close(self):
         await asyncio.to_thread(self._close_sync)
