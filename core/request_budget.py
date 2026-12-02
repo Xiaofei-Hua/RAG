@@ -17,6 +17,7 @@ DEFAULT_LIMITS = {
     "rewrite": 2,
     "transform": 2,
     "grade": 2,
+    "support_grade": 1,
     "per_doc_grade": 16,
     "generate": 2,
     "judge": 16,

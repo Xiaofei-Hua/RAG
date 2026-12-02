@@ -20,6 +20,7 @@ from core.retrieval.filter_scope import FilterKind, FilterScope
 from core.retrieval.planner import RetrievalPlan, RetrievalPlanner, apply_channel_health
 from core.retrieval.scoring import reciprocal_rank_fusion
 from core.retrieval.settings import env_enabled
+from core.retrieval.support_grade import SupportGrade, reuse_support_grades
 from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
@@ -232,12 +233,16 @@ class RetrievalWorkflow:
             return self._empty_retrieval(plan, scope, terminal, started, batch)
 
         action, documents, executions = None, None, ()
+        attempted_grade = False
+        measured = []
         for attempt in range(2):
             identity = _request_identity(plan, action or "initial", attempt)
             batch = yield from self._search_steps(
                 query, filter_expr, plan, identity, indexed_single
             )
             executions += batch.executions
+            if measured:
+                batch = replace(batch, documents=reuse_support_grades(measured, batch.documents))
             documents, decision = self._evaluate_batch(
                 query,
                 plan,
@@ -245,6 +250,22 @@ class RetrievalWorkflow:
                 retry_index=plan.retry_budget if attempt else 0,
                 previous=documents,
             )
+            if (
+                not attempted_grade
+                and not plan.facets
+                and decision.reasons == ("scoring_unavailable",)
+                and env_enabled("RETRIEVAL_SUPPORT_GRADE_ENABLED")
+            ):
+                try:
+                    step = yield partial(SupportGrade.prepare, query, documents)
+                    if step is not None:
+                        attempted_grade = True
+                        response = yield step
+                        documents = step.apply(response, documents)
+                        measured = [doc for doc in documents[:3] if "grade_score" in doc.metadata]
+                        decision = evaluate_evidence(documents, plan, retry_index=attempt)
+                except Exception as exc:
+                    log.warning("Support grade unavailable: {}", type(exc).__name__)
             if attempt or decision.retry_action is None:
                 break
             action = decision.retry_action
@@ -276,6 +297,8 @@ class RetrievalWorkflow:
         )
 
     def _perform(self, step):
+        if isinstance(step, SupportGrade):
+            return work.run("support_grade", step.request, False)
         if isinstance(step, _Lookups):
             return [
                 self._call_retriever(query, step.filter_expr, step.plan, identity)
@@ -284,6 +307,8 @@ class RetrievalWorkflow:
         return step()
 
     async def _aperform(self, step):
+        if isinstance(step, SupportGrade):
+            return await work.await_run("support_grade", step.request, True)
         if not isinstance(step, _Lookups):
             return await work.await_remaining(asyncio.to_thread, step)
         results = await asyncio.gather(
@@ -580,6 +605,7 @@ class RetrievalWorkflow:
             "plan": plan.to_metadata(),
             "state": decision.state.value,
             "should_generate": decision.should_generate,
+            "max_relevance": decision.max_relevance,
             "retry_action": action_used,
             "degraded": degraded,
             "document_count": len(documents),

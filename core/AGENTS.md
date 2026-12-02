@@ -57,6 +57,7 @@ core/
 | ColBERT MaxSim | 训练 head/模型不可用、OOM、token budget 超限 | 保持 Cross-Encoder 或 RRF 顺序，不写 ColBERT 分数 | `core/retrieval/colbert_reranker.py` |
 | Evidence selector/MMR | 向量、facet/parent 选择异常 | authority/relevance 顺序 + bounded backfill；不伪造 0 | `core/retrieval/selector.py`、`mmr.py` |
 | Corrective evaluator | relevance 信号全部不可用 | `weak + degraded=True`，最多一次纠正后拒答；`max_relevance=None` | `core/retrieval/corrective.py` |
+| API-only support grade | 开关默认关闭、无可核实判词、服务或预算不可用 | 缺分保留 `None`。显式启用 `RETRIEVAL_SUPPORT_GRADE_ENABLED` 后每请求至多一次判别、最多三段，保留同原文的已测分数 | `core/retrieval/support_grade.py` |
 | Authority/version metadata | 缺失、格式非法 | 不施加年龄/权威惩罚，回到相关性顺序 | `core/retrieval/authority.py` |
 | Contextual indexing（摄入期） | metadata/context 生成异常 | 使用原始 `page_content` 作为 index/display text；主摄入继续 | `core/retrieval/contextual_text.py`、`api/routers/documents.py` |
 | RAPTOR build（摄入期） | embedding/SQLite/构建失败 | 不发布半成品 generation；Milvus/BM25 主摄入继续 | `core/retrieval/raptor_store.py`、`api/routers/documents.py` |
