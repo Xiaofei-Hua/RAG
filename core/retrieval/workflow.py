@@ -17,7 +17,7 @@ from core.retrieval.authority import rank_by_authority, structured_version_confl
 from core.retrieval.comparison_selection import select_supported_comparison
 from core.retrieval.corrective import CorrectiveDecision, EvidenceState, evaluate_evidence
 from core.retrieval.filter_scope import FilterKind, FilterScope
-from core.retrieval.planner import RetrievalPlan, RetrievalPlanner, apply_channel_health
+from core.retrieval.planner import QueryType, RetrievalPlan, RetrievalPlanner, apply_channel_health
 from core.retrieval.scoring import reciprocal_rank_fusion
 from core.retrieval.settings import env_enabled
 from core.retrieval.support_grade import SupportGrade, reuse_support_grades
@@ -314,6 +314,14 @@ class RetrievalWorkflow:
         queries = [query]
         if plan.query_transform is not None or not indexed_single:
             queries = yield partial(self._transformed_queries, query, plan)
+        if (
+            len(queries) == 1
+            and plan.query_type is QueryType.SEMANTIC
+            and not plan.query_transform
+            and not plan.use_raptor
+            and not plan.use_visual
+        ):
+            plan = replace(plan, final_authority_order=True)
         if len(queries) == 1 and not indexed_single:
             variants = ((queries[0], identity),)
         else:

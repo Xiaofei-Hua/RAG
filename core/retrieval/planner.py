@@ -65,6 +65,7 @@ class RetrievalPlan:
     scope_fingerprint: str = ""
     facet_anchors: tuple[str, ...] = ()
     facet_attribute: str = ""
+    final_authority_order: bool = False
 
     @property
     def fingerprint(self) -> str:

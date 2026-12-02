@@ -46,8 +46,8 @@ def _rank_key(document: Document) -> tuple:
     status_rank = _STATUS.get(status, 2)
     authority = _authority_value(metadata.get("authority"))
     revision = _revision_value(metadata.get("revision"), metadata.get("effective_date"))
-    relevance = _relevance(document)
-    return status_rank, authority, revision, relevance
+    relevance = ranking_relevance(document)
+    return status_rank, authority, revision, relevance if relevance is not None else 0.0
 
 
 def _authority_value(value) -> float:
@@ -71,9 +71,10 @@ def _revision_value(revision, effective_date) -> tuple[int, float, str]:
     return (int(digits) if digits else 0, date_value, revision_text)
 
 
-def _relevance(document: Document) -> float:
+def ranking_relevance(document: Document) -> float | None:
+    """Return the score used to break ties after status, authority and revision."""
     for key in ("rerank_probability", "grade_score", "rerank_score", "score"):
         value = finite_real(document.metadata.get(key))
         if value is not None:
             return value
-    return 0.0
+    return None

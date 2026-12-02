@@ -799,7 +799,8 @@ class HybridRetriever:
                 documents = yield partial(colbert, documents, budgets.rerank_k)
                 if plan is not None:
                     documents = rank_by_authority(documents)
-                documents = yield partial(diversify, query, documents, budgets.selection_k)
+                if policy.mmr and not self._mmr_order_is_finalized(documents, budgets, plan):
+                    documents = yield partial(diversify, query, documents, budgets.selection_k)
                 return self._finish_retrieval(documents, channels, key, budgets, plan, started)
             except Exception as exc:
                 log.error(f"Hybrid retrieval failed: {exc}")
@@ -1072,6 +1073,32 @@ class HybridRetriever:
         except Exception as e:
             log.debug(f"time-decay skipped: {e}")
             return documents
+
+    @staticmethod
+    def _mmr_order_is_finalized(documents, budgets, plan):
+        from core.retrieval.authority import ranking_relevance
+
+        if not getattr(plan, "final_authority_order", False):
+            return False
+        if not len(documents) == budgets.selection_k == budgets.final_k:
+            return False
+        parents = set()
+        scores = set()
+        for doc in documents:
+            parent = doc.metadata.get("parent_id")
+            score = ranking_relevance(doc)
+            if (
+                not isinstance(parent, str)
+                or not parent
+                or parent in parents
+                or score is None
+                or score in scores
+                or doc.metadata.get("facet_support")
+            ):
+                return False
+            parents.add(parent)
+            scores.add(score)
+        return True
 
     def _mmr(
         self,
