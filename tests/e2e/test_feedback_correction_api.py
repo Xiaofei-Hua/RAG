@@ -155,3 +155,32 @@ def test_correction_does_not_consume_the_vote_channel(client):
         entry.feedback_type.value
         for entry in get_feedback_collector().get_feedback("correction-e2e")
     } == {"correction", "thumbs_up"}
+
+
+def test_legacy_feedback_and_proposal_share_one_resolved_origin(client, monkeypatch):
+    from unittest.mock import Mock
+
+    from agent.feedback.collector import get_feedback_collector
+    from agent.feedback.corrections import get_correction_store
+    from api.routers import corrections
+
+    origin = Mock(
+        side_effect=lambda data: {
+            **data,
+            "question": "original question",
+            "original_answer": "original answer",
+        }
+    )
+    monkeypatch.setattr(corrections, "resolve_origin", origin)
+    monkeypatch.setattr("agent.eval.flywheel.on_negative_feedback", Mock())
+    response = client.post("/api/feedback", json=body(feedback_type="correction"))
+    assert response.status_code == 200
+    origin.assert_called_once()
+    assert (
+        get_feedback_collector().get_feedback("correction-e2e")[0].original_answer
+        == "original answer"
+    )
+    saved = get_correction_store().list(profile="general")["items"][0]
+    assert (
+        saved["question"] == "original question" and saved["original_answer"] == "original answer"
+    )

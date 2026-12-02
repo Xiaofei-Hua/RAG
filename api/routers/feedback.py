@@ -51,10 +51,10 @@ async def submit_feedback(request: FeedbackRequest):
     except ValueError:
         raise HTTPException(400, f"Invalid feedback_type: {request.feedback_type}")
 
-    if ft == FeedbackType.CORRECTION and not request.corrected_answer.strip():
-        raise HTTPException(400, "corrected_answer is required for CORRECTION feedback")
-
     if ft == FeedbackType.CORRECTION:
+        if not request.corrected_answer.strip():
+            raise HTTPException(400, "corrected_answer is required for CORRECTION feedback")
+
         from agent.guardrails.pii import redact_pii
         from api.routers.corrections import _call, resolve_origin
 
@@ -82,17 +82,15 @@ async def submit_feedback(request: FeedbackRequest):
     entry_id, created = await asyncio.to_thread(collector.record_once, entry)
 
     correction = None
-    if ft == FeedbackType.CORRECTION:
-        from api.routers.corrections import _call, resolve_origin
+    if ft == FeedbackType.CORRECTION and request.question.strip():
 
         def propose_legacy():
             from agent.feedback.corrections import get_correction_store
             from core.prompts.domain_profile import get_active_profile
 
-            data = resolve_origin(request.model_dump())
-            if not data.get("question", "").strip():
-                return None
-            return get_correction_store().create(data, profile=get_active_profile().name)
+            return get_correction_store().create(
+                request.model_dump(), profile=get_active_profile().name
+            )
 
         correction = await _call(propose_legacy)
 
