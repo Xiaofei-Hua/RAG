@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from langchain_core.documents import Document
 
+from core.retrieval.scoring import reciprocal_rank_fusion
 from documents.graph_store import GraphStore, get_graph_store
 from utils.log_utils import log
 
@@ -147,8 +148,10 @@ class GraphRetriever:
                 query_dense if query_dense is not None else self.embedding.embed_query(query),
                 dtype=np.float32,
             )
-            low_docs = self._low_level(q_emb, top_k, allowed_sources)
-            high_docs = self._high_level(query, q_emb, top_k, allowed_sources)
+            ranked = self._entity_scores(q_emb, allowed_sources)
+            ids, sources, low_scores, high_scores = ranked
+            low_docs = self._low_level(ids, sources, low_scores, top_k)
+            high_docs = self._neighbors(query, ids, high_scores, top_k, allowed_sources)
             fused = self._fuse_low_high(low_docs, high_docs, top_k)
             return self._to_results(fused)
         except Exception as exc:  # noqa: BLE001 — degrade, never raise
@@ -329,7 +332,10 @@ class GraphRetriever:
 
         # Stack into (n, dim). The atomic assignment of all fields under the
         # lock is the COW swap point (F-02).
-        self._matrix = np.vstack(vecs) if vecs else None
+        matrix = np.vstack(vecs) if vecs else None
+        if matrix is not None:
+            matrix /= np.linalg.norm(matrix, axis=1, keepdims=True) + 1e-9
+        self._matrix = matrix
         self._entity_ids = ids
         self._entity_sources = sources
         self._name_index = name_index
@@ -362,25 +368,26 @@ class GraphRetriever:
     # Dual-level retrieval
     # ------------------------------------------------------------------
 
-    def _low_level(
-        self,
-        q_emb: np.ndarray,
-        top_k: int,
-        allowed_sources: set[str] | None = None,
-    ) -> list[tuple[Document, float]]:
+    def _entity_scores(self, query_vector, allowed_sources):
         matrix, ids, sources = self._matrix_snapshot()
         if matrix is None or not ids:
-            return []
-        scores = self._cosine_scores(q_emb, matrix)
+            return [], [], [], []
+        scores = self._cosine_scores(query_vector, matrix)
+        if allowed_sources is None:
+            return ids, sources, scores, scores
+        indices = [i for i, source in enumerate(sources) if source in allowed_sources]
+        if len(indices) == len(ids):
+            return ids, sources, scores, scores
+        # 高层种子沿用来源子矩阵的点积精度和并列顺序。
+        return (
+            [ids[i] for i in indices],
+            [sources[i] for i in indices],
+            scores[indices],
+            self._cosine_scores(query_vector, matrix[indices]),
+        )
 
-        candidate_indices = [
-            index
-            for index, source in enumerate(sources)
-            if allowed_sources is None or source in allowed_sources
-        ]
-        order = sorted(candidate_indices, key=lambda index: float(scores[index]), reverse=True)[
-            : top_k * 2
-        ]
+    def _low_level(self, ids, sources, scores, top_k):
+        order = sorted(range(len(ids)), key=lambda i: float(scores[i]), reverse=True)[: top_k * 2]
         # Source-scoped chunk lookup (F-01): the same concept across two manuals
         # is two rows with distinct chunks; key by (entity_id, source).
         lookup_keys = [(ids[i], sources[i]) for i in order]
@@ -392,20 +399,7 @@ class GraphRetriever:
             text, parent_id = chunk_map.get((eid, src), ("", ""))
             if not text:
                 continue
-            out.append(
-                (
-                    Document(
-                        page_content=text,
-                        metadata={
-                            "source": src,
-                            "parent_id": parent_id,
-                            "retrieval_source": "graph",
-                            "entity_id": eid,
-                        },
-                    ),
-                    float(scores[i]),
-                )
-            )
+            out.append((_graph_document(text, src, parent_id, eid), float(scores[i])))
             if len(out) >= top_k:
                 break
         return out
@@ -417,23 +411,12 @@ class GraphRetriever:
         top_k: int,
         allowed_sources: set[str] | None = None,
     ) -> list[tuple[Document, float]]:
-        matrix, ids, sources = self._matrix_snapshot()
-        if matrix is None or not ids:
-            return []
+        ids, _, _, scores = self._entity_scores(q_emb, allowed_sources)
+        return self._neighbors(query, ids, scores, top_k, allowed_sources)
 
-        indices = [
-            index
-            for index, source in enumerate(sources)
-            if allowed_sources is None or source in allowed_sources
-        ]
-        if not indices:
+    def _neighbors(self, query, scoped_ids, scores, top_k, allowed_sources):
+        if not scoped_ids:
             return []
-        scoped_matrix = matrix[indices]
-        scoped_ids = [ids[index] for index in indices]
-
-        # F-08: seed = low-level semantic hits ∪ query-keyword entity-name hits,
-        # so an empty low-level still seeds high-level via name matching.
-        scores = self._cosine_scores(q_emb, scoped_matrix)
         seed_ids = self._semantic_seeds(scores, scoped_ids, top_k)
         seed_ids |= self._keyword_seeds(query, scoped_ids)
         if not seed_ids:
@@ -459,20 +442,7 @@ class GraphRetriever:
                 if not text:
                     continue
                 score = base * NEIGHBOR_DECAY * weight
-                out.append(
-                    (
-                        Document(
-                            page_content=text,
-                            metadata={
-                                "source": src,
-                                "parent_id": parent_id,
-                                "retrieval_source": "graph",
-                                "entity_id": nb_id,
-                            },
-                        ),
-                        float(score),
-                    )
-                )
+                out.append((_graph_document(text, src, parent_id, nb_id), float(score)))
         out.sort(key=lambda x: x[1], reverse=True)
         return out[:top_k]
 
@@ -481,8 +451,7 @@ class GraphRetriever:
     @staticmethod
     def _cosine_scores(query: np.ndarray, matrix: np.ndarray) -> np.ndarray:
         direction = query / (np.linalg.norm(query) + 1e-9)
-        norms = np.linalg.norm(matrix, axis=1, keepdims=True) + 1e-9
-        return (matrix / norms) @ direction
+        return matrix @ direction
 
     @staticmethod
     def _semantic_seeds(scores: np.ndarray, ids: list[str], top_k: int) -> set[str]:
@@ -517,29 +486,15 @@ class GraphRetriever:
         high: list[tuple[Document, float]],
         top_k: int,
     ) -> list[Document]:
-        """RRF over the two graph levels keyed by (entity_id, source).
+        """Fuse graph levels by entity/source, keeping low-level text when both match."""
 
-        Keying on the (entity_id, source) pair — not entity_id alone — keeps a
-        concept surfaced in two manuals as two distinct results so F-01 source
-        filtering can retain the allowed one instead of collapsing both into a
-        single arbitrary survivor.
-        """
-        rrf: dict[tuple[str, str], float] = {}
-        docs: dict[tuple[str, str], Document] = {}
+        def identity(pair):
+            metadata = pair[0].metadata
+            return str(metadata.get("entity_id", "")), str(metadata.get("source", ""))
 
-        def _key(doc: Document) -> tuple[str, str]:
-            return (str(doc.metadata.get("entity_id", "")), str(doc.metadata.get("source", "")))
-
-        for rank, (doc, _score) in enumerate(low):
-            k = _key(doc)
-            rrf[k] = rrf.get(k, 0.0) + 1.0 / (GRAPH_RRF_K + rank + 1)
-            docs[k] = doc
-        for rank, (doc, _score) in enumerate(high):
-            k = _key(doc)
-            rrf[k] = rrf.get(k, 0.0) + 0.8 / (GRAPH_RRF_K + rank + 1)
-            docs.setdefault(k, doc)
-        ordered = sorted(rrf, key=lambda k: rrf[k], reverse=True)[:top_k]
-        return [docs[k] for k in ordered]
+        last_low = {identity(pair): pair[0] for pair in low}
+        ordered = reciprocal_rank_fusion(((low, 1.0), (high, 0.8)), identity, GRAPH_RRF_K)
+        return [last_low.get(identity(pair), pair[0]) for _, pair in ordered[:top_k]]
 
     def _to_results(self, documents: list[Document]) -> list:
         """Wrap Documents as the hybrid retriever's RetrievalResult.
@@ -560,6 +515,18 @@ class GraphRetriever:
 # ---------------------------------------------------------------------------
 # Filter parsing (F-01)
 # ---------------------------------------------------------------------------
+
+
+def _graph_document(text, source, parent_id, entity_id):
+    return Document(
+        page_content=text,
+        metadata={
+            "source": source,
+            "parent_id": parent_id,
+            "entity_id": entity_id,
+            "retrieval_source": "graph",
+        },
+    )
 
 
 def _parse_filter_sources(filter_expr: str | None) -> set[str] | None:

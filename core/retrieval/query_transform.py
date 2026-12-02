@@ -27,6 +27,7 @@ from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage
 
 from core import request_budget as work
+from core.retrieval.scoring import reciprocal_rank_fusion
 from utils.log_utils import log
 
 __all__ = ["hyde", "multi_query_retrieve"]
@@ -416,20 +417,13 @@ async def amulti_query_expand(query: str, n: int = 3) -> list[str]:
 
 
 def _rrf_fuse(document_lists: list[list[Document]], k: int = 60) -> list[Document]:
-    """Lightweight RRF over several retrieved lists (reuse score metadata)."""
-    import hashlib
+    """Fuse query variants using the legacy text-prefix identity."""
 
-    scores: dict = {}
-    for docs in document_lists:
-        for rank, doc in enumerate(docs, 1):
-            did = hashlib.md5(doc.page_content[:500].encode()).hexdigest()[:12]
-            s = 1.0 / (k + rank)
-            if did in scores:
-                scores[did][0] += s
-            else:
-                scores[did] = [s, doc]
-    ordered = sorted(scores.values(), key=lambda x: x[0], reverse=True)
-    return [doc for _, doc in ordered]
+    def identity(document):
+        return _hashlib.md5(document.page_content[:500].encode()).hexdigest()[:12]
+
+    ranked = reciprocal_rank_fusion(((docs, 1.0) for docs in document_lists), identity, k)
+    return [document for _, document in ranked]
 
 
 def multi_query_retrieve(

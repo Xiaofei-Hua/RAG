@@ -369,3 +369,22 @@ def test_one_hop_query_reuses_scoped_scores_for_neighbor_weights(store, retrieve
     assert {doc.page_content for doc, score in results} == {"a", "b", "other"}
     assert all(score == base * 0.5 for _, score in results)
     assert len(calls) <= 1
+
+
+def test_both_graph_levels_reuse_one_entity_scoring_pass(store, retriever, monkeypatch):
+    left = Entity(name="left", type="T", chunk_text="left source", embedding=[2.0, 1.0])
+    right = Entity(name="right", type="T", chunk_text="right source", embedding=[0.0, 3.0])
+    link = Relation(src=left.id, tgt=right.id, relation_type="uses", weight=1.0)
+    _seed_graph(store, [left, right], [link], source="manual", dim=2)
+    retriever.reload()
+    calls = []
+    original = retriever._cosine_scores
+
+    def observe(query, matrix):
+        calls.append(matrix.shape)
+        return original(query, matrix)
+
+    monkeypatch.setattr(retriever, "_cosine_scores", observe)
+    hits = retriever.retrieve("left", top_k=2, query_dense=[1.0, 0.0])
+    assert {hit.document.page_content for hit in hits} == {"left source", "right source"}
+    assert calls == [(2, 2)]
