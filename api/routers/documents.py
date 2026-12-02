@@ -150,16 +150,9 @@ def _split_documents(documents: list[Document]) -> list[Document]:
     except ImportError:
         SemanticChunker = None  # type: ignore
 
-    try:
-        from langchain_text_splitters import RecursiveCharacterTextSplitter
-    except ImportError:
-        try:
-            from langchain.text_splitter import (
-                RecursiveCharacterTextSplitter,  # type: ignore[no-redef]
-            )
-        except ImportError:
-            RecursiveCharacterTextSplitter = None  # type: ignore
+    from documents.format_parsers import TEXT_SPLIT_SEPARATORS, get_recursive_splitter_type
 
+    recursive_type = get_recursive_splitter_type()
     # Stage 1: separate small docs (keep intact) from large docs (need splitting)
     small: list[Document] = []
     large: list[Document] = []
@@ -175,8 +168,6 @@ def _split_documents(documents: list[Document]) -> list[Document]:
 
     # parent_store small-to-big wiring (Stage B): tag each parent doc's chunks
     # with parent_id so expand_to_parents can swap them for full-doc context.
-    import hashlib
-
     from documents.parent_store import get_parent_store, make_parent_id
 
     parent_store = get_parent_store()
@@ -197,12 +188,11 @@ def _split_documents(documents: list[Document]) -> list[Document]:
         return pid
 
     # small docs are kept intact; tag each with its own parent_id (parent = self)
-    result: list[Document] = []
+    result = small
     for doc in small:
         pid = _tag_parent(doc)
         if pid:
             doc.metadata["parent_id"] = pid
-        result.append(doc)
 
     if not large:
         return result
@@ -223,50 +213,34 @@ def _split_documents(documents: list[Document]) -> list[Document]:
 
     # Stage 3: recursive fallback splitter (if semantic unavailable/failed)
     recursive_splitter = None
-    if RecursiveCharacterTextSplitter is not None:
-        recursive_splitter = RecursiveCharacterTextSplitter(
+    if recursive_type is not None:
+        recursive_splitter = recursive_type(
             chunk_size=900,
             chunk_overlap=120,
-            separators=[
-                "\n\n",
-                "\n",
-                "。",
-                "！",
-                "？",
-                ".",
-                "!",
-                "?",
-                "；",
-                ";",
-                "，",
-                ",",
-                " ",
-                "",
-            ],
+            separators=list(TEXT_SPLIT_SEPARATORS),
         )
 
     # Split each large parent doc individually so chunks can be tagged with the
     # parent's parent_id (batched split loses the doc->chunks mapping).
+    splitters = (
+        (semantic_splitter, "Semantic", "Semantic split failed for doc"),
+        (recursive_splitter, "Fallback", "Fallback split failed"),
+    )
     for doc in large:
         pid = _tag_parent(doc)
-        pieces: list[Document] = []
-        if semantic_splitter is not None:
+        pieces = []
+        for splitter, label, failure in splitters:
+            if splitter is None:
+                continue
             try:
-                pieces = semantic_splitter.split_documents([doc])
-                log.info(f"Semantic split: 1 doc -> {len(pieces)} chunks")
-            except Exception as e:
-                log.warning(f"Semantic split failed for doc: {e}")
+                pieces = splitter.split_documents([doc])
+                log.info(f"{label} split: 1 doc -> {len(pieces)} chunks")
+                if pieces:
+                    break
+            except Exception as exc:
+                log.warning(f"{failure}: {exc}")
                 pieces = []
-        if not pieces and recursive_splitter is not None:
-            try:
-                pieces = recursive_splitter.split_documents([doc])
-                log.info(f"Fallback split: 1 doc -> {len(pieces)} chunks")
-            except Exception as e2:
-                log.warning(f"Fallback split failed: {e2}")
-                pieces = []
-        if not pieces:
-            pieces = [doc]
-        for piece in pieces:
+        for piece in pieces or [doc]:
             if pid:
                 piece.metadata["parent_id"] = pid
             result.append(piece)
@@ -419,7 +393,6 @@ async def upload_document(
 
     lease = None
     claimed = False
-    temp_path = None
     try:
         content = await file.read()
         size = len(content)
@@ -606,18 +579,21 @@ def _build_raptor_if_enabled(documents: list[Document], source: str, file_hash: 
         log.warning(f"RAPTOR build skipped for {source}: {exc}")
 
 
+def _remove_optional_source(source, enabled, path, get_store):
+    if enabled() or os.path.isfile(path):
+        if get_store().remove_by_source(source):
+            from core.retrieval.cache import bump_retrieval_cache_version
+
+            bump_retrieval_cache_version()
+    return True
+
+
 def _remove_raptor_if_present(source: str) -> bool:
     """Remove RAPTOR visibility for a deleted source without forcing store creation."""
     try:
         from core.retrieval.raptor_store import RAPTOR_DB_PATH, get_raptor_store, raptor_enabled
 
-        if not raptor_enabled() and not os.path.isfile(RAPTOR_DB_PATH):
-            return True
-        if get_raptor_store().remove_by_source(source):
-            from core.retrieval.cache import bump_retrieval_cache_version
-
-            bump_retrieval_cache_version()
-        return True
+        return _remove_optional_source(source, raptor_enabled, RAPTOR_DB_PATH, get_raptor_store)
     except Exception as exc:
         log.warning(f"RAPTOR cleanup failed for {source}: {exc}")
         return False
@@ -662,13 +638,9 @@ def _remove_visual_if_present(source: str) -> bool:
             visual_enabled,
         )
 
-        if not visual_enabled() and not os.path.isfile(VISUAL_INDEX_PATH):
-            return True
-        if get_visual_retriever().remove_by_source(source):
-            from core.retrieval.cache import bump_retrieval_cache_version
-
-            bump_retrieval_cache_version()
-        return True
+        return _remove_optional_source(
+            source, visual_enabled, VISUAL_INDEX_PATH, get_visual_retriever
+        )
     except Exception as exc:
         log.warning(f"visual page cleanup failed for {source}: {exc}")
         return False
@@ -680,10 +652,9 @@ def _cleanup_indexed_document(document, registry, manager):
     from documents.parent_store import get_parent_store
 
     try:
-        manager.delete_document_rows(
-            document["id"], (document["filename"], str(Path(LEGACY_MD_DIR) / document["filename"]))
-        )
-        for source in (document["filename"], str(Path(LEGACY_MD_DIR) / document["filename"])):
+        sources = (document["filename"], str(Path(LEGACY_MD_DIR) / document["filename"]))
+        manager.delete_document_rows(document["id"], sources)
+        for source in sources:
             get_bm25_retriever().remove_by_source(source)
             for cleanup in (
                 _remove_graph_if_enabled,
