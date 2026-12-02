@@ -1,0 +1,167 @@
+"""Public contracts for source-qualified routing and evidence-limited refusals."""
+
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+from langchain_core.documents import Document
+from langchain_core.messages import HumanMessage
+
+
+@pytest.mark.parametrize("method", ["classify", "aclassify"])
+def test_a_named_document_question_uses_no_intent_model(monkeypatch, method):
+    import asyncio
+
+    from core.intent import classifier
+
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    model = Mock()
+    query = "According to Birch Roster.txt, where are the rehearsal keys kept?"
+    instance = classifier.IntentClassifier(model)
+    decision = (
+        instance.classify(query) if method == "classify" else asyncio.run(instance.aclassify(query))
+    )
+    assert decision.needs_retrieval and decision.retrieval_only is True
+    model.with_structured_output.assert_not_called()
+
+
+@pytest.mark.parametrize("entry", ["fast", "thinking"])
+@pytest.mark.parametrize("available", [True, False])
+def test_missing_scoped_fact_uses_current_passage_and_question_language(
+    monkeypatch, entry, available
+):
+    from agent.skills.base import SkillContext
+    from agent.skills.generate.skill import GenerateSkill
+    from core import fast_mode
+    from core.retrieval.evidence import documents_to_evidence
+    from core.retrieval.workflow import EvidenceState
+
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    registry = Mock()
+    registry.visible_metadata.side_effect = lambda rows: [available] * len(rows)
+    monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+
+    def document(name):
+        return Document(
+            page_content="The service sheet specifies the exterior finish.",
+            metadata={
+                "source": name,
+                "document_id": "catalog",
+                "ingestion_generation": "new",
+                "file_hash": "1" * 64,
+                "chunk_id": "line",
+            },
+        )
+
+    docs = [document("Robin register.txt"), document("Birch catalog.txt")]
+    question = (
+        "What is the storage temperature of the Birch catalog according to the supplied notes?"
+    )
+    diagnostics = {"state": "weak", "should_generate": False, "degraded": False}
+    if entry == "fast":
+        result = fast_mode._prepare_generation(
+            question,
+            docs,
+            SimpleNamespace(
+                state=EvidenceState.WEAK, should_generate=False, diagnostics=diagnostics
+            ),
+            12,
+        )
+        answer, sources = result.answer, result.sources
+    else:
+        context = SkillContext(
+            messages=[HumanMessage(content=question)],
+            shared_state={
+                "retrieval_diagnostics": diagnostics,
+                "retrieval_evidence": documents_to_evidence(docs),
+            },
+        )
+        result = GenerateSkill().execute(context)
+        answer = result.messages[0].content
+        sources = result.state_updates["shared_state"]["generation_evidence"]
+    assert "storage temperature" in answer.lower() if available else "证据1" not in answer
+    assert "现有资料" not in answer
+    assert [item["source"] for item in sources] == (["Birch catalog.txt"] if available else [])
+    assert ("[证据1]" in answer) is available
+
+
+def test_document_lookup_does_not_capture_uploads_or_filenames_mentioned_in_other_work():
+    from core.intent.document_request import explicit_document_query
+
+    for query in (
+        "Upload Meadow Card.pdf",
+        "请删除《礼堂簿.txt》",
+        "write a rhyme about a file named chair.txt",
+        "Please answer in Chinese.",
+        "what does the word ‘journal’ mean?",
+    ):
+        assert not explicit_document_query(query)
+    assert explicit_document_query("请根据《排班簿》，早班在哪儿集合？")
+
+
+def test_custom_profile_keeps_its_own_refusal_and_classifier(monkeypatch):
+    from core.generation import terminal_notice
+    from core.intent.classifier import IntentClassifier
+    from core.prompts.domain_profile import DomainProfile
+
+    profile = DomainProfile.general()
+    profile.name = "custom"
+    monkeypatch.setattr("core.prompts.domain_profile.get_active_profile", lambda: profile)
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    question = "According to Birch Roster.txt, where are the rehearsal keys kept?"
+    assert IntentClassifier(Mock())._document_intent(question) is None
+    assert (
+        terminal_notice(question, "weak", {}, [], empty="empty", weak="custom refusal")[0]
+        == "custom refusal"
+    )
+
+
+@pytest.mark.parametrize("mode", ["fast", "thinking"])
+def test_source_lookup_failure_is_unknown_and_never_cites_private_text(monkeypatch, mode):
+    from agent.skills.base import SkillContext
+    from agent.skills.generate.skill import GenerateSkill
+    from core import fast_mode
+    from core.retrieval.evidence import documents_to_evidence
+
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    registry = Mock()
+    registry.visible_metadata.side_effect = RuntimeError("unavailable")
+    monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+    docs = [
+        Document(
+            page_content="private",
+            metadata={
+                "source": "Birch Roster.txt",
+                "chunk_id": "line",
+                "document_id": "pub",
+                "file_hash": "a" * 64,
+                "ingestion_generation": "new",
+            },
+        )
+    ]
+    question = "According to Birch Roster.txt, when is the meeting?"
+    diagnostic = {"state": "weak", "should_generate": False}
+    if mode == "fast":
+        result = fast_mode._terminal_result("weak", docs, diagnostic, 2, question)
+        assert (
+            result.retrieval_diagnostics["degraded"]
+            and result.retrieval_diagnostics["max_relevance"] is None
+        )
+        answer, sources = result.answer, result.sources
+    else:
+        result = GenerateSkill().execute(
+            SkillContext(
+                messages=[HumanMessage(content=question)],
+                shared_state={
+                    "retrieval_diagnostics": diagnostic,
+                    "retrieval_evidence": documents_to_evidence(docs),
+                },
+            )
+        )
+        assert result.metadata["degraded"] and result.metadata["confidence"] is None
+        answer, sources = (
+            result.messages[0].content,
+            result.state_updates["shared_state"]["generation_evidence"],
+        )
+    assert not sources and "private" not in answer and "[证据" not in answer

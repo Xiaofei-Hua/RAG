@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, TypeVar
@@ -133,83 +134,32 @@ class CircuitBreaker:
             "last_failure_reason": self._stats.last_failure_reason,
         }
 
-    async def call(self, func: Callable[..., T], *args, **kwargs) -> T:
-        """
-        Execute a function through the circuit breaker.
-
-        Args:
-            func: Async function to execute
-            *args: Function arguments
-            **kwargs: Function keyword arguments
-
-        Returns:
-            Function result
-
-        Raises:
-            CircuitBreakerError: If circuit is open
-        """
-        current_state = self.state
-
-        if current_state == CircuitState.OPEN:
-            log.warning(f"Circuit '{self.name}' is OPEN, failing fast")
+    @contextmanager
+    def _attempt(self):
+        state = self.state
+        if state == CircuitState.OPEN:
             raise CircuitBreakerError(
                 f"Circuit breaker '{self.name}' is open. Service unavailable."
             )
-
-        if current_state == CircuitState.HALF_OPEN:
+        if state == CircuitState.HALF_OPEN:
             if self._half_open_calls >= self.config.half_open_max_calls:
-                log.warning(f"Circuit '{self.name}' HALF_OPEN max calls reached")
                 raise CircuitBreakerError(f"Circuit breaker '{self.name}' is testing recovery.")
             self._half_open_calls += 1
-
-        # Execute the function
+        self._stats.total_calls += 1
         try:
-            self._stats.total_calls += 1
-            result = await func(*args, **kwargs)
+            yield
             self._on_success()
-            return result
-
-        except Exception as e:
-            self._on_failure(str(e))
+        except Exception as exc:
+            self._on_failure(str(exc))
             raise
+
+    async def call(self, func: Callable[..., T], *args, **kwargs) -> T:
+        with self._attempt():
+            return await func(*args, **kwargs)
 
     def call_sync(self, func: Callable[..., T], *args, **kwargs) -> T:
-        """
-        Execute a synchronous function through the circuit breaker.
-
-        Args:
-            func: Sync function to execute
-            *args: Function arguments
-            **kwargs: Function keyword arguments
-
-        Returns:
-            Function result
-
-        Raises:
-            CircuitBreakerError: If circuit is open
-        """
-        current_state = self.state
-
-        if current_state == CircuitState.OPEN:
-            log.warning(f"Circuit '{self.name}' is OPEN, failing fast")
-            raise CircuitBreakerError(
-                f"Circuit breaker '{self.name}' is open. Service unavailable."
-            )
-
-        if current_state == CircuitState.HALF_OPEN:
-            if self._half_open_calls >= self.config.half_open_max_calls:
-                raise CircuitBreakerError(f"Circuit breaker '{self.name}' is testing recovery.")
-            self._half_open_calls += 1
-
-        try:
-            self._stats.total_calls += 1
-            result = func(*args, **kwargs)
-            self._on_success()
-            return result
-
-        except Exception as e:
-            self._on_failure(str(e))
-            raise
+        with self._attempt():
+            return func(*args, **kwargs)
 
     def _on_success(self):
         """Handle successful call."""

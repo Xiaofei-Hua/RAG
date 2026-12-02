@@ -18,6 +18,8 @@ from agent.context.state import get_last_human_message
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from agent.skills.rewrite.prompts import REWRITE_PROMPT
 from core import request_budget as work
+from core.model_steps import amodel_step, model_attempts, model_step
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 from utils.think_tag_utils import strip_think_tags
 
@@ -70,93 +72,41 @@ class RewriteSkill(BaseSkill):
             )
         return self._chain
 
-    def execute(self, context: SkillContext) -> SkillResult:
-        """Execute the rewrite skill synchronously."""
+    def _rewrite_steps(self, context, *, use_history):
         start = time.perf_counter()
-        messages = context.messages
-
-        rewrite_count = context.rewrite_count
-        max_rewrites = context.max_rewrites
-
-        log.info(f"RewriteSkill: rewrite ({rewrite_count + 1}/{max_rewrites})")
-
-        # Safety: check if we've exceeded max rewrites
-        if rewrite_count >= max_rewrites:
-            log.warning(f"RewriteSkill: max rewrites reached ({rewrite_count}/{max_rewrites})")
+        count = context.rewrite_count
+        if count >= context.max_rewrites:
             return SkillResult(
                 status=SkillStatus.SKIPPED,
                 next_action="generate",
-                state_updates={"rewrite_count": rewrite_count},
+                state_updates={"rewrite_count": count},
             )
-
-        # Extract original question
-        original_question = self._extract_question(messages)
-
-        # REQ-CR-003: resolve coreferences using conversation history before rewrite.
-        # E.g. "那第二条呢？" + history → "分析振动频率的具体步骤". No-op when no
-        # history or no coreference markers (avoids extra LLM call).
-        history = (context.shared_state or {}).get("conversation_history") or []
+        question = self._extract_question(context.messages)
+        history = context.shared_state.get("conversation_history") if use_history else None
         if history:
             try:
                 from core.retrieval.query_transform import condense_query
 
-                original_question = condense_query(original_question, history)
-            except Exception:  # noqa: BLE001 — degrade to original question
-                pass
+                question = condense_query(question, history)
+            except Exception as exc:
+                log.debug("History condensation unavailable: {}", type(exc).__name__)
+        try:
+            rewritten = yield from model_attempts(
+                "rewrite", lambda: self.chain, {"original_question": question}, self._skill_config
+            )
+            if self._skill_config.max_retries < 0:
+                return self._failed(question, count)
+            return self._success(question, rewritten, count, start)
+        except work.BudgetExceeded:
+            return budget_failure()
+        except Exception as exc:
+            return self._failed(question, count, exc)
 
-        # Rewrite with retry
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                rewritten = work.run(
-                    "rewrite", self.chain.invoke, {"original_question": original_question}
-                )
-                return self._success(original_question, rewritten, rewrite_count, start)
-
-            except work.BudgetExceeded:
-                return budget_failure()
-            except Exception as e:
-                log.warning(f"Rewrite attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    time.sleep(self._skill_config.retry_delay * (attempt + 1))
-                else:
-                    return self._failed(original_question, rewrite_count, e)
-        return self._failed(original_question, rewrite_count)
+    def execute(self, context: SkillContext) -> SkillResult:
+        return drive(self._rewrite_steps(context, use_history=True), model_step)
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        """Execute the rewrite skill asynchronously."""
-        start = time.perf_counter()
-        messages = context.messages
-
-        rewrite_count = context.rewrite_count
-        max_rewrites = context.max_rewrites
-
-        if rewrite_count >= max_rewrites:
-            return SkillResult(
-                status=SkillStatus.SKIPPED,
-                next_action="generate",
-                state_updates={"rewrite_count": rewrite_count},
-            )
-
-        original_question = self._extract_question(messages)
-
-        import asyncio
-
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                rewritten = await work.await_run(
-                    "rewrite", self.chain.ainvoke, {"original_question": original_question}
-                )
-                return self._success(original_question, rewritten, rewrite_count, start)
-
-            except work.BudgetExceeded:
-                return budget_failure()
-            except Exception as e:
-                log.warning(f"Async rewrite attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    await asyncio.sleep(self._skill_config.retry_delay * (attempt + 1))
-                else:
-                    return self._failed(original_question, rewrite_count, e)
-        return self._failed(original_question, rewrite_count)
+        return await adrive(self._rewrite_steps(context, use_history=False), amodel_step)
 
     @staticmethod
     def _success(question, rewritten, count, started):

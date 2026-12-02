@@ -20,7 +20,9 @@ from agent.context.state import Grade, get_last_human_message
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
 from core import request_budget as work
+from core.model_steps import amodel_step, model_attempts, model_step
 from core.rag_architecture import enabled as rag_enabled
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = ["GradeSkill", "GradeSkillConfig"]
@@ -93,7 +95,7 @@ class GradeSkill(BaseSkill):
             from core.retrieval.evidence import render_untrusted_evidence
 
             text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
-        return question, text
+        return (context.shared_state.get("document_action") or {}).get("query", question), text
 
     @staticmethod
     def _graded(relevant, started):
@@ -173,62 +175,32 @@ class GradeSkill(BaseSkill):
 
         return question, context_text
 
-    def _grade(self, question: str, context: str) -> bool | None:
-        """
-        Grade documents for relevance.
+    def _grade_steps(self, question, context):
+        from core.retrieval.evidence import render_untrusted_text
 
-        Return a relevance verdict, or None when grading is unavailable.
-        """
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                from core.retrieval.evidence import render_untrusted_text
-
-                result = work.run(
+        try:
+            return (
+                yield from model_attempts(
                     "grade",
-                    self.chain.invoke,
+                    lambda: self.chain,
                     {
                         "question": question,
                         "context": render_untrusted_text(context),
                     },
+                    self._skill_config,
+                    decode=self._parse_relevance,
                 )
+            )
+        except work.BudgetExceeded:
+            raise
+        except Exception:
+            return None
 
-                return self._parse_relevance(result)
+    def _grade(self, question, context):
+        return drive(self._grade_steps(question, context), model_step)
 
-            except work.BudgetExceeded:
-                raise
-            except Exception as e:
-                log.warning(f"Grade attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    time.sleep(self._skill_config.retry_delay * (attempt + 1))
-
-        return None
-
-    async def _agrade(self, question: str, context: str) -> bool | None:
-        """Grade documents asynchronously."""
-        import asyncio
-
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                from core.retrieval.evidence import render_untrusted_text
-
-                result = await work.await_run(
-                    "grade",
-                    self.chain.ainvoke,
-                    {
-                        "question": question,
-                        "context": render_untrusted_text(context),
-                    },
-                )
-                return self._parse_relevance(result)
-
-            except work.BudgetExceeded:
-                raise
-            except Exception as e:
-                log.warning(f"Async grade attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    await asyncio.sleep(self._skill_config.retry_delay * (attempt + 1))
-
-        return None
+    async def _agrade(self, question, context):
+        return await adrive(self._grade_steps(question, context), amodel_step)
 
     @staticmethod
     def _parse_relevance(result) -> bool | None:

@@ -7,9 +7,7 @@ Uses LLM-based structured output for accurate classification.
 
 from __future__ import annotations
 
-import asyncio
 import re
-import time
 from dataclasses import dataclass
 from enum import Enum
 
@@ -18,8 +16,11 @@ from langchain_core.prompts import ChatPromptTemplate
 from pydantic import BaseModel, Field, field_validator
 
 from core import request_budget as work
+from core.model_steps import amodel_step, model_attempts, model_step
+from core.prompts.domain_profile import personal_rag_enabled
 from core.rag_architecture import enabled as rag_enabled
 from core.rag_architecture import model_identity
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 
@@ -152,6 +153,21 @@ class IntentClassifier:
 
         return frozenset(get_active_profile().chat_keywords)
 
+    def _document_intent(self, query):
+        from core.intent.document_request import explicit_document_query, simple_document_question
+
+        if explicit_document_query(query) and personal_rag_enabled(
+            "PERSONAL_RAG_CONTROL_ENABLED", **model_identity(self.llm)
+        ):
+            return IntentResult(
+                intent=IntentType.RAG_QUERY,
+                confidence=1.0,
+                retrieval_only=simple_document_question(query),
+                retrieval_query=query,
+                reasoning="Explicit request to consult a named document",
+            )
+        return None
+
     def _keyword_classify(self, query: str) -> IntentResult | None:
         """Classify intent via keywords. Returns None if uncertain (fall through to LLM)."""
         text = query.lower()
@@ -167,89 +183,40 @@ class IntentClassifier:
         log.debug(f"Intent shortcut: {intent.value} (keyword match)")
         return IntentResult(intent=intent, confidence=0.9, reasoning="Keyword-based classification")
 
-    @staticmethod
-    def _classified(result: IntentResult, started: float) -> IntentResult:
-        elapsed = (time.perf_counter() - started) * 1000
-        log.info(
-            f"Intent classified: {result.intent.value} "
-            f"(confidence={result.confidence}, elapsed={elapsed:.1f}ms)"
-        )
-        return result
-
-    def _failed_attempt(self, exc: Exception, attempt: int, label: str) -> IntentResult | None:
-        if isinstance(exc, work.BudgetExceeded):
+    def _classify_steps(self, query, *, keywords):
+        direct = self._document_intent(query)
+        if direct is None and keywords:
+            direct = self._keyword_classify(query)
+        if direct is not None:
+            return direct
+        try:
+            result = yield from model_attempts(
+                "intent", lambda: self.chain, {"query": query}, self.config
+            )
+            if result is None:
+                return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
+            return result
+        except work.BudgetExceeded:
             return IntentResult(
                 intent=IntentType.RAG_QUERY,
                 confidence=None,
                 force_rag=True,
                 reasoning="Conservative route: work budget unavailable",
             )
-        log.warning(f"{label} attempt {attempt} failed: {exc}")
-        if attempt <= self.config.max_retries:
-            return None
-        log.error(f"Intent classification failed, using fallback: {self.config.fallback_intent}")
-        return IntentResult(
-            intent=IntentType.RAG_QUERY,
-            confidence=None,
-            force_rag=True,
-            reasoning="Conservative route: classification unavailable",
-            suggested_action="Proceed with fallback handling",
-        )
+        except Exception:
+            return IntentResult(
+                intent=IntentType.RAG_QUERY,
+                confidence=None,
+                force_rag=True,
+                reasoning="Conservative route: classification unavailable",
+                suggested_action="Proceed with fallback handling",
+            )
 
     def classify(self, query: str) -> IntentResult:
-        """
-        Classify user intent synchronously.
-
-        Args:
-            query: User's input query
-
-        Returns:
-            IntentResult with classified intent and confidence
-        """
-        log.debug(f"Classifying intent: query_length={len(query)}")
-
-        for attempt in range(1, self.config.max_retries + 2):
-            try:
-                started = time.perf_counter()
-                result = work.run("intent", self.chain.invoke, {"query": query})
-                return self._classified(result, started)
-            except Exception as exc:
-                failure = self._failed_attempt(exc, attempt, "Classification")
-                if failure is not None:
-                    return failure
-                time.sleep(self.config.retry_delay * attempt)
-
-        return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
+        return drive(self._classify_steps(query, keywords=False), model_step)
 
     async def aclassify(self, query: str) -> IntentResult:
-        """
-        Classify user intent asynchronously.
-
-        Args:
-            query: User's input query
-
-        Returns:
-            IntentResult with classified intent and confidence
-        """
-        log.debug(f"Async classifying intent: query_length={len(query)}")
-
-        # Fast path: keyword-based classification to skip LLM call
-        result = self._keyword_classify(query)
-        if result is not None:
-            return result
-
-        for attempt in range(1, self.config.max_retries + 2):
-            try:
-                started = time.perf_counter()
-                result = await work.await_run("intent", self.chain.ainvoke, {"query": query})
-                return self._classified(result, started)
-            except Exception as exc:
-                failure = self._failed_attempt(exc, attempt, "Async classification")
-                if failure is not None:
-                    return failure
-                await asyncio.sleep(self.config.retry_delay * attempt)
-
-        return IntentResult(intent=IntentType.RAG_QUERY, confidence=None, force_rag=True)
+        return await adrive(self._classify_steps(query, keywords=True), amodel_step)
 
 
 # Module-level classifier instance (lazy loaded)

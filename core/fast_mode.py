@@ -91,18 +91,6 @@ def _finalize_answer(answer, documents):
         return GuardrailManager.unavailable_output()
 
 
-def _terminal_message(state: str, diagnostics=None) -> str:
-    if ((diagnostics or {}).get("publication") or {}).get("available") is False:
-        return "文档可用状态暂时无法核验，请稍后重试。"
-    if state == "conflict":
-        return "检索到的资料存在无法自动消解的版本冲突，请指定适用版本或权威来源后重试。"
-    if state == "weak":
-        return "现有资料不足以可靠回答该问题，请补充更具体的范围、标识符或相关文档。"
-    from core.prompts.domain_profile import get_active_profile
-
-    return get_active_profile().empty_context_message
-
-
 def _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms):
     if not fast_comparison_plan_enabled():
         return None
@@ -218,35 +206,44 @@ def _prepare_documents(documents):
     return prepared["context"], kept_documents, prepared.get("publication")
 
 
-def _terminal_result(state, documents, diagnostics, retrieval_ms):
+def _terminal_result(state, documents, diagnostics, retrieval_ms, question=""):
+    from core.generation import terminal_notice
+    from core.prompts.domain_profile import get_active_profile
+    from core.retrieval.evidence import documents_to_evidence, evidence_to_document
+
+    answer, cited, unavailable = terminal_notice(
+        question,
+        state,
+        diagnostics or {},
+        documents_to_evidence(documents),
+        empty=get_active_profile().empty_context_message,
+        weak="现有资料不足以可靠回答该问题，请补充更具体的范围、标识符或相关文档。",
+    )
+    if unavailable:
+        diagnostics = {**(diagnostics or {}), "degraded": True, "max_relevance": None}
+    if cited is not None:
+        documents = [evidence_to_document(item) for item in cited]
     return FastModeResult(
-        answer=_terminal_message(state, diagnostics),
-        sources=_docs_to_sources(documents),
-        retrieval_count=len(documents),
-        retrieval_time_ms=retrieval_ms,
-        generation_time_ms=0,
+        answer,
+        _docs_to_sources(documents),
+        len(documents),
+        retrieval_ms,
+        0,
         retrieval_diagnostics=diagnostics,
     )
 
 
-def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=None):
-    from core.retrieval.coverage import recheck_coverage
+def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=None, question=""):
+    from core.generation import coverage_after_packing
 
-    diagnostics = recheck_coverage(
-        documents, workflow_result.diagnostics if workflow_result is not None else None
+    diagnostics = coverage_after_packing(
+        documents, workflow_result.diagnostics if workflow_result is not None else None, publication
     )
-    if publication and publication.get("reason"):
-        diagnostics = {
-            **(diagnostics or {}),
-            "state": "weak" if documents else "empty",
-            "should_generate": False,
-            "degraded": True,
-            "max_relevance": None,
-            "publication": publication,
-        }
-    if diagnostics is None or diagnostics.get("should_generate") is not False:
-        return None
-    return _terminal_result(diagnostics.get("state", "weak"), documents, diagnostics, retrieval_ms)
+    if diagnostics is not None and diagnostics.get("should_generate") is False:
+        return _terminal_result(
+            diagnostics.get("state", "weak"), documents, diagnostics, retrieval_ms, question
+        )
+    return None
 
 
 def _docs_to_sources(documents) -> list[dict[str, Any]]:
@@ -337,12 +334,14 @@ def _get_prompt(_llm: BaseChatModel):
 def _prepare_generation(query, documents, workflow_result, retrieval_ms):
     if workflow_result is not None and not workflow_result.should_generate:
         return _terminal_result(
-            workflow_result.state.value, documents, workflow_result.diagnostics, retrieval_ms
+            workflow_result.state.value, documents, workflow_result.diagnostics, retrieval_ms, query
         )
 
     if documents:
         context, kept_documents, publication = _prepare_documents(documents)
-        terminal = _coverage_terminal(kept_documents, workflow_result, retrieval_ms, publication)
+        terminal = _coverage_terminal(
+            kept_documents, workflow_result, retrieval_ms, publication, query
+        )
         if terminal is not None:
             return terminal
         if kept_documents and context.strip():
@@ -351,15 +350,7 @@ def _prepare_generation(query, documents, workflow_result, retrieval_ms):
             )
             return planned if planned is not None else (context, kept_documents)
 
-    from core.prompts.domain_profile import get_active_profile
-
-    return FastModeResult(
-        answer=get_active_profile().empty_context_message,
-        sources=[],
-        retrieval_count=0,
-        retrieval_time_ms=retrieval_ms,
-        generation_time_ms=0,
-    )
+    return _terminal_result("empty", [], None, retrieval_ms, query)
 
 
 def _finish_generation(answer, kept_documents, workflow_result, retrieval_ms, started, *, log_time):
