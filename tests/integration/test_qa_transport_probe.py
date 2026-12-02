@@ -634,7 +634,9 @@ def test_frozen_full_api_options_match_protocol(monkeypatch, tmp_path, kind):
 @pytest.mark.parametrize("arm", ["I1", "I4"])
 def test_intro_probe_freezes_same_mapping_and_correct_instruction(monkeypatch, arm):
     from pathlib import Path
-    from run_judge_policy_probe import policy_for_arm, configure_instruction_for_arm
+
+    from run_judge_policy_probe import configure_instruction_for_arm, policy_for_arm
+
     from core.prompts.domain_profile import get_active_profile
 
     expected = json.loads(Path("docs/specs/judge-intro-rationale/validation/nli-protocol-v1.json").read_text())
@@ -651,9 +653,10 @@ def test_intro_probe_freezes_same_mapping_and_correct_instruction(monkeypatch, a
 @pytest.fixture(params=["E5", "E6"])
 def frozen_e5(monkeypatch, request):
     from run_thinking_qa_probe import configure_frozen_arm
+
+    import core.prompts.answer_language as language
     import core.retrieval.comparison as comparison
     import core.retrieval.numeric_comparison as numeric
-    import core.prompts.answer_language as language
     from core.prompts.domain_profile import get_active_profile
 
     monkeypatch.setattr(comparison, "_owned_attribute_clauses", comparison._owned_attribute_clauses)
@@ -667,10 +670,12 @@ def frozen_e5(monkeypatch, request):
 
 def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e5):
     from pathlib import Path
+
     from langchain_core.documents import Document
     from langchain_core.messages import AIMessage
     from langchain_openai import ChatOpenAI
     from run_thinking_qa_probe import options_for_entry
+
     import core.fast_mode as fast
     from core.retrieval.workflow import RetrievalWorkflow
     from scripts.control_call_options import policy_environment
@@ -722,7 +727,9 @@ def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e
 
 def test_qa_frozen_p1_has_exact_original_instruction(monkeypatch):
     from pathlib import Path
+
     from run_thinking_qa_probe import configure_frozen_arm
+
     from core.prompts.domain_profile import get_active_profile
 
     profile = get_active_profile()
