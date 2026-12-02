@@ -382,3 +382,11 @@ class TestDegradationE2E:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_admin_gc_metrics_report_all_python_generation_counters(client, monkeypatch):
+    import gc
+
+    counts = {"collections": 7, "collected": 5, "uncollectable": 1}
+    monkeypatch.setattr(gc, "get_stats", lambda: [counts])
+    assert client.get("/api/admin/metrics").json()["gc"] == {"gen_0": counts}

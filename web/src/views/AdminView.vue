@@ -187,7 +187,10 @@ const metricCards = computed(() => {
   if (memory?.vms_mb) {
     cards.push({ type: 'virtual', icon: 'database', label: '虚拟内存', value: memory.vms_mb.toFixed(1) + ' MB' })
   }
-  if (gc) cards.push({ type: 'gc', icon: 'activity', label: 'GC 次数', value: gc.collections || 0 })
+  if (gc) {
+    const count = Object.values(gc).reduce<number>((sum, stats: any) => sum + (stats?.collections || 0), 0)
+    cards.push({ type: 'gc', icon: 'activity', label: 'GC 次数', value: gc.collections ?? count })
+  }
   if (uptime) cards.push({ type: 'uptime', icon: 'clock', label: '运行时间', value: formatUptime(uptime) })
   return cards
 })

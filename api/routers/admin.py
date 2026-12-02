@@ -192,18 +192,10 @@ async def get_metrics():
 
     # GC stats - with error handling
     try:
-        gc_stats_list = gc.get_stats()
-        if gc_stats_list:
-            result["gc"] = {
-                f"gen_{i}": {
-                    "collections": stat[0],
-                    "collected": stat[1],
-                    "uncollectable": stat[2],
-                }
-                for i, stat in enumerate(gc_stats_list)
-            }
-        else:
-            result["gc"] = {"info": "no stats available"}
+        result["gc"] = {
+            f"gen_{i}": {key: counts[key] for key in ("collections", "collected", "uncollectable")}
+            for i, counts in enumerate(gc.get_stats())
+        } or {"info": "no stats available"}
     except Exception as e:
         result["gc"] = {"error": str(e)}
 
@@ -417,22 +409,23 @@ async def inference_detail(trace_id: str, _: None = Depends(require_admin)):
     rec = get_inference_store().get(trace_id)
     if rec is None:
         raise HTTPException(404, f"Inference not found: {trace_id}")
-    return {
-        "trace_id": rec.trace_id,
-        "message_id": rec.message_id,
-        "session_id": rec.session_id,
-        "query": rec.query,
-        "retrieved_docs": rec.retrieved_docs,
-        "answer": rec.answer,
-        "reasoning": rec.reasoning,
-        "route": rec.route,
-        "prompt_profile": rec.prompt_profile,
-        "intent": rec.intent,
-        "latency_ms": rec.latency_ms,
-        "token_usage": rec.token_usage,
-        "git_commit": rec.git_commit,
-        "created_at": rec.created_at,
-    }
+    fields = (
+        "trace_id",
+        "message_id",
+        "session_id",
+        "query",
+        "retrieved_docs",
+        "answer",
+        "reasoning",
+        "route",
+        "prompt_profile",
+        "intent",
+        "latency_ms",
+        "token_usage",
+        "git_commit",
+        "created_at",
+    )
+    return {key: getattr(rec, key) for key in fields}
 
 
 @router.get("/retrieval-misses")
