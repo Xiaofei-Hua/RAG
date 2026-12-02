@@ -218,6 +218,17 @@ def _prepare_documents(documents):
     return prepared["context"], kept_documents, prepared.get("publication")
 
 
+def _terminal_result(state, documents, diagnostics, retrieval_ms):
+    return FastModeResult(
+        answer=_terminal_message(state, diagnostics),
+        sources=_docs_to_sources(documents),
+        retrieval_count=len(documents),
+        retrieval_time_ms=retrieval_ms,
+        generation_time_ms=0,
+        retrieval_diagnostics=diagnostics,
+    )
+
+
 def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=None):
     from core.retrieval.coverage import recheck_coverage
 
@@ -235,14 +246,7 @@ def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=Non
         }
     if diagnostics is None or diagnostics.get("should_generate") is not False:
         return None
-    return FastModeResult(
-        answer=_terminal_message(diagnostics.get("state", "weak"), diagnostics),
-        sources=_docs_to_sources(documents),
-        retrieval_count=len(documents),
-        retrieval_time_ms=retrieval_ms,
-        generation_time_ms=0,
-        retrieval_diagnostics=diagnostics,
-    )
+    return _terminal_result(diagnostics.get("state", "weak"), documents, diagnostics, retrieval_ms)
 
 
 def _docs_to_sources(documents) -> list[dict[str, Any]]:
@@ -332,13 +336,8 @@ def _get_prompt(_llm: BaseChatModel):
 
 def _prepare_generation(query, documents, workflow_result, retrieval_ms):
     if workflow_result is not None and not workflow_result.should_generate:
-        return FastModeResult(
-            answer=_terminal_message(workflow_result.state.value, workflow_result.diagnostics),
-            sources=_docs_to_sources(documents),
-            retrieval_count=len(documents),
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-            retrieval_diagnostics=workflow_result.diagnostics,
+        return _terminal_result(
+            workflow_result.state.value, documents, workflow_result.diagnostics, retrieval_ms
         )
 
     if documents:
@@ -485,12 +484,8 @@ async def fast_generate_stream(
             "generate", lambda: chain.astream(_prompt_values(query, context, kept_documents))
         ):
             if hasattr(chunk, "content") and chunk.content:
-                public = parser.push(str(chunk.content))
-                if public:
-                    full_response += public
-        tail = parser.finish()
-        if tail:
-            full_response += tail
+                full_response += parser.push(str(chunk.content))
+        full_response += parser.finish()
     except work.BudgetExceeded:
         full_response = work.SAFE_BUDGET_MESSAGE
     gen_ms = (time.perf_counter() - t1) * 1000
