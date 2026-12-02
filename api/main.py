@@ -8,9 +8,9 @@ Provides REST API and WebSocket endpoints for:
 - System monitoring
 """
 
-import hashlib
 import os
 import re
+import sys
 import time
 from collections.abc import Mapping
 
@@ -38,14 +38,6 @@ from api.middleware.error_handler import ErrorHandlerMiddleware
 from api.middleware.request_budget import RequestBudgetMiddleware
 from api.middleware.tracing import TracingMiddleware
 from api.routers import admin, chat, documents, feedback, retrieval, sessions
-from core.prompts.profile_prompts import (
-    GENERATE_SYSTEM_PROMPT,
-    GRADE_HUMAN_PROMPT,
-    GRADE_SYSTEM_PROMPT,
-    INTENT_CLASSIFICATION_PROMPT,
-    PER_DOC_GRADE_HUMAN_PROMPT,
-    PER_DOC_GRADE_SYSTEM_PROMPT,
-)
 from utils.log_utils import log
 
 _DEFAULT_CORS = "http://localhost:5173,http://127.0.0.1:5173"
@@ -159,6 +151,22 @@ def validate_deployment_config(environment: Mapping[str, str] | None = None) -> 
     return deployment_env
 
 
+_SHUTDOWN_RESOURCES = (
+    ("core.retrieval.workflow", "reset_retrieval_workflow"),
+    ("core.retrieval.hybrid_retriever", "reset_hybrid_retriever"),
+    ("agent.eval.judge", "reset_judge"),
+    ("agent.eval.inference_store", "reset_inference_store"),
+    ("agent.memory.store", "reset_memory_store"),
+    ("agent.feedback.collector", "reset_feedback_collector"),
+    ("agent.feedback.escalation", "reset_escalation_manager"),
+    ("documents.parent_store", "reset_parent_store"),
+    ("documents.document_registry", "reset_document_registry"),
+    ("documents.embedding_registry", "reset_embedding_registry"),
+    ("core.retrieval.raptor_store", "reset_raptor_store"),
+    ("core.retrieval.visual_retriever", "reset_visual_retriever"),
+)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
@@ -187,23 +195,15 @@ async def lifespan(app: FastAPI):
 
     log.info(f"LLM Circuit: {llm_circuit.state.value}")
     log.info(f"Retriever Circuit: {retriever_circuit.state.value}")
-    # 聚合生成、意图和两层评分提示，避免热路径提示漂移不可见。
-    prompt_sig = hashlib.sha1(
-        (
-            GENERATE_SYSTEM_PROMPT
-            + INTENT_CLASSIFICATION_PROMPT
-            + PER_DOC_GRADE_SYSTEM_PROMPT
-            + PER_DOC_GRADE_HUMAN_PROMPT
-            + GRADE_SYSTEM_PROMPT
-            + GRADE_HUMAN_PROMPT
-        ).encode("utf-8")
-    ).hexdigest()[:12]
     from core.prompts.domain_profile import get_active_profile
 
     active_profile = get_active_profile()
+    prompt = chat.prompt_status()
     log.info(
-        f"Domain Profile: {active_profile.name} "
-        f"(label={active_profile.prompt_profile_generate}, sig={prompt_sig})"
+        "Domain Profile: {} (label={}, sig={})",
+        active_profile.name,
+        prompt["prompt_profile"],
+        prompt["generate_prompt_signature"],
     )
     from utils.env_utils import runtime_config_fingerprint
 
@@ -228,100 +228,17 @@ async def lifespan(app: FastAPI):
     # Shutdown
     log.info("Shutting down...")
 
-    # Close connections
-    from core.memory.redis_memory import get_session_memory
-
-    memory = get_session_memory()
-    await memory.close()
-
-    from agent.harness import get_agent_harness
-
+    await get_session_memory().close()
     await get_agent_harness().aclose()
 
-    try:
-        from core.retrieval.workflow import reset_retrieval_workflow
-
-        reset_retrieval_workflow()
-    except Exception as e:
-        log.debug(f"Retrieval workflow close skipped: {e}")
-
-    # Release the hybrid retriever's parallel-retrieval thread pool (F11 —
-    # previously a class-level executor with no closer, leaking for the process
-    # lifetime; it is now instance-scoped and shut down here).
-    try:
-        from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-        get_hybrid_retriever().close()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Hybrid retriever close skipped: {e}")
-
-    # Close the LLMJudge singleton's SQLite verdict-cache connection. The judge
-    # is lazily instantiated by the grounding guardrail / PII guardrail / eval
-    # flywheel; without this close the connection leaks on every shutdown
-    # (surfaced as ResourceWarning: unclosed database).
-    try:
-        from agent.eval.judge import reset_judge
-
-        reset_judge()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Judge close skipped: {e}")
-    try:
-        from agent.eval.inference_store import reset_inference_store
-
-        reset_inference_store()
-    except Exception as e:  # noqa: BLE001
-        log.debug("Inference store close skipped: {}", type(e).__name__)
-
-    # Close the agent-memory / feedback SQLite singletons. They share
-    # agent_memory.db; without these closes their connections leak on shutdown.
-    try:
-        from agent.memory.store import reset_memory_store
-
-        reset_memory_store()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Memory store close skipped: {e}")
-    try:
-        from agent.feedback.collector import reset_feedback_collector
-
-        reset_feedback_collector()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Feedback collector close skipped: {e}")
-    try:
-        from agent.feedback.escalation import reset_escalation_manager
-
-        reset_escalation_manager()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Escalation manager close skipped: {e}")
-    try:
-        from documents.parent_store import reset_parent_store
-
-        reset_parent_store()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Parent store close skipped: {e}")
-    try:
-        from documents.document_registry import reset_document_registry
-
-        reset_document_registry()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Document registry close skipped: {e}")
-    try:
-        from documents.embedding_registry import reset_embedding_registry
-
-        reset_embedding_registry()
-    except Exception as e:  # noqa: BLE001
-        log.debug(f"Embedding registry close skipped: {e}")
-    try:
-        from core.retrieval.raptor_store import reset_raptor_store
-
-        reset_raptor_store()
-    except Exception as e:
-        log.debug(f"RAPTOR store close skipped: {e}")
-    try:
-        from core.retrieval.visual_retriever import reset_visual_retriever
-
-        reset_visual_retriever()
-    except Exception as e:
-        log.debug(f"Visual retriever close skipped: {e}")
+    # 仅释放本进程已加载的子系统，停止服务时不创建新的检索器或索引。
+    for module_name, reset_name in _SHUTDOWN_RESOURCES:
+        module = sys.modules.get(module_name)
+        if module is not None:
+            try:
+                getattr(module, reset_name)()
+            except Exception as exc:
+                log.debug("{} close skipped: {}", module_name, type(exc).__name__)
 
     log.info("Shutdown complete")
 
@@ -395,40 +312,17 @@ def create_app() -> FastAPI:
     @application.get("/health", tags=["Health"])
     async def health_check():
         """Health check endpoint."""
-        from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
-
-        llm_circuit = get_llm_circuit()
-        retriever_circuit = get_retriever_circuit()
-        embedding_compatible = None
-        manager = None
-        try:
-            from documents.milvus_db import get_milvus_manager
-
-            manager = get_milvus_manager()
-            milvus_health = manager.health_check()
-            embedding_compatible = milvus_health.get("embedding_compatible")
-            vector_healthy = bool(milvus_health.get("connected")) and (
-                embedding_compatible is not False
-            )
-        except Exception as exc:  # noqa: BLE001 - health reports degraded, never raises
-            log.debug(f"Public health vector check degraded: {exc}")
-            vector_healthy = False
-        finally:
-            if manager is not None:
-                try:
-                    manager.close()
-                except Exception:
-                    pass
+        circuits = admin.circuits()
+        vector = admin.vector_health()
+        embedding_compatible = vector.get("details", {}).get("embedding_compatible")
+        vector_healthy = vector["status"] == "healthy"
 
         from utils.env_utils import runtime_config_fingerprint
 
         return {
             "status": "healthy" if vector_healthy else "degraded",
             "timestamp": time.time(),
-            "circuits": {
-                "llm": llm_circuit.state.value,
-                "retriever": retriever_circuit.state.value,
-            },
+            "circuits": {name: breaker.state.value for name, breaker in circuits.items()},
             "embedding_compatible": embedding_compatible,
             "runtime_config": runtime_config_fingerprint(),
         }

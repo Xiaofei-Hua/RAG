@@ -555,9 +555,8 @@ async def get_rag_graph():
     return get_agent_harness()
 
 
-@router.get("/prompt-status")
-async def get_prompt_status():
-    """Return current prompt profile and signature for runtime verification."""
+def prompt_status():
+    """Return the active prompt signature and its public preview."""
     # 与启动日志覆盖相同的热路径提示，便于运行时核对。
     signature = hashlib.sha1(
         (
@@ -575,6 +574,12 @@ async def get_prompt_status():
         "generate_prompt_signature": signature,
         "generate_prompt_preview": GENERATE_SYSTEM_PROMPT[:120],
     }
+
+
+@router.get("/prompt-status")
+async def get_prompt_status():
+    """Return current prompt profile and signature for runtime verification."""
+    return prompt_status()
 
 
 # =============================================================================

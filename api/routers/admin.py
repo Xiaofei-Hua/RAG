@@ -82,57 +82,48 @@ def require_admin(
     )
 
 
-@router.get("/health")
-async def health_check():
-    """Detailed health check."""
+def circuits():
     from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
 
-    llm_circuit = get_llm_circuit()
-    retriever_circuit = get_retriever_circuit()
+    return {"llm": get_llm_circuit(), "retriever": get_retriever_circuit()}
 
-    # Check services
-    services = {
-        "llm": {
-            "status": "healthy" if llm_circuit.state.value == "closed" else "degraded",
-            "circuit": llm_circuit.state.value,
-            "stats": llm_circuit.stats,
-        },
-        "retriever": {
-            "status": "healthy" if retriever_circuit.state.value == "closed" else "degraded",
-            "circuit": retriever_circuit.state.value,
-            "stats": retriever_circuit.stats,
-        },
-    }
 
-    # Check vector database
+def vector_health():
     manager = None
     try:
         from documents.milvus_db import get_milvus_manager
 
         manager = get_milvus_manager()
-        health = manager.health_check()
-        milvus_status = (
-            "unhealthy"
-            if not health.get("connected")
-            else "degraded"
-            if health.get("embedding_compatible") is False
-            else "healthy"
-        )
-        services["milvus"] = {
-            "status": milvus_status,
-            "details": health,
-        }
-    except Exception as e:
-        services["milvus"] = {
-            "status": "unhealthy",
-            "error": str(e),
-        }
+        details = manager.health_check()
+        if not details.get("connected"):
+            status = "unhealthy"
+        elif details.get("embedding_compatible") is False:
+            status = "degraded"
+        else:
+            status = "healthy"
+        return {"status": status, "details": details}
+    except Exception as exc:
+        return {"status": "unhealthy", "error": str(exc)}
     finally:
         if manager is not None:
             try:
                 manager.close()
             except Exception:
                 pass
+
+
+@router.get("/health")
+async def health_check():
+    """Detailed health check."""
+    services = {
+        name: {
+            "status": "healthy" if circuit.state.value == "closed" else "degraded",
+            "circuit": circuit.state.value,
+            "stats": circuit.stats,
+        }
+        for name, circuit in circuits().items()
+    }
+    services["milvus"] = vector_health()
 
     from utils.env_utils import RERANKER_ENABLED
 
@@ -222,12 +213,7 @@ async def get_metrics():
 @router.get("/circuit-breakers")
 async def get_circuit_breakers():
     """Get circuit breaker status."""
-    from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
-
-    return {
-        "llm": get_llm_circuit().stats,
-        "retriever": get_retriever_circuit().stats,
-    }
+    return {name: breaker.stats for name, breaker in circuits().items()}
 
 
 @router.post("/circuit-breakers/{name}/reset")
