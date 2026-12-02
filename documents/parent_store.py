@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
+import time
 from pathlib import Path
 
 from langchain_core.documents import Document
@@ -93,18 +94,32 @@ class ParentStore(SQLiteStore):
         )
         self._conn.commit()
 
-    def store(self, parent_id: str, content: str, source: str = "", title: str = "") -> None:
-        import time
+    _UPSERT = """INSERT OR REPLACE INTO parents (parent_id, source, title, content, created_at)
+                 VALUES (?, ?, ?, ?, ?)"""
 
-        with self._lock:
-            self._conn.execute(
-                """
-                INSERT OR REPLACE INTO parents (parent_id, source, title, content, created_at)
-                VALUES (?, ?, ?, ?, ?)
-                """,
-                (parent_id, source, title, content, time.time()),
+    def store(self, parent_id: str, content: str, source: str = "", title: str = "") -> None:
+        with self._lock, self._conn:
+            self._conn.execute(self._UPSERT, (parent_id, source, title, content, time.time()))
+
+    def bind_generation(self, parent_ids, document, generation) -> dict[str, str]:
+        """Publish one copy of each parsed parent under its generation-specific identity."""
+        with self._lock, self._conn:
+            parents = self.get_many(list(dict.fromkeys(filter(None, parent_ids))))
+            bound = {
+                raw: hashlib.sha256(f"{document['id']}:{generation}:{raw}".encode()).hexdigest()[
+                    :32
+                ]
+                for raw in parents
+            }
+            self._conn.executemany(
+                self._UPSERT,
+                (
+                    (bound[raw], document["filename"], row["title"], row["content"], time.time())
+                    for raw, row in parents.items()
+                ),
             )
-            self._conn.commit()
+            self.remove_ids(list(parents))
+        return bound
 
     def get(self, parent_id: str) -> dict | None:
         row = self._row("SELECT * FROM parents WHERE parent_id = ?", (parent_id,))

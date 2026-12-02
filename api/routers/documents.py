@@ -608,30 +608,22 @@ def _tag_generation(documents, document, generation):
     from documents.document_registry import chunk_identity
     from documents.parent_store import get_parent_store
 
-    parents = get_parent_store()
-    raw_ids = [doc.metadata["parent_id"] for doc in documents if doc.metadata.get("parent_id")]
-    existing = parents.get_many(raw_ids)
+    bound = get_parent_store().bind_generation(
+        (doc.metadata.get("parent_id") for doc in documents), document, generation
+    )
     for index, doc in enumerate(documents):
-        raw_parent = doc.metadata.get("parent_id")
-        if raw_parent in existing:
-            parent = existing[raw_parent]
-            parent_id = hashlib.sha256(
-                f"{document['id']}:{generation}:{raw_parent}".encode()
-            ).hexdigest()[:32]
-            parents.store(parent_id, parent["content"], document["filename"], parent["title"])
-            doc.metadata["parent_id"] = parent_id
-        elif raw_parent:
-            doc.metadata.pop("parent_id", None)
+        raw = doc.metadata.get("parent_id")
+        if raw in bound:
+            doc.metadata["parent_id"] = bound[raw]
+        elif raw:
+            doc.metadata.pop("parent_id")
         doc.metadata.update(
-            {
-                "source": document["filename"],
-                "file_hash": document["file_hash"],
-                "document_id": document["id"],
-                "ingestion_generation": generation,
-                "chunk_id": chunk_identity(document["id"], index, doc.page_content),
-            }
+            source=document["filename"],
+            file_hash=document["file_hash"],
+            document_id=document["id"],
+            ingestion_generation=generation,
+            chunk_id=chunk_identity(document["id"], index, doc.page_content),
         )
-    parents.remove_ids(raw_ids)
 
 
 def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str):

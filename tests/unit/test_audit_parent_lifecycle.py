@@ -163,3 +163,33 @@ def test_reindex_normalizes_children_and_exact_parent_references(
     parents = get_parent_store()
     assert {row["source"] for row in parents.list_all()} == {"manual.md"}
     assert all(parents.get(doc.metadata["parent_id"]) for doc in inserted)
+
+
+def test_tag_generation_publishes_each_parent_once_in_one_transaction(tmp_data_dir):
+    from langchain_core.documents import Document
+
+    from api.routers.documents import _tag_generation
+    from documents.parent_store import get_parent_store
+
+    store = get_parent_store()
+    for raw_id in ("first", "second", "unrelated"):
+        store.store(raw_id, f"text for {raw_id}", "temporary", title=raw_id)
+    children = [
+        Document(page_content=f"child {i}", metadata={"parent_id": raw})
+        for i, raw in enumerate(["first"] * 20 + ["second", "missing"])
+    ]
+    statements = []
+    store._conn.set_trace_callback(statements.append)
+    try:
+        _tag_generation(children, {"id": "doc", "filename": "new.txt", "file_hash": "h"}, "gen")
+    finally:
+        store._conn.set_trace_callback(None)
+
+    assert statements.count("COMMIT") == 1
+    ids = [c.metadata.get("parent_id") for c in children]
+    assert len(set(ids[:20])) == 1 and ids[-2] != ids[0] and ids[-1] is None
+    assert len({c.metadata["chunk_id"] for c in children}) == len(children)
+    assert store.get(ids[0])["content"] == "text for first"
+    assert store.get(ids[-2])["source"] == "new.txt"
+    assert store.get("first") is None and store.get("second") is None
+    assert store.get("unrelated")["source"] == "temporary"
