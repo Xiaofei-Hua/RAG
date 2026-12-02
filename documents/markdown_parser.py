@@ -9,7 +9,7 @@ from collections.abc import Iterable, Sequence
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 from langchain_community.document_loaders import UnstructuredMarkdownLoader
 from langchain_core.documents import Document
@@ -243,14 +243,9 @@ class TokenCounter:
         return max(1, int(len(text) / self.CHARS_PER_TOKEN_APPROX))
 
 
-@dataclass
-class _Element:
-    """Internal representation of a parsed markdown element."""
-
-    idx: int
+class _Element(NamedTuple):
     text: str
     metadata: dict[str, Any]
-    category: str | None
     element_id: str | None
     parent_id: str | None
 
@@ -324,8 +319,7 @@ class MarkdownParser:
             f"[MarkdownParser] loaded elements = {stats.loaded_elements}, file = {md_path.name}"
         )
 
-        elements, dup_count = self._normalize_elements(raw_docs, md_path)
-        stats.duplicates_element_id_count = dup_count
+        elements, stats.duplicates_element_id_count = self._normalize_elements(raw_docs, md_path)
 
         parent_idx, nearest_title_idx, title_path, title_count, fwd_parent = self._precompute_links(
             elements
@@ -333,14 +327,13 @@ class MarkdownParser:
         stats.titles = title_count
         stats.forward_parent_ref_count = fwd_parent
 
-        merged_docs, orphan_out = self._merge_by_precomputed(
+        merged_docs, stats.orphan_elements_output = self._merge_by_precomputed(
             elements=elements,
             parent_idx=parent_idx,
             nearest_title_idx=nearest_title_idx,
             title_path=title_path,
         )
         stats.merged_docs = len(merged_docs)
-        stats.orphan_elements_output = orphan_out
 
         chunked_docs, sem_in, sem_out, sem_fail, fb_used = self._chunk_documents(merged_docs)
         stats.chunked_docs = len(chunked_docs)
@@ -425,76 +418,60 @@ class MarkdownParser:
         self.log.info(f"Simple markdown loader: {len(documents)} elements from {md_path.name}")
         return documents
 
-    def _clean_metadata(self, metadata: dict[str, Any]) -> dict[str, Any]:
-        """Clean and normalize metadata dictionary."""
-        result = dict(metadata or {})
-        if self.cfg.remove_languages_in_metadata:
-            result.pop("languages", None)
-        return result
+    def _normalize_elements(self, docs: Sequence[Document], md_path: Path):
+        """Normalize metadata without modifying documents returned by the loader."""
 
-    def _normalize_elements(
-        self, docs: Sequence[Document], md_path: Path
-    ) -> tuple[list[_Element], int]:
-        """Convert raw documents to internal _Element objects."""
-        elements: list[_Element] = []
-        seen_ids: set[str] = set()
-        dup_count = 0
+        def identifier(value):
+            return value if isinstance(value, str) and value else None
 
-        for idx, doc in enumerate(docs):
-            metadata = self._clean_metadata(doc.metadata)
-
+        elements = []
+        seen = set()
+        duplicates = 0
+        for doc in docs:
+            metadata = dict(doc.metadata or {})
+            if self.cfg.remove_languages_in_metadata:
+                metadata.pop("languages", None)
             if self.cfg.add_source_path_to_metadata:
                 metadata.setdefault(self.cfg.source_path_key, str(md_path))
-
-            category = metadata.get("category")
-            element_id = metadata.get("element_id")
-            parent_id = metadata.get("parent_id")
-
-            element_id = element_id if isinstance(element_id, str) and element_id else None
-            parent_id = parent_id if isinstance(parent_id, str) and parent_id else None
-
-            if element_id:
-                dup_count += element_id in seen_ids
-                seen_ids.add(element_id)
-
+            eid = identifier(metadata.get("element_id"))
+            if eid:
+                duplicates += eid in seen
+                seen.add(eid)
             elements.append(
                 _Element(
-                    idx=idx,
-                    text=(doc.page_content or "").strip(),
-                    metadata=metadata,
-                    category=category,
-                    element_id=element_id,
-                    parent_id=parent_id,
+                    (doc.page_content or "").strip(),
+                    metadata,
+                    eid,
+                    identifier(metadata.get("parent_id")),
                 )
             )
-
-        return elements, dup_count
+        return elements, duplicates
 
     def _precompute_links(
         self, elements: Sequence[_Element]
     ) -> tuple[list[int], list[int], dict[int, str], int, int]:
         """Resolve each element against earlier parents in document order."""
         # 重复 ID 以末次声明为准，即使它位于当前元素之后。
-        by_id = {el.element_id: el.idx for el in elements if el.element_id}
+        by_id = {el.element_id: i for i, el in enumerate(elements) if el.element_id}
         parents = []
         nearest = []
         paths: dict[int, str] = {}
         titles = unresolved = 0
-        for el in elements:
+        for i, el in enumerate(elements):
             parent = by_id.get(el.parent_id, -1)
-            if el.parent_id and not 0 <= parent < el.idx:
+            if el.parent_id and not 0 <= parent < i:
                 unresolved += 1
                 parent = -1
             path = paths.get(parent, "")
-            if el.category == "Title":
+            if el.metadata.get("category") == "Title":
                 titles += 1
-                nearest.append(el.idx)
+                nearest.append(i)
                 path = f"{path}{self.cfg.title_path_sep}{el.text}" if path else el.text
             else:
                 nearest.append(nearest[parent] if parent >= 0 else -1)
             parents.append(parent)
             if path:
-                paths[el.idx] = path
+                paths[i] = path
         return parents, nearest, paths, titles, unresolved
 
     def _merge_by_precomputed(
@@ -505,64 +482,45 @@ class MarkdownParser:
         nearest_title_idx: Sequence[int],
         title_path: dict[int, str],
     ) -> tuple[list[Document], int]:
-        """Merge elements by title hierarchy using precomputed indices."""
-        title_bucket: dict[int, list[str]] = {
-            el.idx: [] for el in elements if el.category == "Title"
-        }
-        out_with_idx: list[tuple[int, Document]] = []
-        orphan_out = 0
-
-        # Distribute content to title buckets
+        """Collect bodies by title and fill their original document positions."""
+        groups = {}
+        output = [None] * len(elements)
+        orphans = 0
         for i, el in enumerate(elements):
-            if not el.text or el.category == "Title":
-                continue
-
-            # NarrativeText without parent: output directly
-            if el.category == "NarrativeText" and not el.parent_id:
-                out_with_idx.append(
-                    (el.idx, Document(page_content=el.text, metadata=dict(el.metadata)))
-                )
-                continue
-
-            # Assign to nearest title bucket
-            t_idx = nearest_title_idx[i]
-            if t_idx in title_bucket:
-                title_bucket[t_idx].append(el.text)
-            else:
-                # Orphan element
-                if self.cfg.keep_orphan_elements:
+            category = el.metadata.get("category")
+            if category == "Title":
+                groups[i] = []
+            elif el.text:
+                title = nearest_title_idx[i]
+                if title >= 0:
+                    groups[title].append(el.text)
+                elif category == "NarrativeText" and not el.parent_id:
+                    output[i] = Document(page_content=el.text, metadata=el.metadata)
+                elif self.cfg.keep_orphan_elements:
                     metadata = dict(el.metadata)
-                    metadata.setdefault("category", el.category or "orphan")
-                    out_with_idx.append((el.idx, Document(page_content=el.text, metadata=metadata)))
-                    orphan_out += 1
+                    metadata.setdefault("category", category or "orphan")
+                    output[i] = Document(page_content=el.text, metadata=metadata)
+                    orphans += 1
 
-        # Build merged documents
-        for t_idx, parts in title_bucket.items():
-            t_el = elements[t_idx]
-            merged_content = self.cfg.join_content_sep.join(parts).strip()
-            t_path = (title_path.get(t_idx) or t_el.text).strip()
-
-            # Skip empty titles if configured
-            if not merged_content and not self.cfg.include_title_without_content:
+        for i, parts in groups.items():
+            el = elements[i]
+            body = self.cfg.join_content_sep.join(parts).strip()
+            if not body and not self.cfg.include_title_without_content:
                 continue
-
-            # Build page content
-            page = t_path if not merged_content else f"{t_path}\n\n{merged_content}"
-
-            # Build metadata
-            metadata = dict(t_el.metadata)
-            metadata[self.cfg.title_key] = t_el.text
-            metadata[self.cfg.title_path_key] = t_path
-            metadata["category"] = self.cfg.merged_category_value if merged_content else "Title"
-            metadata["idx"] = t_idx
-            metadata["resolved_parent_idx"] = parent_idx[t_idx]
-            metadata.setdefault("doc_id", self._generate_doc_id(metadata, t_idx, page))
-
-            out_with_idx.append((t_el.idx, Document(page_content=page, metadata=metadata)))
-
-        # Sort by original index to preserve document order
-        out_with_idx.sort(key=lambda x: x[0])
-        return [doc for _, doc in out_with_idx], orphan_out
+            path = (title_path.get(i) or el.text).strip()
+            page = f"{path}\n\n{body}" if body else path
+            metadata = dict(el.metadata)
+            metadata[self.cfg.title_key] = el.text
+            metadata[self.cfg.title_path_key] = path
+            metadata.update(
+                category=self.cfg.merged_category_value if body else "Title",
+                idx=i,
+                resolved_parent_idx=parent_idx[i],
+            )
+            if "doc_id" not in metadata:
+                metadata["doc_id"] = self._generate_doc_id(metadata, i, page)
+            output[i] = Document(page_content=page, metadata=metadata)
+        return [doc for doc in output if doc is not None], orphans
 
     @staticmethod
     def _generate_doc_id(metadata: dict[str, Any], idx: int, text: str) -> str:

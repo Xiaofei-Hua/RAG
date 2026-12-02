@@ -49,6 +49,31 @@ class TestMarkdownHeadingStack:
 
         assert [document.page_content for document in documents] == ["Heading\n\nSmall body."]
 
+    def test_imported_section_shortcuts_existing_doc_id_and_keeps_order(
+        self, tmp_path, monkeypatch
+    ):
+        from documents.markdown_parser import MarkdownParser, MarkdownParserConfig
+
+        parser = MarkdownParser(config=MarkdownParserConfig(use_tiktoken=False))
+        imported = [
+            Document(page_content="前言", metadata={"category": "NarrativeText"}),
+            Document(
+                page_content="章节",
+                metadata={"category": "Title", "element_id": "t", "doc_id": "saved"},
+            ),
+            Document(page_content="孤段", metadata={"category": "ListItem"}),
+            Document(page_content="正文", metadata={"parent_id": "t"}),
+        ]
+        monkeypatch.setattr(parser, "_parse_markdown", lambda *a, **k: imported)
+
+        def should_reuse(*args):
+            raise AssertionError("loader already supplied the section ID")
+
+        monkeypatch.setattr(parser, "_generate_doc_id", should_reuse)
+        result = parser.parse_markdown_to_documents(tmp_path / "imported.md")
+        assert [doc.page_content for doc in result] == ["前言", "章节\n\n正文", "孤段"]
+        assert result[1].metadata["doc_id"] == "saved"
+
     def test_links_in_deep_imported_hierarchy_preserve_the_original_title(self, tmp_path):
         from documents.markdown_parser import MarkdownParser, MarkdownParserConfig
 
