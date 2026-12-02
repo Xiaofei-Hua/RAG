@@ -1,15 +1,4 @@
-"""
-Domain Profile — 领域自适应配置层
-
-把领域相关内容(prompts / keywords / 输出结构 / 身份文案 / 兜底提示)外置成 YAML,
-使同一套 RAG 代码能服务任意知识库。active profile 由 env ``DOMAIN_PROFILE`` 选择
-(默认 ``general``,领域无关;可选示例 ``aviation_phm`` 演示嵌入航空航天领域)。
-
-设计要点:
-- DomainProfile 是领域配置的单一事实来源;源码不再出现领域字面量。
-- 加载失败永不抛:文件缺失/解析错 → 回退内置默认 profile(领域无关)。
-- 向后兼容:``profile_prompts.py`` 的常量从 active profile 派生,旧 import 不变。
-"""
+"""Load domain prompts and retrieval settings from YAML, with built-in general defaults."""
 
 from __future__ import annotations
 
@@ -40,10 +29,7 @@ PROFILES_DIR = Path(
 def _general_defaults() -> dict[str, Any]:
     """领域无关的兜底默认值(profile 缺字段时填充)。"""
     return {
-        "name": "general",
-        "display_name": "通用知识助手",
-        "profile_label": "general",
-        "profile_suffix": "v1",
+        **vars(DomainProfile()),
         "prompts": {
             "generate_system": (
                 "你是知识库问答助手。基于提供的上下文回答,不得编造。\n\n"
@@ -195,16 +181,6 @@ def _general_defaults() -> dict[str, Any]:
         ),
         "degradation_help": ("我可以帮助您基于知识库回答问题。请描述您的问题,我会尽力帮助。"),
         "safety_disclaimer": "\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
-        "section_template": [],
-        "structure_hint": "",
-        "rag_keywords": [],
-        # Domain-specific vocabulary for query-routing heuristics (the
-        # ``_looks_like_*_query`` fast-path). Distinct from rag_keywords: the
-        # intent classifier's rag_keywords include generic question words
-        # (如何/什么) which must NOT trigger the domain-routing override (they
-        # would route nearly every query to RAG). Defaults to rag_keywords
-        # when unset, preserving per-profile simplicity.
-        "domain_keywords": [],
         "chat_keywords": ["你好", "谢谢", "再见", "hello", "hi", "thanks", "bye"],
         # Capability/identity detection (Bug2 Layer ①). Substring triggers cover
         # the exact phrasings; capability_patterns (regex) is the fuzzy fallback
@@ -226,15 +202,6 @@ def _general_defaults() -> dict[str, Any]:
             r"你的功能",
             r"(who are you|what can you do)",
         ],
-        "query_patterns": [],
-        # Query-transform selection heuristics (agent/skills/retrieve/skill.py
-        # ``_decide_transform``). Anchors = precise identifiers (e.g. a chapter
-        # code / fault code) whose presence skips the transform; symptoms = short
-        # abstract tokens triggering multi_query; diagnostics = question verbs
-        # triggering hyde. General defaults: domain-neutral diagnostics only,
-        # empty anchors/symptoms so no domain regex leaks.
-        "query_anchor_patterns": [],
-        "symptom_keywords": [],
         "diagnostic_keywords": ["如何", "为什么", "原因", "怎样", "怎么办", "分析"],
         "refusal_message": (
             "未在知识库中找到与该问题直接相关的依据。\n\n"
@@ -242,13 +209,6 @@ def _general_defaults() -> dict[str, Any]:
         ),
         "empty_context_message": ("当前知识库中暂无相关文档。请先上传资料后再提问。"),
         "retriever_tool_description": "搜索并返回知识库中与查询相关的文档片段。",
-        "pii_operational_patterns": [],
-        # GraphRAG entity/relation extraction seeds (docs/specs/graphrag).
-        # Empty → extractor uses domain-neutral generic seeds. A domain profile
-        # (e.g. aviation_phm) lists its entity/relation types here so the
-        # extraction prompt is domain-adaptive without source literals.
-        "entity_types": [],
-        "relation_types": [],
     }
 
 
@@ -308,9 +268,7 @@ class DomainProfile:
     def from_dict(cls, data: dict[str, Any]) -> DomainProfile:
         """从解析后的 YAML dict 构造,缺失字段用 general 默认填充。"""
         defaults = _general_defaults()
-        merged: dict[str, Any] = {}
-        for key in defaults:
-            merged[key] = data.get(key, defaults[key])
+        merged = {key: data.get(key, value) for key, value in defaults.items()}
         # prompts 单独深度合并(允许 profile 只覆盖部分 prompt)。
         merged["prompts"] = {**defaults["prompts"], **(data.get("prompts") or {})}
         merged["prompts"]["generate_system"] += (
@@ -324,17 +282,13 @@ class DomainProfile:
     @classmethod
     def general(cls) -> DomainProfile:
         """领域无关默认 profile(也是加载失败的回退)。"""
-        return cls.from_dict(_general_defaults())
+        return cls.from_dict({})
 
     # ---- 便捷访问 ----
 
     @property
     def prompt_profile_generate(self) -> str:
-        """metadata.prompt_profile 值(向后兼容:aviation 下为 phm_diagnosis_v1)。
-
-        后缀由 ``profile_suffix`` 决定(aviation 显式设 "diagnosis_v1" 保持旧值;
-        其他领域用领域无关后缀)。其余 general/fast/identity 标签保持历史 ``_v1``。
-        """
+        """Return the generation metadata label, including the profile-specific suffix."""
         return f"{self.profile_label}_{self.profile_suffix}"
 
     @property
@@ -350,19 +304,11 @@ class DomainProfile:
         return f"{self.profile_label}_identity_v1"
 
 
-# ---------------------------------------------------------------------------
 # 加载器
-# ---------------------------------------------------------------------------
 
 
 def load_domain_profile(name: str | None = None) -> DomainProfile:
-    """
-    Load a domain profile by name from ``data/profiles/<name>.yaml``.
-
-    On any failure (missing file, parse error) it logs a warning and falls
-    back to the built-in general profile — it NEVER raises, so callers on the
-    hot path are safe.
-    """
+    """Load the selected YAML profile, logging and using the built-in profile on failure."""
     name = (name or os.getenv("DOMAIN_PROFILE") or "general").strip()
     yaml_path = PROFILES_DIR / f"{name}.yaml"
     if not yaml_path.is_file():
@@ -384,22 +330,14 @@ def load_domain_profile(name: str | None = None) -> DomainProfile:
         return DomainProfile.general()
 
 
-# ---------------------------------------------------------------------------
 # Active profile (process-level cache; env chosen at first access)
-# ---------------------------------------------------------------------------
 
 _active_profile: DomainProfile | None = None
 _active_lock = threading.Lock()
 
 
 def get_active_profile() -> DomainProfile:
-    """
-    Return the process-wide active domain profile (cached on first access).
-
-    The profile is selected by ``DOMAIN_PROFILE`` env at first access and
-    cached for the process lifetime; ``reset_active_profile`` clears the cache
-    (used by tests that switch profiles via monkeypatch).
-    """
+    """Cache the profile selected by DOMAIN_PROFILE until reset_active_profile is called."""
     global _active_profile
     if _active_profile is None:
         with _active_lock:
