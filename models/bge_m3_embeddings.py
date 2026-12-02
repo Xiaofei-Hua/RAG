@@ -109,6 +109,11 @@ def bge_m3_hybrid_asset_fingerprint(model_path: str) -> str:
     return _hybrid_asset_fingerprint_cached(str(path), signatures)
 
 
+def _lexical_weights(weights: dict[str | int, float]) -> dict[int, float]:
+    """Convert FlagEmbedding token IDs to Milvus integer keys."""
+    return {int(key): float(value) for key, value in weights.items()}
+
+
 class BGEM3Embeddings(Embeddings):
     """BGE-M3 adapter: FlagModel for dense+sparse, AutoModel for late chunking.
 
@@ -241,17 +246,44 @@ class BGEM3Embeddings(Embeddings):
                 log.error(f"AutoModel load failed: {e}")
                 raise
 
+    def _encode(
+        self,
+        texts: Sequence[str],
+        *,
+        dense: bool = True,
+        sparse: bool = False,
+        colbert: bool = False,
+        batch_size: int | None = None,
+        max_length: int | None = None,
+        count_query: bool = False,
+    ):
+        """Run only the requested BGE-M3 heads while holding the shared model lock."""
+        model = self._ensure_flag_model()
+        if batch_size is None:
+            batch_size = min(self.batch_size, len(texts)) if texts else 1
+        with sync_budget_lock(self._flag_encode_lock):
+            if count_query:
+                with self._query_count_lock:
+                    self._query_forward_count += 1
+            return model.encode(
+                list(texts),
+                batch_size=batch_size,
+                return_dense=dense,
+                return_sparse=sparse,
+                return_colbert_vecs=colbert,
+                max_length=self.max_length if max_length is None else max_length,
+            )
+
     def embed_query(self, text: str) -> list[float]:
-        """Dense embedding for a single query (LangChain Embeddings interface)."""
+        """Encode one dense query vector."""
         with self._query_count_lock:
             self._query_forward_count += 1
-        dense, _sparse = self.encode_hybrid(text)
-        return dense
+        return self.embed_documents([text])[0]
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        """Dense embeddings for a batch of documents (LangChain Embeddings interface)."""
-        results = self.encode_hybrid_batch(texts)
-        return [dense for dense, _sparse in results]
+        """Encode dense vectors without computing lexical weights."""
+        dense = self._encode(texts)["dense_vecs"]
+        return [dense[i].tolist() for i in range(len(texts))]
 
     def encode_hybrid(self, text: str) -> tuple[list[float], dict[int, float]]:
         """Encode a single dense vector and Milvus-compatible sparse weights in one forward pass."""
@@ -264,31 +296,19 @@ class BGEM3Embeddings(Embeddings):
         return_colbert: bool = False,
     ) -> dict[str, Any]:
         """One atomic BGE-M3 forward for dense/sparse/optional ColBERT query heads."""
-        model = self._ensure_flag_model()
         use_hybrid_heads = self.hybrid_heads_available
-        with sync_budget_lock(self._flag_encode_lock):
-            with self._query_count_lock:
-                self._query_forward_count += 1
-            out = model.encode(
-                [text],
-                batch_size=1,
-                return_dense=True,
-                return_sparse=use_hybrid_heads,
-                return_colbert_vecs=bool(return_colbert and use_hybrid_heads),
-                max_length=self.max_length,
-            )
-        dense = out["dense_vecs"][0].tolist()
-        sparse = (
-            {int(key): float(value) for key, value in out["lexical_weights"][0].items()}
-            if use_hybrid_heads
-            else None
+        out = self._encode(
+            [text],
+            sparse=use_hybrid_heads,
+            colbert=bool(return_colbert and use_hybrid_heads),
+            batch_size=1,
+            count_query=True,
         )
-        colbert = None
-        if return_colbert and use_hybrid_heads:
-            vectors = out.get("colbert_vecs")
-            if vectors is not None and len(vectors):
-                first = vectors[0]
-                colbert = first.tolist() if hasattr(first, "tolist") else first
+        dense = out["dense_vecs"][0].tolist()
+        sparse = _lexical_weights(out["lexical_weights"][0]) if use_hybrid_heads else None
+        vectors = out.get("colbert_vecs") if return_colbert and use_hybrid_heads else None
+        first = vectors[0] if vectors is not None and len(vectors) else None
+        colbert = first.tolist() if hasattr(first, "tolist") else first
         return {"dense": dense, "sparse": sparse, "colbert": colbert}
 
     @property
@@ -299,32 +319,18 @@ class BGEM3Embeddings(Embeddings):
     def encode_hybrid_batch(
         self, texts: Sequence[str]
     ) -> list[tuple[list[float], dict[int, float]]]:
-        """批量 hybrid 编码。FlagModel 一次前向处理整批。"""
-        model = self._ensure_flag_model()
-        # FlagModel 返回 dict: dense_vecs (np.ndarray), lexical_weights (list[dict[str,float]])
+        """Encode dense vectors and trained lexical weights in one batch."""
         use_hybrid_heads = self.hybrid_heads_available
-        with sync_budget_lock(self._flag_encode_lock):
-            out = model.encode(
-                list(texts),
-                batch_size=min(self.batch_size, len(texts)) if texts else 1,
-                return_dense=True,
-                return_sparse=use_hybrid_heads,
-                return_colbert_vecs=False,
-                max_length=self.max_length,
+        out = self._encode(texts, sparse=use_hybrid_heads)
+        dense = out["dense_vecs"]
+        weights = out.get("lexical_weights") if use_hybrid_heads else None
+        return [
+            (
+                dense[i].tolist(),
+                _lexical_weights(weights[i]) if weights is not None else {},
             )
-        dense_arr = out["dense_vecs"]  # np.ndarray (n, 1024)
-        sparse_list = out.get("lexical_weights") if use_hybrid_heads else None
-        results: list[tuple[list[float], dict[int, float]]] = []
-        for i in range(len(texts)):
-            dense = dense_arr[i].tolist()
-            # F-01/sparse 兼容: FlagModel 返回 str key，Milvus 需要 int key
-            sparse = (
-                {int(k): float(v) for k, v in sparse_list[i].items()}
-                if sparse_list is not None
-                else {}
-            )
-            results.append((dense, sparse))
-        return results
+            for i in range(len(texts))
+        ]
 
     def encode_colbert_documents(
         self,
@@ -338,26 +344,21 @@ class BGEM3Embeddings(Embeddings):
             return []
         if not self.hybrid_heads_available:
             raise RuntimeError("BGE-M3 trained ColBERT head is unavailable")
-        model = self._ensure_flag_model()
         effective_batch = max(1, min(batch_size or self.batch_size, len(texts)))
+        limit = max(1, int(max_tokens))
+        max_length = min(self.max_length, max(8, limit + 2))
         results: list[list[list[float]]] = []
         for start in range(0, len(texts), effective_batch):
-            batch = list(texts[start : start + effective_batch])
-            with sync_budget_lock(self._flag_encode_lock):
-                out = model.encode(
-                    batch,
-                    batch_size=min(effective_batch, len(batch)),
-                    return_dense=True,
-                    return_sparse=True,
-                    return_colbert_vecs=True,
-                    max_length=min(self.max_length, max(8, int(max_tokens) + 2)),
-                )
+            batch = texts[start : start + effective_batch]
+            out = self._encode(
+                batch, dense=False, colbert=True, batch_size=len(batch), max_length=max_length
+            )
             vectors = out.get("colbert_vecs")
             if vectors is None or len(vectors) != len(batch):
                 raise RuntimeError("BGE-M3 did not return ColBERT document vectors")
             for value in vectors:
                 matrix = value.tolist() if hasattr(value, "tolist") else value
-                results.append(matrix[: max(1, int(max_tokens))])
+                results.append(matrix[:limit])
         return results
 
     # Late chunking（dense only, via AutoModel last_hidden_state）

@@ -126,3 +126,23 @@ def test_queued_inference_checks_budget_before_forward(tmp_path, terminal):
             second.result(timeout=5)
         assert executor.submit(adapter.embed_query, "恢复查询").result(timeout=5)
     assert model.calls == 2
+
+
+def test_dense_only_entries_skip_sparse_head_when_trained_weights_exist(tmp_path):
+    adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+    adapter.hybrid_heads_available = True
+    calls = []
+
+    class DenseEncoder:
+        def encode(self, texts, **kwargs):
+            calls.append((list(texts), kwargs))
+            assert kwargs["return_dense"] is True
+            assert kwargs["return_sparse"] is False
+            assert kwargs["return_colbert_vecs"] is False
+            return {"dense_vecs": np.ones((len(texts), 2))}
+
+    adapter._flag_model = DenseEncoder()
+    assert adapter.embed_documents(["一", "二"]) == [[1.0, 1.0], [1.0, 1.0]]
+    assert adapter.embed_query("三") == [1.0, 1.0]
+    assert [texts for texts, _ in calls] == [["一", "二"], ["三"]]
+    assert adapter.query_forward_count == 1
