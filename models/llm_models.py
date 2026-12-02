@@ -25,6 +25,7 @@ from langchain_core.language_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
 from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
 from models.inference_engine import local_inference_engine
 from utils.env_utils import (
     LLM_MAX_RETRIES,
@@ -163,10 +164,7 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
 def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = None):
     """Apply opt-in local model options after structured-output construction."""
-    identity = {
-        "endpoint": getattr(source, "openai_api_base", ""),
-        "model": getattr(source, "model_name", ""),
-    }
+    identity = model_identity(source)
     if purpose in {"agent", "rewrite"}:
         from core.prompts.domain_profile import personal_rag_enabled
 

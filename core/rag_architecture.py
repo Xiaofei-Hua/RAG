@@ -79,6 +79,16 @@ def _supports_personal(settings, endpoint, model) -> bool:
     )
 
 
+def model_identity(source) -> dict:
+    """Identify an injected client; a lazy unbound caller uses the deployment defaults."""
+    if source is None:
+        return {}
+    return {
+        "endpoint": getattr(source, "openai_api_base", None),
+        "model": getattr(source, "model_name", None),
+    }
+
+
 def enabled(name: str, *, endpoint=_DEFAULT, model=_DEFAULT, flexible: bool = False) -> bool:
     """Read one option, preserving explicit per-option values on existing installations."""
     from utils import env_utils

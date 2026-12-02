@@ -73,3 +73,22 @@ def test_custom_general_profile_preserves_existing_controls(local_stack, monkeyp
     assert not enabled("RAG_DIRECT_RETRIEVAL_ENABLED")
     monkeypatch.setenv("RAG_DIRECT_RETRIEVAL_ENABLED", "true")
     assert enabled("RAG_DIRECT_RETRIEVAL_ENABLED")
+
+
+def test_fast_chain_is_bound_to_the_selected_client(local_stack, monkeypatch):
+    from langchain_openai import ChatOpenAI
+
+    from core.fast_mode import _get_chain
+
+    monkeypatch.setattr("core.fast_mode._chain", None)
+
+    local = ChatOpenAI(model="qwen3.5:9b", base_url="http://127.0.0.1:11434/v1", api_key="test")
+    other = ChatOpenAI(
+        model="another-model", base_url="https://different.invalid/v1", api_key="test"
+    )
+    first = _get_chain(local)
+    assert _get_chain(local) is first
+    second = _get_chain(other)
+    assert second is not first
+    assert _get_chain(other) is second
+    assert _get_chain(local) is not second

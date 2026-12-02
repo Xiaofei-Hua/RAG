@@ -23,6 +23,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from core import request_budget as work
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
 from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
 from core.request_scope import request_scope
 from core.retrieval.comparison import fast_comparison_plan_enabled
 from utils.log_utils import log
@@ -309,10 +310,7 @@ def _get_prompt(_llm: BaseChatModel):
     """Build Fast rules and report whether the candidate template is usable."""
     from core.prompts.evidence_answer import build_evidence_answer_prompt
 
-    source = {
-        "endpoint": getattr(_llm, "openai_api_base", ""),
-        "model": getattr(_llm, "model_name", ""),
-    }
+    source = model_identity(_llm)
     enabled = {
         key: rag_enabled(flag, **source)
         for key, flag in (

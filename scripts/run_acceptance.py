@@ -146,7 +146,6 @@ def scenario_environment(args, root: Path) -> dict:
         for key in ("RAG_ARCHITECTURE", *PERSONAL_OPTIONS):
             environment.pop(key, None)
     else:
-        environment["RAG_ARCHITECTURE"] = "configured"
         environment.update(policy_environment(args))
     return environment
 

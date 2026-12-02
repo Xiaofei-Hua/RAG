@@ -29,6 +29,7 @@ from agent.skills.generate.prompts import (
 from core import request_budget as work
 from core.prompts.domain_profile import get_active_profile
 from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
 from utils.log_utils import log
 from utils.think_tag_utils import IncrementalThinkFilter, strip_think_tags
 
@@ -134,7 +135,7 @@ class GenerateSkill(BaseSkill):
             self._chain = self._build_generation_chain()
         return self._chain
 
-    def _generation_prompt(self, *, endpoint=None):
+    def _generation_prompt(self):
         """Select shared rules only for the qualified local generation entry."""
         config = self._skill_config
         legacy = ChatPromptTemplate.from_messages(
@@ -145,12 +146,9 @@ class GenerateSkill(BaseSkill):
             from core.prompts.evidence_answer import build_evidence_answer_prompt
             from models.inference_engine import local_inference_engine
 
-            if endpoint is None:
-                endpoint = getattr(self.llm, "openai_api_base", "")
-            if local_inference_engine(endpoint) is None or not rag_enabled(
-                "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
-                endpoint=endpoint,
-                model=getattr(self.llm, "model_name", ""),
+            identity = model_identity(self.llm)
+            if local_inference_engine(identity.get("endpoint")) is None or not rag_enabled(
+                "DEEP_EVIDENCE_LED_GENERATION_ENABLED", **identity
             ):
                 return legacy, False
             profile = get_active_profile()
@@ -176,8 +174,7 @@ class GenerateSkill(BaseSkill):
                 compact=False,
                 numeric=False,
                 fallback=legacy,
-                endpoint=endpoint,
-                model=getattr(self.llm, "model_name", None),
+                **identity,
             )
         except Exception as exc:
             log.warning("Shared generation prompt unavailable: {}", type(exc).__name__)
@@ -193,9 +190,10 @@ class GenerateSkill(BaseSkill):
             llm = bind_task_policy(llm, "generate", source=llm, no_think=True)
         return prompt | llm | StrOutputParser()
 
-    def _comparison_answer(self, context, question, prepared, *, endpoint=None):
+    def _comparison_answer(self, context, question, prepared, *, sync=False):
         """Reuse a complete plan while retaining the ordinary deep check pipeline."""
-        if not rag_enabled("DEEP_COMPARISON_PLAN_ENABLED"):
+        identity = model_identity(self._llm)
+        if not rag_enabled("DEEP_COMPARISON_PLAN_ENABLED", **identity):
             return None
         try:
             from core.retrieval.comparison_plan import (
@@ -204,11 +202,19 @@ class GenerateSkill(BaseSkill):
                 render_comparison_plan,
             )
 
+            if sync and identity and not identity["model"]:
+                from models.inference_engine import local_inference_engine
+                from utils.env_utils import OPENAI_BASE_URL
+
+                # 匿名同步客户端无法证明使用独立 SDK；旧显式配置须与实际引擎一致。
+                engine = local_inference_engine(identity["endpoint"])
+                if engine is None or engine != local_inference_engine(OPENAI_BASE_URL):
+                    return None
             original = context.shared_state.get("retrieval_evidence", [])
             kept = prepared.get("evidence", [])
             if (
                 not comparison_profile_supported(get_active_profile())
-                or not self._generation_prompt(endpoint=endpoint)[1]
+                or not self._generation_prompt()[1]
                 or prepared.get("truncated")
                 or prepared.get("degraded")
                 or self._inject_history("", context)
@@ -305,7 +311,7 @@ class GenerateSkill(BaseSkill):
         # Generate with retry
         for attempt in range(self._skill_config.max_retries + 1):
             try:
-                planned = self._comparison_answer(context, question, prepared)
+                planned = self._comparison_answer(context, question, prepared, sync=True)
                 answer, reasoning = (
                     (planned, "")
                     if planned is not None

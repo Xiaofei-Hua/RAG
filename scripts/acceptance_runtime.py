@@ -68,6 +68,7 @@ def runtime_environment(root: Path, model: str, embedding: str, reranker: str) -
             "PYTHONUNBUFFERED": "1",
             "RAG_E2E_FAKES": "0",
             "DEPLOYMENT_ENV": "development",
+            "RAG_ARCHITECTURE": "configured",
             "DOMAIN_PROFILE": "general",
             "ALLOWED_ORIGINS": "http://127.0.0.1",
             "ADMIN_API_KEY": "",

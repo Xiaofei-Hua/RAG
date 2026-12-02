@@ -293,7 +293,7 @@ class TestStubbedJudge:
         judge._failures._tripped = False  # ensure available
         calls = list(responses)
 
-        def fake_ask(prompt):
+        def fake_ask(prompt, *, response_format=None):
             return calls.pop(0) if calls else '{"supported": true}'
 
         monkeypatch.setattr(judge, "_ask", fake_ask)

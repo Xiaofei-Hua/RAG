@@ -215,17 +215,21 @@ def test_concurrent_requests_keep_independent_evidence(wire):
 
 @pytest.mark.parametrize("entry", ["sdk", "stream"])
 @pytest.mark.parametrize(
-    "endpoint,model",
+    "host,endpoint,model,shared",
     [
-        ("https://different.invalid/v1", "qwen3.5:9b"),
-        ("http://127.0.0.1:11434/v1", "other:9b"),
+        ("http://127.0.0.1:11434/v1", "https://different.invalid/v1", "qwen3.5:9b", False),
+        ("http://127.0.0.1:11434/v1", "http://127.0.0.1:11434/v1", "other:9b", False),
+        ("https://different.invalid/v1", "http://127.0.0.1:11434/v1", "qwen3.5:9b", True),
     ],
 )
-def test_fixed_preset_uses_the_actual_client(wire, monkeypatch, entry, endpoint, model):
+def test_fixed_preset_uses_the_actual_client(
+    wire, monkeypatch, entry, host, endpoint, model, shared
+):
     from dataclasses import replace
 
     from utils import env_utils
 
+    monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", host)
     monkeypatch.delenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED")
     monkeypatch.setenv("RAG_ARCHITECTURE", "personal")
     monkeypatch.setattr(
@@ -245,5 +249,9 @@ def test_fixed_preset_uses_the_actual_client(wire, monkeypatch, entry, endpoint,
     assert invoke(wire, entry)
     assert wire.destinations == [endpoint + "/chat/completions"]
     assert wire.seen[0]["model"] == model
-    assert "reasoning_effort" not in wire.seen[0]
-    assert wire.seen[0]["messages"][0]["content"] == wire.skill._skill_config.system_prompt
+    if shared:
+        assert wire.seen[0]["reasoning_effort"] == "none"
+        assert wire.seen[0]["messages"] == GOLDEN[0]["messages"]
+    else:
+        assert "reasoning_effort" not in wire.seen[0]
+        assert wire.seen[0]["messages"][0]["content"] == wire.skill._skill_config.system_prompt

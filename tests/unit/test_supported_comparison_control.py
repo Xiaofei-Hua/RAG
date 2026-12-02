@@ -175,3 +175,53 @@ def test_sync_plan_uses_actual_sdk_endpoint(monkeypatch):
     result = skill.execute(context_for(11))
     skill._invoke_with_reasoning.assert_called_once()
     assert result.messages[0].content == "ordinary remote generation"
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+@pytest.mark.parametrize(
+    "host, model, direct",
+    [
+        ("https://different.invalid/v1", "qwen3.5:9b", True),
+        ("http://127.0.0.1:11434/v1", "another-model", False),
+    ],
+)
+def test_personal_plan_and_prompt_share_client_identity(
+    monkeypatch, asynchronous, host, model, direct
+):
+    from dataclasses import replace
+
+    from langchain_openai import ChatOpenAI
+
+    from utils import env_utils
+
+    monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", host)
+    monkeypatch.setattr(env_utils, "LLM_MODEL", "qwen3.5:9b")
+    monkeypatch.setattr(
+        env_utils,
+        "_EMBEDDING_SETTINGS",
+        replace(env_utils._EMBEDDING_SETTINGS, provider="local", is_bge_m3=True),
+    )
+    monkeypatch.setenv("DOMAIN_PROFILE", "general")
+    monkeypatch.delenv("RAG_ARCHITECTURE", raising=False)
+    monkeypatch.delenv("DEEP_COMPARISON_PLAN_ENABLED", raising=False)
+    monkeypatch.setenv("DEEP_EVIDENCE_LED_GENERATION_ENABLED", "true")
+    monkeypatch.setattr("langgraph.config.get_stream_writer", lambda: lambda _event: None)
+    llm = ChatOpenAI(base_url="http://127.0.0.1:11434/v1", model=model, api_key="test")
+    skill = GenerateSkill(llm=llm)
+    calls = []
+
+    async def chunks(_values):
+        calls.append(True)
+        yield "ordinary generation"
+
+    skill._chain = SimpleNamespace(astream=chunks)
+    skill._invoke_with_reasoning = Mock(return_value=("ordinary generation", ""))
+    skill._grounding_faithfulness = Mock(return_value=None)
+    skill._agrounding_faithfulness = AsyncMock(return_value=None)
+    result = (
+        asyncio.run(skill.aexecute(context_for(11)))
+        if asynchronous
+        else skill.execute(context_for(11))
+    )
+    assert (len(calls) + skill._invoke_with_reasoning.call_count == 0) is direct
+    assert ("1350" in result.messages[0].content) is direct

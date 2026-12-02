@@ -553,3 +553,10 @@ def test_application_defaults_reach_child_without_policy_overrides(monkeypatch, 
     assert env["RAG_ARCHITECTURE"] == "configured"
     assert env["FAST_LLM_NO_THINK_ENABLED"] == "true"
     assert env["DEEP_COMPARISON_PLAN_ENABLED"] == "false"
+
+
+def test_isolated_ablation_preserves_independent_configured_policy(tmp_path):
+    from scripts.acceptance_runtime import runtime_environment
+
+    environment = runtime_environment(tmp_path, "qwen3.5:9b", str(tmp_path), str(tmp_path))
+    assert environment["RAG_ARCHITECTURE"] == "configured"

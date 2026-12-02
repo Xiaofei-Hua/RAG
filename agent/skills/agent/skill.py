@@ -22,6 +22,7 @@ from agent.skills.agent.prompts import AGENT_SYSTEM_PROMPT
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from core import request_budget as work
 from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
 from utils.log_utils import log
 
 __all__ = ["AgentSkill", "AgentSkillConfig"]
@@ -309,14 +310,7 @@ class AgentSkill(BaseSkill):
         """Reuse a confirmed first-turn retrieval decision without another model call."""
         from utils.env_utils import LOW_INTENT_THRESHOLD
 
-        identity = (
-            {}
-            if self._llm is None
-            else {
-                "endpoint": getattr(self._llm, "openai_api_base", None),
-                "model": getattr(self._llm, "model_name", None),
-            }
-        )
+        identity = model_identity(self._llm)
         planning = rag_enabled("RAG_QUERY_PLANNING_ENABLED", **identity)
         query = context.shared_state.get("intent_retrieval_query") if planning else context.question
         if planning and (

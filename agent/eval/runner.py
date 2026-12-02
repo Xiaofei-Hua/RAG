@@ -217,6 +217,34 @@ class EvalRunner:
 
         return answer, intent, sources_count, contexts, context_ids
 
+    def _score_result(self, case: EvalCase, result: dict, start: float) -> EvalResult:
+        answer, intent, sources, contexts, context_ids = self._extract_result(result, case.query)
+        observed = {
+            "actual_answer": answer,
+            "actual_intent": intent,
+            "actual_sources": sources,
+            "retrieved_contexts": contexts,
+        }
+        score = self._scorer.score(
+            case=case,
+            retrieved_context_ids=context_ids,
+            generation_contexts=_generation_contexts(result, contexts),
+            **observed,
+        )
+        return EvalResult(
+            case_id=case.id,
+            score=score,
+            execution_time_ms=(time.perf_counter() - start) * 1000,
+            **observed,
+        )
+
+    @staticmethod
+    def _case_error(case: EvalCase, exc: Exception, start: float) -> EvalResult:
+        log.error("EvalRunner: case {} failed: {}", case.id, exc)
+        return EvalResult(
+            case_id=case.id, execution_time_ms=(time.perf_counter() - start) * 1000, error=str(exc)
+        )
+
     # ------------------------------------------------------------------ sync
 
     def run_case(self, case: EvalCase) -> EvalResult:
@@ -225,36 +253,9 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = harness.invoke(case.query, thread_id=f"eval_{case.id}")
-            answer, intent, sources, contexts, context_ids = self._extract_result(
-                result, case.query
-            )
-
-            score = self._scorer.score(
-                case=case,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                retrieved_context_ids=context_ids,
-                generation_contexts=_generation_contexts(result, contexts),
-            )
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            return EvalResult(
-                case_id=case.id,
-                score=score,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                execution_time_ms=elapsed_ms,
-            )
-        except Exception as e:  # noqa: BLE001 - per-case isolation
-            log.error(f"EvalRunner: case {case.id} failed: {e}")
-            return EvalResult(
-                case_id=case.id,
-                execution_time_ms=(time.perf_counter() - start) * 1000,
-                error=str(e),
-            )
+            return self._score_result(case, result, start)
+        except Exception as exc:
+            return self._case_error(case, exc, start)
 
     def run_all(self, cases: list[EvalCase] | None = None) -> EvalReport:
         """Run all cases synchronously (legacy entry point)."""
@@ -277,36 +278,9 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = await harness.ainvoke(case.query, thread_id=f"eval_{case.id}")
-            answer, intent, sources, contexts, context_ids = self._extract_result(
-                result, case.query
-            )
-
-            score = self._scorer.score(
-                case=case,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                retrieved_context_ids=context_ids,
-                generation_contexts=_generation_contexts(result, contexts),
-            )
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            return EvalResult(
-                case_id=case.id,
-                score=score,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                execution_time_ms=elapsed_ms,
-            )
-        except Exception as e:  # noqa: BLE001
-            log.error(f"EvalRunner: case {case.id} failed (async): {e}")
-            return EvalResult(
-                case_id=case.id,
-                execution_time_ms=(time.perf_counter() - start) * 1000,
-                error=str(e),
-            )
+            return self._score_result(case, result, start)
+        except Exception as exc:
+            return self._case_error(case, exc, start)
 
     async def run_all_async(
         self,

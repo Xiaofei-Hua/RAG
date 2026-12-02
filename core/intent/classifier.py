@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from core import request_budget as work
 from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
 from utils.log_utils import log
 
 
@@ -118,10 +119,7 @@ class IntentClassifier:
         """Get the classification chain (lazy initialization)."""
         if self._chain is None:
             template = INTENT_CLASSIFICATION_PROMPT
-            identity = {
-                "endpoint": getattr(self.llm, "openai_api_base", None),
-                "model": getattr(self.llm, "model_name", None),
-            }
+            identity = model_identity(self.llm)
             planning = rag_enabled("RAG_QUERY_PLANNING_ENABLED", **identity)
             if planning or rag_enabled("RAG_DIRECT_RETRIEVAL_ENABLED", **identity):
                 from core.prompts.domain_profile import get_active_profile
