@@ -24,7 +24,7 @@ if os.getenv("RAG_E2E_FAKES", "") == "1":
     from tests.e2e_ui._fakes import install as _install_e2e_fakes
 
     _install_e2e_fakes()
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -158,6 +158,7 @@ _SHUTDOWN_RESOURCES = (
     ("agent.eval.inference_store", "reset_inference_store"),
     ("agent.memory.store", "reset_memory_store"),
     ("agent.feedback.collector", "reset_feedback_collector"),
+    ("agent.feedback.corrections", "reset_correction_store"),
     ("agent.feedback.escalation", "reset_escalation_manager"),
     ("documents.parent_store", "reset_parent_store"),
     ("documents.document_registry", "reset_document_registry"),
@@ -167,71 +168,7 @@ _SHUTDOWN_RESOURCES = (
 )
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """
-    Application lifespan manager.
-
-    Handles startup and shutdown events.
-    """
-    # Startup
-    log.info("=" * 50)
-    log.info("Enterprise RAG Platform Starting...")
-    log.info("=" * 50)
-
-    deployment_env = validate_deployment_config()
-    log.info(f"Deployment environment: {deployment_env}")
-
-    # Initialize core components (lazy)
-    from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
-    from core.memory.redis_memory import get_session_memory
-
-    # Pre-initialize session memory
-    _ = get_session_memory()
-
-    # Log circuit breaker status
-    llm_circuit = get_llm_circuit()
-    retriever_circuit = get_retriever_circuit()
-
-    log.info(f"LLM Circuit: {llm_circuit.state.value}")
-    log.info(f"Retriever Circuit: {retriever_circuit.state.value}")
-    from core.prompts.domain_profile import get_active_profile
-
-    active_profile = get_active_profile()
-    prompt = chat.prompt_status()
-    log.info(
-        "Domain Profile: {} (label={}, sig={})",
-        active_profile.name,
-        prompt["prompt_profile"],
-        prompt["generate_prompt_signature"],
-    )
-    from utils.env_utils import runtime_config_fingerprint
-
-    log.info(f"Runtime Config: {runtime_config_fingerprint()['fingerprint']}")
-
-    from agent.harness import get_agent_harness
-
-    await get_agent_harness().astart()
-
-    from utils.env_utils import RERANKER_ENABLED, RERANKER_WARMUP
-
-    if RERANKER_ENABLED and RERANKER_WARMUP:
-        from core.retrieval.reranker import get_reranker
-
-        loaded = await get_reranker().aload()
-        log.info(f"Reranker warmup: {'ready' if loaded else 'degraded'}")
-
-    log.info("Startup complete!")
-
-    yield
-
-    # Shutdown
-    log.info("Shutting down...")
-
-    await get_session_memory().close()
-    await get_agent_harness().aclose()
-
-    # 仅释放本进程已加载的子系统，停止服务时不创建新的检索器或索引。
+def _close_loaded_resources():
     for module_name, reset_name in _SHUTDOWN_RESOURCES:
         module = sys.modules.get(module_name)
         if module is not None:
@@ -240,7 +177,49 @@ async def lifespan(app: FastAPI):
             except Exception as exc:
                 log.debug("{} close skipped: {}", module_name, type(exc).__name__)
 
-    log.info("Shutdown complete")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Start shared providers and release every acquired resource in shutdown order."""
+    deployment_env = validate_deployment_config()
+    log.info("Enterprise RAG Platform starting in {}", deployment_env)
+    from agent.harness import get_agent_harness
+    from core.memory.redis_memory import get_session_memory
+    from core.prompts.domain_profile import get_active_profile
+    from utils.env_utils import RERANKER_ENABLED, RERANKER_WARMUP, runtime_config_fingerprint
+
+    memory = harness = None
+    try:
+        memory = get_session_memory()
+        for name, breaker in admin.circuits().items():
+            log.info("{} Circuit: {}", name, breaker.state.value)
+        profile = get_active_profile()
+        prompt = chat.prompt_status()
+        log.info(
+            "Domain Profile: {} (label={}, sig={})",
+            profile.name,
+            prompt["prompt_profile"],
+            prompt["generate_prompt_signature"],
+        )
+        log.info("Runtime Config: {}", runtime_config_fingerprint()["fingerprint"])
+
+        harness = get_agent_harness()
+        await harness.astart()
+        if RERANKER_ENABLED and RERANKER_WARMUP:
+            from core.retrieval.reranker import get_reranker
+
+            loaded = await get_reranker().aload()
+            log.info("Reranker warmup: {}", "ready" if loaded else "degraded")
+        log.info("Startup complete!")
+        yield
+    finally:
+        async with AsyncExitStack() as cleanup:
+            cleanup.callback(_close_loaded_resources)
+            if harness is not None:
+                cleanup.push_async_callback(harness.aclose)
+            if memory is not None:
+                cleanup.push_async_callback(memory.close)
+        log.info("Shutdown complete")
 
 
 def create_app() -> FastAPI:

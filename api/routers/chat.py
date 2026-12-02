@@ -12,7 +12,7 @@ import json
 import re
 import time
 import uuid
-from contextlib import aclosing
+from contextlib import aclosing, nullcontext
 from dataclasses import dataclass, field
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -603,7 +603,9 @@ class _Reply:
     generation_failed: bool = False
 
     def graph_message(self, message):
-        self.body = sanitize_model_text(getattr(message, "content", str(message)))
+        self.body = sanitize_model_text(
+            message.content if hasattr(message, "content") else str(message)
+        )
         flags = getattr(message, "additional_kwargs", {}) or {}
         if flags.get("generation_failed"):
             self.generation_failed = True
@@ -634,6 +636,10 @@ class _Reply:
 
 class _StreamAnswerError(Exception):
     """A terminal answer error with a public SSE message."""
+
+
+def _stream_reader(events):
+    return aclosing(events) if callable(getattr(events, "aclose", None)) else nullcontext(events)
 
 
 def _status(message):
@@ -820,7 +826,7 @@ class _ChatTurn:
         if self.streaming:
             parser = IncrementalThinkFilter()
             done = None
-            async with aclosing(fast_generate_stream(self.request.message)) as stream:
+            async with _stream_reader(fast_generate_stream(self.request.message)) as stream:
                 async for event in stream:
                     if event.get("type") == "done":
                         done = event
@@ -838,7 +844,7 @@ class _ChatTurn:
             )
         else:
             result = await fast_generate_async(self.request.message)
-            reply.body = result.answer
+            reply.body = _public_answer_or_502(result.answer)
             reply.sections = False
             reply.source_count = result.retrieval_count
             reply.timing.update(
@@ -876,7 +882,7 @@ class _ChatTurn:
         shared = {"generation_evidence": [], "retrieval_diagnostics": {}}
         retrieved = []
         events = harness.astream(self.request.message, stream_mode=["updates", "custom"], **args)
-        async with aclosing(events) as stream:
+        async with _stream_reader(events) as stream:
             async for event in stream:
                 if isinstance(event, tuple) and len(event) == 2:
                     kind, event = event
@@ -1001,7 +1007,7 @@ class _ChatTurn:
                         raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
                     for frame in self.tokens(reply.body):
                         yield frame
-            else:
+            elif reply.route != "fast":
                 reply.body = _public_answer_or_502(reply.body)
             yield await self.finish(reply, early_cost)
         except _StreamAnswerError as exc:

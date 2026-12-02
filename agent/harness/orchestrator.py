@@ -17,7 +17,7 @@ import contextvars
 import sqlite3
 import uuid
 from collections.abc import AsyncIterator
-from contextlib import aclosing, closing, contextmanager
+from contextlib import aclosing, closing, contextmanager, nullcontext
 from dataclasses import dataclass, field
 from functools import partial
 from typing import Any
@@ -895,7 +895,12 @@ class AgentHarness:
                             yield await self.graph.ainvoke(inputs, config=config)
                         else:
                             events = self.graph.astream(inputs, config=config, stream_mode=mode)
-                            async with aclosing(events):
+                            reader = (
+                                aclosing(events)
+                                if callable(getattr(events, "aclose", None))
+                                else nullcontext()
+                            )
+                            async with reader:
                                 async for event in events:
                                     yield event
                     except GuardrailBlockError as exc:

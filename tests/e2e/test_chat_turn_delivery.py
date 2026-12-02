@@ -43,3 +43,37 @@ def test_fast_stream_validates_each_citation_once(client, monkeypatch, fake_sess
     )
     assert len(captures) == 1 and captures[0]["sources"] == sources
     assert constructed == ["manual"]
+
+
+def test_fast_stream_accepts_an_async_iterator_without_a_close_hook(client, monkeypatch):
+    class Events:
+        def __init__(self):
+            self.events = iter([{"type": "done", "full_response": "完成", "sources": []}])
+
+        def __aiter__(self):
+            return self
+
+        async def __anext__(self):
+            try:
+                return next(self.events)
+            except StopIteration:
+                raise StopAsyncIteration from None
+
+    monkeypatch.setattr("core.fast_mode.fast_generate_stream", lambda question: Events())
+    response = client.post("/api/chat/stream", json={"message": "查询", "mode": "fast"})
+    events = [
+        json.loads(line[6:]) for line in response.text.splitlines() if line.startswith("data: ")
+    ]
+    assert events[-1]["type"] == "done"
+    assert events[-1]["full_response"] == "完成"
+
+
+def test_empty_fast_answer_takes_precedence_over_source_format(client, monkeypatch):
+    from core.fast_mode import FastModeResult
+
+    async def generate(question):
+        return FastModeResult("", [{"source": ["bad"]}], 1, 0.0, 0.0)
+
+    monkeypatch.setattr("core.fast_mode.fast_generate_async", generate)
+    response = client.post("/api/chat", json={"message": "查询", "mode": "fast"})
+    assert response.status_code == 502
