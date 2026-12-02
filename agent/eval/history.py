@@ -18,12 +18,13 @@ import os
 import subprocess
 import time
 import uuid
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from agent.eval.types import (
+    SUMMARY_METRICS,
     EvalReport,
-    EvalResult,
     EvalRunSummary,
     MetricDelta,
     RegressionReport,
@@ -48,32 +49,12 @@ HISTORY_PATH = RUNS_DIR / "history.jsonl"
 # Per-metric regression thresholds. A metric "regresses" when its delta is
 # worse than these magnitudes. For "higher is better" metrics, delta is
 # current - baseline; regression when delta <= -threshold.
-DEFAULT_THRESHOLDS: dict[str, float] = {
-    "average_score": 0.05,
-    "avg_faithfulness": 0.05,
-    "avg_answer_relevancy": 0.05,
-    "avg_context_precision": 0.05,
-    "avg_context_recall": 0.05,
-    "avg_hallucination": 0.05,  # hallucination: lower is better
-}
-
-# Which metrics are "higher is better" vs "lower is better".
-HIGHER_IS_BETTER = {
-    "average_score",
-    "avg_faithfulness",
-    "avg_answer_relevancy",
-    "avg_context_precision",
-    "avg_context_recall",
-}
 LOWER_IS_BETTER = {"avg_hallucination"}
-SUMMARY_METRICS = {
-    "average_score": "overall_score",
-    "avg_faithfulness": "faithfulness",
-    "avg_answer_relevancy": "answer_relevancy",
-    "avg_hallucination": "hallucination_score",
-    "avg_context_precision": "context_precision",
-    "avg_context_recall": "context_recall",
-}
+HIGHER_IS_BETTER = SUMMARY_METRICS.keys() - LOWER_IS_BETTER
+COMPARISON_METRICS = tuple(name for name in SUMMARY_METRICS if name in HIGHER_IS_BETTER) + (
+    "avg_hallucination",
+)
+DEFAULT_THRESHOLDS: dict[str, float] = dict.fromkeys(COMPARISON_METRICS, 0.05)
 
 
 def new_run_id() -> str:
@@ -137,32 +118,6 @@ def _report_to_summary(
     )
 
 
-def _result_to_dict(r: EvalResult) -> dict[str, Any]:
-    return {
-        "case_id": r.case_id,
-        "score": {
-            "section_coverage": r.score.section_coverage,
-            "keyword_coverage": r.score.keyword_coverage,
-            "intent_accuracy": r.score.intent_accuracy,
-            "source_count_ok": r.score.source_count_ok,
-            "faithfulness": r.score.faithfulness,
-            "answer_relevancy": r.score.answer_relevancy,
-            "hallucination_score": r.score.hallucination_score,
-            "context_precision": r.score.context_precision,
-            "context_recall": r.score.context_recall,
-            "judge_used": r.score.judge_used,
-            "overall_score": r.score.overall_score,
-            "details": r.score.details,
-        },
-        "actual_answer": r.actual_answer,
-        "actual_intent": r.actual_intent,
-        "actual_sources": r.actual_sources,
-        "retrieved_contexts": r.retrieved_contexts,
-        "execution_time_ms": r.execution_time_ms,
-        "error": r.error,
-    }
-
-
 def save_run(
     report: EvalReport,
     tag: str = "manual",
@@ -187,7 +142,7 @@ def save_run(
         "git_commit": git_commit,
         "timestamp": report.timestamp,
         "summary": _summary_values(report),
-        "results": [_result_to_dict(r) for r in report.results],
+        "results": [asdict(result) for result in report.results],
     }
     detail_path.write_text(
         json.dumps(detail, ensure_ascii=False, indent=2),
@@ -326,16 +281,10 @@ def compare_runs(
     """
     thresholds = thresholds or DEFAULT_THRESHOLDS
 
-    metric_pairs = [
-        ("average_score", baseline.average_score, current.average_score),
-        ("avg_faithfulness", baseline.avg_faithfulness, current.avg_faithfulness),
-        ("avg_answer_relevancy", baseline.avg_answer_relevancy, current.avg_answer_relevancy),
-        ("avg_context_precision", baseline.avg_context_precision, current.avg_context_precision),
-        ("avg_context_recall", baseline.avg_context_recall, current.avg_context_recall),
-        ("avg_hallucination", baseline.avg_hallucination, current.avg_hallucination),
+    deltas = [
+        _metric_delta(name, getattr(baseline, name), getattr(current, name), thresholds)
+        for name in COMPARISON_METRICS
     ]
-
-    deltas = [_metric_delta(name, b, c, thresholds) for name, b, c in metric_pairs]
     regressions = [d for d in deltas if d.regressed]
     problems = [f"baseline: {problem}" for problem in run_integrity_errors(baseline)]
     problems.extend(f"current: {problem}" for problem in run_integrity_errors(current))

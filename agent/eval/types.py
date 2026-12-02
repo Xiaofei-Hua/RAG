@@ -87,6 +87,16 @@ class EvalResult:
     error: str | None = None
 
 
+SUMMARY_METRICS = {
+    "average_score": "overall_score",
+    "avg_faithfulness": "faithfulness",
+    "avg_answer_relevancy": "answer_relevancy",
+    "avg_hallucination": "hallucination_score",
+    "avg_context_precision": "context_precision",
+    "avg_context_recall": "context_recall",
+}
+
+
 @dataclass
 class EvalReport:
     """Aggregate report for a single eval run (in-memory)."""

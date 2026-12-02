@@ -6,14 +6,6 @@ generate) and scores each case with the combined rule-based + LLM-as-judge
 scorer. Supports both synchronous (legacy) and asynchronous, concurrency-
 bounded execution.
 
-Key fixes vs. the original implementation:
-  - intent / source_count are extracted from the actual graph result instead
-    of reading non-existent ``shared_state`` keys.
-  - reuses the shared agent harness singleton instead of building a new one
-    per case (which leaked checkpointer connections).
-  - captures retrieved contexts so the judge can score faithfulness /
-    hallucination / context precision.
-  - adds ``run_all_async`` with an asyncio.Semaphore for bounded concurrency.
 """
 
 from __future__ import annotations
@@ -21,10 +13,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import time
+from threading import Lock
 from typing import Any
 
 from agent.eval.scorer import EvalScorer
-from agent.eval.types import EvalCase, EvalReport, EvalResult
+from agent.eval.types import SUMMARY_METRICS, EvalCase, EvalReport, EvalResult
+from core.async_work import await_owned
 from utils.log_utils import log
 
 __all__ = ["EvalRunner", "DEFAULT_PASS_THRESHOLD", "DEFAULT_CONCURRENCY"]
@@ -110,6 +104,7 @@ class EvalRunner:
         use_checkpoint: bool = True,
     ):
         self._scorer = scorer or EvalScorer()
+        self._scoring = Lock()
         self.pass_threshold = pass_threshold
         # When False, the harness is built WITHOUT a SQLite checkpointer. The
         # async checkpoint path depends on a langgraph-checkpoint-sqlite /
@@ -165,7 +160,7 @@ class EvalRunner:
         answer = ""
         if messages:
             last = messages[-1]
-            answer = getattr(last, "content", str(last)) or ""
+            answer = (last.content if hasattr(last, "content") else str(last)) or ""
 
         shared = result.get("shared_state") or {}
         if "retrieval_evidence" in shared:
@@ -226,6 +221,11 @@ class EvalRunner:
             **observed,
         )
 
+    def _score_case(self, case, result, start):
+        # 独立图可继续异步执行，同一评分器和用户回调保持原先的串行使用。
+        with self._scoring:
+            return self._score_result(case, result, start)
+
     @staticmethod
     def _case_error(case: EvalCase, exc: Exception, start: float) -> EvalResult:
         log.error("EvalRunner: case {} failed: {}", case.id, exc)
@@ -241,7 +241,7 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = harness.invoke(case.query, thread_id=f"eval_{case.id}")
-            return self._score_result(case, result, start)
+            return self._score_case(case, result, start)
         except Exception as exc:
             return self._case_error(case, exc, start)
 
@@ -252,7 +252,7 @@ class EvalRunner:
 
             cases = load_dataset()
 
-        results: list[EvalResult] = []
+        results = []
         for case in cases:
             log.info(f"EvalRunner: running case {case.id} - {case.query[:30]}...")
             results.append(self.run_case(case))
@@ -266,7 +266,7 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = await harness.ainvoke(case.query, thread_id=f"eval_{case.id}")
-            return self._score_result(case, result, start)
+            return await await_owned(self._score_case, case, result, start, check_budget=False)
         except Exception as exc:
             return self._case_error(case, exc, start)
 
@@ -288,9 +288,8 @@ class EvalRunner:
                 log.info(f"EvalRunner: running case {case.id} - {case.query[:30]}...")
                 return await self.run_case_async(case)
 
-        tasks = [asyncio.create_task(_bounded(c)) for c in cases]
-        results = await asyncio.gather(*tasks)
-        return self._build_report(list(results))
+        results = await asyncio.gather(*(_bounded(case) for case in cases))
+        return self._build_report(results)
 
     # ------------------------------------------------------------------ report
 
@@ -299,24 +298,20 @@ class EvalRunner:
         valid = [r for r in results if r.error is None]
         passed = sum(1 for r in valid if r.score.overall_score >= self.pass_threshold)
         failed = total - passed
-        avg_score = sum(r.score.overall_score for r in valid) / len(valid) if valid else None
-
-        def _avg(attr: str) -> float | None:
-            vals = [getattr(r.score, attr) for r in valid if getattr(r.score, attr) is not None]
-            return sum(vals) / len(vals) if vals else None
+        averages = {}
+        for name, attribute in SUMMARY_METRICS.items():
+            values = [value for r in valid if (value := getattr(r.score, attribute)) is not None]
+            averages[name] = sum(values) / len(values) if values else None
 
         report = EvalReport(
             total_cases=total,
             passed=passed,
             failed=failed,
-            average_score=avg_score,
-            avg_faithfulness=_avg("faithfulness"),
-            avg_answer_relevancy=_avg("answer_relevancy"),
-            avg_hallucination=_avg("hallucination_score"),
-            avg_context_precision=_avg("context_precision"),
-            avg_context_recall=_avg("context_recall"),
+            **averages,
             results=results,
             judge_requested=getattr(self._scorer, "_use_judge", None),
         )
-        log.info(f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={avg_score}")
+        log.info(
+            f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={report.average_score}"
+        )
         return report

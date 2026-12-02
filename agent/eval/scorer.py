@@ -125,12 +125,10 @@ class EvalScorer:
         # dimensions are no longer perpetually None in rule-only (CI) runs.
         # Only applies when the case carries expected_context_ids; cases
         # without ground-truth ids stay None (do not pollute the metric).
-        ctx_p, ctx_r = self.score_context_ids(
-            case.expected_context_ids, retrieved_context_ids or []
-        )
-        if ctx_p is not None:
-            score.context_precision = ctx_p
-            score.context_recall = ctx_r
+        if retrieved_context_ids is not None:
+            score.context_precision, score.context_recall = self.score_context_ids(
+                case.expected_context_ids, retrieved_context_ids
+            )
 
         # --- trustworthy metrics (best-effort) ---
         judge = self.judge
@@ -226,22 +224,11 @@ class EvalScorer:
 
     # -- rule-based helpers (legacy, preserved) ----------------------------
 
-    def _section_coverage(self, expected: list[str], actual: str) -> float:
-        if not expected:
-            return 1.0
-        found = 0
-        for section in expected:
-            if re.search(rf"【{re.escape(section)}】", actual):
-                found += 1
-            elif section in actual:
-                found += 1
-        return found / len(expected)
+    @staticmethod
+    def _section_coverage(expected: list[str], actual: str) -> float:
+        return sum(text in actual for text in expected) / len(expected) if expected else 1.0
 
-    def _keyword_coverage(self, expected: list[str], actual: str) -> float:
-        if not expected:
-            return 1.0
-        found = sum(1 for kw in expected if kw in actual)
-        return found / len(expected)
+    _keyword_coverage = _section_coverage
 
     def _intent_check(self, expected: str, actual: str) -> bool:
         return expected == actual
