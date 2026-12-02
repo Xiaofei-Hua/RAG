@@ -14,7 +14,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from agent.context.state import get_last_human_message
+from agent.context.state import latest_question
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from agent.skills.rewrite.prompts import REWRITE_PROMPT
 from core import request_budget as work
@@ -148,10 +148,4 @@ class RewriteSkill(BaseSkill):
     # Internal
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _extract_question(messages: list[BaseMessage]) -> str:
-        """Extract the original question from messages."""
-        try:
-            return get_last_human_message(messages).content
-        except Exception:
-            return messages[-1].content if messages else ""
+    _extract_question = staticmethod(latest_question)

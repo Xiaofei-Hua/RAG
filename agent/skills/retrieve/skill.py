@@ -502,20 +502,7 @@ class RetrieveSkill(BaseSkill):
     def _filter_by_rerank_score(
         self, documents: list[Document], diagnostics: dict | None = None
     ) -> list[Document]:
-        """Bug2 Layer ④ — dual sieve: sigmoid absolute floor + min-max relative.
-
-        ``rerank_score`` is a raw cross-encoder logit (unbounded, can be
-        negative; ``core/retrieval/reranker.py:204``). Pure min-max has zero
-        filtering power on weak batches (the batch-top is always normalized to
-        1.0). The sigmoid floor gives an absolute relevance signal:
-        ``sigmoid(score) < min_rerank_prob`` is dropped outright, so an
-        all-weak batch (e.g. logits [-6,-5,-4,-3]) is correctly emptied and
-        pushed to Layer ⑤. min-max is a batch-internal secondary filter.
-
-        Docs without ``rerank_applied is True`` (reranker degraded/no reranker,
-        or injected memories) bypass filtering; empty-set handling is delegated
-        to Layer ⑤ A/B shunting.
-        """
+        """Apply the absolute probability floor before relative score and facet coverage."""
         rel_thr = self._skill_config.min_rerank_score
         prob_floor = self._skill_config.min_rerank_prob
         from core.retrieval.coverage import coverage
@@ -534,8 +521,10 @@ class RetrieveSkill(BaseSkill):
                 others.append(document)
         if not reranked or (rel_thr <= 0 and prob_floor <= 0):
             return documents  # degraded/unconfigured: do not filter, hand to Layer ⑤
-        scores = [score for _, score in reranked]
-        lo, hi = min(scores), max(scores)
+        best, hi = max(reranked, key=lambda item: item[1])
+        if prob_floor > 0 and _sigmoid(hi) < prob_floor:
+            return [best, *others] if others else []
+        lo = min(score for _, score in reranked)
         span = hi - lo
 
         def _passes(document: Document, s: float) -> bool:
@@ -547,38 +536,23 @@ class RetrieveSkill(BaseSkill):
                     return False
             if rel_thr > 0 and span >= 1e-9 and ((s - lo) / span) < rel_thr:
                 # 不同方面的分数不可混合 min-max；绝对门槛通过后保留当前方面的有效证据。
-                if (
-                    required
-                    and coverage([document], required, threshold=max(prob_floor, 0.35))["supported"]
-                ):
-                    return True
-                return False
+                return bool(required and coverage([document], required, threshold=max(prob_floor, 0.35))["supported"])
             return True
 
         kept = [document for document, score in reranked if _passes(document, score)]
         if not kept and others:
-            kept = [max(reranked, key=lambda item: item[1])[0]]
+            kept = [best]
         return kept + others
 
     def _compute_max_rerank_prob(self, documents: list[Document]) -> float | None:
-        """Bug2 Layer ④ → ⑤ signal: the batch's max sigmoid probability.
+        """Convert the strongest applied logit once, retaining None when all signals are missing."""
+        from core.retrieval.scoring import finite_real, raw_logit_probability
 
-        Published to ``shared_state['max_rerank_prob']`` so GenerateSkill (Layer ⑤)
-        judges absolute usability on the SAME sigmoid scale as the filter above
-        (one ruler, eliminating the v1 'empty-set definition mismatch' F-01).
-        Returns None when no reranked docs exist (reranker degraded) — Layer ⑤
-        then skips the shunt (degradation semantics: prefer recall over refuse).
-        """
-        from core.retrieval.scoring import raw_logit_probability
-
-        probs = []
-        for document in documents:
-            if document.metadata.get("rerank_applied") is not True:
-                continue
-            probability = raw_logit_probability(document.metadata.get("rerank_score"))
-            if probability is not None:
-                probs.append(probability)
-        return max(probs) if probs else None
+        scores = (
+            finite_real(doc.metadata.get("rerank_score"))
+            for doc in documents if doc.metadata.get("rerank_applied") is True
+        )
+        return raw_logit_probability(max((score for score in scores if score is not None), default=None))
 
     def _retrieve(self, query: str, filter_expr=None, transform=None, top_k=None):
         from agent.mcp.retrieval_server import legacy_retrieve

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
 
-from agent.context.state import Grade, get_last_human_message
+from agent.context.state import Grade, get_last_human_message, latest_question
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
 from core import request_budget as work
@@ -160,10 +160,7 @@ class GradeSkill(BaseSkill):
 
     def _extract_inputs(self, messages: list) -> tuple:
         """Extract question and context from messages."""
-        try:
-            question = get_last_human_message(messages).content
-        except Exception:
-            question = messages[-1].content if messages else ""
+        question = latest_question(messages)
 
         # Context is in the last message (from retriever / ToolNode)
         last_message = messages[-1] if messages else None

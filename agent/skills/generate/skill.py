@@ -20,7 +20,7 @@ from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from agent.context.state import get_last_human_message
+from agent.context.state import latest_question
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from agent.skills.generate.prompts import (
     GENERATE_HUMAN_PROMPT,
@@ -906,14 +906,7 @@ class GenerateSkill(BaseSkill):
     # Context/question extraction (from GenerateNode)
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _extract_question(messages: list[BaseMessage]) -> str:
-        """Extract the user's question from messages."""
-        try:
-            human_message = get_last_human_message(messages)
-            return human_message.content
-        except Exception:
-            return messages[-1].content if messages else ""
+    _extract_question = staticmethod(latest_question)
 
     @staticmethod
     def _inject_history(ctx: str, context: SkillContext) -> str:

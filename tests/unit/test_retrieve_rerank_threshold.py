@@ -218,3 +218,20 @@ class TestMaxRerankProbSignal:
 
         skill = RetrieveSkill()
         assert skill._compute_max_rerank_prob([]) is None
+
+
+def test_strongest_logit_needs_one_probability_conversion(monkeypatch):
+    from core.retrieval import scoring
+    from agent.skills.retrieve.skill import RetrieveSkill
+
+    sigmoid = scoring.stable_sigmoid
+    calls = []
+
+    def observe(value):
+        calls.append(value)
+        return sigmoid(value)
+
+    docs = [_doc(rerank_score=x, rerank_applied=True) for x in (-9.0, -8.0, -7.0)]
+    monkeypatch.setattr(scoring, "stable_sigmoid", observe)
+    assert RetrieveSkill()._compute_max_rerank_prob(docs) == sigmoid(-7.0)
+    assert calls == [-7.0]

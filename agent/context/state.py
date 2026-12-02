@@ -213,6 +213,14 @@ def get_last_human_message(messages: list[BaseMessage]) -> HumanMessage:
     raise MessageNotFoundError("No HumanMessage found in the messages list")
 
 
+def latest_question(messages: list[BaseMessage]) -> str:
+    """Read the last human question, with the legacy last-message fallback."""
+    try:
+        return get_last_human_message(messages).content
+    except Exception:
+        return messages[-1].content if messages else ""
+
+
 def get_last_ai_message(messages: list[BaseMessage]) -> AIMessage | None:
     for message in reversed(messages):
         if isinstance(message, AIMessage):
