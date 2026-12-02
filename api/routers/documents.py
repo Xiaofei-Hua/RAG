@@ -138,114 +138,48 @@ def _pack_plaintext_documents(content: str, source: str) -> list[Document]:
 
 
 def _split_documents(documents: list[Document]) -> list[Document]:
-    """Split documents using semantic chunking with fallback.
+    """Apply the character budget to sections from uploaded non-Markdown formats."""
+    from functools import cache
 
-    Mirrors MarkdownParser's two-stage strategy:
-    1. Small docs (< ~1200 tokens) are kept intact.
-    2. Large docs are split by SemanticChunker (embedding-based breakpoints).
-    3. On failure, fall back to RecursiveCharacterTextSplitter.
-    """
-    try:
-        from langchain_experimental.text_splitter import SemanticChunker
-    except ImportError:
-        SemanticChunker = None  # type: ignore
+    from documents.format_parsers import (
+        TEXT_SPLIT_SEPARATORS,
+        chunk_sections,
+        get_recursive_splitter_type,
+    )
 
-    from documents.format_parsers import TEXT_SPLIT_SEPARATORS, get_recursive_splitter_type
+    def parent_fields(doc):
+        digest = hashlib.sha1(doc.page_content.encode()).hexdigest()
+        return int(digest[:8], 16), ""
 
-    recursive_type = get_recursive_splitter_type()
-    # Stage 1: separate small docs (keep intact) from large docs (need splitting)
-    small: list[Document] = []
-    large: list[Document] = []
-    for doc in documents:
-        text = doc.page_content or ""
-        if not text:
-            continue
-        # Threshold: ~1200 tokens. Mixed Chinese/English ≈ 3.2 chars/token.
-        if len(text) > _SMALL_DOCUMENT_CHAR_LIMIT:
-            large.append(doc)
-        else:
-            small.append(doc)
-
-    # parent_store small-to-big wiring (Stage B): tag each parent doc's chunks
-    # with parent_id so expand_to_parents can swap them for full-doc context.
-    from documents.parent_store import get_parent_store, make_parent_id
-
-    parent_store = get_parent_store()
-
-    def _tag_parent(doc: Document) -> str | None:
-        source = doc.metadata.get("source") or ""
-        if not source:
-            return None
-        # Stable int section index from the content hash (make_parent_id
-        # requires an int). Same doc -> same pid (idempotent INSERT OR REPLACE).
-        content_hash = hashlib.sha1(doc.page_content.encode()).hexdigest()[:8]
-        section_index = int(content_hash, 16)
-        pid = make_parent_id(source, section_index)
+    def semantic():
         try:
-            parent_store.store(pid, content=doc.page_content, source=source, title="")
-        except Exception as e:
-            log.warning(f"parent_store write failed: {e}")
-        return pid
+            from langchain_experimental.text_splitter import SemanticChunker
 
-    # small docs are kept intact; tag each with its own parent_id (parent = self)
-    result = small
-    for doc in small:
-        pid = _tag_parent(doc)
-        if pid:
-            doc.metadata["parent_id"] = pid
-
-    if not large:
-        return result
-
-    # Stage 2: semantic chunking for large docs
-    semantic_splitter = None
-    if SemanticChunker is not None:
-        try:
             from models.embedding_models import get_local_embeddings
 
-            embeddings = get_local_embeddings()
-            semantic_splitter = SemanticChunker(
-                embeddings,
-                breakpoint_threshold_type="percentile",
+            return SemanticChunker(get_local_embeddings(), breakpoint_threshold_type="percentile")
+        except Exception as exc:
+            log.debug("SemanticChunker unavailable: {}", type(exc).__name__)
+            return None
+
+    @cache
+    def fallback():
+        recursive_type = get_recursive_splitter_type()
+        if recursive_type is not None:
+            return recursive_type(
+                chunk_size=900, chunk_overlap=120, separators=list(TEXT_SPLIT_SEPARATORS)
             )
-        except Exception as e:
-            log.debug(f"SemanticChunker init failed: {e}")
+        return None
 
-    # Stage 3: recursive fallback splitter (if semantic unavailable/failed)
-    recursive_splitter = None
-    if recursive_type is not None:
-        recursive_splitter = recursive_type(
-            chunk_size=900,
-            chunk_overlap=120,
-            separators=list(TEXT_SPLIT_SEPARATORS),
-        )
-
-    # Split each large parent doc individually so chunks can be tagged with the
-    # parent's parent_id (batched split loses the doc->chunks mapping).
-    splitters = (
-        (semantic_splitter, "Semantic", "Semantic split failed for doc"),
-        (recursive_splitter, "Fallback", "Fallback split failed"),
+    chunks, *_ = chunk_sections(
+        documents,
+        over_threshold=lambda text: len(text) > _SMALL_DOCUMENT_CHAR_LIMIT,
+        parent_fields=parent_fields,
+        semantic_splitter=semantic,
+        fallback_splitter=fallback,
+        retry_empty=True,
     )
-    for doc in large:
-        pid = _tag_parent(doc)
-        pieces = []
-        for splitter, label, failure in splitters:
-            if splitter is None:
-                continue
-            try:
-                pieces = splitter.split_documents([doc])
-                log.info(f"{label} split: 1 doc -> {len(pieces)} chunks")
-                if pieces:
-                    break
-            except Exception as exc:
-                log.warning(f"{failure}: {exc}")
-                pieces = []
-        for piece in pieces or [doc]:
-            if pid:
-                piece.metadata["parent_id"] = pid
-            result.append(piece)
-
-    return result
+    return chunks
 
 
 def _recover_stale_processing(registry, filename: str, file_hash: str, *, lease_held=False) -> None:

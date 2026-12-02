@@ -15,7 +15,11 @@ from langchain_community.document_loaders import UnstructuredMarkdownLoader
 from langchain_core.documents import Document
 from langchain_experimental.text_splitter import SemanticChunker
 
-from documents.format_parsers import TEXT_SPLIT_SEPARATORS, get_recursive_splitter_type
+from documents.format_parsers import (
+    TEXT_SPLIT_SEPARATORS,
+    chunk_sections,
+    get_recursive_splitter_type,
+)
 from utils.log_utils import log
 
 
@@ -651,100 +655,21 @@ class MarkdownParser:
         self, docs: Sequence[Document]
     ) -> tuple[list[Document], int, int, int, int]:
         """Return chunks and counts for semantic inputs, outputs, failures and fallback splits."""
-        small: list[Document] = []
-        large: list[Document] = []
 
-        # parent_store small-to-big wiring (Stage B): every input doc is a
-        # "parent" section; chunks split from it carry its parent_id so
-        # expand_to_parents can swap them back for full-section context at
-        # retrieval time. compute once here so all split branches inherit it.
-        from documents.parent_store import get_parent_store, make_parent_id
+        def fallback():
+            self._ensure_fallback_splitter()
+            return self._fallback_splitter
 
-        parent_store = get_parent_store()
-
-        def _parent_id_for(doc: Document) -> str | None:
-            source = doc.metadata.get("source") or ""
-            section_index = doc.metadata.get("idx")
-            if not source or section_index is None:
-                return None
-            pid = make_parent_id(source, section_index)
-            try:
-                parent_store.store(
-                    pid,
-                    content=doc.page_content,
-                    source=source,
-                    title=doc.metadata.get("title", ""),
-                )
-            except Exception as e:
-                self.log.warning(f"[MarkdownParser] parent_store write failed: {e}")
-            return pid
-
-        for doc in docs:
-            text = doc.page_content or ""
-            if text:
-                (large if self._is_over_threshold(text) else small).append(doc)
-
-        semantic_in = len(large)
-        semantic_out = 0
-        semantic_fail = 0
-        fallback_used = 0
-
-        # small docs are kept as-is; tag each with its own parent_id (parent = self).
-        result: list[Document] = []
-        for doc in small:
-            pid = _parent_id_for(doc)
-            if pid:
-                doc.metadata["parent_id"] = pid
-            result.append(doc)
-
-        if not large:
-            return result, 0, 0, 0, 0
-
-        splitter = self.semantic_splitter
-
-        # Split each parent doc individually (not batched) so we can reliably tag
-        # the resulting chunks with the parent's parent_id for small-to-big
-        # expand. Batching loses the doc->chunks mapping.
-        for doc in large:
-            pid = _parent_id_for(doc)
-            pieces: list[Document] = []
-            split_done = False
-
-            if splitter is not None:
-                try:
-                    pieces = splitter.split_documents([doc])
-                    semantic_out += len(pieces)
-                    split_done = True
-                except Exception as e:
-                    semantic_fail += 1
-                    self.log.warning(f"[MarkdownParser] semantic split failed for doc: {e}")
-
-            if not split_done:
-                self._ensure_fallback_splitter()
-                if self._fallback_splitter is not None:
-                    try:
-                        pieces = self._fallback_splitter.split_documents([doc])
-                        fallback_used += 1
-                        split_done = True
-                    except Exception as e2:
-                        self.log.warning(f"[MarkdownParser] fallback split failed: {e2}")
-
-            if not pieces and self.cfg.keep_original_on_split_error:
-                pieces = [doc]
-
-            # Late chunking (docs/specs/retrieval-backend-modernization §3.5):
-            # embed the full parent section once, then mean-pool per chunk span
-            # so each chunk carries global section context. F-05: dense only;
-            # sparse stays per-chunk (lexical BoW needs per-doc term frequency).
-            # F-08: char spans via sequential cursor search over the parent text.
-            self._maybe_apply_late_chunking(doc, pieces)
-
-            for piece in pieces:
-                if pid:
-                    piece.metadata["parent_id"] = pid
-                result.append(piece)
-
-        return result, semantic_in, semantic_out, semantic_fail, fallback_used
+        return chunk_sections(
+            docs,
+            over_threshold=self._is_over_threshold,
+            parent_fields=lambda doc: (doc.metadata.get("idx"), doc.metadata.get("title", "")),
+            semantic_splitter=lambda: self.semantic_splitter,
+            fallback_splitter=fallback,
+            keep_original=self.cfg.keep_original_on_split_error,
+            postprocess=self._maybe_apply_late_chunking,
+            logger=self.log,
+        )
 
 
 if __name__ == "__main__":

@@ -39,6 +39,77 @@ def get_recursive_splitter_type():
     return RecursiveCharacterTextSplitter
 
 
+def chunk_sections(
+    documents,
+    *,
+    over_threshold,
+    parent_fields,
+    semantic_splitter,
+    fallback_splitter,
+    retry_empty=False,
+    keep_original=True,
+    postprocess=None,
+    logger=log,
+):
+    """Split one parent at a time and return semantic and fallback counts."""
+    from documents.parent_store import get_parent_store, make_parent_id
+
+    parents = get_parent_store()
+
+    def register(doc):
+        source = doc.metadata.get("source")
+        if not source:
+            return None
+        index, title = parent_fields(doc)
+        if index is None:
+            return None
+        pid = make_parent_id(source, index)
+        try:
+            parents.store(pid, content=doc.page_content, source=source, title=title)
+        except Exception as exc:
+            logger.warning(f"parent_store write failed: {exc}")
+        return pid
+
+    small, large = [], []
+    for doc in documents:
+        if doc.page_content:
+            (large if over_threshold(doc.page_content) else small).append(doc)
+
+    for doc in small:
+        if pid := register(doc):
+            doc.metadata["parent_id"] = pid
+    output = small
+    semantic_count = failures = fallback_count = 0
+    semantic = semantic_splitter() if large else None
+    for doc in large:
+        pid = register(doc)
+        pieces = None
+        if semantic is not None:
+            try:
+                pieces = semantic.split_documents([doc])
+                semantic_count += len(pieces)
+            except Exception as exc:
+                pieces = None
+                failures += 1
+                logger.warning(f"Semantic split failed: {exc}")
+        if pieces is None or (retry_empty and not pieces):
+            fallback = fallback_splitter()
+            if fallback is not None:
+                try:
+                    pieces = fallback.split_documents([doc])
+                    fallback_count += 1
+                except Exception as exc:
+                    logger.warning(f"Fallback split failed: {exc}")
+        pieces = pieces or ([doc] if keep_original else [])
+        if postprocess is not None:
+            postprocess(doc, pieces)
+        for piece in pieces:
+            if pid:
+                piece.metadata["parent_id"] = pid
+            output.append(piece)
+    return output, len(large), semantic_count, failures, fallback_count
+
+
 def parse_docx(file_path: str, source: str = "") -> list[Document]:
     """Parse a .docx file into paragraph-level documents."""
     try:

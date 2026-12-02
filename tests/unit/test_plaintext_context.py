@@ -38,3 +38,19 @@ def test_oversize_paragraph_reaches_existing_splitter_without_losing_text():
 def test_whitespace_and_empty_input_preserve_original_paragraph_semantics():
     assert pack(" \n\n ") == []
     assert [doc.page_content for doc in pack("  title \n\n \n\n fact  ")] == ["title\n\nfact"]
+
+
+def test_small_sections_skip_both_optional_splitter_factories(monkeypatch):
+    from langchain_core.documents import Document
+
+    from api.routers.documents import _split_documents
+    from documents import format_parsers
+
+    allocated = []
+    monkeypatch.setattr(
+        format_parsers, "get_recursive_splitter_type", lambda: allocated.append("recursive")
+    )
+    docs = [Document(page_content="独立短记录", metadata={"source": "record.txt"})]
+    result = _split_documents(docs)
+    assert result == docs and result[0].metadata["parent_id"]
+    assert allocated == []
