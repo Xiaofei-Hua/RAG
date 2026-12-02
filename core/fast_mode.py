@@ -236,14 +236,15 @@ def _docs_to_sources(documents) -> list[dict[str, Any]]:
     """Convert retrieved Documents to source dicts for API response."""
     from core.retrieval.citations import citation_snapshot
 
-    return [
-        citation_snapshot(
-            getattr(doc, "page_content", str(doc)),
-            getattr(doc, "metadata", None) or {},
-            score=(getattr(doc, "metadata", None) or {}).get("score"),
-        )
-        for doc in documents
-    ]
+    sources = []
+    for doc in documents:
+        meta = getattr(doc, "metadata", None) or {}
+        try:
+            content = doc.page_content
+        except AttributeError:
+            content = str(doc)
+        sources.append(citation_snapshot(content, meta, score=meta.get("score")))
+    return sources
 
 
 # Fast mode prompt — appends /no_think to suppress Qwen3 reasoning

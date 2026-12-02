@@ -197,3 +197,17 @@ def test_out_of_range_index_cannot_match_a_filename():
         "引用：[证据9]", ["证据9.txt"], numbered_evidence=True
     )
     assert verdict.action.value == "escalate"
+
+
+def test_citation_uses_original_text_without_formatting_private_metadata():
+    from unittest.mock import MagicMock
+
+    from core.fast_mode import _docs_to_sources
+
+    doc = MagicMock(page_content="cited passage", metadata={"score": 0.25})
+    doc.__str__.side_effect = AssertionError("unused document representation")
+    found = _docs_to_sources([doc, "legacy passage"])
+    assert [(item["content"], item["score"]) for item in found] == [
+        ("cited passage", 0.25),
+        ("legacy passage", None),
+    ]
