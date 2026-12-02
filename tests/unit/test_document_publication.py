@@ -300,7 +300,7 @@ def test_publication_reads_and_parses_manifest_once_per_document(publication, mo
     docs = [{**managed().metadata, "chunk_id": c} for c in chunks]
     assert all(reader.visible_metadata(docs))
     assert loads.call_count == 1
-    assert len([s for s in statements if "SELECT * FROM document_publication" in s]) == 1
+    assert len([s for s in statements if "document_publication" in s and "SELECT" in s]) == 1
     writer.retire("doc")
     assert not any(reader.visible_metadata(docs))
 
@@ -502,3 +502,85 @@ def test_final_registry_failure_remains_unknown_at_answer_entry(publication, mon
     assert diagnostics is not None and diagnostics["degraded"] is True
     assert diagnostics["publication"]["available"] is False
     assert diagnostics["publication"]["reason"] == "publication_unavailable"
+
+
+def test_candidates_share_one_publication_read_per_batch(publication):
+    writer, reader = publication
+    publish(writer)
+    writer.put("pending", "pending.txt", "processing", 0, 1, 20, "pending-hash")
+    cases = [
+        (managed().metadata, True),
+        (managed("stale").metadata, False),
+        ({"source": "manual.txt"}, False),
+        ({"source": "other.txt", "file_hash": "hash"}, False),
+        ({"source": "other.txt", "file_hash": "pending-hash"}, False),
+        ({"source": "pending.txt"}, False),
+        ({"file_hash": "legacy-hash"}, True),
+        ({"document_id": "missing"}, False),
+    ] + [({"source": f"source-{i}"}, True) for i in range(250)]
+    queries = []
+    reader._conn.set_trace_callback(queries.append)
+    try:
+        assert reader.visible_metadata([m for m, _ in cases]) == [ok for _, ok in cases]
+    finally:
+        reader._conn.set_trace_callback(None)
+    assert len([q for q in queries if q not in ("BEGIN", "COMMIT")]) == 2
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "complete",
+        "missing",
+        "old",
+        "ambiguous",
+        "expanded",
+        "other_source",
+        "tool",
+        "unknown",
+        "history",
+        "oversize",
+    ],
+)
+def test_only_a_fully_read_named_record_can_skip_another_search(publication, monkeypatch, variant):
+    from langchain_core.messages import HumanMessage
+
+    from agent.skills.base import SkillContext
+    from agent.skills.grade.skill import GradeSkill
+    from core.retrieval.evidence import documents_to_evidence
+
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+    writer, _ = publication
+    writer.begin_ingestion("doc", "one")
+    writer.set_manifest("doc", "one", ["chunk", "second"] if variant == "missing" else ["chunk"])
+    writer.publish_ingestion("doc", "one")
+    if variant == "ambiguous":
+        writer.put("copy", "manual.txt", "indexed", 1, 1, 30, "other")
+        writer.begin_ingestion("copy", "copy1")
+        writer.set_manifest("copy", "copy1", ["other"])
+        writer.publish_ingestion("copy", "copy1")
+    doc = managed("old" if variant == "old" else "one")
+    if variant == "expanded":
+        doc.metadata["child_evidence"] = {"content": "subset"}
+    if variant == "oversize":
+        doc.page_content = "material " * 750
+    state = {
+        "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": True,
+            "degraded": variant == "unknown",
+        },
+        "retrieval_evidence": documents_to_evidence([doc]),
+    }
+    if variant == "history":
+        state["conversation_history"] = [HumanMessage(content="previous request")]
+    question = {
+        "tool": "Read manual.txt, then use the calculator for the total.",
+        "other_source": "According to manual.txt and other.txt, what is the threshold?",
+    }.get(variant, "According to manual.txt, what is the storage temperature?")
+    ctx = SkillContext(messages=[HumanMessage(content=question)], shared_state=state)
+    decision = GradeSkill()._prepare_grade(ctx)
+    if variant == "complete":
+        assert decision.next_action == "generate" and decision.metadata["complete_named_source"]
+    else:
+        assert isinstance(decision, tuple)

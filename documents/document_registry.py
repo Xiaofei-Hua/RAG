@@ -247,59 +247,68 @@ class DocumentRegistry(SQLiteStore):
                 "UPDATE document_publication SET state=? WHERE document_id=?", (state, doc_id)
             )
 
+    def covers_published_file(self, name, document_id, file_hash, generation, chunks) -> bool:
+        """Check the complete chunk set of one unambiguous, currently indexed file."""
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT d.id, d.file_hash, p.generation, p.manifest FROM documents d "
+                "LEFT JOIN document_publication p ON p.document_id=d.id AND p.state='indexed' "
+                "AND p.filename=d.filename AND p.file_hash=d.file_hash "
+                "WHERE d.filename=? AND d.status='indexed' LIMIT 2",
+                (name,),
+            ).fetchall()
+        if len(rows) != 1 or tuple(rows[0][:3]) != (document_id, file_hash, generation):
+            return False
+        manifest = json.loads(rows[0][3])
+        return bool(chunks) and len(manifest) == len(chunks) and set(manifest) == chunks
+
     def visible_metadata(self, metadata: list[dict]) -> list[bool]:
         """Read current publication state; source-only managed hits fail closed."""
         markdown_dir = Path(__file__).resolve().parents[1] / "md"
+        requested = []
+        for item in metadata:
+            source = str(item.get("source") or "")
+            path = Path(source)
+            if path.is_absolute() and path.parent == markdown_dir:
+                source = path.name
+            fields = ("document_id", "file_hash", "ingestion_generation", "chunk_id")
+            requested.append((source, *(str(item.get(field) or "") for field in fields)))
+        keys = list(dict.fromkeys(row[:-1] for row in requested))
         decisions = {}
-        visible = []
         with self._lock, self._conn:
             self._conn.execute("BEGIN")
-            for item in metadata:
-                source = str(item.get("source") or "")
-                path = Path(source)
-                if path.is_absolute() and path.parent == markdown_dir:
-                    source = path.name
-                identity = tuple(
-                    str(item.get(k) or "")
-                    for k in ("document_id", "file_hash", "ingestion_generation", "chunk_id")
+            for offset in range(0, len(keys), 200):
+                batch = keys[offset : offset + 200]
+                values = ",".join("(?, ?, ?, ?)" for _ in batch)
+                rows = self._conn.execute(
+                    f"""
+                    WITH hits(source, id, hash, generation) AS (VALUES {values})
+                    SELECT h.*, CASE
+                        WHEN p.state='indexed' AND p.filename=h.source AND p.file_hash=h.hash
+                            AND p.generation=h.generation THEN p.manifest END AS manifest,
+                        CASE WHEN h.id!='' OR h.generation!='' THEN 0
+                            WHEN h.source!='' AND EXISTS (
+                                SELECT 1 FROM document_publication WHERE filename=h.source) THEN 0
+                            WHEN h.hash!='' AND EXISTS (
+                                SELECT 1 FROM document_publication WHERE file_hash=h.hash) THEN 0
+                            ELSE NOT EXISTS (
+                                SELECT 1 FROM documents WHERE status!='indexed'
+                                  AND (filename=h.source OR (h.hash!='' AND file_hash=h.hash))
+                            ) END AS legacy
+                    FROM hits h LEFT JOIN document_publication p ON p.document_id=h.id
+                        AND (h.id!='' OR h.source!='' OR h.hash!='')
+                """,
+                    tuple(value for key in batch for value in key),
                 )
-                doc_id, file_hash, generation, chunk = identity
-                key = (source, doc_id, file_hash, generation)
-                if key not in decisions:
-                    clauses, params = [], []
-                    for field, value in (
-                        ("document_id", doc_id),
-                        ("filename", source),
-                        ("file_hash", file_hash),
-                    ):
-                        if value:
-                            clauses.append(f"{field}=?")
-                            params.append(value)
-                    where = " OR ".join(clauses) or "0"
-                    rows = self._conn.execute(
-                        f"SELECT * FROM document_publication WHERE {where}", params
-                    ).fetchall()
-                    if rows or doc_id or generation:
-                        own = next((r for r in rows if r["document_id"] == doc_id), None)
-                        valid = bool(
-                            own is not None
-                            and own["state"] == "indexed"
-                            and own["generation"] == generation
-                            and own["file_hash"] == file_hash
-                            and own["filename"] == source
-                        )
-                        decisions[key] = (
-                            valid,
-                            frozenset(json.loads(own["manifest"])) if valid else frozenset(),
-                        )
-                    else:
-                        legacy = self._conn.execute(
-                            "SELECT status FROM documents WHERE filename=? OR (file_hash=? AND file_hash!='')",
-                            (source, file_hash),
-                        ).fetchall()
-                        decisions[key] = (all(r["status"] == "indexed" for r in legacy), None)
-                valid, manifest = decisions[key]
-                visible.append(valid and (manifest is None or chunk in manifest))
+                for source, doc_id, file_hash, generation, manifest, legacy in rows:
+                    decisions[source, doc_id, file_hash, generation] = (
+                        bool(legacy),
+                        frozenset(json.loads(manifest)) if manifest is not None else (),
+                    )
+        visible = []
+        for row in requested:
+            legacy, manifest = decisions[row[:-1]]
+            visible.append(legacy or row[-1] in manifest)
         return visible
 
     def source_deleted(self, filename: str, document_id: str | None = None) -> bool:
