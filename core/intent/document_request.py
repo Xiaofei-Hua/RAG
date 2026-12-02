@@ -47,7 +47,7 @@ def mentions_source(question: str, source: str) -> bool:
     text, title = words(question), words(stem)
     if re.search(_EXTENSION + r"\b", question, re.I):
         return any(
-            name.strip().casefold() == filename.casefold() for name in _NAMED_FILE.findall(question)
+            name.strip() == filename for name in _NAMED_FILE.findall(question)
         )
     quoted = re.findall(r"《([^《》]+)》", question)
     if quoted:

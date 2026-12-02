@@ -309,6 +309,7 @@ def test_document_checked_before_rewrite_only_supports_a_current_scoped_refusal(
     [
         ("According to North Bay Dispatch.txt, when is the review?", "North Bay.txt"),
         ("According to West Meadow Notes.txt, when does the desk close?", "Meadow Notes.txt"),
+        ("According to Bay NOTES.txt, what is the length?", "Bay Notes.txt"),
         ("Using Sky Hill.docx, what was the fee?", "Sky Hill.pdf"),
         ("查《海岑物料盘二号.txt》的状态？", "海岑物料盘.txt"),
     ],
