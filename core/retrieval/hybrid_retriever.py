@@ -13,7 +13,8 @@ import json
 import time
 from collections.abc import Iterator
 from contextvars import ContextVar, copy_context
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
+from functools import partial
 from typing import Any
 
 from langchain_core.documents import Document
@@ -264,21 +265,7 @@ class ActiveChannelPolicy:
 
     @property
     def fingerprint(self) -> str:
-        payload = {
-            "candidate_funnel": self.candidate_funnel,
-            "contextual_index": self.contextual_index,
-            "dense": self.dense,
-            "dense_weight": self.dense_weight,
-            "graph": self.graph,
-            "graph_weight": self.graph_weight,
-            "mmr": self.mmr,
-            "reranker": self.reranker,
-            "rrf_k": self.rrf_k,
-            "sparse": self.sparse,
-            "sparse_backend": self.sparse_backend,
-            "sparse_weight": self.sparse_weight,
-            "time_decay": self.time_decay,
-        }
+        payload = {item.name: getattr(self, item.name) for item in fields(ActiveChannelPolicy)}
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:20]
 
@@ -325,6 +312,17 @@ class _ChannelResults:
     sparse: ChannelExecution
     graph: ChannelExecution
     representation: Any | None = None
+
+    @classmethod
+    def collected(cls, results, representation, policy=None):
+        def channel(name):
+            if name in results:
+                return results[name]
+            if policy is not None and getattr(policy, name):
+                return ChannelExecution()
+            return ChannelExecution.disabled()
+
+        return cls(channel("dense"), channel("sparse"), channel("graph"), representation)
 
     def __iter__(self) -> Iterator[list[RetrievalResult]]:
         yield list(self.dense.results)
@@ -883,47 +881,14 @@ class HybridRetriever:
                 representation = None
                 if self._needs_shared_representation(filter_scope):
                     representation = self._prepare_query_representation(query)
-                dense_execution = self._execute_channel(
-                    policy.dense and filter_scope.supports(FilterCapability.MILVUS_EXPRESSION),
-                    lambda: self._dense_retrieve(
-                        query,
-                        filter_expr,
-                        query_representation=representation,
-                        top_k=budgets.candidate_k,
-                    ),
-                    name="dense",
+                calls = self._channel_calls(
+                    query, filter_expr, filter_scope, policy, representation, budgets.candidate_k
                 )
-                sparse_capability = (
-                    FilterCapability.MILVUS_EXPRESSION
-                    if self.config.enable_native_sparse
-                    else FilterCapability.SOURCE_SET
-                )
-                sparse_execution = self._execute_channel(
-                    policy.sparse and filter_scope.supports(sparse_capability),
-                    lambda: self._sparse_retrieve(
-                        query,
-                        filter_expr,
-                        query_representation=representation,
-                        top_k=budgets.candidate_k,
-                    ),
-                    name="sparse",
-                )
-                graph_execution = self._execute_channel(
-                    policy.graph and filter_scope.supports(FilterCapability.SOURCE_SET),
-                    lambda: self._graph_retrieve(
-                        query,
-                        filter_expr,
-                        query_representation=representation,
-                        top_k=budgets.candidate_k,
-                    ),
-                    name="graph",
-                )
-                channel_results = _ChannelResults(
-                    dense_execution,
-                    sparse_execution,
-                    graph_execution,
-                    representation,
-                )
+                executions = {
+                    name: self._execute_channel(True, call, name=name)
+                    for name, call in calls.items()
+                }
+                channel_results = _ChannelResults.collected(executions, representation)
 
             representation_token = _request_representation.set(representation)
 
@@ -1198,40 +1163,6 @@ class HybridRetriever:
             log.warning(f"Legacy sparse fallback unavailable: {exc}")
             return []
 
-    async def _adense_retrieve(
-        self,
-        query: str,
-        filter_expr: str | None = None,
-        *,
-        query_representation: Any | None = None,
-        top_k: int | None = None,
-    ) -> list[RetrievalResult]:
-        """Async dense retrieval."""
-        return await asyncio.to_thread(
-            self._dense_retrieve,
-            query,
-            filter_expr,
-            query_representation=query_representation,
-            top_k=top_k,
-        )
-
-    async def _asparse_retrieve(
-        self,
-        query: str,
-        filter_expr: str | None = None,
-        *,
-        query_representation: Any | None = None,
-        top_k: int | None = None,
-    ) -> list[RetrievalResult]:
-        """Async sparse retrieval."""
-        return await asyncio.to_thread(
-            self._sparse_retrieve,
-            query,
-            filter_expr,
-            query_representation=query_representation,
-            top_k=top_k,
-        )
-
     def _graph_retrieve(
         self,
         query: str,
@@ -1272,23 +1203,6 @@ class HybridRetriever:
         except Exception as e:  # degrade to empty
             log.warning(f"Graph retrieval failed, degraded to empty: {e}")
             return []
-
-    async def _agraph_retrieve(
-        self,
-        query: str,
-        filter_expr: str | None = None,
-        *,
-        query_representation: Any | None = None,
-        top_k: int | None = None,
-    ) -> list[RetrievalResult]:
-        """Async graph leg."""
-        return await asyncio.to_thread(
-            self._graph_retrieve,
-            query,
-            filter_expr,
-            query_representation=query_representation,
-            top_k=top_k,
-        )
 
     def _rerank(
         self,
@@ -1506,78 +1420,48 @@ class HybridRetriever:
             log.warning(f"Evidence selector degraded to relevance order: {exc}")
             return documents[: budgets.final_k]
 
-    async def _aparallel_retrieve(self, query: str, filter_scope: Any) -> _ChannelResults:
+    def _channel_calls(self, query, expression, scope, policy, representation, top_k):
         from core.retrieval.filter_scope import FilterCapability
 
+        milvus = FilterCapability.MILVUS_EXPRESSION
+        sources = FilterCapability.SOURCE_SET
+        sparse = milvus if self.config.enable_native_sparse else sources
+        legs = (
+            ("dense", policy.dense, milvus, self._dense_retrieve),
+            ("sparse", policy.sparse, sparse, self._sparse_retrieve),
+            ("graph", policy.graph, sources, self._graph_retrieve),
+        )
+        return {
+            name: partial(
+                operation, query, expression, query_representation=representation, top_k=top_k
+            )
+            for name, enabled, capability, operation in legs
+            if enabled and scope.supports(capability)
+        }
+
+    async def _aparallel_retrieve(self, query: str, filter_scope: Any) -> _ChannelResults:
         budgets = _request_budgets.get() or self.config.resolve_budgets()
         policy = self.active_policy(_request_plan.get())
         representation = None
         if self._needs_shared_representation(filter_scope):
             representation = await asyncio.to_thread(self._prepare_query_representation, query)
-
-        tasks: dict[str, asyncio.Task] = {}
-        if policy.dense and filter_scope.supports(FilterCapability.MILVUS_EXPRESSION):
-            tasks["dense"] = asyncio.create_task(
-                self._adense_retrieve(
-                    query,
-                    filter_scope.raw_expr,
-                    query_representation=representation,
-                    top_k=budgets.candidate_k,
-                )
-            )
-        sparse_capability = (
-            FilterCapability.MILVUS_EXPRESSION
-            if self.config.enable_native_sparse
-            else FilterCapability.SOURCE_SET
+        calls = self._channel_calls(
+            query, filter_scope.raw_expr, filter_scope, policy, representation, budgets.candidate_k
         )
-        if policy.sparse and filter_scope.supports(sparse_capability):
-            tasks["sparse"] = asyncio.create_task(
-                self._asparse_retrieve(
-                    query,
-                    filter_scope.raw_expr,
-                    query_representation=representation,
-                    top_k=budgets.candidate_k,
-                )
-            )
-        if policy.graph and filter_scope.supports(FilterCapability.SOURCE_SET):
-            tasks["graph"] = asyncio.create_task(
-                self._agraph_retrieve(
-                    query,
-                    filter_scope.raw_expr,
-                    query_representation=representation,
-                    top_k=budgets.candidate_k,
-                )
-            )
-
-        values = {
-            "dense": ChannelExecution() if policy.dense else ChannelExecution.disabled(),
-            "sparse": ChannelExecution() if policy.sparse else ChannelExecution.disabled(),
-            "graph": ChannelExecution() if policy.graph else ChannelExecution.disabled(),
-        }
-        if tasks:
-            names = list(tasks)
-            gathered = await asyncio.gather(
-                *(tasks[name] for name in names), return_exceptions=True
-            )
-            for name, result in zip(names, gathered):
-                if isinstance(result, Exception):
-                    log.warning(f"{name} retrieval failed, degraded to empty: {result}")
-                else:
-                    values[name] = ChannelExecution.from_results(result)
-        return _ChannelResults(
-            values["dense"],
-            values["sparse"],
-            values["graph"],
-            representation,
+        results = {}
+        gathered = await asyncio.gather(
+            *(asyncio.to_thread(call) for call in calls.values()), return_exceptions=True
         )
+        for name, value in zip(calls, gathered, strict=True):
+            if isinstance(value, Exception):
+                log.warning(f"{name} retrieval failed, degraded to empty: {value}")
+            else:
+                results[name] = ChannelExecution.from_results(value)
+        return _ChannelResults.collected(results, representation, policy)
 
     def _parallel_retrieve(self, query: str, filter_expr: str | None = None) -> _ChannelResults:
-        """Perform parallel retrieval using threads.
-
-        Returns ``(dense, sparse, graph)``; the graph leg runs only when
-        ``enable_graph`` is on and degrades to ``[]`` on any failure.
-        """
-        from core.retrieval.filter_scope import FilterCapability, FilterScope
+        """Retrieve each eligible channel in its own copy of the request context."""
+        from core.retrieval.filter_scope import FilterScope
 
         scope = FilterScope.parse(filter_expr)
         budgets = _request_budgets.get() or self.config.resolve_budgets()
@@ -1587,56 +1471,19 @@ class HybridRetriever:
             if self._needs_shared_representation(scope)
             else None
         )
-        futures: dict[str, concurrent.futures.Future] = {}
-        if policy.dense and scope.supports(FilterCapability.MILVUS_EXPRESSION):
-            futures["dense"] = self._executor.submit(
-                copy_context().run,
-                self._dense_retrieve,
-                query,
-                filter_expr,
-                query_representation=representation,
-                top_k=budgets.candidate_k,
-            )
-        sparse_capability = (
-            FilterCapability.MILVUS_EXPRESSION
-            if self.config.enable_native_sparse
-            else FilterCapability.SOURCE_SET
+        calls = self._channel_calls(
+            query, filter_expr, scope, policy, representation, budgets.candidate_k
         )
-        if policy.sparse and scope.supports(sparse_capability):
-            futures["sparse"] = self._executor.submit(
-                copy_context().run,
-                self._sparse_retrieve,
-                query,
-                filter_expr,
-                query_representation=representation,
-                top_k=budgets.candidate_k,
-            )
-        if policy.graph and scope.supports(FilterCapability.SOURCE_SET):
-            futures["graph"] = self._executor.submit(
-                copy_context().run,
-                self._graph_retrieve,
-                query,
-                filter_expr,
-                query_representation=representation,
-                top_k=budgets.candidate_k,
-            )
-
-        values = {
-            "dense": ChannelExecution() if policy.dense else ChannelExecution.disabled(),
-            "sparse": ChannelExecution() if policy.sparse else ChannelExecution.disabled(),
-            "graph": ChannelExecution() if policy.graph else ChannelExecution.disabled(),
+        futures = {
+            name: self._executor.submit(copy_context().run, call) for name, call in calls.items()
         }
+        results = {}
         for name, future in futures.items():
             try:
-                values[name] = ChannelExecution.from_results(future.result())
-            except Exception as exc:  # each leg degrades independently
+                results[name] = ChannelExecution.from_results(future.result())
+            except Exception as exc:
                 log.warning(f"{name} retrieval leg failed, degraded to empty: {exc}")
-        return _ChannelResults(
-            values["dense"],
-            values["sparse"],
-            values["graph"],
-            representation,
-        )
+        return _ChannelResults.collected(results, representation, policy)
 
     def _rrf_fusion(
         self,
