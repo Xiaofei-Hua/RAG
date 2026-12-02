@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-import os
 import time
 from dataclasses import dataclass, replace
 from typing import Any
@@ -18,6 +17,7 @@ from core.retrieval.comparison_selection import select_supported_comparison
 from core.retrieval.corrective import CorrectiveDecision, EvidenceState, evaluate_evidence
 from core.retrieval.filter_scope import FilterKind, FilterScope
 from core.retrieval.planner import RetrievalPlan, RetrievalPlanner, apply_channel_health
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -824,9 +824,4 @@ def reset_retrieval_workflow() -> None:
 
 
 def retrieval_workflow_enabled() -> bool:
-    return os.getenv("RETRIEVAL_WORKFLOW_ENABLED", "true").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return env_enabled("RETRIEVAL_WORKFLOW_ENABLED", default=True)

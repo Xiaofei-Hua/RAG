@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 from dataclasses import asdict, dataclass, replace
 from enum import Enum
@@ -16,6 +15,7 @@ from core.retrieval.comparison import (
     typed_comparison,
     value_presentation_clause,
 )
+from core.retrieval.settings import env_enabled as _flag
 from utils.log_utils import log
 
 __all__ = [
@@ -361,10 +361,6 @@ def _looks_exact(query: str) -> bool:
         re.search(r"[A-Z]{2,}[A-Z0-9]*(?:[-_.:/][A-Z0-9]+)+", query)
         or re.search(r"\b(?:0x)?[0-9A-F]{6,}\b", query, re.IGNORECASE)
     )
-
-
-def _flag(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _serializable_plan(plan: RetrievalPlan) -> dict[str, Any]:

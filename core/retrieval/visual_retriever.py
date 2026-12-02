@@ -19,6 +19,8 @@ from typing import Any
 from langchain_core.documents import Document
 
 from core.retrieval.generation_store import GenerationStore
+from core.retrieval.scoring import lexical_terms as _terms
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -499,16 +501,6 @@ def _sha256_path(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _terms(text: str) -> set[str]:
-    import re
-
-    return {
-        token.casefold()
-        for token in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", text or "")
-        if token.strip()
-    }
-
-
 _retriever: VisualRetriever | None = None
 _retriever_lock = threading.Lock()
 
@@ -536,9 +528,4 @@ def reset_visual_retriever() -> None:
 
 
 def visual_enabled() -> bool:
-    return os.getenv("COLPALI_ENABLED", "false").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return env_enabled("COLPALI_ENABLED")

@@ -20,6 +20,7 @@ from typing import Any
 from langchain_core.documents import Document
 
 from core.retrieval.bm25_retriever import BM25Retriever
+from core.retrieval.settings import env_enabled as _env_bool
 from documents.milvus_db import MilvusManager
 from utils.env_utils import (
     GRAPH_RAG_ENABLED,
@@ -75,15 +76,6 @@ def _env_int(name: str, default: int) -> int:
         return int(val)
     except ValueError:
         return default
-
-
-def _env_bool(name: str, default: bool) -> bool:
-    import os
-
-    value = os.getenv(name)
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
 
 
 @dataclass

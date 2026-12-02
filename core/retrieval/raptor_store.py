@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import re
 import sqlite3
 import threading
 import time
@@ -17,6 +16,8 @@ from typing import Any
 from langchain_core.documents import Document
 
 from core.retrieval.generation_store import GenerationStore
+from core.retrieval.scoring import lexical_terms as _terms
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -459,14 +460,6 @@ def _summarize(texts: list[str], summarizer: Any | None) -> str:
     return _extractive_summary(texts)
 
 
-def _terms(text: str) -> set[str]:
-    return {
-        token.casefold()
-        for token in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", text or "")
-        if token.strip()
-    }
-
-
 _store: RaptorStore | None = None
 _store_lock = threading.Lock()
 
@@ -492,9 +485,4 @@ def reset_raptor_store() -> None:
 
 
 def raptor_enabled() -> bool:
-    return os.getenv("RAPTOR_ENABLED", "false").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return env_enabled("RAPTOR_ENABLED")
