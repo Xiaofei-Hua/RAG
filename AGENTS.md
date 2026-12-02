@@ -126,7 +126,7 @@ web/        # Vue 3 + Vite + TS + Pinia 前端
 tests/      # 测试矩阵（unit/e2e/perf/api/integration/e2e_ui）
 docs/       # HTTP API/MCP/technical_report/specs（需求-设计-评审）/specs/prompts（评审模板）
 scripts/    # eval/replay/paired+matrix+public benchmark/load_test/model preparation
-utils/      # log_utils/env_utils/print_utils/think_tag_utils
+utils/      # log_utils/env_utils/think_tag_utils
 data/       # 运行时 SQLite + Milvus Lite + RAPTOR/visual index + benchmark/eval 数据
 ```
 

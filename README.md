@@ -894,7 +894,7 @@ web/               Vue 3 + Vite + TS + Pinia 前端
 tests/             单元、进程内 E2E、性能、前端 E2E、API 与全链路测试
 docs/              HTTP API、MCP、技术报告、specs/（需求-设计-评审）与评审模板
 scripts/           eval/replay、paired/matrix/public benchmark、负载测试与本地模型准备
-utils/             log_utils / env_utils / print_utils / think_tag_utils
+utils/             log_utils / env_utils / think_tag_utils
 data/              运行时 SQLite、Milvus Lite、RAPTOR/视觉索引与 benchmark/eval 数据
 ```
 
