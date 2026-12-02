@@ -49,7 +49,6 @@ def select_evidence(
             copied = Document(page_content=document.page_content, metadata=dict(document.metadata))
             ranked.append(copied)
             by_child[key] = copied
-    primary_k = max(final_k, selection_k or final_k)
     selected: list[Document] = []
     selected_keys: set[str] = set()
 
@@ -85,9 +84,8 @@ def select_evidence(
         if len(selected) >= final_k:
             return selected[:final_k]
 
-    # Prefer the primary window, then continue through the full rerank reservoir
-    # to backfill after duplicate child chunks collapse to one parent.
-    for document in [*ranked[:primary_k], *ranked[primary_k:]]:
+    # 依原始顺序回填，直到取够不重复的父段或穷尽候选。
+    for document in ranked:
         add(document)
         if len(selected) >= final_k:
             break
