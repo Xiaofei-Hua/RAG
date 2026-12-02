@@ -1,0 +1,570 @@
+{
+  "baseline_release": "46138f4",
+  "business_revision": "b278189eb0aafa61c060f613fc7331f79dd34085",
+  "repository_inventory_before_changes": {
+    "project_files": 1801,
+    "utf8_texts": 1692,
+    "text_lines": 452517,
+    "binary_files": 109
+  },
+  "source": {
+    "original": 39205,
+    "target": 19602,
+    "above_target": 16523,
+    "before": {
+      "total": {
+        "files": 182,
+        "nonblank": 38873,
+        "code": 33542,
+        "comment": 1733,
+        "docstring": 3598
+      },
+      "roots": {
+        "agent": {
+          "files": 76,
+          "nonblank": 12631,
+          "code": 10226,
+          "comment": 679,
+          "docstring": 1726
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3863,
+          "code": 3320,
+          "comment": 233,
+          "docstring": 310
+        },
+        "core": {
+          "files": 54,
+          "nonblank": 11593,
+          "code": 10400,
+          "comment": 299,
+          "docstring": 894
+        },
+        "documents": {
+          "files": 12,
+          "nonblank": 4354,
+          "code": 3687,
+          "comment": 234,
+          "docstring": 433
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1400,
+          "code": 1126,
+          "comment": 70,
+          "docstring": 204
+        },
+        "utils": {
+          "files": 5,
+          "nonblank": 502,
+          "code": 399,
+          "comment": 72,
+          "docstring": 31
+        },
+        "web/src": {
+          "files": 15,
+          "nonblank": 4530,
+          "code": 4384,
+          "comment": 146,
+          "docstring": 0
+        }
+      }
+    },
+    "after": {
+      "total": {
+        "files": 188,
+        "nonblank": 36125,
+        "code": 31382,
+        "comment": 1449,
+        "docstring": 3294
+      },
+      "roots": {
+        "agent": {
+          "files": 77,
+          "nonblank": 11986,
+          "code": 9735,
+          "comment": 618,
+          "docstring": 1633
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3616,
+          "code": 3081,
+          "comment": 231,
+          "docstring": 304
+        },
+        "core": {
+          "files": 56,
+          "nonblank": 11084,
+          "code": 9956,
+          "comment": 271,
+          "docstring": 857
+        },
+        "documents": {
+          "files": 12,
+          "nonblank": 4021,
+          "code": 3527,
+          "comment": 179,
+          "docstring": 315
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1244,
+          "code": 1034,
+          "comment": 49,
+          "docstring": 161
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 481,
+          "code": 385,
+          "comment": 72,
+          "docstring": 24
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3693,
+          "code": 3664,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "reduction": {
+      "files": -6,
+      "nonblank": 2748,
+      "code": 2160,
+      "comment": 284,
+      "docstring": 304
+    }
+  },
+  "differential": {
+    "openapi_paths": 41,
+    "openapi_operations": 45,
+    "markdown_corpora": 225,
+    "built_in_eval_cases": 15,
+    "pdf_page_block_cases": 320,
+    "late_chunk_pooling_spans": 8,
+    "api_and_agent": {
+      "judge": {
+        "baseline": 324,
+        "candidate": 324,
+        "mismatches": []
+      },
+      "dispatch": {
+        "baseline": 183,
+        "candidate": 183,
+        "mismatches": []
+      },
+      "documents": {
+        "baseline": 18,
+        "candidate": 18,
+        "mismatches": []
+      },
+      "tool_batch": {
+        "baseline": 24,
+        "candidate": 24,
+        "mismatches": []
+      }
+    },
+    "retrieval": {
+      "baseline": "46138f454119927b3a4c2521134588dfafb97a80",
+      "candidate_core": "d597e2dee375a9c64ac21623a77311851aa48f22",
+      "seed": 49367,
+      "graph": {
+        "matrix": [
+          3000,
+          128
+        ],
+        "neighbors": 180,
+        "chunks_per_neighbor": 3,
+        "matched_queries": 12,
+        "sample_per_version": 32,
+        "p50_p95_ms": [
+          [
+            8.629,
+            8.782
+          ],
+          [
+            1.366,
+            1.515
+          ]
+        ]
+      },
+      "sessions": {
+        "sessions": 400,
+        "page": 80,
+        "matched_pages": 5,
+        "statements": [
+          82,
+          2
+        ],
+        "sample_per_version": 50,
+        "p50_p95_ms": [
+          [
+            0.211,
+            0.224
+          ],
+          [
+            0.166,
+            0.181
+          ]
+        ]
+      },
+      "generation_compatibility": [
+        [
+          "raptor",
+          [
+            [
+              "ready",
+              "building",
+              [
+                "old"
+              ]
+            ],
+            [
+              "retired",
+              "ready",
+              [
+                "new"
+              ]
+            ],
+            1,
+            [
+              null,
+              "ready",
+              [
+                "new"
+              ]
+            ],
+            [
+              "new"
+            ],
+            [
+              1,
+              0,
+              []
+            ]
+          ]
+        ],
+        [
+          "visual",
+          [
+            [
+              "ready",
+              "building",
+              [
+                "old"
+              ]
+            ],
+            [
+              "retired",
+              "ready",
+              [
+                "new"
+              ]
+            ],
+            2,
+            [
+              null,
+              "ready",
+              [
+                "new"
+              ]
+            ],
+            [
+              "new"
+            ],
+            [
+              1,
+              0,
+              []
+            ]
+          ]
+        ]
+      ],
+      "planner": {
+        "cases": 14592,
+        "query_types": 9,
+        "flag_combinations": 64,
+        "health_combinations": 6
+      },
+      "options": {
+        "flag_and_token_cases": 100
+      },
+      "source_lines": {
+        "business_files": 14,
+        "before_nonblank": 6411,
+        "after_nonblank": 5969,
+        "behavior_and_declarations": -437,
+        "standalone_comments": -2,
+        "docstring_lines": -3
+      },
+      "regressions": {
+        "legacy_session_page": {
+          "page_size": 6,
+          "before_selects": 8,
+          "after_selects": 2,
+          "test": "tests/unit/test_session_contract_hardening.py::test_legacy_sqlite_session_page_queries_are_independent_of_page_size"
+        },
+        "graph_neighbor_scoring": {
+          "scoped_matrix_normalizations_before": 2,
+          "scoped_matrix_normalizations_after": 1,
+          "test": "tests/unit/test_graph_retriever.py::test_one_hop_query_reuses_scoped_scores_for_neighbor_weights"
+        }
+      }
+    },
+    "ui": {
+      "baseline": "46138f4",
+      "scenarios": 108,
+      "identical_png": 108,
+      "identical_computed_style_json": 108,
+      "bundle_before": {
+        "css": {
+          "files": 4,
+          "bytes": 48130,
+          "gzip_bytes": 9726
+        },
+        "js": {
+          "files": 4,
+          "bytes": 237486,
+          "gzip_bytes": 86982
+        }
+      },
+      "bundle_after": {
+        "css": {
+          "files": 6,
+          "bytes": 36996,
+          "gzip_bytes": 8636
+        },
+        "js": {
+          "files": 6,
+          "bytes": 232663,
+          "gzip_bytes": 87774
+        }
+      }
+    }
+  },
+  "qa": {
+    "offline": "2921 passed, 6 skipped, 3 warnings in 75.95s (0:01:15)",
+    "live_ollama": "6 passed, 25 deselected, 1 warning in 77.30s (0:01:17)",
+    "integration_probes": "56 passed, 1 warning in 4.39s",
+    "playwright": {
+      "build_normal": [
+        0,
+        0
+      ],
+      "browser_normal": 0,
+      "build_prefix": [
+        0,
+        0
+      ],
+      "browser_prefix": 0,
+      "normal": "34 passed (7.5s)",
+      "prefix": "1 passed (1.1s)"
+    }
+  },
+  "formal": {
+    "first_observation": {
+      "model": "qwen3.5:9b",
+      "concurrency": [
+        4
+      ],
+      "identity_stable": false,
+      "comparison_eligible": false,
+      "modes": {
+        "fast": {
+          "planned": 30,
+          "qualified": 30,
+          "transport_ok": 30,
+          "automatic_pass": 28,
+          "p50_ms": 5317.278955999427,
+          "all_p95_ms": 8603.067583000666,
+          "qualified_rank_ms": 8603.067583000666
+        },
+        "thinking": {
+          "planned": 30,
+          "qualified": 29,
+          "transport_ok": 30,
+          "automatic_pass": 28,
+          "p50_ms": 14346.883870000966,
+          "all_p95_ms": 20159.500714000387,
+          "qualified_rank_ms": 31326.599420001003
+        }
+      },
+      "planned": 60,
+      "qualified": 59,
+      "all_p95_ms": 16225.590642001407,
+      "qualified_rank": 57,
+      "qualified_rank_ms": 16871.191565998743
+    },
+    "frozen": {
+      "model": "qwen3.5:9b",
+      "concurrency": [
+        4
+      ],
+      "identity_stable": true,
+      "comparison_eligible": true,
+      "modes": {
+        "fast": {
+          "planned": 30,
+          "qualified": 30,
+          "transport_ok": 30,
+          "automatic_pass": 28,
+          "p50_ms": 4727.659927000786,
+          "all_p95_ms": 8670.846109000195,
+          "qualified_rank_ms": 8670.846109000195
+        },
+        "thinking": {
+          "planned": 30,
+          "qualified": 29,
+          "transport_ok": 30,
+          "automatic_pass": 28,
+          "p50_ms": 14040.730900000199,
+          "all_p95_ms": 20525.235844001145,
+          "qualified_rank_ms": 31839.5131160014
+        }
+      },
+      "planned": 60,
+      "qualified": 59,
+      "all_p95_ms": 16553.58314300065,
+      "qualified_rank": 57,
+      "qualified_rank_ms": 16639.752164999663
+    }
+  },
+  "holdout": {
+    "first": {
+      "planned": 36,
+      "qualified": 32,
+      "transport_ok": 36,
+      "confirmed_fixtures": 36,
+      "rank": 35,
+      "qualified_rank_ms": null,
+      "all_p95_ms": 47676.83553899951,
+      "strict_formal_budget_filter_qualified": 31,
+      "modes": {
+        "fast": {
+          "planned": 16,
+          "qualified": 15,
+          "transport_ok": 16
+        },
+        "thinking": {
+          "planned": 20,
+          "qualified": 17,
+          "transport_ok": 20
+        }
+      },
+      "remaining_failures": [
+        [
+          "fast",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r12"
+        ],
+        [
+          "thinking",
+          "r20"
+        ]
+      ]
+    },
+    "frozen": {
+      "planned": 36,
+      "qualified": 31,
+      "transport_ok": 36,
+      "confirmed_fixtures": 36,
+      "rank": 35,
+      "qualified_rank_ms": null,
+      "all_p95_ms": 180007.8252559997,
+      "strict_formal_budget_filter_qualified": 30,
+      "modes": {
+        "fast": {
+          "planned": 16,
+          "qualified": 15,
+          "transport_ok": 16
+        },
+        "thinking": {
+          "planned": 20,
+          "qualified": 16,
+          "transport_ok": 20
+        }
+      },
+      "remaining_failures": [
+        [
+          "fast",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r12"
+        ],
+        [
+          "thinking",
+          "r15"
+        ],
+        [
+          "thinking",
+          "r20"
+        ]
+      ]
+    }
+  },
+  "replay": {
+    "group": "15 fresh Thinking requests from the nine-document independent workload, concurrency 4",
+    "r15": {
+      "case_id": "r15",
+      "reference": {
+        "transport_ok": true,
+        "latency_ms": 10374.095529998158,
+        "budget_stopped": false,
+        "route": "rag",
+        "answer": "根据《槐铃钟乐排练.txt》，签到章收在松墨匣里[证据1]。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "sources": [
+          [
+            "槐铃钟乐排练.txt",
+            "槐铃钟乐排练\n钟乐团的签到章收在松墨匣里。二重奏乐谱交给藤灯台保管。上述地点均只适用于本季度的排练。"
+          ]
+        ]
+      },
+      "candidate": {
+        "transport_ok": true,
+        "latency_ms": 5587.787346001278,
+        "budget_stopped": false,
+        "route": "rag",
+        "answer": "根据《槐铃钟乐排练.txt》，签到章收在松墨匣里[证据1]。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "sources": [
+          [
+            "槐铃钟乐排练.txt",
+            "槐铃钟乐排练\n钟乐团的签到章收在松墨匣里。二重奏乐谱交给藤灯台保管。上述地点均只适用于本季度的排练。"
+          ]
+        ]
+      },
+      "matching_question_payloads_identical": true,
+      "matching_question_operation_kinds": [
+        [
+          "intent",
+          "grade",
+          "generate"
+        ],
+        [
+          "intent",
+          "grade",
+          "generate"
+        ]
+      ],
+      "answer_identical": true,
+      "ordered_evidence_identical": true
+    },
+    "question_payloads_equal": 13
+  }
+}

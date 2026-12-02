@@ -18,7 +18,7 @@ Critical 0，High 0，Medium 1，Low 0。可进入有具体基线的重构批次
 - **root_cause** 初版设计明确计数与行为契约，但当时尚无候选规模估计。
 - **recommendation** 每批实测业务源码前后非空行，保留实际合并项与保留理由。最终按同一口径报告距离目标的行数。
 - **verification** 依据七目录非空行重新计数，选取各批一个合并项由基线和结果代码复核，停用开关与注释修改分别归类。
-- **status** open。建议并行执行并在最终计数时关闭。
+- **status** closed。七目录已实测，分项和与目标的差额见 [tracking](tracking.md)。
 
 ## Verified candidates and limits
 
