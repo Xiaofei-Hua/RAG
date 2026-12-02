@@ -150,3 +150,24 @@ class TestBuiltinGeneralBenchmark:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_default_collector_releases_completed_metric_records(monkeypatch):
+    import gc
+    import weakref
+
+    from agent.metrics import collector
+    from agent.metrics.types import CostRecord, QualitySignal, TokenUsage
+
+    monkeypatch.setattr(collector.log, "debug", lambda *_: None)
+    store = collector.MetricsCollector()
+    usage = TokenUsage(4, 2, 6)
+    cost = CostRecord("generate", usage, 0.01)
+    signal = QualitySignal("grade", "is_relevant", 1.0)
+    refs = [weakref.ref(value) for value in (cost, signal, usage)]
+    store.record_token_usage("generate", usage)
+    store.record_cost(cost)
+    store.record_quality(signal)
+    del cost, signal, usage
+    gc.collect()
+    assert all(ref() is None for ref in refs)
