@@ -7,6 +7,12 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Changed — Fixed personal RAG architecture
+
+- [breaking] 兼容的本地 Qwen3.5:9b、BGE-M3 和原装通用领域默认采用在本机实测的个人架构，减少重复检索、生成和核验。既有安装省略 `RAG_ARCHITECTURE` 时仍可逐项覆盖。新部署用 `RAG_ARCHITECTURE=personal` 固定整套策略，迁回原单项行为可设 `RAG_ARCHITECTURE=configured` 并重启。沿用原语料、索引及会话。[架构与完整验收](docs/specs/fixed-personal-rag/validation.md)
+- Fast、Thinking 和流式交付共用各自已确认的证据与核验结果。新旧规则并存时按实际保留的原件和勘误分别标注，远端和非默认模型按接入客户端的身份选择能力。
+- WSL 和 Ollama 准备脚本支持同时打印服务端和客户端版本的本机 CLI，已有模型可直接通过准备检查。
+
 ### Fixed — Grounding disable switch
 
 - 修复 `GROUNDING_CHECK_ENABLED=false` 未阻止生成阶段在线核验的问题；同步/异步入口在获取judge前返回 `None/degraded`，新配置实例读取当前环境，默认继续true。保留来源、PII与结构检查；默认关闭核验未通过真实质量资格，不自动启用。

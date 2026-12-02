@@ -11,7 +11,7 @@
 项目默认领域无关（`DOMAIN_PROFILE=general`），使用本地 Ollama 与 Qwen3 模型，知识库和
 会话数据均可在本机运行，适合内网、离线环境和需要保护技术资料的场景。
 
-个人部署默认采用 LangGraph、Milvus Lite、BGE-M3 混合检索和本地 Ollama Qwen3.5:9b。Fast 和 Thinking 共用证据选择，证据完备的数值比较直接计算，开放问题由模型按保留的证据作答。新部署使用示例环境中的 `RAG_ARCHITECTURE=personal`。现有部署如果省略此项，兼容的本地通用配置自动采用个人策略，并尊重已有单项设置。需要完整恢复原单项配置时设 `RAG_ARCHITECTURE=configured` 后重启。详情见[架构选择与验收](docs/specs/fixed-personal-rag/design.md)。
+个人部署默认采用 LangGraph、Milvus Lite、BGE-M3 混合检索和本地 Ollama Qwen3.5:9b。Fast 和 Thinking 共用证据选择，证据完备的数值比较直接计算，开放问题由模型按保留的证据作答。新部署使用示例环境中的 `RAG_ARCHITECTURE=personal`。现有部署如果省略此项，兼容的本地通用配置自动采用个人策略，并尊重已有单项设置。需要完整恢复原单项配置时设 `RAG_ARCHITECTURE=configured` 后重启。[架构配置](docs/specs/fixed-personal-rag/design.md) · [实测耗时、合格率与已知限制](docs/specs/fixed-personal-rag/validation.md)
 
 ## 核心能力
 
