@@ -20,6 +20,7 @@ from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field
 
+from api.routers.sessions import clear_session_record, session_operation
 from api.schemas.chat import ChatRequest, ChatResponse, SourceDocument
 from core import request_budget as work
 from core.prompts.profile_prompts import (
@@ -1093,7 +1094,7 @@ async def get_chat_history(
     session_memory=Depends(get_session_memory),
 ):
     """Get chat history for a session."""
-    try:
+    with session_operation("get chat history"):
         if hasattr(session_memory, "read_messages"):
             read_result = await session_memory.read_messages(session_id, limit=limit)
             if not getattr(read_result, "available", False):
@@ -1133,12 +1134,6 @@ async def get_chat_history(
             backend=backend,
         )
 
-    except HTTPException:
-        raise
-    except Exception as e:
-        log.error("Failed to get chat history: {}", type(e).__name__)
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
-
 
 @router.delete("/session/{session_id}")
 async def clear_session(
@@ -1146,12 +1141,4 @@ async def clear_session(
     session_memory=Depends(get_session_memory),
 ):
     """Clear a chat session."""
-    try:
-        if not await session_memory.clear_session(session_id):
-            raise HTTPException(status_code=503, detail="会话删除未完成，请稍后重试")
-        return {"status": "success", "message": f"Session {session_id} cleared"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        log.error("Failed to clear session: {}", type(e).__name__)
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
+    return await clear_session_record(session_memory, session_id, deleted=False)
