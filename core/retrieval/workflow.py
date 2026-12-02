@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import time
 from dataclasses import dataclass, replace
+from functools import partial
 from typing import Any
 
 from langchain_core.documents import Document
@@ -17,7 +18,9 @@ from core.retrieval.comparison_selection import select_supported_comparison
 from core.retrieval.corrective import CorrectiveDecision, EvidenceState, evaluate_evidence
 from core.retrieval.filter_scope import FilterKind, FilterScope
 from core.retrieval.planner import RetrievalPlan, RetrievalPlanner, apply_channel_health
+from core.retrieval.scoring import reciprocal_rank_fusion
 from core.retrieval.settings import env_enabled
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = [
@@ -44,6 +47,14 @@ class RetrievalWorkflowResult:
 class _RetrievalBatch:
     documents: list[Document]
     executions: tuple[Any, ...] = ()
+
+
+@dataclass(frozen=True)
+class _Lookups:
+    plan: RetrievalPlan
+    filter_expr: str | None
+    identity: str
+    variants: tuple[tuple[str, str], ...]
 
 
 class RetrievalWorkflow:
@@ -200,14 +211,15 @@ class RetrievalWorkflow:
             documents = select_supported_comparison(query, rank_by_authority(batch.documents), plan)
         return documents, evaluate_evidence(documents, plan, retry_index=retry_index)
 
-    def _retrieve(
-        self,
-        query: str,
-        *,
-        filter_expr: str | None = None,
-        final_k: int = 5,
-        channel_health: dict[str, bool] | None = None,
-    ) -> RetrievalWorkflowResult:
+    def _retrieve(self, query, **options):
+        return drive(self._retrieval_steps(query, **options, indexed_single=False), self._perform)
+
+    async def _aretrieve(self, query, **options):
+        return await adrive(
+            self._retrieval_steps(query, **options, indexed_single=True), self._aperform
+        )
+
+    def _retrieval_steps(self, query, filter_expr, final_k, channel_health, indexed_single):
         started = time.perf_counter()
         scope, health, plan, terminal = self._plan_retrieval(
             query, filter_expr, final_k, channel_health
@@ -215,62 +227,78 @@ class RetrievalWorkflow:
         if terminal:
             batch = _RetrievalBatch([])
             if terminal == "no_active_channel":
-                batch = self._call_retriever(
-                    query, filter_expr, plan, _request_identity(plan, terminal, 0)
-                )
+                identity = _request_identity(plan, terminal, 0)
+                (batch,) = yield _Lookups(plan, filter_expr, identity, ((query, identity),))
             return self._empty_retrieval(plan, scope, terminal, started, batch)
 
-        batch = self._retrieve_once(query, filter_expr, plan, _request_identity(plan, "initial", 0))
-        executions = batch.executions
-        documents, decision = self._evaluate_batch(query, plan, batch, retry_index=0)
-        action = decision.retry_action
-        if action is not None:
-            plan = apply_channel_health(plan.for_retry(action), health)
-            batch = self._retrieve_once(
-                query, filter_expr, plan, _request_identity(plan, action, 1)
+        action, documents, executions = None, None, ()
+        for attempt in range(2):
+            identity = _request_identity(plan, action or "initial", attempt)
+            batch = yield from self._search_steps(
+                query, filter_expr, plan, identity, indexed_single
             )
             executions += batch.executions
             documents, decision = self._evaluate_batch(
-                query, plan, batch, retry_index=plan.retry_budget, previous=documents
+                query,
+                plan,
+                batch,
+                retry_index=plan.retry_budget if attempt else 0,
+                previous=documents,
             )
-        return self._result(documents, plan, decision, scope, action, started, executions)
-
-    async def _aretrieve(
-        self,
-        query: str,
-        *,
-        filter_expr: str | None = None,
-        final_k: int = 5,
-        channel_health: dict[str, bool] | None = None,
-    ) -> RetrievalWorkflowResult:
-        started = time.perf_counter()
-        scope, health, plan, terminal = self._plan_retrieval(
-            query, filter_expr, final_k, channel_health
-        )
-        if terminal:
-            batch = _RetrievalBatch([])
-            if terminal == "no_active_channel":
-                batch = await self._call_aretriever(
-                    query, filter_expr, plan, _request_identity(plan, terminal, 0)
-                )
-            return self._empty_retrieval(plan, scope, terminal, started, batch)
-
-        batch = await self._aretrieve_once(
-            query, filter_expr, plan, _request_identity(plan, "initial", 0)
-        )
-        executions = batch.executions
-        documents, decision = self._evaluate_batch(query, plan, batch, retry_index=0)
-        action = decision.retry_action
-        if action is not None:
+            if attempt or decision.retry_action is None:
+                break
+            action = decision.retry_action
             plan = apply_channel_health(plan.for_retry(action), health)
-            batch = await self._aretrieve_once(
-                query, filter_expr, plan, _request_identity(plan, action, 1)
-            )
-            executions += batch.executions
-            documents, decision = self._evaluate_batch(
-                query, plan, batch, retry_index=plan.retry_budget, previous=documents
-            )
         return self._result(documents, plan, decision, scope, action, started, executions)
+
+    def _search_steps(self, query, expression, plan, identity, indexed_single):
+        if plan.facets:
+            variants = tuple((facet, f"{identity}:{_short_hash(facet)}") for facet in plan.facets)
+            batches = yield _Lookups(self._facet_plan(plan), expression, identity, variants)
+            return self._select_facet_batches(plan, batches)
+
+        queries = [query]
+        if plan.query_transform is not None or not indexed_single:
+            queries = yield partial(self._transformed_queries, query, plan)
+        if len(queries) == 1 and not indexed_single:
+            variants = ((queries[0], identity),)
+        else:
+            variants = tuple((variant, f"{identity}:{i}") for i, variant in enumerate(queries))
+            plan = replace(plan, query_transform=None)
+        batches = yield _Lookups(plan, expression, identity, variants)
+        if len(batches) == 1:
+            return batches[0]
+        from core.retrieval.query_transform import _rrf_fuse
+
+        return _RetrievalBatch(
+            _rrf_fuse([batch.documents for batch in batches])[: plan.final_k],
+            tuple(info for batch in batches for info in batch.executions),
+        )
+
+    def _perform(self, step):
+        if isinstance(step, _Lookups):
+            return [
+                self._call_retriever(query, step.filter_expr, step.plan, identity)
+                for query, identity in step.variants
+            ]
+        return step()
+
+    async def _aperform(self, step):
+        if not isinstance(step, _Lookups):
+            return await work.await_remaining(asyncio.to_thread, step)
+        results = await asyncio.gather(
+            *(
+                self._call_aretriever(query, step.filter_expr, step.plan, identity)
+                for query, identity in step.variants
+            ),
+            return_exceptions=True,
+        )
+        for index, value in enumerate(results):
+            if isinstance(value, asyncio.CancelledError):
+                raise value
+            if isinstance(value, Exception):
+                results[index] = self._failed_batch(step.identity, value)
+        return results
 
     def _effective_channel_health(
         self,
@@ -331,148 +359,39 @@ class RetrievalWorkflow:
             tuple(executions),
         )
 
-    def _retrieve_once(
-        self,
-        query: str,
-        filter_expr: str | None,
-        plan: RetrievalPlan,
-        retry_identity: str,
-    ) -> _RetrievalBatch:
-        if plan.facets:
-            facet_plan = self._facet_plan(plan)
-            batches = (
-                self._call_retriever(
-                    facet, filter_expr, facet_plan, f"{retry_identity}:{_short_hash(facet)}"
-                )
-                for facet in plan.facets
-            )
-            return self._select_facet_batches(plan, batches)
-        queries = self._transformed_queries(query, plan)
-        if len(queries) > 1:
-            batches = [
-                self._call_retriever(
-                    variant,
-                    filter_expr,
-                    replace(plan, query_transform=None),
-                    f"{retry_identity}:{index}",
-                )
-                for index, variant in enumerate(queries)
-            ]
-            from core.retrieval.query_transform import _rrf_fuse
+    def _backend_steps(self, operation, query, filter_expr, plan, identity):
+        from core.retrieval.hybrid_retriever import _request_execution_info
 
-            return _RetrievalBatch(
-                _rrf_fuse([batch.documents for batch in batches])[: plan.final_k],
-                tuple(info for batch in batches for info in batch.executions),
-            )
-        return self._call_retriever(queries[0], filter_expr, plan, retry_identity)
+        options = {"top_k": plan.final_k, "filter_expr": filter_expr}
+        try:
+            result = yield partial(operation, query, **options, plan=plan, retry_identity=identity)
+        except TypeError as exc:
+            if "unexpected keyword" not in str(exc):
+                raise
+            result = yield partial(operation, query, **options)
+        execution = getattr(result, "execution", None) or _request_execution_info.get()
+        return getattr(result, "documents", result), execution
 
-    def _call_retriever(
-        self,
-        query: str,
-        filter_expr: str | None,
-        plan: RetrievalPlan,
-        retry_identity: str,
-    ) -> _RetrievalBatch:
+    def _call_retriever(self, query, filter_expr, plan, retry_identity):
         from core.retrieval.hybrid_retriever import _request_execution_info
 
         token = _request_execution_info.set(None)
         try:
-            operation = (
-                getattr(self.retriever, "retrieve_with_info", None) or self.retriever.retrieve
-            )
-
-            def invoke():
-                try:
-                    result = operation(
-                        query,
-                        top_k=plan.final_k,
-                        filter_expr=filter_expr,
-                        plan=plan,
-                        retry_identity=retry_identity,
-                    )
-                except TypeError as exc:
-                    if "unexpected keyword" not in str(exc):
-                        raise
-                    result = operation(query, top_k=plan.final_k, filter_expr=filter_expr)
-                return result
-
-            result = work.run("retrieval", invoke)
-            execution = getattr(result, "execution", None) or _request_execution_info.get()
-            documents = getattr(result, "documents", result)
+            op = getattr(self.retriever, "retrieve_with_info", None) or self.retriever.retrieve
+            steps = self._backend_steps(op, query, filter_expr, plan, retry_identity)
+            documents, execution = work.run("retrieval", drive, steps, _call)
             return self._augment_with_info(query, filter_expr, plan, documents, execution)
         except Exception as exc:
             return self._failed_batch(retry_identity, exc)
         finally:
             _request_execution_info.reset(token)
 
-    async def _aretrieve_once(
-        self,
-        query: str,
-        filter_expr: str | None,
-        plan: RetrievalPlan,
-        retry_identity: str,
-    ) -> _RetrievalBatch:
-        if plan.facets:
-            facet_plan = self._facet_plan(plan)
-            gathered = await asyncio.gather(
-                *(
-                    self._call_aretriever(
-                        facet,
-                        filter_expr,
-                        facet_plan,
-                        f"{retry_identity}:{_short_hash(facet)}",
-                    )
-                    for facet in plan.facets
-                ),
-                return_exceptions=True,
-            )
-            batches = (
-                self._failed_batch(retry_identity, result)
-                if isinstance(result, Exception)
-                else result
-                for result in gathered
-            )
-            return self._select_facet_batches(plan, batches)
-        queries = (
-            await work.await_remaining(asyncio.to_thread, self._transformed_queries, query, plan)
-            if plan.query_transform is not None
-            else [query]
-        )
-        gathered = await asyncio.gather(
-            *(
-                self._call_aretriever(
-                    variant,
-                    filter_expr,
-                    replace(plan, query_transform=None),
-                    f"{retry_identity}:{index}",
-                )
-                for index, variant in enumerate(queries)
-            ),
-            return_exceptions=True,
-        )
-        batches = [
-            self._failed_batch(retry_identity, result) if isinstance(result, Exception) else result
-            for result in gathered
-        ]
-        lists = [batch.documents for batch in batches]
-        executions = tuple(info for batch in batches for info in batch.executions)
-        if len(lists) > 1:
-            from core.retrieval.query_transform import _rrf_fuse
-
-            return _RetrievalBatch(_rrf_fuse(lists)[: plan.final_k], executions)
-        return _RetrievalBatch(lists[0] if lists else [], executions)
-
-    async def _call_aretriever(
-        self,
-        query: str,
-        filter_expr: str | None,
-        plan: RetrievalPlan,
-        retry_identity: str,
-    ) -> _RetrievalBatch:
+    async def _call_aretriever(self, query, filter_expr, plan, retry_identity):
         from core.retrieval.hybrid_retriever import _request_execution_info
 
-        if not hasattr(self.retriever, "aretrieve"):
-            try:
+        token = _request_execution_info.set(None)
+        try:
+            if not hasattr(self.retriever, "aretrieve"):
                 return await work.await_remaining(
                     asyncio.to_thread,
                     self._call_retriever,
@@ -481,38 +400,25 @@ class RetrievalWorkflow:
                     plan,
                     retry_identity,
                 )
-            except work.BudgetExceeded as exc:
-                return self._failed_batch(retry_identity, exc)
-        token = _request_execution_info.set(None)
-        try:
-            operation = (
-                getattr(self.retriever, "aretrieve_with_info", None) or self.retriever.aretrieve
-            )
-
-            async def invoke():
-                try:
-                    result = await operation(
-                        query,
-                        top_k=plan.final_k,
-                        filter_expr=filter_expr,
-                        plan=plan,
-                        retry_identity=retry_identity,
-                    )
-                except TypeError as exc:
-                    if "unexpected keyword" not in str(exc):
-                        raise
-                    result = await operation(query, top_k=plan.final_k, filter_expr=filter_expr)
-                execution = getattr(result, "execution", None) or _request_execution_info.get()
-                return result, execution
-
-            result, execution = await work.await_run("retrieval", invoke)
+            op = getattr(self.retriever, "aretrieve_with_info", None) or self.retriever.aretrieve
+            steps = self._backend_steps(op, query, filter_expr, plan, retry_identity)
+            # 预算在子 task 中等待后端，在同一 task 内读取通道诊断。
+            documents, execution = await work.await_run("retrieval", adrive, steps, _call)
+            if not (
+                plan.use_raptor
+                and plan.summary_weight > 0
+                or plan.use_visual
+                and plan.visual_weight > 0
+            ):
+                work.check_active()
+                return _RetrievalBatch(documents, (execution,))
             return await work.await_remaining(
                 asyncio.to_thread,
                 self._augment_with_info,
                 query,
                 filter_expr,
                 plan,
-                getattr(result, "documents", result),
+                documents,
                 execution,
             )
         except Exception as exc:
@@ -553,46 +459,32 @@ class RetrievalWorkflow:
     ) -> list[Document]:
         from documents.publication import select_visible
 
-        def visible(candidates, channel):
-            selection = select_visible(candidates)
-            if selection.reason and diagnostics is not None:
-                diagnostics[f"{channel}_publication"] = selection.reason
-            return selection.documents
-
-        channels: list[tuple[list[Document], float]] = [
-            (
-                documents,
-                max(0.0, plan.dense_weight + plan.sparse_weight + plan.graph_weight),
-            )
+        channels = [
+            (documents, max(0.0, plan.dense_weight + plan.sparse_weight + plan.graph_weight))
         ]
-        if plan.use_raptor and plan.summary_weight > 0:
+        for channel, enabled, weight in (
+            ("raptor", plan.use_raptor, plan.summary_weight),
+            ("visual", plan.use_visual, plan.visual_weight),
+        ):
+            if not enabled or weight <= 0:
+                continue
             try:
-                from core.retrieval.raptor_store import get_raptor_store
+                if channel == "raptor":
+                    from core.retrieval.raptor_store import get_raptor_store
 
-                result = get_raptor_store().retrieve(
-                    query,
-                    top_k=plan.rerank_k,
-                    filter_expr=filter_expr,
-                )
-                candidates = visible(result.documents, "raptor")
-                if candidates:
-                    channels.append((candidates, plan.summary_weight))
-            except Exception:
-                pass
-        if plan.use_visual and plan.visual_weight > 0:
-            try:
-                from core.retrieval.visual_retriever import get_visual_retriever
+                    retriever = get_raptor_store()
+                else:
+                    from core.retrieval.visual_retriever import get_visual_retriever
 
-                result = get_visual_retriever().retrieve(
-                    query,
-                    top_k=plan.rerank_k,
-                    filter_expr=filter_expr,
-                )
-                candidates = visible(result.documents, "visual")
-                if candidates:
-                    channels.append((candidates, plan.visual_weight))
+                    retriever = get_visual_retriever()
+                result = retriever.retrieve(query, top_k=plan.rerank_k, filter_expr=filter_expr)
+                selection = select_visible(result.documents)
+                if selection.reason and diagnostics is not None:
+                    diagnostics[f"{channel}_publication"] = selection.reason
+                if selection.documents:
+                    channels.append((selection.documents, weight))
             except Exception:
-                pass
+                continue
         if len(channels) == 1:
             return documents
         fused = _weighted_document_rrf(channels)
@@ -638,33 +530,20 @@ class RetrievalWorkflow:
         executions: tuple[Any, ...] = (),
     ) -> RetrievalWorkflowResult:
         channel_counts = _channel_counts(documents)
-        optional_channel_status = {
+        optional_channels = {
             "colbert": (
-                "contributed"
-                if any((document.metadata or {}).get("colbert_applied") for document in documents)
-                else "unavailable_or_no_match"
-            )
-            if plan.use_colbert
-            else "disabled",
-            "raptor": (
-                "contributed" if channel_counts.get("raptor", 0) else "unavailable_or_no_match"
-            )
-            if plan.use_raptor
-            else "disabled",
-            "ppr": (
-                "contributed"
-                if any(
-                    (document.metadata or {}).get("graph_mode") == "ppr" for document in documents
-                )
-                else "unavailable_or_no_match"
-            )
-            if plan.use_ppr
-            else "disabled",
-            "visual": (
-                "contributed" if channel_counts.get("visual", 0) else "unavailable_or_no_match"
-            )
-            if plan.use_visual
-            else "disabled",
+                plan.use_colbert,
+                any(d.metadata.get("colbert_applied") for d in documents),
+            ),
+            "raptor": (plan.use_raptor, channel_counts.get("raptor")),
+            "ppr": (plan.use_ppr, any(d.metadata.get("graph_mode") == "ppr" for d in documents)),
+            "visual": (plan.use_visual, channel_counts.get("visual")),
+        }
+        optional_channel_status = {
+            name: ("contributed" if present else "unavailable_or_no_match")
+            if enabled
+            else "disabled"
+            for name, (enabled, present) in optional_channels.items()
         }
         # 未发布诊断的调用仍占一个槽位，不能被当成已知的完整缓存命中。
         known_executions = tuple(execution for execution in executions if execution is not None)
@@ -733,6 +612,10 @@ class RetrievalWorkflow:
         )
 
 
+def _call(operation):
+    return operation()
+
+
 def _request_identity(plan: RetrievalPlan, action: str, retry_index: int) -> str:
     raw = f"{plan.fingerprint}|{action}|{retry_index}"
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
@@ -760,32 +643,18 @@ def _weighted_document_rrf(
     *,
     rrf_k: int = 60,
 ) -> list[Document]:
-    total_weight = sum(weight for _documents, weight in channels if weight > 0) or 1.0
-    folded: dict[str, tuple[float, int, Document]] = {}
-    insertion = 0
-    for documents, weight in channels:
-        if weight <= 0:
-            continue
-        normalized_weight = weight / total_weight
-        for rank, document in enumerate(documents, 1):
-            metadata = document.metadata or {}
-            identity = "|".join(
-                (
-                    str(metadata.get("source", "")),
-                    str(metadata.get("parent_id", "")),
-                    hashlib.sha1(document.page_content.encode("utf-8")).hexdigest()[:16],
-                )
-            )
-            score = normalized_weight / (rrf_k + rank)
-            if identity in folded:
-                previous, order, selected = folded[identity]
-                folded[identity] = (previous + score, order, selected)
-            else:
-                folded[identity] = (score, insertion, document)
-                insertion += 1
-    ordered = sorted(folded.values(), key=lambda item: (-item[0], item[1]))
-    output: list[Document] = []
-    for score, _order, document in ordered:
+    total_weight = sum(weight for _, weight in channels if weight > 0) or 1.0
+
+    def identity(document):
+        metadata = document.metadata or {}
+        digest = hashlib.sha1(document.page_content.encode("utf-8")).hexdigest()[:16]
+        return f"{metadata.get('source', '')}|{metadata.get('parent_id', '')}|{digest}"
+
+    ordered = reciprocal_rank_fusion(
+        ((docs, weight / total_weight) for docs, weight in channels if weight > 0), identity, rrf_k
+    )
+    output = []
+    for score, document in ordered:
         metadata = dict(document.metadata)
         metadata["fusion_score"] = score
         metadata.setdefault("score", score)
