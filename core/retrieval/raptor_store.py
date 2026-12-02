@@ -16,6 +16,7 @@ from typing import Any
 
 from langchain_core.documents import Document
 
+from core.retrieval.generation_store import GenerationStore
 from utils.log_utils import log
 
 __all__ = [
@@ -40,15 +41,15 @@ class RaptorRetrievalResult:
     generation_count: int = 0
 
 
-class RaptorStore:
+class RaptorStore(GenerationStore):
+    _generations = "source_generations"
+    _active = "active_generations"
+    _label = "RAPTOR"
+
     def __init__(self, db_path: str | os.PathLike[str] | None = None):
         self._db_path = os.fspath(db_path or RAPTOR_DB_PATH)
         Path(self._db_path).parent.mkdir(parents=True, exist_ok=True)
-        self._lock = threading.RLock()
-        self._conn = sqlite3.connect(self._db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.execute("PRAGMA foreign_keys = ON")
-        self._conn.execute("PRAGMA journal_mode = WAL")
+        self._open_index(self._db_path)
         self._create_schema()
 
     def _create_schema(self) -> None:
@@ -210,48 +211,10 @@ class RaptorStore:
         return generation_id
 
     def publish_generation(self, generation_id: str) -> None:
-        with self._lock:
-            with self._conn:
-                self._validate_generation(generation_id)
-                row = self._conn.execute(
-                    "SELECT source, status FROM source_generations WHERE generation_id = ?",
-                    (generation_id,),
-                ).fetchone()
-                if row is None:
-                    raise ValueError("RAPTOR generation does not exist")
-                if row["status"] != "building":
-                    raise ValueError("only a building RAPTOR generation can be published")
-                source = row["source"]
-                previous = self._conn.execute(
-                    "SELECT generation_id FROM active_generations WHERE source = ?",
-                    (source,),
-                ).fetchone()
-                now = time.time()
-                if previous is not None and previous["generation_id"] != generation_id:
-                    self._conn.execute(
-                        """
-                        UPDATE source_generations
-                        SET status = 'retired', retired_at = ?
-                        WHERE generation_id = ? AND status = 'ready'
-                        """,
-                        (now, previous["generation_id"]),
-                    )
-                self._conn.execute(
-                    """
-                    UPDATE source_generations
-                    SET status = 'ready', ready_at = ?, retired_at = NULL
-                    WHERE generation_id = ?
-                    """,
-                    (now, generation_id),
-                )
-                self._conn.execute(
-                    """
-                    INSERT INTO active_generations(source, generation_id)
-                    VALUES (?, ?)
-                    ON CONFLICT(source) DO UPDATE SET generation_id = excluded.generation_id
-                    """,
-                    (source, generation_id),
-                )
+        with self._lock, self._conn:
+            self._validate_generation(generation_id)
+            row = self._building_generation(generation_id)
+            self._activate_generation(row["source"], generation_id)
 
     def _validate_generation(self, generation_id: str) -> None:
         count = self._conn.execute(
@@ -274,14 +237,6 @@ class RaptorStore:
         ).fetchone()["count"]
         if missing:
             raise RuntimeError("RAPTOR generation has summary nodes without raw provenance")
-
-    def generation_status(self, generation_id: str) -> str | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT status FROM source_generations WHERE generation_id = ?",
-                (generation_id,),
-            ).fetchone()
-        return row["status"] if row else None
 
     def retrieve(
         self,
@@ -406,70 +361,20 @@ class RaptorStore:
         return sorted(scored, key=lambda item: (item[0], item[1]["level"]), reverse=True)
 
     def _active_count(self, sources: frozenset[str]) -> int:
-        if sources:
-            placeholders = ",".join("?" for _ in sources)
-            return int(
-                self._conn.execute(
-                    f"SELECT COUNT(*) AS count FROM active_generations WHERE source IN ({placeholders})",
-                    tuple(sorted(sources)),
-                ).fetchone()["count"]
-            )
-        return int(
-            self._conn.execute("SELECT COUNT(*) AS count FROM active_generations").fetchone()[
-                "count"
-            ]
-        )
+        params = tuple(sorted(sources))
+        clause = ""
+        if params:
+            placeholders = ",".join("?" for _ in params)
+            clause = f" WHERE source IN ({placeholders})"
+        return self._conn.execute(
+            f"SELECT COUNT(*) FROM active_generations{clause}", params
+        ).fetchone()[0]
 
     def remove_by_source(self, source: str) -> int:
-        if not source:
-            return 0
-        with self._lock:
-            with self._conn:
-                existed = self._conn.execute(
-                    "SELECT 1 FROM active_generations WHERE source = ?",
-                    (source,),
-                ).fetchone()
-                self._conn.execute("DELETE FROM active_generations WHERE source = ?", (source,))
-                generation_ids = [
-                    row["generation_id"]
-                    for row in self._conn.execute(
-                        "SELECT generation_id FROM source_generations WHERE source = ?",
-                        (source,),
-                    ).fetchall()
-                ]
-                for generation_id in generation_ids:
-                    self._conn.execute(
-                        "DELETE FROM source_generations WHERE generation_id = ?",
-                        (generation_id,),
-                    )
-        return 1 if existed else 0
+        return self._remove_generations(source) if source else 0
 
     def collect_garbage(self, *, older_than_seconds: float = 3600) -> int:
-        cutoff = time.time() - max(0, older_than_seconds)
-        with self._lock:
-            with self._conn:
-                rows = self._conn.execute(
-                    """
-                    SELECT generation_id FROM source_generations
-                    WHERE status IN ('retired', 'building') AND created_at < ?
-                      AND generation_id NOT IN (SELECT generation_id FROM active_generations)
-                    """,
-                    (cutoff,),
-                ).fetchall()
-                for row in rows:
-                    self._conn.execute(
-                        "DELETE FROM source_generations WHERE generation_id = ?",
-                        (row["generation_id"],),
-                    )
-        return len(rows)
-
-    def close(self) -> None:
-        with self._lock:
-            connection = getattr(self, "_conn", None)
-            if connection is None:
-                return
-            self._conn = None
-            connection.close()
+        return self._remove_expired_generations(time.time() - max(0, older_than_seconds))
 
 
 def _content_hash(documents: list[Document]) -> str:
