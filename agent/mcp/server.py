@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import inspect
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, get_type_hints
 
@@ -34,6 +35,9 @@ __all__ = [
 # =============================================================================
 # Core data types
 # =============================================================================
+
+
+_SCALAR_TYPES = {"integer": int, "number": float, "boolean": bool, "array": list}
 
 
 @dataclass
@@ -142,8 +146,6 @@ class _BaseMCPServer:
             )
 
     async def _invoke_handler(self, tool, arguments):
-        import asyncio
-
         if asyncio.iscoroutinefunction(tool.handler):
             return await tool.handler(**arguments)
         return tool.handler(**arguments)
@@ -164,8 +166,7 @@ class _BaseMCPServer:
         return schemas
 
     def bind_to_llm(self, llm):
-        schemas = self.get_tool_schemas_for_llm()
-        return llm.bind_tools(schemas)
+        return llm.bind_tools(self.get_tool_schemas_for_llm())
 
 
 # =============================================================================
@@ -184,10 +185,7 @@ class MCPServer(_BaseMCPServer):
 
     def get_tools_as_langchain(self) -> list[StructuredTool]:
         """Convert all registered MCP tools to LangChain StructuredTool instances."""
-        lc_tools: list[StructuredTool] = []
-        for tool in self._tools.values():
-            lc_tools.append(self._mcp_to_langchain(tool))
-        return lc_tools
+        return [self._mcp_to_langchain(tool) for tool in self._tools.values()]
 
     @staticmethod
     def _mcp_to_langchain(tool: MCPTool) -> StructuredTool:
@@ -198,28 +196,19 @@ class MCPServer(_BaseMCPServer):
 
         field_definitions: dict[str, Any] = {}
         for prop_name, prop_def in properties.items():
-            prop_type = str
-            if isinstance(prop_def, dict):
-                ptype = prop_def.get("type", "string")
-                if ptype == "integer":
-                    prop_type = int
-                elif ptype == "number":
-                    prop_type = float
-                elif ptype == "boolean":
-                    prop_type = bool
-                elif ptype == "array":
-                    prop_type = list
-                elif ptype == "object":
-                    prop_type = dict
-
+            spec = prop_def if isinstance(prop_def, dict) else {}
+            kind = spec.get("type")
+            if kind == "object":
+                prop_type = dict
+            else:
+                prop_type = _SCALAR_TYPES.get(kind, str) if isinstance(kind, str) else str
+            default = spec.get("default")
             if prop_name in required_fields:
                 field_definitions[prop_name] = (prop_type, ...)
+            elif default is None:
+                field_definitions[prop_name] = (prop_type | None, None)
             else:
-                default = prop_def.get("default") if isinstance(prop_def, dict) else None
-                if default is not None:
-                    field_definitions[prop_name] = (prop_type, default)
-                else:
-                    field_definitions[prop_name] = (prop_type | None, None)
+                field_definitions[prop_name] = (prop_type, default)
 
         model_name = f"{tool.name}_Input"
         try:
@@ -229,28 +218,16 @@ class MCPServer(_BaseMCPServer):
 
         handler = tool.handler
 
-        def _make_sync_func(h):
-            def func(**kwargs):
-                import asyncio
-
-                if asyncio.iscoroutinefunction(h):
-                    try:
-                        loop = asyncio.get_running_loop()
-                    except RuntimeError:
-                        loop = None
-                    if loop and loop.is_running():
-                        import concurrent.futures
-
-                        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                            future = pool.submit(asyncio.run, h(**kwargs))
-                            return future.result()
-                    else:
-                        return asyncio.run(h(**kwargs))
-                return h(**kwargs)
-
-            return func
-
-        sync_func = _make_sync_func(handler)
+        def sync_func(**kwargs):
+            if not asyncio.iscoroutinefunction(handler):
+                return handler(**kwargs)
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(handler(**kwargs))
+            # 同步工具也能从已有事件循环中调用，另起线程运行其协程。
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, handler(**kwargs)).result()
 
         async def coro_func(**kwargs):
             if asyncio.iscoroutinefunction(handler):
@@ -295,19 +272,9 @@ class MCPServer(_BaseMCPServer):
             if param_name in ("self", "cls"):
                 continue
 
-            prop: dict[str, Any] = {"type": "string"}
             annotation = annotations.get(param_name, param.annotation)
-
-            if annotation != inspect.Parameter.empty:
-                if annotation is int:
-                    prop["type"] = "integer"
-                elif annotation is float:
-                    prop["type"] = "number"
-                elif annotation is bool:
-                    prop["type"] = "boolean"
-                elif annotation is list:
-                    prop["type"] = "array"
-
+            kind = next((key for key, typ in _SCALAR_TYPES.items() if annotation is typ), "string")
+            prop: dict[str, Any] = {"type": kind}
             properties[param_name] = prop
 
             if param.default is inspect.Parameter.empty:
