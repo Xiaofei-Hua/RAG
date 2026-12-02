@@ -1,21 +1,15 @@
-"""Connection lifecycle for the feedback, escalation and memory tables in agent_memory.db."""
+"""SQLite transactions for feedback, escalation and memory tables in agent_memory.db."""
 
-import os
-import sqlite3
-import threading
 from collections.abc import Iterator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 
-class AgentMemoryDatabase:
+class AgentMemoryDatabase(SQLiteStore):
     def __init__(self, path: str):
-        self._db_path = path
-        os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        self._lock = threading.RLock()
+        super().__init__(path)
         try:
             self._conn.execute("PRAGMA journal_mode=WAL")
         except Exception as exc:
@@ -26,10 +20,8 @@ class AgentMemoryDatabase:
         with self._lock:
             yield
 
-    def close(self) -> None:
-        """Wait for in-flight operations before closing the connection."""
+    def _write(self, sql, params):
         with self._lock:
-            if self._conn is not None:
-                conn, self._conn = self._conn, None
-                with suppress(Exception):
-                    conn.close()
+            cursor = self._conn.execute(sql, params)
+            self._conn.commit()
+            return cursor.rowcount

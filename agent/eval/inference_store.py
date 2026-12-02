@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 import threading
 import time
@@ -11,6 +10,7 @@ import uuid
 from dataclasses import dataclass, field, fields
 from typing import Any
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 __all__ = [
@@ -44,16 +44,11 @@ class InferenceRecord:
     created_at: float = field(default_factory=time.time)
 
 
-class InferenceStore:
+class InferenceStore(SQLiteStore):
     """Thread-safe SQLite store for inference records."""
 
     def __init__(self, db_path: str | None = None):
-        db_path = db_path or DEFAULT_DB_PATH
-        self._db_path = db_path
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        super().__init__(db_path or DEFAULT_DB_PATH)
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -122,45 +117,37 @@ class InferenceStore:
         return rec.trace_id
 
     def get(self, trace_id: str) -> InferenceRecord | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM inference WHERE trace_id = ?",
-                (trace_id,),
-            ).fetchone()
+        row = self._row("SELECT * FROM inference WHERE trace_id = ?", (trace_id,))
         return self._row_to_record(row) if row else None
 
     def get_by_message(self, message_id: str) -> InferenceRecord | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM inference WHERE message_id = ? ORDER BY created_at DESC LIMIT 1",
-                (message_id,),
-            ).fetchone()
+        row = self._row(
+            "SELECT * FROM inference WHERE message_id = ? ORDER BY created_at DESC LIMIT 1",
+            (message_id,),
+        )
         return self._row_to_record(row) if row else None
 
     def get_by_session(self, session_id: str, limit: int = 50) -> list[InferenceRecord]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM inference WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
-                (session_id, limit),
-            ).fetchall()
+        rows = self._rows(
+            "SELECT * FROM inference WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
+            (session_id, limit),
+        )
         return [self._row_to_record(r) for r in rows]
 
     def list_sampled(self, limit: int = 100, offset: int = 0) -> list[InferenceRecord]:
         """Sampled candidates for review / promotion to golden."""
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM inference WHERE sampled = 1 "
-                "ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                (limit, offset),
-            ).fetchall()
+        rows = self._rows(
+            "SELECT * FROM inference WHERE sampled = 1 "
+            "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (limit, offset),
+        )
         return [self._row_to_record(r) for r in rows]
 
     def stats(self) -> dict[str, Any]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT route, count(*) AS n, count(CASE WHEN sampled=1 THEN 1 END) AS sampled "
-                "FROM inference GROUP BY route"
-            ).fetchall()
+        rows = self._rows(
+            "SELECT route, count(*) AS n, count(CASE WHEN sampled=1 THEN 1 END) AS sampled "
+            "FROM inference GROUP BY route"
+        )
         return {
             "total": sum(row["n"] for row in rows),
             "sampled": sum(row["sampled"] for row in rows),

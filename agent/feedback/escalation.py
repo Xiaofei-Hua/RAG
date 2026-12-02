@@ -30,16 +30,11 @@ class EscalationManager(AgentMemoryDatabase):
         self._conn.commit()
 
     def assess_confidence(self, metadata: dict) -> EscalationLevel:
-        has_reasoning = metadata.get("has_reasoning", True)
-        answer_length = metadata.get("answer_length", 200)
-        has_sources = metadata.get("has_sources", True)
-        hallucination_flag = metadata.get("hallucination_flag", False)
-
-        if hallucination_flag:
+        if metadata.get("hallucination_flag", False):
             return EscalationLevel.CRITICAL
-        if not has_sources:
+        if not metadata.get("has_sources", True):
             return EscalationLevel.HIGH
-        if not has_reasoning and answer_length < 100:
+        if not metadata.get("has_reasoning", True) and metadata.get("answer_length", 200) < 100:
             return EscalationLevel.MEDIUM
         return EscalationLevel.NONE
 
@@ -50,45 +45,27 @@ class EscalationManager(AgentMemoryDatabase):
         answer: str = "",
         context: dict = None,
     ) -> EscalationRecord:
-        import uuid
-
         record = EscalationRecord(
-            id=str(uuid.uuid4()),
             session_id=session_id,
             level=level,
             reason=f"Auto-escalation: {level.value}",
             answer=answer,
             context_snapshot=context or {},
         )
-        with self._locked():
-            self._conn.execute(
-                "INSERT INTO escalations (id, session_id, level, reason, answer, resolved, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    record.id,
-                    record.session_id,
-                    record.level.value,
-                    record.reason,
-                    record.answer,
-                    0,
-                    record.timestamp,
-                ),
-            )
-            self._conn.commit()
+        self._write(
+            "INSERT INTO escalations (id, session_id, level, reason, answer, resolved, timestamp) "
+            "VALUES (:id, :session_id, :level, :reason, :answer, 0, :timestamp)",
+            {**vars(record), "level": level.value},
+        )
         log.warning(f"EscalationManager: created {level.value} escalation {record.id}")
         return record
 
     def get_pending(self) -> list[EscalationRecord]:
-        with self._locked():
-            rows = self._conn.execute(
-                "SELECT * FROM escalations WHERE resolved = 0 ORDER BY timestamp DESC"
-            ).fetchall()
+        rows = self._rows("SELECT * FROM escalations WHERE resolved = 0 ORDER BY timestamp DESC")
         return [self._row_to_record(row) for row in rows]
 
     def resolve(self, id: str, resolution: str) -> bool:
-        with self._locked():
-            cursor = self._conn.execute("UPDATE escalations SET resolved = 1 WHERE id = ?", (id,))
-            self._conn.commit()
-            return cursor.rowcount > 0
+        return self._write("UPDATE escalations SET resolved = 1 WHERE id = ?", (id,)) > 0
 
     def _row_to_record(self, row) -> EscalationRecord:
         return EscalationRecord(

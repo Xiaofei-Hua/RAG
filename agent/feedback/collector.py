@@ -39,17 +39,10 @@ class FeedbackCollector(AgentMemoryDatabase):
     def _insert(self, entry: FeedbackEntry, session_id: str, message_id: str) -> None:
         self._conn.execute(
             "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, "
-            "original_answer, corrected_answer, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (
-                entry.id,
-                session_id,
-                message_id,
-                entry.feedback_type.value,
-                entry.content,
-                entry.original_answer,
-                entry.corrected_answer,
-                entry.timestamp,
-            ),
+            "original_answer, corrected_answer, timestamp) VALUES (:id, :session_id, "
+            ":message_id, :feedback_type, :content, :original_answer, :corrected_answer, :timestamp)",
+            {**vars(entry), "session_id": session_id, "message_id": message_id,
+             "feedback_type": entry.feedback_type.value},
         )
 
     def record(self, entry: FeedbackEntry) -> str:
@@ -91,24 +84,14 @@ class FeedbackCollector(AgentMemoryDatabase):
         return entry.id, True
 
     def get_feedback(self, session_id: str) -> list[FeedbackEntry]:
-        with self._locked():
-            rows = self._conn.execute(
-                "SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC",
-                (session_id,),
-            ).fetchall()
-            return [self._row_to_entry(row) for row in rows]
+        rows = self._rows("SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC", (session_id,))
+        return [self._row_to_entry(row) for row in rows]
 
     def get_stats(self) -> dict:
-        with self._locked():
-            by_type = {}
-            for row in self._conn.execute(
-                "SELECT feedback_type, COUNT(*) as cnt FROM feedback GROUP BY feedback_type"
-            ).fetchall():
-                by_type[row["feedback_type"]] = row["cnt"]
+        by_type = dict(self._rows("SELECT feedback_type, COUNT(*) FROM feedback GROUP BY feedback_type"))
         total = sum(by_type.values())
         positive = by_type.get(FeedbackType.THUMBS_UP.value, 0)
-        positive_rate = positive / total if total > 0 else 0.0
-        return {"total": total, "by_type": by_type, "positive_rate": positive_rate}
+        return {"total": total, "by_type": by_type, "positive_rate": positive / total if total else 0.0}
 
     def _row_to_entry(self, row) -> FeedbackEntry:
         return FeedbackEntry(

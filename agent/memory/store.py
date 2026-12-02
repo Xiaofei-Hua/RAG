@@ -34,20 +34,12 @@ class MemoryStore(AgentMemoryDatabase):
         self._conn.commit()
 
     def store(self, entry: MemoryEntry) -> str:
-        with self._locked():
-            self._conn.execute(
-                "INSERT INTO agent_memory (id, memory_type, content, metadata_json, created_at, access_count, relevance_score) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    entry.id,
-                    entry.memory_type.value,
-                    entry.content,
-                    json.dumps(entry.metadata),
-                    entry.created_at,
-                    entry.access_count,
-                    entry.relevance_score,
-                ),
-            )
-            self._conn.commit()
+        self._write(
+            "INSERT INTO agent_memory (id, memory_type, content, metadata_json, created_at, "
+            "access_count, relevance_score) VALUES (:id, :type, :content, :json, :created_at, "
+            ":access_count, :relevance_score)",
+            {**vars(entry), "type": entry.memory_type.value, "json": json.dumps(entry.metadata)},
+        )
         log.debug(f"MemoryStore: stored memory {entry.id}")
         return entry.id
 
@@ -167,24 +159,14 @@ class MemoryStore(AgentMemoryDatabase):
                 set_clauses.append(f"{key} = ?")
                 values.append(val)
         values.append(id)
-        with self._locked():
-            cursor = self._conn.execute(
-                f"UPDATE agent_memory SET {', '.join(set_clauses)} WHERE id = ?",
-                values,
-            )
-            self._conn.commit()
-            return cursor.rowcount > 0
+        return self._write(f"UPDATE agent_memory SET {', '.join(set_clauses)} WHERE id = ?", values) > 0
 
     def delete(self, id: str) -> bool:
-        with self._locked():
-            cursor = self._conn.execute("DELETE FROM agent_memory WHERE id = ?", (id,))
-            self._conn.commit()
-            return cursor.rowcount > 0
+        return self._write("DELETE FROM agent_memory WHERE id = ?", (id,)) > 0
 
     def get_by_id(self, id: str) -> MemoryEntry | None:
-        with self._locked():
-            row = self._conn.execute("SELECT * FROM agent_memory WHERE id = ?", (id,)).fetchone()
-            return self._row_to_entry(row) if row else None
+        row = self._row("SELECT * FROM agent_memory WHERE id = ?", (id,))
+        return self._row_to_entry(row) if row else None
 
     def _row_to_entry(self, row) -> MemoryEntry:
         return MemoryEntry(
