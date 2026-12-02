@@ -15,7 +15,7 @@ import asyncio
 import json
 import re
 import time
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from functools import partial
 from typing import Any
 
@@ -30,6 +30,7 @@ from agent.mcp.tool_calls import (
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from core import request_budget as work
 from core.async_work import await_owned
+from core.retrieval.scoring import stable_sigmoid as _sigmoid
 from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
@@ -67,12 +68,6 @@ class RetrieveSkillConfig:
     # is not True) bypass filtering; empty-set handling is delegated to Layer ⑤.
     min_rerank_score: float = 0.3
     min_rerank_prob: float = 0.35
-
-
-def _sigmoid(s: float) -> float:
-    from core.retrieval.scoring import stable_sigmoid
-
-    return stable_sigmoid(s)
 
 
 class RetrieveSkill(BaseSkill):
@@ -118,20 +113,25 @@ class RetrieveSkill(BaseSkill):
     def _batch_steps(self, context, asynchronous):
         calls = list(selected_tool_calls(context.messages, retrieval=True))
         results = []
-        for entry in calls:
-            skill, local = self._call_context(context, *entry)
-            if skill is not None:
-                read = skill._aexecute_single if asynchronous else skill._execute_single
-                local = yield partial(read, local)
-            results.append(local)
+        for call, position, unique in calls:
+            options = self._call_options(context, call, position, unique)
+            if isinstance(options, SkillResult):
+                results.append(options)
+            else:
+                results.append(
+                    (yield from self._single_steps(context, asynchronous, call, options))
+                )
         if calls:
-            result = self._merge_call_results(context, [call for call, _, _ in calls], results)
+            documents = []
+            result = self._merge_call_results(
+                context, [call for call, _, _ in calls], results, documents
+            )
+            correct = partial(self._with_corrections, context, result, documents)
         else:
             read = self._aexecute_single if asynchronous else self._execute_single
             result = yield partial(read, context)
-        if asynchronous:
-            return (yield partial(await_owned, self._with_corrections, context, result))
-        return self._with_corrections(context, result)
+            correct = partial(self._with_corrections, context, result)
+        return (yield partial(await_owned, correct) if asynchronous else correct)
 
     def execute(self, context: SkillContext) -> SkillResult:
         return drive(self._batch_steps(context, False), lambda read: read())
@@ -139,7 +139,9 @@ class RetrieveSkill(BaseSkill):
     async def aexecute(self, context: SkillContext) -> SkillResult:
         return await adrive(self._batch_steps(context, True), lambda read: read())
 
-    def _with_corrections(self, context: SkillContext, result: SkillResult) -> SkillResult:
+    def _with_corrections(
+        self, context: SkillContext, result: SkillResult, merged=None
+    ) -> SkillResult:
         from agent.feedback.corrections import scope_key
         from core.retrieval.corrections import enrich_corrections
         from core.retrieval.evidence import evidence_to_document
@@ -147,7 +149,11 @@ class RetrieveSkill(BaseSkill):
         shared = result.state_updates.get("shared_state", {})
         diagnostics = shared.get("retrieval_diagnostics")
         synthetic_diagnostics = False
-        documents = [evidence_to_document(e) for e in shared.get("retrieval_evidence", [])]
+        evidence = shared.get("retrieval_evidence", [])
+        # 超出证据边界的元数据可能在下一次规范化时改变。
+        if merged is not None and any(item.get("degraded") for item in evidence):
+            merged = None
+        documents = merged if merged is not None else [evidence_to_document(e) for e in evidence]
         query = context.shared_state.get("correction_original_question") or context.question
         if not isinstance(diagnostics, dict):
             from core.retrieval.corrective import evaluate_evidence
@@ -184,13 +190,18 @@ class RetrieveSkill(BaseSkill):
         documents, diagnostics = enrich_corrections(query, documents, diagnostics, request_filter)
         if synthetic_diagnostics and not diagnostics.get("corrections", {}).get("matched"):
             return result
-        shared.update(self._retrieval_shared_updates(documents, diagnostics))
+        if documents is merged:
+            from core.retrieval.coverage import recheck_coverage
+
+            shared["retrieval_diagnostics"] = recheck_coverage(documents, diagnostics)
+        else:
+            shared.update(self._retrieval_shared_updates(documents, diagnostics))
         context.shared_state.update(shared)
         result.metadata["retrieval_diagnostics"] = diagnostics
         result.metadata["doc_count"] = len(documents)
         return result
 
-    def _call_context(self, context: SkillContext, call: dict, position: int, unique: bool):
+    def _call_options(self, context: SkillContext, call: dict, position: int, unique: bool):
         from core.retrieval.filter_scope import FilterKind, FilterScope
 
         args = call.get("args", {})
@@ -219,7 +230,7 @@ class RetrieveSkill(BaseSkill):
         except (TypeError, ValueError, AttributeError):
             valid = False
         if not valid:
-            return None, SkillResult(
+            return SkillResult(
                 status=SkillStatus.FAILURE,
                 messages=[
                     ToolMessage(
@@ -241,32 +252,16 @@ class RetrieveSkill(BaseSkill):
                     )
                 },
             )
-        messages = list(context.messages)
-        for index in range(len(messages) - 1, -1, -1):
-            if isinstance(messages[index], AIMessage):
-                messages[index] = messages[index].model_copy(update={"tool_calls": [call]})
-                break
-        local = replace(
-            context,
-            messages=messages,
-            shared_state={
-                **context.shared_state,
-                "filter_expr": selected_filter,
-                "query_transform": args.get("transform")
-                or context.shared_state.get("query_transform"),
-            },
-        )
-        skill = RetrieveSkill(
-            config=replace(self._skill_config, top_k=top_k), mcp_client=self._mcp_client
-        )
-        skill._retriever, skill._workflow = self._retriever, self._workflow
-        return skill, local
+        scope = (selected_filter or "").strip() or None
+        return {"top_k": top_k, "filter_expr": scope}
 
-    def _merge_call_results(self, context, calls, results):
+    def _merge_call_results(self, context, calls, results, documents=None):
         from core.retrieval.authority import structured_version_conflict
         from core.retrieval.evidence import evidence_to_document
 
-        documents, messages, diagnostics = [], [], []
+        if documents is None:
+            documents = []
+        messages, diagnostics = [], []
         failed = False
         for call, result in zip(calls, results):
             shared = result.state_updates.get("shared_state", {})
@@ -319,29 +314,21 @@ class RetrieveSkill(BaseSkill):
             next_action="grade",
         )
 
-    def _special_retrieval(self, context: SkillContext, query: str):
-        calls = current_tool_calls(context.messages)
-        if not calls or calls[0]["name"] not in {"rag_search_dense", "rag_search_sparse"}:
-            return None
+    def _special_retrieval(self, name, query, options):
         # 这两个旧工具没有过滤接口，不能放宽调用方的权限范围。
-        if self._extract_filter(context):
+        if options["filter_expr"]:
             return []
         from agent.mcp.retrieval_server import MCPRetrievalServer
 
         server = MCPRetrievalServer()
-        handler = (
-            server._dense_search
-            if calls[0]["name"] == "rag_search_dense"
-            else server._sparse_search
-        )
-        return self._raw_to_documents(handler(query, top_k=self._skill_config.top_k))
+        handler = server._dense_search if name == "rag_search_dense" else server._sparse_search
+        return self._raw_to_documents(handler(query, top_k=options["top_k"]))
 
-    def _source_steps(self, context, query, asynchronous):
+    def _source_steps(self, context, query, asynchronous, name, options, transform):
         from core.retrieval.workflow import retrieval_workflow_enabled
 
-        calls = current_tool_calls(context.messages)
-        if calls and calls[0]["name"] in {"rag_search_dense", "rag_search_sparse"}:
-            special = partial(self._special_retrieval, context, query)
+        if name in {"rag_search_dense", "rag_search_sparse"}:
+            special = partial(self._special_retrieval, name, query, options)
             documents = (
                 yield partial(work.await_remaining, asyncio.to_thread, special)
                 if asynchronous
@@ -349,15 +336,18 @@ class RetrieveSkill(BaseSkill):
             )
             if documents is not None:
                 return documents, {}
-        scope = self._extract_filter(context)
         workflow = retrieval_workflow_enabled()
-        transform = self._decide_transform(context, query) if asynchronous or not workflow else None
+        transform = (
+            self._decide_transform(context, query, transform)
+            if asynchronous or not workflow
+            else None
+        )
         if asynchronous and self._mcp_client is not None:
-            options = {"query": query, **self._search_options(scope), "transform": transform}
+            mcp_options = {"query": query, **options, "transform": transform}
             if workflow:
-                options["include_corrections"] = False
+                mcp_options["include_corrections"] = False
             try:
-                raw = yield partial(self._mcp_client.call_tool, "rag_retrieve", options)
+                raw = yield partial(self._mcp_client.call_tool, "rag_retrieve", mcp_options)
                 if not workflow:
                     return self._raw_to_documents(raw), {}
                 docs, diagnostics = self._raw_workflow_documents(raw)
@@ -371,8 +361,8 @@ class RetrieveSkill(BaseSkill):
             result = yield partial(
                 lookup,
                 query,
-                filter_expr=scope,
-                final_k=self._skill_config.top_k,
+                filter_expr=options["filter_expr"],
+                final_k=options["top_k"],
                 include_corrections=False,
             )
             metadata = {}
@@ -380,14 +370,15 @@ class RetrieveSkill(BaseSkill):
                 metadata["retrieval_diagnostics"] = result.diagnostics
             return result.documents, metadata
         lookup = self._aretrieve if asynchronous else self._retrieve
-        return (yield partial(lookup, query, filter_expr=scope, transform=transform)), {}
+        return (yield partial(lookup, query, **options, transform=transform)), {}
 
-    def _single_steps(self, context, asynchronous):
+    def _single_steps(self, context, asynchronous, call=None, options=None):
         start = time.perf_counter()
-        cleared = self._retrieval_shared_updates([])
-        context.shared_state.update(cleared)
+        cleared = self._retrieval_shared_updates([]) if options is None else {}
+        if options is None:
+            context.shared_state.update(cleared)
         try:
-            query = self._extract_query(context)
+            query = call["args"]["query"] if call else self._extract_query(context)
             if not query:
                 return SkillResult(
                     status=SkillStatus.SKIPPED,
@@ -395,18 +386,28 @@ class RetrieveSkill(BaseSkill):
                     error="No query found in context",
                     state_updates={"shared_state": cleared},
                 )
-            documents, metadata = yield from self._source_steps(context, query, asynchronous)
+            selected = call or next(iter(current_tool_calls(context.messages)), {})
+            search = options or {
+                "top_k": self._skill_config.top_k,
+                "filter_expr": self._extract_filter(context),
+            }
+            transform = call["args"].get("transform") if call else None
+            documents, metadata = yield from self._source_steps(
+                context, query, asynchronous, selected.get("name"), search, transform
+            )
             diagnostics = metadata.get("retrieval_diagnostics")
             documents = self._maybe_expand_parents(context, documents)
             documents = self._filter_by_rerank_score(
                 self._inject_memories(context, documents), diagnostics
             )
-            score = self._amaybe_score_per_doc if asynchronous else self._maybe_score_per_doc
-            documents = yield partial(score, query, documents, context)
+            documents = yield from self._score_steps(query, documents, asynchronous)
             elapsed = (time.perf_counter() - start) * 1000
-            shared = self._retrieval_shared_updates(documents, diagnostics)
-            messages = self._build_result_messages(documents, context.messages, context)
-            context.shared_state.update(shared)
+            shared = self._retrieval_shared_updates(
+                documents, diagnostics, evidence_only=options is not None
+            )
+            messages = self._build_result_messages(documents, context.messages, call)
+            if options is None:
+                context.shared_state.update(shared)
             log.info("RetrieveSkill: {} docs, {:.0f}ms", len(documents), elapsed)
             return SkillResult(
                 status=SkillStatus.SUCCESS if documents else SkillStatus.PARTIAL,
@@ -457,58 +458,46 @@ class RetrieveSkill(BaseSkill):
         self,
         documents: list[Document],
         diagnostics: dict[str, Any] | None = None,
+        *,
+        evidence_only: bool = False,
     ) -> dict[str, Any]:
         from core.retrieval.coverage import recheck_coverage
         from core.retrieval.evidence import documents_to_evidence
 
-        diagnostics = recheck_coverage(documents, diagnostics)
-
-        return {
+        evidence = {
             "retrieval_evidence": documents_to_evidence(documents),
+            "retrieval_diagnostics": recheck_coverage(documents, diagnostics),
+        }
+        if evidence_only:
+            return evidence
+        return {
+            **evidence,
             "retrieval_relevance": self._mean_relevance(documents),
             "relevance_scores": [],
             "retrieved_contexts": [],
             "sources": [],
             "max_rerank_prob": self._compute_max_rerank_prob(documents),
-            "retrieval_diagnostics": diagnostics,
         }
 
-    def _maybe_score_per_doc(
-        self, query: str, documents: list[Document], context: SkillContext
-    ) -> list[Document]:
-        """F3: optional per-document continuous scoring (LLM grade + rerank fusion).
-
-        Gated by env PER_DOC_SCORING_ENABLED (default false — opt-in precision layer
-        on top of the binary grade gate). Scores each doc ∈ [0,1], filters below
-        threshold, re-ranks. Degrades to unchanged on any failure.
-        """
+    @staticmethod
+    def _score_steps(query, documents, asynchronous):
+        """Apply optional calibrated grading through the matching native scorer."""
         if not documents or not _per_doc_scoring_enabled():
             return documents
         try:
-            from agent.skills.grade.per_doc_scoring import score_documents
+            from agent.skills.grade.per_doc_scoring import ascore_documents, score_documents
             from models.llm_models import create_custom_llm
 
-            llm = create_custom_llm(temperature=0.0)
-            return score_documents(query, documents, llm)
+            score = ascore_documents if asynchronous else score_documents
+            return (yield partial(score, query, documents, create_custom_llm(temperature=0.0)))
         except Exception as e:  # noqa: BLE001 — degrade to unfiltered
             log.debug(f"per-doc scoring skipped: {e}")
             return documents
 
-    async def _amaybe_score_per_doc(
+    def _maybe_score_per_doc(
         self, query: str, documents: list[Document], context: SkillContext
     ) -> list[Document]:
-        """F3 async: concurrent per-document scoring."""
-        if not documents or not _per_doc_scoring_enabled():
-            return documents
-        try:
-            from agent.skills.grade.per_doc_scoring import ascore_documents
-            from models.llm_models import create_custom_llm
-
-            llm = create_custom_llm(temperature=0.0)
-            return await ascore_documents(query, documents, llm)
-        except Exception as e:  # noqa: BLE001
-            log.debug(f"per-doc scoring (async) skipped: {e}")
-            return documents
+        return drive(self._score_steps(query, documents, False), lambda read: read())
 
     def _filter_by_rerank_score(
         self, documents: list[Document], diagnostics: dict | None = None
@@ -591,38 +580,27 @@ class RetrieveSkill(BaseSkill):
                 probs.append(probability)
         return max(probs) if probs else None
 
-    def _search_options(self, filter_expr):
-        return {"top_k": self._skill_config.top_k, "filter_expr": filter_expr}
-
-    def _retrieve(self, query: str, filter_expr: str | None = None, transform: str | None = None):
+    def _retrieve(self, query: str, filter_expr=None, transform=None, top_k=None):
         from agent.mcp.retrieval_server import legacy_retrieve
 
         return legacy_retrieve(
-            query, self.retriever, transform, **self._search_options(filter_expr)
+            query,
+            self.retriever,
+            transform,
+            top_k=top_k or self._skill_config.top_k,
+            filter_expr=filter_expr,
         )
 
-    async def _aretrieve(
-        self, query: str, filter_expr: str | None = None, transform: str | None = None
-    ):
+    async def _aretrieve(self, query: str, filter_expr=None, transform=None, top_k=None):
         from agent.mcp.retrieval_server import alegacy_retrieve
 
         return await alegacy_retrieve(
-            query, self.retriever, transform, **self._search_options(filter_expr)
+            query,
+            self.retriever,
+            transform,
+            top_k=top_k or self._skill_config.top_k,
+            filter_expr=filter_expr,
         )
-
-    @staticmethod
-    def _extract_transform(context: SkillContext) -> str | None:
-        """Which query transform to apply, if any (from shared_state).
-
-        Recognised values: ``"hyde"`` | ``"multi_query"`` | None.
-        """
-        shared = getattr(context, "shared_state", None)
-        if not shared:
-            return None
-        val = shared.get("query_transform")
-        if isinstance(val, str) and val.strip() in ("hyde", "multi_query"):
-            return val.strip()
-        return None
 
     # --- HyDE / multi_query heuristic wiring (Stage B) ---------------------
     # Explicit shared_state["query_transform"] takes precedence (callers can
@@ -650,7 +628,7 @@ class RetrieveSkill(BaseSkill):
         return compiled
 
     @classmethod
-    def _decide_transform(cls, context: SkillContext, query: str) -> str | None:
+    def _decide_transform(cls, context: SkillContext, query: str, override=None) -> str | None:
         """Pick a query transform: explicit shared_state first, else heuristic.
 
         The heuristic is sourced from the active DomainProfile:
@@ -665,9 +643,9 @@ class RetrieveSkill(BaseSkill):
         Under the general profile, anchors/symptoms are empty and only the
         domain-neutral diagnostic verbs apply — so no aviation regex leaks.
         """
-        explicit = cls._extract_transform(context)
-        if explicit:
-            return explicit
+        explicit = override or (getattr(context, "shared_state", None) or {}).get("query_transform")
+        if isinstance(explicit, str) and explicit.strip() in {"hyde", "multi_query"}:
+            return explicit.strip()
         if not query:
             return None
         q = query.strip()
@@ -773,7 +751,7 @@ class RetrieveSkill(BaseSkill):
         self,
         documents: list[Document],
         messages: list[BaseMessage],
-        context: SkillContext,
+        call: dict | None,
     ) -> list[BaseMessage]:
         """
         Build result messages in the format expected by the graph.
@@ -781,36 +759,22 @@ class RetrieveSkill(BaseSkill):
         When return_as_tool_message is True, produces a ToolMessage
         that mirrors what LangGraph's ToolNode would emit.
         """
-        if not self._skill_config.return_as_tool_message:
-            return [AIMessage(content=self._format_documents(documents))]
-
-        # Find the tool_call_id from the last AI message with tool_calls
-        tool_call_id = None
-        for msg in reversed(messages):
-            if isinstance(msg, AIMessage):
-                tool_calls = getattr(msg, "tool_calls", None)
-                if tool_calls:
-                    tool_call_id = tool_calls[0].get("id", "retriever_call")
-                    break
-
-        if tool_call_id is None:
-            tool_call_id = "retriever_call"
-
-        return [ToolMessage(content=self._format_documents(documents), tool_call_id=tool_call_id)]
-
-    @staticmethod
-    def _format_documents(documents: list[Document]) -> str:
-        """
-        Format documents into the context string used by GenerateNode.
-
-        Delegates to the shared :mod:`core.retrieval.formatting` layer so the
-        evidence-line format is defined in one place (previously this was
-        duplicated across retrieve/generate/fast-mode).
-        """
         from core.retrieval.formatting import format_documents
 
-        context, _ = format_documents(documents)
-        return context
+        content, _ = format_documents(documents)
+        if not self._skill_config.return_as_tool_message:
+            return [AIMessage(content=content)]
+
+        if call is None:
+            call = next(
+                (
+                    m.tool_calls[0]
+                    for m in reversed(messages)
+                    if isinstance(m, AIMessage) and m.tool_calls
+                ),
+                {},
+            )
+        return [ToolMessage(content=content, tool_call_id=call.get("id") or "retriever_call")]
 
     @staticmethod
     def _raw_to_documents(raw_results: list) -> list[Document]:
