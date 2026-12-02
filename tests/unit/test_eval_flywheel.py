@@ -315,3 +315,27 @@ class TestCapture:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_recent_history_does_not_retain_every_old_summary(tmp_path, monkeypatch):
+    import json
+    import weakref
+
+    from agent.eval import history
+
+    path = tmp_path / "history.jsonl"
+    path.write_text("\n".join(json.dumps({"run_id": str(i), "dataset": "kb"}) for i in range(24)))
+    monkeypatch.setattr(history, "HISTORY_PATH", path)
+    decode = history.EvalRunSummary.from_dict
+    live = []
+
+    def track(data):
+        summary = decode(data)
+        live[:] = [ref for ref in live if ref() is not None]
+        live.append(weakref.ref(summary))
+        assert len(live) <= 5
+        return summary
+
+    monkeypatch.setattr(history.EvalRunSummary, "from_dict", staticmethod(track))
+    assert [row.run_id for row in history.load_history(3)] == ["21", "22", "23"]
+    assert history.latest_summary("kb").run_id == "23"

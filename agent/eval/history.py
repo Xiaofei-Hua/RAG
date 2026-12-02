@@ -16,8 +16,10 @@ import json
 import math
 import os
 import subprocess
+import sys
 import time
 import uuid
+from collections import deque
 from dataclasses import asdict
 from pathlib import Path
 from typing import Any
@@ -157,36 +159,32 @@ def save_run(
     return summary
 
 
+def _summaries():
+    if HISTORY_PATH.exists():
+        with HISTORY_PATH.open(encoding="utf-8") as stream:
+            for line in stream:
+                if line.strip():
+                    try:
+                        yield EvalRunSummary.from_dict(json.loads(line))
+                    except Exception:
+                        continue
+
+
 def load_history(limit: int | None = None) -> list[EvalRunSummary]:
-    """Load run summaries from history.jsonl, newest last."""
-    if not HISTORY_PATH.exists():
-        return []
-    summaries: list[EvalRunSummary] = []
-    with HISTORY_PATH.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                d = json.loads(line)
-                summaries.append(EvalRunSummary.from_dict(d))
-            except Exception:  # noqa: BLE001 - skip malformed lines
-                continue
-    if limit:
-        summaries = summaries[-limit:]
-    return summaries
+    """Read valid summaries in chronological order, retaining only the requested tail."""
+    if limit and limit > 0:
+        return list(deque(_summaries(), maxlen=min(limit, sys.maxsize)))
+    rows = list(_summaries())
+    return rows[-limit:] if limit else rows
 
 
 def latest_summary(dataset: str | None = None) -> EvalRunSummary | None:
-    """
-    Most recent summary, optionally filtered by dataset path.
-
-    Used as the CI regression baseline.
-    """
-    history = load_history()
-    if dataset:
-        history = [s for s in history if s.dataset == dataset]
-    return history[-1] if history else None
+    """Find the last matching run while reading each summary once."""
+    latest = None
+    for summary in _summaries():
+        if not dataset or summary.dataset == dataset:
+            latest = summary
+    return latest
 
 
 def _metric_delta(
