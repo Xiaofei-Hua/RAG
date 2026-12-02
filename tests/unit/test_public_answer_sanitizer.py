@@ -140,3 +140,16 @@ def test_degraded_response_does_not_echo_internal_error():
     )
     assert "SECRET" not in answer.content
     assert "password" not in answer.content
+
+
+def test_reasoning_boundaries_after_unicode_case_expansion():
+    from utils.think_tag_utils import IncrementalThinkFilter, sanitize_model_text
+
+    value = "İ<think>draft</think>公开"
+    assert sanitize_model_text(value) == "İ公开"
+    for boundary in range(len(value) + 1):
+        parser = IncrementalThinkFilter()
+        assert (
+            parser.push(value[:boundary]) + parser.push(value[boundary:]) + parser.finish()
+            == "İ公开"
+        )
