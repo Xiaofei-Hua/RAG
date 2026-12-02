@@ -1,10 +1,4 @@
-"""
-Observability
-
-Provides skill-level tracing, timing, and event recording
-for the agent harness. Records a trace per skill execution
-that can be collected for debugging, metrics, or logging.
-"""
+"""Collect skill timings, failures and metadata for a harness run."""
 
 from __future__ import annotations
 
@@ -22,11 +16,7 @@ __all__ = [
 
 @dataclass
 class SkillTrace:
-    """
-    A single trace record for one skill execution.
-
-    Records timing, status, and metadata for observability.
-    """
+    """Timing and outcome of one skill execution."""
 
     skill_name: str
     start_time: float
@@ -62,28 +52,12 @@ class SkillTrace:
 
 
 class TraceCollector:
-    """
-    Collects SkillTrace records across a single agent run.
-
-    Used by the orchestrator to record every skill execution
-    and provide a summary at the end of the run.
-
-    Example:
-        >>> collector = TraceCollector()
-        >>> trace = collector.begin("agent")
-        >>> # ... skill executes ...
-        >>> trace.finish("success")
-        >>> summary = collector.summary()
-    """
+    """Own the ordered traces and elapsed time of one run."""
 
     def __init__(self):
         self._traces: list[SkillTrace] = []
         self._run_start: float = 0.0
         self._run_end: float = 0.0
-
-    # ------------------------------------------------------------------
-    # Trace lifecycle
-    # ------------------------------------------------------------------
 
     def begin_run(self) -> None:
         """Mark the start of an agent run."""
@@ -96,25 +70,13 @@ class TraceCollector:
         self._run_end = time.perf_counter()
 
     def begin(self, skill_name: str) -> SkillTrace:
-        """
-        Begin a new skill trace.
-
-        Args:
-            skill_name: Name of the skill about to execute
-
-        Returns:
-            SkillTrace to be finished later
-        """
+        """Start a skill trace and retain its position in execution order."""
         trace = SkillTrace(
             skill_name=skill_name,
             start_time=time.perf_counter(),
         )
         self._traces.append(trace)
         return trace
-
-    # ------------------------------------------------------------------
-    # Querying
-    # ------------------------------------------------------------------
 
     @property
     def traces(self) -> list[SkillTrace]:
@@ -129,14 +91,13 @@ class TraceCollector:
         return 0.0
 
     def summary(self) -> dict[str, Any]:
-        """
-        Get a summary of all traces in this run.
-
-        Returns:
-            Dict with total_time, skill_count, skills list, and any errors.
-        """
-        skill_summaries = [t.to_dict() for t in self._traces]
-        errors = [t.to_dict() for t in self._traces if t.status == "failure"]
+        """Serialize the run with separate skill and failure records."""
+        skill_summaries, errors = [], []
+        for trace in self._traces:
+            record = trace.to_dict()
+            skill_summaries.append(record)
+            if trace.status == "failure":
+                errors.append(record.copy())
 
         return {
             "total_duration_ms": round(self.total_duration_ms, 2),
@@ -153,10 +114,6 @@ class TraceCollector:
                 return trace
         return None
 
-    # ------------------------------------------------------------------
-    # Logging integration
-    # ------------------------------------------------------------------
-
     def log_summary(self) -> None:
         """Log a summary of the run."""
         s = self.summary()
@@ -170,10 +127,6 @@ class TraceCollector:
                 f"  {skill['skill_name']}: {skill['duration_ms']:.0f}ms, status={skill['status']}"
             )
 
-
-# ------------------------------------------------------------------
-# Module-level convenience
-# ------------------------------------------------------------------
 
 _global_collector: TraceCollector | None = None
 

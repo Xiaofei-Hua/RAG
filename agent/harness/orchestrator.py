@@ -1,14 +1,4 @@
-"""
-Agent Harness (Orchestrator)
-
-Main orchestrator that:
-- Registers skills
-- Builds a LangGraph StateGraph with identical topology to the existing graph
-- Provides invoke(), stream() for thinking mode
-- Provides invoke_fast() for fast mode (retrieve -> generate)
-- Handles SQLite checkpointing
-- Integrates lifecycle hooks, observability, and planning
-"""
+"""Build and execute RAG skill graphs with request-owned tracing and SQLite checkpoints."""
 
 from __future__ import annotations
 
@@ -53,23 +43,10 @@ DEFAULT_CHECKPOINT_PATH = "./data/checkpoints.db"
 
 
 def _enable_strict_msgpack_deserialization() -> None:
-    """Force langgraph-checkpoint into strict msgpack deserialization.
+    """Enable the trusted msgpack type list for persistent checkpoints.
 
-    Background: langgraph-checkpoint >= 3.0 fixed CVE-2025-64439 (json-mode
-    deserialisation RCE) via a json allow-list and removal of the unsafe json
-    mode. Separately, its ``JsonPlusSerializer`` exposes a *msgpack* deserialiser
-    whose default is **permissive** (``allowed_msgpack_modules=True`` = any type
-    instantiated) unless ``LANGGRAPH_STRICT_MSGPACK=true``. Because checkpoints
-    land on disk as plaintext blobs, a permissive msgpack path is an RCE surface
-    for anyone able to write the checkpoint DB. A security-fix PR must not ship
-    with that path open, so we force strict here.
-
-    The env var is read once at module import; to be robust against other
-    modules importing langgraph.checkpoint before us, we also set the resolved
-    flag directly on the internal module (idempotent). Strict mode only blocks
-    *unregistered* custom types — normal graph state (dicts/messages/scalars)
-    are SAFE_MSGPACK_TYPES and round-trip unaffected (verified in
-    test_strict_msgpack_allows_normal_checkpoint_round_trip).
+    The serializer reads its environment at import time. If another module already
+    imported it, update the resolved flag as well.
     """
     import os
 
@@ -244,29 +221,7 @@ class HarnessConfig:
 
 
 class AgentHarness:
-    """
-    Agent orchestrator that builds and executes the RAG pipeline.
-
-    The harness:
-    1. Registers skills via register_skill()
-    2. Builds a LangGraph StateGraph with explicit ordinary-tool dispatch
-    3. Provides invoke() / stream() for thinking mode
-    4. Provides invoke_fast() for fast mode
-    5. Integrates lifecycle hooks and observability
-
-    Graph topology (thinking mode):
-        START -> agent -> tools -> generate (ordinary tools only)
-                            |
-                            +-> retrieve -> grade -> [generate | rewrite -> agent]
-
-    Fast mode (no graph, direct):
-        retrieve -> generate
-
-    Example:
-        >>> harness = AgentHarness()
-        >>> harness.register_defaults()
-        >>> result = harness.invoke("git 合并冲突如何解决?")
-    """
+    """Own the registry, hooks and graph for Thinking, and the direct retrieval path for Fast."""
 
     def __init__(
         self,
@@ -362,14 +317,7 @@ class AgentHarness:
         return self
 
     def register_defaults(self) -> AgentHarness:
-        """
-        Register all default skills.
-
-        Creates instances of all 5 skills with the current LLM. The AgentSkill
-        is wired to an MCPClient aggregating all registered MCP servers (retrieval
-        + any custom tools), so the agent can call multiple tools, not just
-        retrieval.
-        """
+        """Build the default skills with the current LLM and MCP tool client."""
         from agent.skills.agent.skill import AgentSkill
         from agent.skills.generate.skill import GenerateSkill
         from agent.skills.grade.skill import GradeSkill
@@ -392,14 +340,7 @@ class AgentHarness:
         return self
 
     def _build_mcp_client(self):
-        """
-        Build the MCPClient aggregating all tool servers.
-
-        Always includes the retrieval server; additional servers can be
-        registered via the module-level ``register_mcp_server`` hook or
-        environment configuration. Failures are non-fatal: if MCP assembly
-        fails, the AgentSkill falls back to the standalone retriever tool.
-        """
+        """Combine retrieval with configured and registered tools and fall back to the retriever on failure."""
         try:
             from agent.mcp.client import MCPClient
             from agent.mcp.retrieval_server import MCPRetrievalServer
@@ -426,15 +367,7 @@ class AgentHarness:
     # ------------------------------------------------------------------
 
     def build_graph(self) -> StateGraph:
-        """
-        Build the LangGraph StateGraph from registered skills.
-
-        Dispatch ordinary tools before retrieval, then generate from successful
-        tool evidence and accepted retrieval evidence. Rewrite remains bounded.
-
-        Returns:
-            Compiled StateGraph
-        """
+        """Compile ordinary-tool dispatch, retrieval, grading and bounded rewrite into a StateGraph."""
         log.info("AgentHarness: building graph...")
 
         workflow = StateGraph(AgentState)
@@ -518,15 +451,7 @@ class AgentHarness:
         result: SkillResult,
         before_increments: dict[str, Any],
     ) -> dict[str, Any]:
-        """
-        Build the node's state-update dict from a SkillResult plus any
-        ``shared_state`` increments returned by before-skill hooks.
-
-        Before-hook increments are merged *under* the skill's own
-        ``shared_state`` writes so a skill can never accidentally clobber a
-        hook's contribution (and vice-versa) — per-key, the skill's explicit
-        output wins, but untouched hook keys are preserved.
-        """
+        """Merge hook increments under explicit skill outputs, including shallow shared-state updates."""
         update = result.to_state_update()
         if before_increments:
             hook_shared = before_increments.get("shared_state")
@@ -737,14 +662,7 @@ class AgentHarness:
     # ------------------------------------------------------------------
 
     def _begin_run(self) -> TraceCollector:
-        """Install a fresh per-run TraceCollector and start it.
-
-        The collector is stored in a contextvar so that node functions (which
-        may run as asyncio tasks spawned by LangGraph) inherit it via the
-        standard contextvar copy-on-task semantics. This isolates traces and
-        begin_run()/_traces.clear() across concurrent runs on the singleton
-        harness.
-        """
+        """Install a fresh trace collector that child graph tasks inherit from the request context."""
         collector = TraceCollector()
         _run_trace_ctx.set(collector)
         collector.begin_run()

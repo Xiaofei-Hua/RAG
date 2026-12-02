@@ -8,7 +8,7 @@ graph/graph_state.py and graph/get_human_message.py.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, Any, TypedDict, TypeVar
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 from langgraph.graph import add_messages
@@ -226,9 +226,6 @@ def get_last_ai_message(messages: list[BaseMessage]) -> AIMessage | None:
         if isinstance(message, AIMessage):
             return message
     return None
-
-
-T = TypeVar("T", bound=BaseMessage)
 
 
 class MessageExtractor:
