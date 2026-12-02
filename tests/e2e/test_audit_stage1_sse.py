@@ -76,9 +76,9 @@ def test_b3_stream_error_does_not_leak_internal_text(client, monkeypatch):
     msg = error_frames[0].get("message", "")
     assert INTERNAL_LEAK not in msg, f"SSE error frame leaked internal exception text:\n{msg!r}"
     # And the generic message should be present (non-empty, not the raw str(e)).
-    assert msg and "internal detail" not in msg, (
-        f"error message is still the raw exception: {msg!r}"
-    )
+    assert (
+        msg and "internal detail" not in msg
+    ), f"error message is still the raw exception: {msg!r}"
 
 
 @pytest.mark.parametrize("mode", ["fast", "thinking"])
