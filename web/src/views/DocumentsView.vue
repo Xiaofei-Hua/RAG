@@ -1,11 +1,6 @@
 <template>
-  <div class="documents-view">
-    <!-- Page Header -->
-    <div class="page-header">
-      <div class="header-content">
-        <h1>文档管理</h1>
-        <p>上传和管理知识库文档，支持 Markdown、文本和 PDF 格式</p>
-      </div>
+  <div class="management-view documents-view">
+    <PageHeader title="文档管理" description="上传和管理知识库文档，支持 Markdown、文本和 PDF 格式">
       <div class="header-stats">
         <div class="stat-item">
           <span class="stat-value">{{ documents.length }}</span>
@@ -16,14 +11,13 @@
           <span class="stat-label">分块数量</span>
         </div>
       </div>
-    </div>
+    </PageHeader>
 
     <label v-if="deleteNeedsKey" class="delete-auth">
       删除文档需要管理员密钥
       <input v-model="deleteAdminKey" type="password" autocomplete="off" data-testid="document-admin-key" placeholder="输入后重新点击删除" />
     </label>
 
-    <!-- Upload Area -->
     <div
       class="upload-area"
       :class="{ dragging: isDragging }"
@@ -41,13 +35,13 @@
         multiple
         data-testid="file-input"
       />
-      <div class="upload-content" @click="($refs.fileInput as any)?.click()">
-        <div class="upload-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <div class="upload-content" @click="fileInput?.click()">
+        <div class="flex-center upload-icon">
+          <AppIcon stroke-width="1.5" :size="32">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="17 8 12 3 7 8"/>
             <line x1="12" y1="3" x2="12" y2="15"/>
-          </svg>
+          </AppIcon>
         </div>
         <h3>拖拽文件到此处上传</h3>
         <p>或点击选择文件</p>
@@ -59,81 +53,69 @@
       </div>
     </div>
 
-    <!-- Upload Progress -->
-    <div v-if="uploading" class="upload-progress">
+    <div v-if="uploading" class="flex-row upload-progress">
       <div class="progress-bar">
         <div class="progress-fill" :style="{ width: uploadProgress + '%' }"></div>
       </div>
       <span class="progress-text">正在上传 ({{ uploadCurrent }}/{{ uploadTotal }})... {{ uploadProgress }}%</span>
     </div>
 
-    <!-- Document List -->
     <div class="document-section">
-      <div class="section-header">
+      <div class="flex-row section-header">
         <h2>已上传文档</h2>
         <div class="section-actions">
-          <div class="search-box">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <div class="flex-row search-box">
+            <AppIcon :size="18">
               <circle cx="11" cy="11" r="8"/>
               <path d="M21 21l-4.35-4.35"/>
-            </svg>
+            </AppIcon>
             <input type="text" v-model="searchQuery" placeholder="搜索文档..." data-testid="doc-search" />
           </div>
         </div>
       </div>
 
-      <div v-if="filteredDocuments.length === 0" class="empty-state" data-testid="doc-empty">
-        <div class="empty-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-        </div>
-        <h3>暂无文档</h3>
-        <p>上传文档以开始构建知识库</p>
-      </div>
+      <EmptyState
+        v-if="filteredDocuments.length === 0"
+        data-testid="doc-empty"
+        icon="file" title="暂无文档"
+        description="上传文档以开始构建知识库"
+      />
 
-      <div v-else class="document-grid" data-testid="doc-grid">
-        <div v-for="doc in filteredDocuments" :key="doc.id" class="document-card" data-testid="doc-card">
+      <div v-else class="record-grid document-grid" data-testid="doc-grid">
+        <div v-for="doc in filteredDocuments" :key="doc.id" class="record-card document-card" data-testid="doc-card">
           <div class="doc-header">
-            <div class="doc-icon" :class="getFileType(doc.filename)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                <polyline points="14 2 14 8 20 8"/>
-              </svg>
+            <div class="flex-center doc-icon" :class="getFileType(doc.filename)">
+              <AppIcon name="file" :size="20" />
             </div>
             <div class="doc-actions">
-              <button class="btn-icon-sm delete" @click="deleteDocument(doc.id)" title="删除" data-testid="doc-delete">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <polyline points="3 6 5 6 21 6"/>
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                </svg>
+              <button class="flex-center btn-icon-sm delete" @click="deleteDocument(doc.id)" title="删除" data-testid="doc-delete">
+                <AppIcon name="trash" :size="16" />
               </button>
             </div>
           </div>
           <div class="doc-body">
             <h4 class="doc-name">{{ doc.filename }}</h4>
             <div class="doc-meta">
-              <span class="meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <span class="flex-row meta-item">
+                <AppIcon :size="12">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
+                </AppIcon>
                 {{ formatSize(doc.size_bytes) }}
               </span>
-              <span class="meta-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <span class="flex-row meta-item">
+                <AppIcon :size="12">
                   <rect x="3" y="3" width="7" height="7"/>
                   <rect x="14" y="3" width="7" height="7"/>
                   <rect x="14" y="14" width="7" height="7"/>
                   <rect x="3" y="14" width="7" height="7"/>
-                </svg>
+                </AppIcon>
                 {{ doc.chunks || 0 }} 分块
               </span>
             </div>
           </div>
-          <div class="doc-footer">
+          <div class="record-footer doc-footer">
             <span class="status-badge" :class="doc.status">{{ getStatusText(doc.status) }}</span>
             <span class="upload-time">{{ formatDate(doc.created_at) }}</span>
           </div>
@@ -144,10 +126,14 @@
 </template>
 
 <script setup lang="ts">
+import EmptyState from '@/components/EmptyState.vue'
+import PageHeader from '@/components/PageHeader.vue'
+import AppIcon from '@/components/AppIcon.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useToast } from '@/stores/toast'
 import { useUploadStore } from '@/stores/upload'
 import { apiUrl } from '@/utils/api'
+import { formatDate } from '@/utils/date'
 
 interface DocumentInfo {
   id: string
@@ -184,9 +170,7 @@ const filteredDocuments = computed(() => {
   )
 })
 
-onMounted(async () => {
-  await loadDocuments()
-})
+onMounted(loadDocuments)
 
 async function loadDocuments() {
   try {
@@ -199,10 +183,8 @@ async function loadDocuments() {
 }
 
 async function handleFileSelect(event: Event) {
-  const input = event.target as HTMLInputElement
-  if (input.files?.length) {
-    await uploadFiles(Array.from(input.files))
-  }
+  const files = (event.target as HTMLInputElement).files
+  if (files?.length) await uploadFiles(Array.from(files))
 }
 
 async function handleDrop(event: DragEvent) {
@@ -316,17 +298,6 @@ function formatSize(bytes: number): string {
   return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + units[i]
 }
 
-function formatDate(date: number | string): string {
-  if (!date) return ''
-  const d = typeof date === 'number' ? new Date(date * 1000) : new Date(date)
-  return d.toLocaleDateString('zh-CN', {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-}
-
 function getFileType(filename: string): string {
   const ext = filename?.split('.').pop()?.toLowerCase() || ''
   if (ext === 'md') return 'markdown'
@@ -350,31 +321,6 @@ function getStatusText(status: string): string {
 <style scoped>
 .delete-auth { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 0; font-size: 14px; }
 .delete-auth input { padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; }
-.documents-view {
-  padding: var(--spacing-lg);
-  max-width: 1200px;
-  margin: 0 auto;
-  overflow-y: auto;
-}
-
-/* Page Header */
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--spacing-xl);
-}
-
-.header-content h1 {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 var(--spacing-xs) 0;
-}
-
-.header-content p {
-  color: var(--neutral-500);
-  margin: 0;
-}
 
 .header-stats {
   display: flex;
@@ -401,7 +347,6 @@ function getStatusText(status: string): string {
   color: var(--neutral-500);
 }
 
-/* Upload Area */
 .upload-area {
   border: 2px dashed var(--neutral-300);
   border-radius: var(--radius-xl);
@@ -425,14 +370,9 @@ function getStatusText(status: string): string {
   margin: 0 auto var(--spacing-md);
   background: var(--primary-100);
   border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .upload-icon svg {
-  width: 32px;
-  height: 32px;
   color: var(--primary-500);
 }
 
@@ -462,10 +402,7 @@ function getStatusText(status: string): string {
   color: var(--neutral-600);
 }
 
-/* Upload Progress */
 .upload-progress {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
   background: var(--primary-50);
@@ -493,7 +430,6 @@ function getStatusText(status: string): string {
   font-weight: 500;
 }
 
-/* Document Section */
 .document-section {
   background: white;
   border-radius: var(--radius-xl);
@@ -502,9 +438,7 @@ function getStatusText(status: string): string {
 }
 
 .section-header {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
   margin-bottom: var(--spacing-lg);
 }
 
@@ -515,8 +449,6 @@ function getStatusText(status: string): string {
 }
 
 .search-box {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-sm);
   padding: var(--spacing-sm) var(--spacing-md);
   background: var(--neutral-50);
@@ -525,8 +457,6 @@ function getStatusText(status: string): string {
 }
 
 .search-box svg {
-  width: 18px;
-  height: 18px;
   color: var(--neutral-400);
 }
 
@@ -542,58 +472,16 @@ function getStatusText(status: string): string {
   outline: none;
 }
 
-/* Empty State */
-.empty-state {
-  text-align: center;
-  padding: var(--spacing-2xl);
-}
-
-.empty-icon {
-  width: 80px;
-  height: 80px;
-  margin: 0 auto var(--spacing-md);
-  background: var(--neutral-100);
-  border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.empty-icon svg {
-  width: 40px;
-  height: 40px;
-  color: var(--neutral-400);
-}
-
-.empty-state h3 {
-  font-size: 18px;
-  font-weight: 600;
-  margin: 0 0 var(--spacing-xs) 0;
-}
-
-.empty-state p {
-  color: var(--neutral-500);
-  margin: 0;
-}
-
-/* Document Grid */
 .document-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--spacing-md);
+  --record-min-width: 280px;
 }
 
 .document-card {
   background: var(--neutral-50);
-  border-radius: var(--radius-lg);
-  padding: var(--spacing-md);
-  border: 1px solid var(--neutral-200);
-  transition: all var(--transition-fast);
 }
 
 .document-card:hover {
   border-color: var(--primary-200);
-  box-shadow: var(--shadow-md);
 }
 
 .doc-header {
@@ -607,9 +495,6 @@ function getStatusText(status: string): string {
   width: 40px;
   height: 40px;
   border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .doc-icon.markdown {
@@ -627,11 +512,6 @@ function getStatusText(status: string): string {
   color: var(--neutral-600);
 }
 
-.doc-icon svg {
-  width: 20px;
-  height: 20px;
-}
-
 .doc-actions {
   display: flex;
   gap: var(--spacing-xs);
@@ -641,11 +521,7 @@ function getStatusText(status: string): string {
   width: 28px;
   height: 28px;
   border-radius: var(--radius-sm);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   color: var(--neutral-500);
-  transition: all var(--transition-fast);
 }
 
 .btn-icon-sm:hover {
@@ -656,11 +532,6 @@ function getStatusText(status: string): string {
 .btn-icon-sm.delete:hover {
   background: var(--error-100);
   color: var(--error-500);
-}
-
-.btn-icon-sm svg {
-  width: 16px;
-  height: 16px;
 }
 
 .doc-body {
@@ -680,24 +551,9 @@ function getStatusText(status: string): string {
 }
 
 .meta-item {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-xs);
   font-size: 12px;
   color: var(--neutral-500);
-}
-
-.meta-item svg {
-  width: 12px;
-  height: 12px;
-}
-
-.doc-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: var(--spacing-sm);
-  border-top: 1px solid var(--neutral-200);
 }
 
 .status-badge {
@@ -727,12 +583,7 @@ function getStatusText(status: string): string {
   color: var(--neutral-400);
 }
 
-/* Responsive */
 @media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    gap: var(--spacing-md);
-  }
 
   .header-stats {
     width: 100%;
@@ -742,8 +593,5 @@ function getStatusText(status: string): string {
     flex: 1;
   }
 
-  .document-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

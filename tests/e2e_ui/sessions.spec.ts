@@ -95,4 +95,21 @@ test.describe("Sessions UI", () => {
     await expect(sentinel).toBeVisible();
     await screenshot(page, SHOT_DIR, "after-delete");
   });
+  test("keeps the empty list layout across the mobile breakpoint in dark mode", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    await page.route("**/api/sessions", route => route.fulfill({ json: { sessions: [] } }));
+    await page.setViewportSize({ width: 768, height: 820 });
+    await page.goto("/sessions");
+
+    const empty = page.getByTestId("session-empty");
+    await expect(empty.getByRole("heading")).toHaveText("暂无历史会话");
+    await expect(empty.locator(".empty-icon")).toHaveCSS("background-color", "rgb(64, 64, 64)");
+    await expect(empty.locator("svg").first()).toHaveCSS("width", "40px");
+    await expect(page.locator(".page-header")).toHaveCSS("flex-direction", "column");
+    await screenshot(page, SHOT_DIR, "dark-mobile-empty");
+
+    await page.setViewportSize({ width: 769, height: 820 });
+    await expect(page.locator(".page-header")).toHaveCSS("flex-direction", "row");
+  });
+
 });
