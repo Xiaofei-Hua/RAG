@@ -1,15 +1,4 @@
-"""
-Milvus Vector Database Manager - Lightweight Version
-
-Optimized for low-resource servers (4GB RAM, limited CPU).
-
-Features:
-    - Lazy initialization to minimize memory footprint
-    - Small batch sizes for memory efficiency
-    - Explicit resource cleanup
-    - Simplified architecture without singleton pattern
-    - Memory-conscious embedding model loading
-"""
+"""Manage Milvus collections, validate embedding compatibility and search published document chunks."""
 
 from __future__ import annotations
 
@@ -28,7 +17,6 @@ from pymilvus.client.types import MetricType
 from utils.env_utils import COLLECTION_NAME
 from utils.log_utils import log
 
-# Type variables
 T = TypeVar("T")
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -41,7 +29,7 @@ class SearchMode(Enum):
     HYBRID = "hybrid"
 
 
-def _env(name: str, default: str) -> str:
+def _env(name: str, default: Any) -> Any:
     """Read a live attribute from utils.env_utils so test harnesses can
     redirect paths at runtime (AGENTS.md §6/§10 path sealability). Bypasses
     the def-time binding of a module-level constant default."""
@@ -54,29 +42,17 @@ def _env(name: str, default: str) -> str:
 
 
 def _env_int(name: str, default: int) -> int:
-    return int(_env(name, str(default)))  # type: ignore[arg-type]
+    return int(_env(name, default))
 
 
 def _env_bool(name: str, default: bool) -> bool:
     """Read a bool attribute from utils.env_utils live (test-sealable)."""
-    try:
-        import utils.env_utils as _env_mod
-
-        return bool(getattr(_env_mod, name))
-    except (ImportError, AttributeError):
-        return default
+    return bool(_env(name, default))
 
 
 @dataclass
 class MilvusConfig:
-    """
-    Configuration optimized for low-resource servers.
-
-    Default values are conservative for 4GB RAM servers.
-    Index type defaults to AUTOINDEX for Milvus Lite compatibility; on a
-    standalone Milvus server set ``MILVUS_INDEX_TYPE=HNSW`` (or IVF_FLAT) plus
-    ``MILVUS_INDEX_PARAMS`` / ``MILVUS_SEARCH_PARAMS`` for tunable recall.
-    """
+    """Milvus connection, vector index, search and resource limits for a local deployment."""
 
     uri: str = field(
         default_factory=lambda: __import__(
@@ -275,16 +251,7 @@ def _get_embedding_function():
 
 
 class MilvusManager:
-    """
-    Lightweight Milvus manager for low-resource servers.
-
-    Key optimizations:
-    - No singleton pattern (works with multiprocessing)
-    - Lazy embedding model loading
-    - Small default batch sizes
-    - Explicit cleanup methods
-    - Memory-efficient operations
-    """
+    """Lazily connect to Milvus and the configured embedding model."""
 
     def __init__(self, config: MilvusConfig | None = None) -> None:
         """Initialize with lazy loading."""
@@ -346,10 +313,8 @@ class MilvusManager:
                 self._client = None
                 self._collection_loaded = False
 
-        # Clear embedding function to free memory
         self._embedding_fn = None
 
-        # Force garbage collection
         gc.collect()
         log.debug("MilvusManager resources released")
 
@@ -378,10 +343,8 @@ class MilvusManager:
                 log.info("Collection already exists")
                 return True
 
-        # Create schema
         schema = self.client.create_schema(auto_id=True, enable_dynamic_field=True)
 
-        # Essential fields only
         schema.add_field(field_name="id", datatype=DataType.INT64, is_primary=True, auto_id=True)
         schema.add_field(
             field_name="text",
@@ -398,17 +361,12 @@ class MilvusManager:
         # enable_sparse so MILVUS_SPARSE_INDEX=false reverts to the legacy schema.
         if self.config.enable_sparse:
             schema.add_field(field_name="sparse", datatype=DataType.SPARSE_FLOAT_VECTOR)
-        # Metadata fields
-        schema.add_field(
-            field_name="source",
-            datatype=DataType.VARCHAR,
-            max_length=self.config.max_metadata_length,
-        )
-        schema.add_field(
-            field_name="title",
-            datatype=DataType.VARCHAR,
-            max_length=self.config.max_metadata_length,
-        )
+        for name in ("source", "title"):
+            schema.add_field(
+                field_name=name,
+                datatype=DataType.VARCHAR,
+                max_length=self.config.max_metadata_length,
+            )
 
         # Create index params. AUTOINDEX auto-tunes (Milvus Lite compatible);
         # HNSW / IVF_FLAT accept explicit build params from config.index_params.
@@ -430,7 +388,6 @@ class MilvusManager:
                 metric_type=MetricType.IP,
             )
 
-        # Create collection
         self.client.create_collection(
             collection_name=self.config.collection_name, schema=schema, index_params=index_params
         )
@@ -538,7 +495,6 @@ class MilvusManager:
         """Ensure collection exists and is loaded into memory."""
         if not self._collection_loaded:
             try:
-                # Check if collection exists
                 collections = self.client.list_collections()
                 if self.config.collection_name not in collections:
                     log.warning(
@@ -576,11 +532,7 @@ class MilvusManager:
     def add_documents(
         self, documents: list[Document], batch_size: int | None = None, show_progress: bool = True
     ) -> dict[str, Any]:
-        """
-        Add documents with memory-efficient batching.
-
-        Uses small batches and explicit cleanup to minimize memory usage.
-        """
+        """Embed and insert chunks in bounded batches, reporting partial and unknown writes."""
         if not documents:
             return {"inserted": 0, "failed": 0, "total": 0, "write_outcome_unknown": False}
 
@@ -599,12 +551,11 @@ class MilvusManager:
         # avoids spending model memory for a write that must be rejected.
         _ = self.embedding_function
 
-        # Process in small batches
+        total_batches = (total + batch_size - 1) // batch_size
         for i in range(0, total, batch_size):
             write_started = False
             batch = documents[i : i + batch_size]
             batch_num = (i // batch_size) + 1
-            total_batches = (total + batch_size - 1) // batch_size
 
             try:
                 # Generate embeddings for this batch. When the embedding function
@@ -621,8 +572,8 @@ class MilvusManager:
                 else:
                     indexed_batch = batch
                 texts = [
-                    doc.metadata.get("index_text", doc.page_content)
-                    if isinstance(doc.metadata.get("index_text", doc.page_content), str)
+                    value
+                    if isinstance(value := doc.metadata.get("index_text"), str)
                     else doc.page_content
                     for doc in indexed_batch
                 ]
@@ -665,7 +616,6 @@ class MilvusManager:
                     or (sparse_vecs is not None and len(sparse_vecs) != len(batch))
                 ):
                     raise ValueError("Incomplete or invalid embedding batch")
-                # Prepare data for insertion
                 data = []
                 for idx, (doc, emb) in enumerate(zip(indexed_batch, embeddings, strict=True)):
                     row = {
@@ -688,7 +638,6 @@ class MilvusManager:
                             row[k] = v
                     data.append(row)
 
-                # Insert into Milvus
                 write_started = True
                 receipt = self.client.insert(collection_name=self.config.collection_name, data=data)
                 if (
@@ -789,11 +738,7 @@ class MilvusManager:
         top_k: int = 10,
         filter_expr: str | None = None,
     ) -> list[SearchResult]:
-        """
-        Search for similar documents.
-
-        Memory-efficient search with explicit cleanup.
-        """
+        """Embed a query and search the dense index for visible chunks."""
         log.debug(f"Searching: query_length={len(query)}, top_k={top_k}")
         self._ensure_collection_loaded()
         self._assert_collection_compatible()
@@ -808,42 +753,48 @@ class MilvusManager:
         filter_expr: str | None = None,
     ) -> list[SearchResult]:
         """Dense search using a request-local precomputed query vector."""
+        return self._vector_search("dense", query_embedding, top_k, filter_expr)
+
+    def _vector_search(
+        self, field: str, vector: list[float] | dict[int, float], top_k: int, scope: str | None
+    ) -> list[SearchResult]:
+        label = "Vector" if field == "dense" else "Sparse"
         try:
             self._ensure_collection_loaded()
             self._assert_collection_compatible()
-            search_params = {"metric_type": "IP"}
-            if self.config.search_params:
-                search_params.update(self.config.search_params)
-            output_fields = ["text", "source", "title", *self.config.extra_output_fields]
+            params = {"metric_type": "IP"}
+            if field == "dense" and self.config.search_params:
+                params.update(self.config.search_params)
+            base_fields = ["text", "source", "title"]
+            query = dict(
+                collection_name=self.config.collection_name,
+                data=[vector],
+                anns_field=field,
+                search_params=params,
+                limit=top_k,
+                filter=scope,
+            )
             try:
-                results = self.client.search(
-                    collection_name=self.config.collection_name,
-                    data=[query_embedding],
-                    anns_field="dense",
-                    search_params=search_params,
-                    limit=top_k,
-                    output_fields=output_fields,
-                    filter=filter_expr,
+                hits = self.client.search(
+                    **query, output_fields=[*base_fields, *self.config.extra_output_fields]
                 )
-            except Exception as field_err:
+            except Exception as exc:
                 log.debug(
-                    f"search with extra output_fields failed ({field_err}); retrying with base fields"
+                    f"search with extra output_fields failed ({exc}); retrying with base fields"
+                    if field == "dense"
+                    else f"sparse search with extra fields failed ({exc}); retry base"
                 )
-                results = self.client.search(
-                    collection_name=self.config.collection_name,
-                    data=[query_embedding],
-                    anns_field="dense",
-                    search_params=search_params,
-                    limit=top_k,
-                    output_fields=["text", "source", "title"],
-                    filter=filter_expr,
-                )
-            search_results = self._convert_search_results(results)
-            log.debug(f"Found {len(search_results)} results")
-            return search_results
-        except Exception as e:
-            log.error(f"Vector search failed: {e}")
-            raise MilvusOperationError(f"Vector search failed: {e}") from e
+                hits = self.client.search(**query, output_fields=base_fields)
+            results = self._convert_search_results(hits)
+            log.debug(
+                f"Found {len(results)} results"
+                if field == "dense"
+                else f"Sparse search found {len(results)} results"
+            )
+            return results
+        except Exception as exc:
+            log.error(f"{label} search failed: {exc}")
+            raise MilvusOperationError(f"{label} search failed: {exc}") from exc
 
     def _convert_search_results(self, results: Any) -> list[SearchResult]:
         from documents.publication import PublicationUnavailable, select_visible
@@ -887,53 +838,9 @@ class MilvusManager:
         top_k: int = 10,
         filter_expr: str | None = None,
     ) -> list[SearchResult]:
-        """Sparse vector search on the 'sparse' field (BGE-M3 lexical_weights).
-
-        F-02: replaces the self-implemented BM25 leg with Milvus native sparse
-        retrieval. F-01: filter goes through search(filter=), a first-class param
-        on MilvusClient.search — NOT hybrid_search's top-level filter which
-        pymilvus 2.5.18 silently drops (Prepare.hybrid_search_request_with_ranker
-        never reads it).
-        """
+        """Search BGE-M3 lexical weights with MilvusClient.search and a first-class filter."""
         log.debug(f"Sparse searching (top_k={top_k})")
-        try:
-            self._ensure_collection_loaded()
-            self._assert_collection_compatible()
-
-            output_fields = ["text", "source", "title"] + [
-                f for f in self.config.extra_output_fields
-            ]
-            search_params = {"metric_type": "IP"}
-
-            try:
-                results = self.client.search(
-                    collection_name=self.config.collection_name,
-                    data=[query_sparse],
-                    anns_field="sparse",
-                    search_params=search_params,
-                    limit=top_k,
-                    output_fields=output_fields,
-                    filter=filter_expr,  # F-01: first-class param on search()
-                )
-            except Exception as field_err:
-                # Legacy collection without extra dynamic fields — retry with base.
-                log.debug(f"sparse search with extra fields failed ({field_err}); retry base")
-                results = self.client.search(
-                    collection_name=self.config.collection_name,
-                    data=[query_sparse],
-                    anns_field="sparse",
-                    search_params=search_params,
-                    limit=top_k,
-                    output_fields=["text", "source", "title"],
-                    filter=filter_expr,
-                )
-
-            search_results = self._convert_search_results(results)
-            log.debug(f"Sparse search found {len(search_results)} results")
-            return search_results
-        except Exception as e:
-            log.error(f"Sparse search failed: {e}")
-            raise MilvusOperationError(f"Sparse search failed: {e}") from e
+        return self._vector_search("sparse", query_sparse, top_k, filter_expr)
 
     def query(
         self,
@@ -945,15 +852,13 @@ class MilvusManager:
         """Query documents by filter expression."""
         output_fields = output_fields or ["text", "source", "title"]
 
-        results = self.client.query(
+        return self.client.query(
             collection_name=self.config.collection_name,
             filter=filter_expr,
             output_fields=output_fields,
             limit=limit,
             **({"consistency_level": consistency_level} if consistency_level else {}),
         )
-
-        return results
 
     def iter_raw_documents(self, filter_expr: str = "id > 0"):
         """Hydrate internal indexes without a fixed total-row limit."""
@@ -1056,18 +961,10 @@ def get_milvus_manager(collection_name: str = COLLECTION_NAME) -> MilvusManager:
 
 
 def cleanup_milvus_resources():
-    """
-    Force cleanup of all Milvus-related resources.
-
-    Call this when experiencing memory issues.
-    """
+    """Collect unused Milvus resources."""
     gc.collect()
     log.info("Milvus resources cleaned up")
 
-
-# =============================================================================
-# Test / Demo
-# =============================================================================
 
 if __name__ == "__main__":
     import argparse
