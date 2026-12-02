@@ -93,7 +93,7 @@ def _finalize_answer(answer, documents):
         return GuardrailManager.unavailable_output()
 
 
-def _planned_result(query, documents, kept_documents, workflow_result, retrieval_ms):
+def _planned_result(query, documents, kept_documents, diagnostics, retrieval_ms):
     if not fast_comparison_plan_enabled():
         return None
     started = time.perf_counter()
@@ -130,7 +130,7 @@ def _planned_result(query, documents, kept_documents, workflow_result, retrieval
         retrieval_time_ms=retrieval_ms,
         generation_time_ms=(time.perf_counter() - started) * 1000,
         answer_validation=verdict.metadata["answer_validation"],
-        retrieval_diagnostics=workflow_result.diagnostics if workflow_result is not None else None,
+        retrieval_diagnostics=diagnostics,
     )
 
 
@@ -181,13 +181,40 @@ def _format_context(documents) -> str:
 
 
 def _prepare_documents(documents):
+    from core.retrieval.coverage import MIN_RELEVANCE, evidence_relevance
     from core.retrieval.evidence import (
-        documents_to_evidence,
+        document_to_evidence,
         evidence_to_document,
+        is_valid_evidence,
         prepare_evidence,
     )
 
-    prepared = prepare_evidence(documents_to_evidence(documents), token_budget=2048)
+    def supported(item):
+        value = evidence_relevance(evidence_to_document(item))
+        return value is not None and value >= MIN_RELEVANCE
+
+    evidence = [document_to_evidence(doc, verify_retained_score=True) for doc in documents]
+    prepared = prepare_evidence(evidence, token_budget=2048)
+    if (
+        not prepared["publication"]["reason"]
+        and (
+            prepared["truncated"]
+            or any(item["metadata"].get("child_evidence") for item in evidence)
+        )
+        and not any(item["metadata"].get("facet_support") for item in evidence)
+        and not any(supported(item) for item in prepared["evidence"])
+    ):
+        support, others = [], []
+        for item in evidence:
+            child = item["metadata"].get("child_evidence")
+            if supported(item):
+                support.append(item)
+            elif is_valid_evidence(child) and supported(child):
+                support.append(child)
+            else:
+                others.append(item)
+        if support:
+            prepared = prepare_evidence(support + others, token_budget=2048)
     kept_documents = [evidence_to_document(item) for item in prepared["evidence"]]
     return prepared["context"], kept_documents, prepared.get("publication")
 
@@ -219,17 +246,39 @@ def _terminal_result(state, documents, diagnostics, retrieval_ms, question=""):
     )
 
 
-def _coverage_terminal(documents, workflow_result, retrieval_ms, publication=None, question=""):
+def _packed_diagnostics(documents, workflow_result, publication):
     from core.generation import coverage_after_packing
+    from core.retrieval.corrective import evaluate_evidence
 
     diagnostics = coverage_after_packing(
         documents, workflow_result.diagnostics if workflow_result is not None else None, publication
     )
-    if diagnostics is not None and diagnostics.get("should_generate") is False:
-        return _terminal_result(
-            diagnostics.get("state", "weak"), documents, diagnostics, retrieval_ms, question
-        )
-    return None
+    plan = getattr(workflow_result, "plan", None)
+    if plan is None or not diagnostics or (publication and publication.get("reason")):
+        return diagnostics
+    corrections = diagnostics.get("corrections") or {}
+    if corrections.get("standalone") and any(
+        d.metadata.get("correction_standalone") is True
+        and d.metadata.get("correction_match") == "exact"
+        and d.metadata.get("correction_id") in corrections.get("ids", [])
+        for d in documents
+    ):
+        return {**diagnostics, "document_count": len(documents)}
+    decision = evaluate_evidence(documents, plan, retry_index=plan.retry_budget)
+    if diagnostics.get("should_generate") is False:
+        return {
+            **diagnostics,
+            "max_relevance": decision.max_relevance,
+            "document_count": len(documents),
+        }
+    return {
+        **diagnostics,
+        "state": decision.state.value,
+        "should_generate": decision.should_generate,
+        "degraded": diagnostics.get("degraded", False) or decision.degraded,
+        "document_count": len(documents),
+        "max_relevance": decision.max_relevance,
+    }
 
 
 def _docs_to_sources(documents) -> list[dict[str, Any]]:
@@ -326,21 +375,19 @@ def _prepare_generation(query, documents, workflow_result, retrieval_ms):
 
     if documents:
         context, kept_documents, publication = _prepare_documents(documents)
-        terminal = _coverage_terminal(
-            kept_documents, workflow_result, retrieval_ms, publication, query
-        )
-        if terminal is not None:
-            return terminal
-        if kept_documents and context.strip():
-            planned = _planned_result(
-                query, documents, kept_documents, workflow_result, retrieval_ms
+        diagnostics = _packed_diagnostics(kept_documents, workflow_result, publication)
+        if diagnostics is not None and diagnostics.get("should_generate") is False:
+            return _terminal_result(
+                diagnostics.get("state", "weak"), kept_documents, diagnostics, retrieval_ms, query
             )
-            return planned if planned is not None else (context, kept_documents)
+        if kept_documents and context.strip():
+            planned = _planned_result(query, documents, kept_documents, diagnostics, retrieval_ms)
+            return planned if planned is not None else (context, kept_documents, diagnostics)
 
     return _terminal_result("empty", [], None, retrieval_ms, query)
 
 
-def _finish_generation(answer, kept_documents, workflow_result, retrieval_ms, started, *, log_time):
+def _finish_generation(answer, kept_documents, diagnostics, retrieval_ms, started, *, log_time):
     answer = strip_think_tags(answer)
     verdict = _finalize_answer(answer, kept_documents) if answer else None
     if verdict is not None:
@@ -355,25 +402,23 @@ def _finish_generation(answer, kept_documents, workflow_result, retrieval_ms, st
         retrieval_time_ms=retrieval_ms,
         generation_time_ms=gen_ms,
         answer_validation=verdict.metadata["answer_validation"] if verdict else None,
-        retrieval_diagnostics=(
-            workflow_result.diagnostics if workflow_result is not None else None
-        ),
+        retrieval_diagnostics=diagnostics,
     )
 
 
 def _prepare_retrieved(query, retrieved, start):
     documents, workflow = retrieved
     elapsed = (time.perf_counter() - start) * 1000
-    return _prepare_generation(query, documents, workflow, elapsed), workflow, elapsed
+    return _prepare_generation(query, documents, workflow, elapsed), elapsed
 
 
 def _answer_steps(query, retrieved, start, *, asynchronous):
     from models.llm_models import get_llm
 
-    prepared, workflow, elapsed = _prepare_retrieved(query, retrieved, start)
+    prepared, elapsed = _prepare_retrieved(query, retrieved, start)
     if isinstance(prepared, FastModeResult):
         return prepared
-    context, documents = prepared
+    context, documents, diagnostics = prepared
     # 同步 CLI 的建链时间与建链异常属于调用准备；异步 API 把建链计入生成预算。
     chain = None if asynchronous else _get_chain(get_llm())
     started = time.perf_counter()
@@ -383,7 +428,7 @@ def _answer_steps(query, retrieved, start, *, asynchronous):
         answer = yield "generate", chain, _prompt_values(query, context, documents)
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
-    return _finish_generation(answer, documents, workflow, elapsed, started, log_time=True)
+    return _finish_generation(answer, documents, diagnostics, elapsed, started, log_time=True)
 
 
 @request_scope
@@ -427,12 +472,12 @@ async def fast_generate_stream(
     """Emit status while drafting and publish only checked text."""
     t0 = time.perf_counter()
     retrieved = await _retrieve_async(query, top_k, filter_expr)
-    prepared, workflow_result, retrieval_ms = _prepare_retrieved(query, retrieved, t0)
+    prepared, retrieval_ms = _prepare_retrieved(query, retrieved, t0)
     if isinstance(prepared, FastModeResult):
         yield {"type": "token", "content": prepared.answer}
         yield _done_event(prepared)
         return
-    context, kept_documents = prepared
+    context, kept_documents, diagnostics = prepared
 
     # --- Stream generate ---
     from models.llm_models import bind_task_policy, get_llm
@@ -470,7 +515,7 @@ async def fast_generate_stream(
         len(kept_documents),
         retrieval_ms,
         gen_ms,
-        retrieval_diagnostics=workflow_result.diagnostics if workflow_result is not None else None,
+        retrieval_diagnostics=diagnostics,
         answer_validation=verdict.metadata["answer_validation"],
     )
     yield {"type": "token", "content": full_response}

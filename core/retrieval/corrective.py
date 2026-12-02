@@ -8,7 +8,7 @@ from enum import Enum
 from langchain_core.documents import Document
 
 from core.retrieval.authority import structured_version_conflict
-from core.retrieval.coverage import coverage, evidence_relevance, facet_id
+from core.retrieval.coverage import MIN_RELEVANCE, coverage, evidence_relevance, facet_id
 from core.retrieval.planner import QueryType, RetrievalPlan
 
 __all__ = ["CorrectiveDecision", "EvidenceState", "evaluate_evidence"]
@@ -37,7 +37,7 @@ def evaluate_evidence(
     plan: RetrievalPlan,
     *,
     retry_index: int,
-    relevance_threshold: float = 0.35,
+    relevance_threshold: float = MIN_RELEVANCE,
 ) -> CorrectiveDecision:
     if not documents:
         return _decision(EvidenceState.EMPTY, plan, retry_index, None, reasons=("no_evidence",))

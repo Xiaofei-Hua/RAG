@@ -268,7 +268,9 @@ def expand_to_parents(
         child_meta["expanded_from_child"] = True
         from core.retrieval.evidence import document_to_evidence
 
-        child_meta["child_evidence"] = document_to_evidence(parent_first[pid])
+        child_meta["child_evidence"] = document_to_evidence(
+            parent_first[pid], verify_retained_score=True
+        )
         if parent_support.get(pid):
             child_meta["facet_support"] = parent_support[pid]
         expanded.append(Document(page_content=parent["content"], metadata=child_meta))

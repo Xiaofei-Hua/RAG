@@ -32,6 +32,7 @@ _MCP_METADATA_KEYS = {
     "page_number",
     "score",
     "grade_score",
+    "support_quote",
     "rerank_score",
     "rerank_prob",
     "rerank_applied",
@@ -115,19 +116,33 @@ def _sanitize(value: Any, depth: int, seen: set[int]) -> tuple[Any, bool]:
     return _MISSING, True
 
 
-def document_to_evidence(document: Document) -> dict[str, Any]:
+def document_to_evidence(
+    document: Document, *, verify_retained_score: bool = False
+) -> dict[str, Any]:
     metadata, degraded = _sanitize(dict(document.metadata or {}), 0, set())
     if metadata is _MISSING or not isinstance(metadata, dict):
         metadata = {}
         degraded = True
     from core.retrieval.scoring import probability, raw_logit_probability
 
+    content = str(document.page_content or "")
+    if verify_retained_score and (len(content) > 4000 or metadata.get("expanded_from_child")):
+        child = metadata.get("child_evidence")
+        witness = metadata.get("support_quote")
+        if not witness and is_valid_evidence(child):
+            from core.retrieval.coverage import evidence_relevance
+
+            if evidence_relevance(evidence_to_document(child)) is not None:
+                witness = child["metadata"].get("support_quote") or child["content"]
+        if not isinstance(witness, str) or not witness or witness not in content[:4000]:
+            for key in ("grade_score", "rerank_prob", "rerank_probability", "rerank_score"):
+                metadata.pop(key, None)
+            metadata.pop("rerank_applied", None)
     score = probability(metadata.get("grade_score"))
     if score is None:
         score = probability(metadata.get("rerank_prob"))
     if score is None:
         score = raw_logit_probability(metadata.get("rerank_score"))
-    content = str(document.page_content or "")
     source = str(metadata.get("source") or "")
     title = str(metadata.get("title") or "")
     degraded |= len(content) > 4000 or len(source) > 500 or len(title) > 500

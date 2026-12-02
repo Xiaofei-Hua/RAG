@@ -8,6 +8,8 @@ from langchain_core.documents import Document
 
 from core.retrieval.scoring import probability, raw_logit_probability
 
+MIN_RELEVANCE = 0.35
+
 
 def facet_id(facet: str, scope: str = "") -> str:
     raw = scope + "\n" + " ".join(facet.split())
@@ -78,7 +80,9 @@ def merge_support(*groups: object) -> list[dict]:
     return list(combined.values())[:64]
 
 
-def coverage(documents: list[Document], required: list[str], threshold: float = 0.35) -> dict:
+def coverage(
+    documents: list[Document], required: list[str], threshold: float = MIN_RELEVANCE
+) -> dict:
     known, supported = set(), set()
     for document in documents:
         for record in merge_support(document.metadata.get("facet_support")):
