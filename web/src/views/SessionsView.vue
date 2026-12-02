@@ -60,7 +60,7 @@
         </div>
 
         <div class="record-footer session-footer">
-          <span class="flex-row session-time">
+          <span class="flex-row record-metadata session-time">
             <AppIcon name="clock" :size="14" />
             {{ formatDate(session.created_at, true) }}
           </span>
@@ -242,12 +242,6 @@ function startNewSession() {
 }
 
 .stat-label {
-  font-size: 12px;
-  color: var(--neutral-500);
-}
-
-.session-time {
-  gap: var(--spacing-xs);
   font-size: 12px;
   color: var(--neutral-500);
 }

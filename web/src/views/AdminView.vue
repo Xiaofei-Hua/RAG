@@ -9,7 +9,7 @@
       </div>
     </PageHeader>
 
-    <div class="section" data-testid="admin-section-health">
+    <div class="management-panel section" data-testid="admin-section-health">
       <div class="flex-row section-header">
         <h2>
           <AppIcon :size="20">
@@ -54,7 +54,7 @@
       </div>
     </div>
 
-    <div class="section" data-testid="admin-section-circuits">
+    <div class="management-panel section" data-testid="admin-section-circuits">
       <div class="flex-row section-header">
         <h2>
           <AppIcon :size="20">
@@ -100,7 +100,7 @@
       </div>
     </div>
 
-    <div class="section" data-testid="admin-credentials">
+    <div class="management-panel section" data-testid="admin-credentials">
       <label for="admin-key">管理凭据</label>
       <input id="admin-key" v-model="adminKey" type="password" autocomplete="off"
         placeholder="需要管理权限时填写" data-testid="admin-key" />
@@ -108,7 +108,7 @@
       <p v-if="adminError" role="alert" class="operation-error" data-testid="admin-error">{{ adminError }}</p>
     </div>
 
-    <div class="section" data-testid="admin-section-degradation">
+    <div class="management-panel section" data-testid="admin-section-degradation">
       <div class="flex-row section-header">
         <h2>
           <AppIcon name="settings" :size="20" />
@@ -133,7 +133,7 @@
       </div>
     </div>
 
-    <div class="section" data-testid="admin-section-metrics">
+    <div class="management-panel section" data-testid="admin-section-metrics">
       <div class="flex-row section-header">
         <h2>
           <AppIcon :size="20">
@@ -362,11 +362,7 @@ function formatUptime(seconds: number): string {
 #admin-key { margin-left: var(--spacing-md); padding: var(--spacing-sm); max-width: 100%; }
 
 .section {
-  background: white;
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-lg);
   margin-bottom: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
 }
 
 .section-header {

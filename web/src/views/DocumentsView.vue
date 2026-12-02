@@ -60,7 +60,7 @@
       <span class="progress-text">正在上传 ({{ uploadCurrent }}/{{ uploadTotal }})... {{ uploadProgress }}%</span>
     </div>
 
-    <div class="document-section">
+    <div class="management-panel document-section">
       <div class="flex-row section-header">
         <h2>已上传文档</h2>
         <div class="section-actions">
@@ -96,7 +96,7 @@
           <div class="doc-body">
             <h4 class="doc-name">{{ doc.filename }}</h4>
             <div class="doc-meta">
-              <span class="flex-row meta-item">
+              <span class="flex-row record-metadata meta-item">
                 <AppIcon :size="12">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
@@ -104,7 +104,7 @@
                 </AppIcon>
                 {{ formatSize(doc.size_bytes) }}
               </span>
-              <span class="flex-row meta-item">
+              <span class="flex-row record-metadata meta-item">
                 <AppIcon :size="12">
                   <rect x="3" y="3" width="7" height="7"/>
                   <rect x="14" y="3" width="7" height="7"/>
@@ -430,13 +430,6 @@ function getStatusText(status: string): string {
   font-weight: 500;
 }
 
-.document-section {
-  background: white;
-  border-radius: var(--radius-xl);
-  padding: var(--spacing-lg);
-  box-shadow: var(--shadow-sm);
-}
-
 .section-header {
   justify-content: space-between;
   margin-bottom: var(--spacing-lg);
@@ -517,13 +510,6 @@ function getStatusText(status: string): string {
   gap: var(--spacing-xs);
 }
 
-.btn-icon-sm {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--neutral-500);
-}
-
 .btn-icon-sm:hover {
   background: var(--neutral-200);
   color: var(--neutral-700);
@@ -548,12 +534,6 @@ function getStatusText(status: string): string {
 .doc-meta {
   display: flex;
   gap: var(--spacing-md);
-}
-
-.meta-item {
-  gap: var(--spacing-xs);
-  font-size: 12px;
-  color: var(--neutral-500);
 }
 
 .status-badge {

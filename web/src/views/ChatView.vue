@@ -193,7 +193,7 @@
             <AppIcon name="file" :size="18" />
             参考来源
           </h3>
-          <button class="flex-center btn-close" @click="showSources = false">
+          <button class="flex-center btn-icon-sm btn-close" @click="showSources = false">
             <AppIcon :size="16">
               <path d="M18 6L6 18M6 6l12 12"/>
             </AppIcon>
@@ -542,10 +542,14 @@ watch(
   overflow: hidden;
 }
 
-.chat-header {
+.chat-header,
+.sources-header {
   justify-content: space-between;
   padding: var(--spacing-md) var(--spacing-lg);
   border-bottom: 1px solid var(--neutral-200);
+}
+
+.chat-header {
   background: var(--neutral-50);
 }
 
@@ -1045,12 +1049,6 @@ textarea {
   overflow: hidden;
 }
 
-.sources-header {
-  justify-content: space-between;
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: 1px solid var(--neutral-200);
-}
-
 .sources-header h3 {
   display: flex;
   align-items: center;
@@ -1061,13 +1059,6 @@ textarea {
 }
 
 .sources-header h3 svg {
-  color: var(--neutral-500);
-}
-
-.btn-close {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
   color: var(--neutral-500);
 }
 
