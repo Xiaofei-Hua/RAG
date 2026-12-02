@@ -311,6 +311,7 @@
     }
   ],
   "qa": {
+    "delivered_workspace": "28 passed in 2.69s",
     "offline": "3088 passed, 6 skipped, 3 warnings in 84.80s (0:01:24)",
     "live": "6 passed, 25 deselected, 1 warning in 213.21s (0:03:33)",
     "playwright": [
@@ -760,5 +761,389 @@
       "qualification_changes": []
     },
     "exposure": "固定新题的发布候选复测；其首轮在实现之前封存，首轮分类结果已用于工程诊断。"
+  },
+  "postfreeze_blind": {
+    "dataset": "postfreeze-blind",
+    "executions_per_version": 1,
+    "freeze": {
+      "frozen_at_utc": "2026-12-02T13:54:56.302070+00:00",
+      "candidate": "ddb4b56",
+      "baseline": "85001cc",
+      "documents": 4,
+      "cases": 6,
+      "slots": 9,
+      "mode_counts": {
+        "fast": 3,
+        "thinking": 6
+      },
+      "model_run_started": false,
+      "assessment": "independently randomized opaque outcome identifiers; original identifiers and timings withheld until manual semantic decisions are stored"
+    },
+    "manual_decisions_locked_utc": "2026-12-02T13:58:30.200930+00:00",
+    "serial_run_order": [
+      {
+        "label": "violet",
+        "start_utc": "2026-12-02T13:55:30.374372+00:00",
+        "concurrency": 4,
+        "end_utc": "2026-12-02T13:56:23.048697+00:00",
+        "exit": 0,
+        "version": "candidate"
+      },
+      {
+        "label": "amber",
+        "start_utc": "2026-12-02T13:56:23.053145+00:00",
+        "concurrency": 4,
+        "end_utc": "2026-12-02T13:57:12.845037+00:00",
+        "exit": 0,
+        "version": "baseline"
+      }
+    ],
+    "versions": {
+      "candidate": {
+        "commit": "ddb4b56",
+        "summary": {
+          "planned": 9,
+          "completed": 9,
+          "qualified": 9,
+          "strict_formal_budget_filter_qualified": 9,
+          "transport_ok": 9,
+          "confirmed_fixtures": 9,
+          "verified_histories": 9,
+          "verified_all_public_sources": 9,
+          "budget_terminal_count": 0,
+          "denied_or_timed_out_requests": 0,
+          "rank": 9,
+          "all_p50_ms": 7398.663932999625,
+          "all_p95_ms": 13378.440664000664,
+          "first_body_p95_ms": 13370.886569002323,
+          "qualified_rank_ms": 13378.440664000664,
+          "strict_qualified_rank_ms": 13378.440664000664
+        },
+        "by_case": {
+          "planned": 6,
+          "qualified_in_every_planned_mode": 6,
+          "rows": {
+            "p01": true,
+            "p02": true,
+            "p03": true,
+            "p04": true,
+            "p05": true,
+            "p06": true
+          }
+        },
+        "by_mode": {
+          "fast": {
+            "planned": 3,
+            "completed": 3,
+            "qualified": 3,
+            "strict_formal_budget_filter_qualified": 3,
+            "transport_ok": 3,
+            "confirmed_fixtures": 3,
+            "verified_histories": 3,
+            "verified_all_public_sources": 3,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 3,
+            "all_p50_ms": 4061.833982999815,
+            "all_p95_ms": 4656.9938590000675,
+            "first_body_p95_ms": 4654.297854001925,
+            "qualified_rank_ms": 4656.9938590000675,
+            "strict_qualified_rank_ms": 4656.9938590000675
+          },
+          "thinking": {
+            "planned": 6,
+            "completed": 6,
+            "qualified": 6,
+            "strict_formal_budget_filter_qualified": 6,
+            "transport_ok": 6,
+            "confirmed_fixtures": 6,
+            "verified_histories": 6,
+            "verified_all_public_sources": 6,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 6,
+            "all_p50_ms": 9719.750498999929,
+            "all_p95_ms": 13378.440664000664,
+            "first_body_p95_ms": 13370.886569002323,
+            "qualified_rank_ms": 13378.440664000664,
+            "strict_qualified_rank_ms": 13378.440664000664
+          }
+        },
+        "by_capability": {
+          "evidence_dependent_calculation": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 13378.440664000664,
+            "all_p95_ms": 13378.440664000664,
+            "first_body_p95_ms": 13370.886569002323,
+            "qualified_rank_ms": 13378.440664000664,
+            "strict_qualified_rank_ms": 13378.440664000664
+          },
+          "evidence_with_unavailable_action": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 7398.663932999625,
+            "all_p95_ms": 7398.663932999625,
+            "first_body_p95_ms": 7390.656109997508,
+            "qualified_rank_ms": 7398.663932999625,
+            "strict_qualified_rank_ms": 7398.663932999625
+          },
+          "missing_document_field": {
+            "planned": 2,
+            "completed": 2,
+            "qualified": 2,
+            "strict_formal_budget_filter_qualified": 2,
+            "transport_ok": 2,
+            "confirmed_fixtures": 2,
+            "verified_histories": 2,
+            "verified_all_public_sources": 2,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 2,
+            "all_p50_ms": 4061.833982999815,
+            "all_p95_ms": 11059.732920999522,
+            "first_body_p95_ms": 11054.01551900286,
+            "qualified_rank_ms": 11059.732920999522,
+            "strict_qualified_rank_ms": 11059.732920999522
+          },
+          "single_original_facts": {
+            "planned": 4,
+            "completed": 4,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 4,
+            "confirmed_fixtures": 4,
+            "verified_histories": 4,
+            "verified_all_public_sources": 4,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 4,
+            "all_p50_ms": 4656.9938590000675,
+            "all_p95_ms": 10695.919187000982,
+            "first_body_p95_ms": 10690.160977999767,
+            "qualified_rank_ms": 10695.919187000982,
+            "strict_qualified_rank_ms": 10695.919187000982
+          },
+          "two_original_synthesis": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 6932.614217999799,
+            "all_p95_ms": 6932.614217999799,
+            "first_body_p95_ms": 6925.771508998878,
+            "qualified_rank_ms": 6932.614217999799,
+            "strict_qualified_rank_ms": 6932.614217999799
+          }
+        }
+      },
+      "baseline": {
+        "commit": "85001cc",
+        "summary": {
+          "planned": 9,
+          "completed": 9,
+          "qualified": 7,
+          "strict_formal_budget_filter_qualified": 7,
+          "transport_ok": 9,
+          "confirmed_fixtures": 9,
+          "verified_histories": 9,
+          "verified_all_public_sources": 9,
+          "budget_terminal_count": 0,
+          "denied_or_timed_out_requests": 0,
+          "rank": 9,
+          "all_p50_ms": 6222.292894999555,
+          "all_p95_ms": 11256.95839599939,
+          "first_body_p95_ms": 11247.033876999922,
+          "qualified_rank_ms": null,
+          "strict_qualified_rank_ms": null
+        },
+        "by_case": {
+          "planned": 6,
+          "qualified_in_every_planned_mode": 4,
+          "rows": {
+            "p01": true,
+            "p02": true,
+            "p03": true,
+            "p04": false,
+            "p05": true,
+            "p06": false
+          }
+        },
+        "by_mode": {
+          "fast": {
+            "planned": 3,
+            "completed": 3,
+            "qualified": 3,
+            "strict_formal_budget_filter_qualified": 3,
+            "transport_ok": 3,
+            "confirmed_fixtures": 3,
+            "verified_histories": 3,
+            "verified_all_public_sources": 3,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 3,
+            "all_p50_ms": 4179.917797999224,
+            "all_p95_ms": 4618.391124000482,
+            "first_body_p95_ms": 4616.022483998677,
+            "qualified_rank_ms": 4618.391124000482,
+            "strict_qualified_rank_ms": 4618.391124000482
+          },
+          "thinking": {
+            "planned": 6,
+            "completed": 6,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 6,
+            "confirmed_fixtures": 6,
+            "verified_histories": 6,
+            "verified_all_public_sources": 6,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 6,
+            "all_p50_ms": 10179.5688050006,
+            "all_p95_ms": 11256.95839599939,
+            "first_body_p95_ms": 11247.033876999922,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          }
+        },
+        "by_capability": {
+          "evidence_dependent_calculation": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 0,
+            "strict_formal_budget_filter_qualified": 0,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 11256.95839599939,
+            "all_p95_ms": 11256.95839599939,
+            "first_body_p95_ms": 11247.033876999922,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          },
+          "evidence_with_unavailable_action": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 0,
+            "strict_formal_budget_filter_qualified": 0,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 6141.617707999103,
+            "all_p95_ms": 6141.617707999103,
+            "first_body_p95_ms": 6135.43504900008,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          },
+          "missing_document_field": {
+            "planned": 2,
+            "completed": 2,
+            "qualified": 2,
+            "strict_formal_budget_filter_qualified": 2,
+            "transport_ok": 2,
+            "confirmed_fixtures": 2,
+            "verified_histories": 2,
+            "verified_all_public_sources": 2,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 2,
+            "all_p50_ms": 3496.299235001061,
+            "all_p95_ms": 6222.292894999555,
+            "first_body_p95_ms": 6213.948128999618,
+            "qualified_rank_ms": 6222.292894999555,
+            "strict_qualified_rank_ms": 6222.292894999555
+          },
+          "single_original_facts": {
+            "planned": 4,
+            "completed": 4,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 4,
+            "confirmed_fixtures": 4,
+            "verified_histories": 4,
+            "verified_all_public_sources": 4,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 4,
+            "all_p50_ms": 4618.391124000482,
+            "all_p95_ms": 10788.969655000983,
+            "first_body_p95_ms": 10783.373266000126,
+            "qualified_rank_ms": 10788.969655000983,
+            "strict_qualified_rank_ms": 10788.969655000983
+          },
+          "two_original_synthesis": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 10179.5688050006,
+            "all_p95_ms": 10179.5688050006,
+            "first_body_p95_ms": 10157.005031000153,
+            "qualified_rank_ms": 10179.5688050006,
+            "strict_qualified_rank_ms": 10179.5688050006
+          }
+        }
+      }
+    },
+    "comparison": {
+      "retained_pass": 7,
+      "recovered": 2,
+      "regressed": 0,
+      "retained_failure": 0
+    },
+    "jointly_qualified": {
+      "count": 7,
+      "baseline_p50_ms": 6222.292894999555,
+      "candidate_p50_ms": 6932.614217999799,
+      "baseline_p95_ms": 10788.969655000983,
+      "candidate_p95_ms": 11059.732920999522,
+      "signed_paired_delta_p50_ms": -93.05046800000127,
+      "signed_paired_delta_p95_ms": 4837.4400259999675
+    },
+    "all_complete_p95_delta_ms": 2121.482268001273,
+    "qualification_rules": "Semantic vote blinded to commit, run alias and timing plus evidence, history, tool and transport checks. Ordinary recoverable denials are broken out separately.",
+    "latency_rules": "Client time to complete and to first validated body SSE. All nearest-rank across all planned slots; qualified P95 must reach ceil(0.95 * planned). Units are milliseconds.",
+    "exposure": "All new materials, plans, scope exceptions, modes and pass criteria fixed after both business snapshots, before any model run on this suite. No earlier question or receipt was used."
   }
 }
