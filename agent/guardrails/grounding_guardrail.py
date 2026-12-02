@@ -251,7 +251,12 @@ class GroundingGuardrail:
             claims, judge, verdicts, jobs = prepared
             for ids, name, args in jobs:
                 try:
-                    value = getattr(judge, name)(*args)
+                    if name == "entail":
+                        value = judge.entail(*args)
+                    elif name == "entail_many":
+                        value = judge.entail_many(*args)
+                    else:
+                        value = judge.online_entail(*args)
                     self._assign(verdicts, ids, value)
                 except Exception as exc:
                     log.debug("Grounding batch unavailable: {}", type(exc).__name__)
@@ -271,7 +276,12 @@ class GroundingGuardrail:
 
             async def entail(ids, name, args):
                 async with semaphore:
-                    value = await getattr(judge, f"a{name}")(*args)
+                    if name == "entail":
+                        value = await judge.aentail(*args)
+                    elif name == "entail_many":
+                        value = await judge.aentail_many(*args)
+                    else:
+                        value = await judge.aonline_entail(*args)
                     self._assign(verdicts, ids, value)
 
             results = await asyncio.gather(*(entail(*job) for job in jobs), return_exceptions=True)
