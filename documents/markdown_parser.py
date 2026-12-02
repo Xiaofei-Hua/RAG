@@ -1,12 +1,4 @@
-"""
-Markdown Parser for RAG Pipeline
-
-A production-grade markdown parser that:
-- Loads markdown files using UnstructuredMarkdownLoader
-- Merges elements by title hierarchy (O(n) algorithm)
-- Performs semantic chunking with token-aware thresholds
-- Provides safe tiktoken usage with offline fallback
-"""
+"""Parse Markdown headings and paragraphs into source-aware sections and retrieval chunks."""
 
 from __future__ import annotations
 
@@ -15,7 +7,7 @@ import os
 import time
 from collections.abc import Iterable, Sequence
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -23,15 +15,12 @@ from langchain_community.document_loaders import UnstructuredMarkdownLoader
 from langchain_core.documents import Document
 from langchain_experimental.text_splitter import SemanticChunker
 
+from documents.format_parsers import TEXT_SPLIT_SEPARATORS, get_recursive_splitter_type
 from utils.log_utils import log
 
 
 def _get_local_embeddings():
-    """
-    Reuse the global singleton from models/embedding_models.py.
-
-    Ensures only one embedding model instance is loaded in the process.
-    """
+    """Resolve the shared embedding model on first use."""
     from models.embedding_models import get_local_embeddings
 
     return get_local_embeddings()
@@ -39,19 +28,10 @@ def _get_local_embeddings():
 
 def _late_chunking_enabled() -> bool:
     """Whether late chunking is enabled (env LATE_CHUNKING_ENABLED, default true)."""
-    import os
-
     return os.getenv("LATE_CHUNKING_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
 
 
-# version-safe import
-try:
-    from langchain_text_splitters import RecursiveCharacterTextSplitter
-except ImportError:
-    try:
-        from langchain.text_splitter import RecursiveCharacterTextSplitter  # type: ignore
-    except ImportError:
-        RecursiveCharacterTextSplitter = None  # type: ignore
+RecursiveCharacterTextSplitter = get_recursive_splitter_type()
 
 __all__ = [
     "MarkdownParser",
@@ -59,9 +39,6 @@ __all__ = [
     "ParserStats",
     "TokenCounter",
 ]
-
-
-# Config / Stats
 
 
 @dataclass(frozen=True)
@@ -138,9 +115,6 @@ class ParserStats:
     tokenizer_model_used: str = ""
     tokenizer_encoding_used: str = ""
     cost_ms: float = 0.0
-
-
-# Token Counter (safe)
 
 
 class TokenCounter:
@@ -265,19 +239,6 @@ class TokenCounter:
         return max(1, int(len(text) / self.CHARS_PER_TOKEN_APPROX))
 
 
-# Internal Element
-
-
-@dataclass
-class _TreeNode:
-    """Tree node for representing markdown element hierarchy."""
-
-    element: _Element
-    children: list[_TreeNode] = field(default_factory=list)
-    title_path: str = ""
-    nearest_title: _TreeNode | None = None
-
-
 @dataclass
 class _Element:
     """Internal representation of a parsed markdown element."""
@@ -290,19 +251,8 @@ class _Element:
     parent_id: str | None
 
 
-# Parser
-
-
 class MarkdownParser:
-    """
-    Production-grade Markdown Parser for RAG pipelines.
-
-    Features:
-    - O(n) preprocessing for parent_idx / nearest_title_idx / title_path
-    - Token-aware chunking with safe tiktoken usage
-    - Batch semantic splitting with fallback support
-    - Comprehensive statistics tracking
-    """
+    """Resolve section ancestry in document order and split large sections using the configured fallback."""
 
     def __init__(
         self,
@@ -336,8 +286,6 @@ class MarkdownParser:
         self._fallback_splitter: Any | None = None  # lazy init
         self.last_stats: ParserStats = ParserStats()
 
-    # Public API
-
     @property
     def semantic_splitter(self):
         """Get semantic splitter (lazy initialization to defer spaCy download)."""
@@ -358,16 +306,7 @@ class MarkdownParser:
     def parse_markdown_to_documents(
         self, md_file: str | Path, *, encoding: str = "utf-8"
     ) -> list[Document]:
-        """
-        Parse a markdown file into a list of Document objects.
-
-        Args:
-            md_file: Path to the markdown file
-            encoding: File encoding (default: utf-8)
-
-        Returns:
-            List of Document objects after merging and chunking
-        """
+        """Read, merge and chunk a Markdown file, retaining source and heading metadata."""
         md_path = Path(md_file)
         t0 = time.perf_counter()
 
@@ -375,25 +314,21 @@ class MarkdownParser:
         stats.tokenizer_model_used = self._token_counter.model_used
         stats.tokenizer_encoding_used = self._token_counter.encoding_used
 
-        # Step 1: Load raw documents
         raw_docs = self._parse_markdown(md_path, encoding=encoding)
         stats.loaded_elements = len(raw_docs)
         self.log.info(
             f"[MarkdownParser] loaded elements = {stats.loaded_elements}, file = {md_path.name}"
         )
 
-        # Step 2: Normalize elements
         elements, dup_count = self._normalize_elements(raw_docs, md_path)
         stats.duplicates_element_id_count = dup_count
 
-        # Step 3: Precompute links (O(n))
         parent_idx, nearest_title_idx, title_path, title_count, fwd_parent = self._precompute_links(
             elements
         )
         stats.titles = title_count
         stats.forward_parent_ref_count = fwd_parent
 
-        # Step 4: Merge by title hierarchy
         merged_docs, orphan_out = self._merge_by_precomputed(
             elements=elements,
             parent_idx=parent_idx,
@@ -403,7 +338,6 @@ class MarkdownParser:
         stats.merged_docs = len(merged_docs)
         stats.orphan_elements_output = orphan_out
 
-        # Step 5: Chunk documents
         chunked_docs, sem_in, sem_out, sem_fail, fb_used = self._chunk_documents(merged_docs)
         stats.chunked_docs = len(chunked_docs)
         stats.semantic_split_input_docs = sem_in
@@ -432,8 +366,6 @@ class MarkdownParser:
         """Return statistics from the last parse operation."""
         return asdict(self.last_stats)
 
-    # Loader
-
     def _parse_markdown(self, md_path: Path, *, encoding: str) -> list[Document]:
         """Load markdown file. Uses simple regex parser by default for speed."""
         if not md_path.exists() or not md_path.is_file():
@@ -443,95 +375,51 @@ class MarkdownParser:
         return self._simple_markdown_load(md_path, encoding)
 
     def _simple_markdown_load(self, md_path: Path, encoding: str) -> list[Document]:
-        """
-        Simple markdown loader that doesn't depend on unstructured/spaCy.
-
-        Parses markdown by splitting on headings (# ) and creates
-        Title + NarrativeText elements similar to unstructured output.
-        """
+        """Read heading and paragraph elements, retaining their source order and parent IDs."""
         import re
 
-        with open(md_path, encoding=encoding) as f:
-            content = f.read()
-
+        content = md_path.read_text(encoding=encoding)
         if not content.strip():
             return []
-
-        # Split into sections by headings
         sections = re.split(r"(^#{1,6}\s+.+$)", content, flags=re.MULTILINE)
-
         documents = []
-        idx = 0
 
-        # Handle content before first heading
-        if sections and not sections[0].startswith("#"):
-            pre_content = sections[0].strip()
-            if pre_content:
-                documents.append(
-                    Document(
-                        page_content=pre_content,
-                        metadata={
-                            "category": "NarrativeText",
-                            "element_id": f"pre_{idx}",
-                            "parent_id": None,
-                        },
-                    )
-                )
-                idx += 1
-            sections = sections[1:]
-
-        # Process heading + content pairs
-        heading_stack: list[tuple[int, str]] = []
-        for i in range(0, len(sections) - 1, 2):
-            heading = sections[i].strip() if i < len(sections) else ""
-            body = sections[i + 1].strip() if i + 1 < len(sections) else ""
-
-            if not heading:
-                continue
-
-            title_text = re.sub(r"^#{1,6}\s+", "", heading)
-            title_id = f"title_{idx}"
-            level = len(heading) - len(heading.lstrip("#"))
-            while heading_stack and heading_stack[-1][0] >= level:
-                heading_stack.pop()
-            parent_id = heading_stack[-1][1] if heading_stack else None
-
-            # Add title element
+        def append(text: str, category: str, element_id: str, parent: str | None):
             documents.append(
                 Document(
-                    page_content=title_text,
-                    metadata={
-                        "category": "Title",
-                        "element_id": title_id,
-                        "parent_id": parent_id,
-                    },
+                    page_content=text,
+                    metadata={"category": category, "element_id": element_id, "parent_id": parent},
                 )
             )
-            idx += 1
 
-            heading_stack.append((level, title_id))
+        if not sections[0].startswith("#"):
+            preamble = sections[0].strip()
+            if preamble:
+                append(preamble, "NarrativeText", "pre_0", None)
+            sections = sections[1:]
 
-            # Add body content
-            if body:
-                for para in body.split("\n\n"):
-                    para = para.strip()
-                    if para:
-                        documents.append(
-                            Document(
-                                page_content=para,
-                                metadata={
-                                    "category": "NarrativeText",
-                                    "element_id": f"text_{idx}",
-                                    "parent_id": title_id,
-                                },
-                            )
-                        )
-                        idx += 1
+        stack: list[tuple[int, str]] = []
+        for i in range(0, len(sections) - 1, 2):
+            heading = sections[i].strip()
+            if not heading:
+                continue
+            level = len(heading) - len(heading.lstrip("#"))
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            title_id = f"title_{len(documents)}"
+            append(
+                re.sub(r"^#{1,6}\s+", "", heading),
+                "Title",
+                title_id,
+                stack[-1][1] if stack else None,
+            )
+            stack.append((level, title_id))
+            for paragraph in sections[i + 1].strip().split("\n\n"):
+                if text := paragraph.strip():
+                    append(text, "NarrativeText", f"text_{len(documents)}", title_id)
 
         self.log.info(f"Simple markdown loader: {len(documents)} elements from {md_path.name}")
         return documents
-
-    # Normalize
 
     def _clean_metadata(self, metadata: dict[str, Any]) -> dict[str, Any]:
         """Clean and normalize metadata dictionary."""
@@ -558,16 +446,12 @@ class MarkdownParser:
             element_id = metadata.get("element_id")
             parent_id = metadata.get("parent_id")
 
-            # Normalize IDs
             element_id = element_id if isinstance(element_id, str) and element_id else None
             parent_id = parent_id if isinstance(parent_id, str) and parent_id else None
 
-            # Track duplicates
             if element_id:
-                if element_id in seen_ids:
-                    dup_count += 1
-                else:
-                    seen_ids.add(element_id)
+                dup_count += element_id in seen_ids
+                seen_ids.add(element_id)
 
             elements.append(
                 _Element(
@@ -582,142 +466,32 @@ class MarkdownParser:
 
         return elements, dup_count
 
-    # Build Tree & DFS Traversal
-
-    def _build_element_tree(
-        self, elements: Sequence[_Element]
-    ) -> tuple[list[_TreeNode], dict[int, _TreeNode], dict[str, _TreeNode], int]:
-        """
-        Build a tree structure from elements based on parent_id relationships.
-
-        Returns:
-            - roots: List of root nodes (elements without valid parent)
-            - idx_to_node: Mapping from element index to tree node
-            - id_to_node: Mapping from element_id to tree node
-            - forward_parent_ref: Count of forward parent references
-        """
-        # First pass: create tree nodes and build mappings
-        idx_to_node: dict[int, _TreeNode] = {}
-        id_to_node: dict[str, _TreeNode] = {}
-
-        for el in elements:
-            node = _TreeNode(element=el)
-            idx_to_node[el.idx] = node
-            if el.element_id:
-                id_to_node[el.element_id] = node
-
-        # Second pass: build parent-child relationships
-        forward_parent_ref = 0
-        roots: list[_TreeNode] = []
-        nodes_list = list(idx_to_node.values())
-
-        for node in nodes_list:
-            el = node.element
-            if el.parent_id and el.parent_id in id_to_node:
-                parent_node = id_to_node[el.parent_id]
-                # Check if parent appears before child (valid tree)
-                if parent_node.element.idx < el.idx:
-                    parent_node.children.append(node)
-                else:
-                    # Forward reference: parent appears after child
-                    forward_parent_ref += 1
-                    roots.append(node)
-            else:
-                # No parent or invalid parent_id -> root
-                if el.parent_id:  # parent_id exists but not found in id_to_node
-                    forward_parent_ref += 1
-                roots.append(node)
-
-        return roots, idx_to_node, id_to_node, forward_parent_ref
-
-    def _dfs_compute_title_info(
-        self,
-        node: _TreeNode,
-        parent_title_path: str,
-        current_nearest_title: _TreeNode | None,
-    ) -> None:
-        """
-        DFS traversal to compute title_path and nearest_title for each node.
-
-        Args:
-            node: Current tree node
-            parent_title_path: Title path from parent (for building hierarchy)
-            current_nearest_title: Nearest title ancestor (for content elements)
-        """
-        el = node.element
-
-        if el.category == "Title":
-            # Build title path: parent_path + current_title
-            if parent_title_path:
-                node.title_path = f"{parent_title_path}{self.cfg.title_path_sep}{el.text}"
-            else:
-                node.title_path = el.text
-            # This node becomes the nearest title for itself and descendants
-            node.nearest_title = node
-            nearest_for_children = node
-        else:
-            # Non-title element: inherit parent's title path and nearest title
-            node.title_path = parent_title_path
-            node.nearest_title = current_nearest_title
-            nearest_for_children = current_nearest_title
-
-        # Recursively process children
-        for child in node.children:
-            self._dfs_compute_title_info(child, node.title_path, nearest_for_children)
-
     def _precompute_links(
         self, elements: Sequence[_Element]
     ) -> tuple[list[int], list[int], dict[int, str], int, int]:
-        """
-        Precompute parent indices, nearest title indices, and title paths using DFS.
-
-        Returns:
-            - parent_idx: List where parent_idx[i] is the index of element i's parent
-            - nearest_title_idx: List where nearest_title_idx[i] is the index of nearest title
-            - title_path: Dict mapping element index to its full title path string
-            - title_count: Total number of titles
-            - forward_parent_ref: Count of forward parent references (parent appears after child)
-        """
-        # Build tree structure (includes idx_to_node and id_to_node mappings)
-        roots, idx_to_node, id_to_node, forward_parent_ref = self._build_element_tree(elements)
-
-        # DFS to compute title_path and nearest_title for all nodes
-        for root in roots:
-            self._dfs_compute_title_info(root, "", None)
-
-        # Extract results into arrays/dicts
-        n = len(elements)
-        parent_idx: list[int] = [-1] * n
-        nearest_title_idx: list[int] = [-1] * n
-        title_path: dict[int, str] = {}
-        title_count = 0
-
+        """Resolve each element against earlier parents in document order."""
+        # 重复 ID 以末次声明为准，即使它位于当前元素之后。
+        by_id = {el.element_id: el.idx for el in elements if el.element_id}
+        parents = []
+        nearest = []
+        paths: dict[int, str] = {}
+        titles = unresolved = 0
         for el in elements:
-            idx = el.idx
-            node = idx_to_node[idx]
-
-            # Resolve parent index
-            if el.parent_id and el.parent_id in id_to_node:
-                parent_node = id_to_node[el.parent_id]
-                # Only set if parent appears before child
-                if parent_node.element.idx < idx:
-                    parent_idx[idx] = parent_node.element.idx
-
-            # Get nearest title index from DFS result
-            if node.nearest_title is not None:
-                nearest_title_idx[idx] = node.nearest_title.element.idx
-
-            # Get title path from DFS result
-            if node.title_path:
-                title_path[idx] = node.title_path
-
-            # Count titles
+            parent = by_id.get(el.parent_id, -1)
+            if el.parent_id and not 0 <= parent < el.idx:
+                unresolved += 1
+                parent = -1
+            path = paths.get(parent, "")
             if el.category == "Title":
-                title_count += 1
-
-        return parent_idx, nearest_title_idx, title_path, title_count, forward_parent_ref
-
-    # Merge
+                titles += 1
+                nearest.append(el.idx)
+                path = f"{path}{self.cfg.title_path_sep}{el.text}" if path else el.text
+            else:
+                nearest.append(nearest[parent] if parent >= 0 else -1)
+            parents.append(parent)
+            if path:
+                paths[el.idx] = path
+        return parents, nearest, paths, titles, unresolved
 
     def _merge_by_precomputed(
         self,
@@ -728,14 +502,11 @@ class MarkdownParser:
         title_path: dict[int, str],
     ) -> tuple[list[Document], int]:
         """Merge elements by title hierarchy using precomputed indices."""
-        title_bucket: dict[int, list[str]] = {}
+        title_bucket: dict[int, list[str]] = {
+            el.idx: [] for el in elements if el.category == "Title"
+        }
         out_with_idx: list[tuple[int, Document]] = []
         orphan_out = 0
-
-        # Initialize title buckets
-        for i, el in enumerate(elements):
-            if el.category == "Title":
-                title_bucket[i] = []
 
         # Distribute content to title buckets
         for i, el in enumerate(elements):
@@ -751,7 +522,7 @@ class MarkdownParser:
 
             # Assign to nearest title bucket
             t_idx = nearest_title_idx[i]
-            if t_idx != -1 and t_idx in title_bucket:
+            if t_idx in title_bucket:
                 title_bucket[t_idx].append(el.text)
             else:
                 # Orphan element
@@ -762,9 +533,9 @@ class MarkdownParser:
                     orphan_out += 1
 
         # Build merged documents
-        for t_idx in sorted(title_bucket.keys()):
+        for t_idx, parts in title_bucket.items():
             t_el = elements[t_idx]
-            merged_content = self.cfg.join_content_sep.join(title_bucket[t_idx]).strip()
+            merged_content = self.cfg.join_content_sep.join(parts).strip()
             t_path = (title_path.get(t_idx) or t_el.text).strip()
 
             # Skip empty titles if configured
@@ -798,8 +569,6 @@ class MarkdownParser:
         # Use first 16 chars of SHA256 for shorter but still unique ID
         return hashlib.sha256(raw).hexdigest()[:16]
 
-    # Chunking
-
     def _is_over_threshold(self, text: str) -> bool:
         """Check if text exceeds the configured token/char threshold."""
         if not text:
@@ -827,34 +596,11 @@ class MarkdownParser:
             chunk_size=self.cfg.fallback_chunk_size_tokens,
             chunk_overlap=self.cfg.fallback_chunk_overlap_tokens,
             length_function=self._token_counter.count,  # Token-aware with fallback
-            separators=[
-                "\n\n",
-                "\n",
-                "。",
-                "！",
-                "？",
-                ".",
-                "!",
-                "?",
-                "；",
-                ";",
-                "，",
-                ",",
-                " ",
-                "",
-            ],
+            separators=list(TEXT_SPLIT_SEPARATORS),
         )
 
     def _maybe_apply_late_chunking(self, parent: Document, pieces: list[Document]) -> None:
-        """Attach late-chunked dense vectors to each piece's metadata (§3.5).
-
-        F-04: uses BGEM3Embeddings.encode_late_chunked (section-level forward →
-        token-level last_hidden_state → per-span mean-pool). F-05: only dense;
-        sparse remains per-chunk (computed at Milvus insert time). F-08: spans
-        reconstructed via sequential cursor search. F-06: semaphore-serialised
-        inside encode_late_chunked. Degrades silently (no metadata key) on any
-        failure so add_documents falls back to per-chunk embed.
-        """
+        """Pool parent token spans for dense vectors and fall back to per-chunk embedding on failure."""
         if not pieces:
             return
         try:
@@ -875,7 +621,6 @@ class MarkdownParser:
         # F-08: reconstruct char spans via sequential cursor search.
         spans: list[tuple[int, int]] = []
         cursor = 0
-        ok = True
         for piece in pieces:
             chunk_text = piece.page_content or ""
             if not chunk_text:
@@ -885,13 +630,12 @@ class MarkdownParser:
             if idx == -1:
                 # Splitter normalised whitespace/newlines → substring not found.
                 # F-08 degradation: skip late chunking for this whole section.
-                ok = False
-                break
+                self.log.debug(
+                    "[MarkdownParser] late chunking skipped (span reconstruction failed)"
+                )
+                return
             spans.append((idx, idx + len(chunk_text)))
             cursor = idx + len(chunk_text)
-        if not ok or not spans:
-            self.log.debug("[MarkdownParser] late chunking skipped (span reconstruction failed)")
-            return
 
         try:
             dense_vecs = emb.encode_late_chunked(parent_text, spans)
@@ -906,16 +650,7 @@ class MarkdownParser:
     def _chunk_documents(
         self, docs: Sequence[Document]
     ) -> tuple[list[Document], int, int, int, int]:
-        """
-        Chunk documents using semantic splitting for large docs.
-
-        Returns:
-            - List of chunked documents
-            - semantic_split_input_docs: Number of docs sent to semantic splitter
-            - semantic_split_output_docs: Number of docs produced by semantic splitter
-            - semantic_split_failed_docs: Number of docs that failed semantic splitting
-            - fallback_split_used_docs: Number of docs processed by fallback splitter
-        """
+        """Return chunks and counts for semantic inputs, outputs, failures and fallback splits."""
         small: list[Document] = []
         large: list[Document] = []
 
@@ -1011,14 +746,6 @@ class MarkdownParser:
 
         return result, semantic_in, semantic_out, semantic_fail, fallback_used
 
-    @staticmethod
-    def _batched(items: Sequence[Document], batch_size: int) -> Iterable[Sequence[Document]]:
-        """Yield batches of documents."""
-        for i in range(0, len(items), batch_size):
-            yield items[i : i + batch_size]
-
-
-# Main Entry Point
 
 if __name__ == "__main__":
     file_path = os.path.join(

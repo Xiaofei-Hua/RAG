@@ -1,16 +1,4 @@
-"""
-Multi-format document parsers: DOCX, PPTX, HTML, plus plain-text fallback.
-
-Each parser returns ``List[Document]`` (one Document per paragraph / slide /
-section) with ``source`` metadata set to the filename. Parsers are
-dependency-soft: the required library (python-docx / python-pptx /
-beautifulsoup4) is imported lazily so the module loads even when the library
-is absent — a clear ``RuntimeError`` is raised only when that format is
-actually requested.
-
-This keeps the offline/default deployment free of extra heavy deps while
-making the formats available wherever the libs are installed.
-"""
+"""Parse DOCX paragraphs, PPTX slides and HTML sections with lazy format-specific dependencies."""
 
 from __future__ import annotations
 
@@ -19,6 +7,36 @@ from langchain_core.documents import Document
 from utils.log_utils import log
 
 __all__ = ["parse_docx", "parse_pptx", "parse_html", "parse_by_extension"]
+
+
+TEXT_SPLIT_SEPARATORS = (
+    "\n\n",
+    "\n",
+    "。",
+    "！",
+    "？",
+    ".",
+    "!",
+    "?",
+    "；",
+    ";",
+    "，",
+    ",",
+    " ",
+    "",
+)
+
+
+def get_recursive_splitter_type():
+    """Resolve the recursive splitter from either supported LangChain package layout."""
+    try:
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+    except ImportError:
+        try:
+            from langchain.text_splitter import RecursiveCharacterTextSplitter
+        except ImportError:
+            return None
+    return RecursiveCharacterTextSplitter
 
 
 def parse_docx(file_path: str, source: str = "") -> list[Document]:
@@ -138,11 +156,7 @@ def parse_html(file_path: str, source: str = "") -> list[Document]:
 
 
 def parse_by_extension(file_path: str, source: str = "") -> list[Document]:
-    """
-    Dispatch to the right parser by file extension.
-
-    Raises ValueError for unknown extensions.
-    """
+    """Dispatch by extension and raise ValueError for unsupported formats."""
     import os
 
     ext = os.path.splitext(file_path)[1].lower()

@@ -49,6 +49,29 @@ class TestMarkdownHeadingStack:
 
         assert [document.page_content for document in documents] == ["Heading\n\nSmall body."]
 
+    def test_links_in_deep_imported_hierarchy_preserve_the_original_title(self, tmp_path):
+        from documents.markdown_parser import MarkdownParser, MarkdownParserConfig
+
+        parser = MarkdownParser(config=MarkdownParserConfig(use_tiktoken=False))
+        documents = [
+            Document(
+                page_content="root" if i == 0 else "item",
+                metadata={
+                    "category": "Title" if i == 0 else "ListItem",
+                    "element_id": str(i),
+                    "parent_id": str(i - 1) if i else None,
+                },
+            )
+            for i in range(1500)
+        ]
+        elements, duplicates = parser._normalize_elements(documents, tmp_path / "list.md")
+        parents, nearest, paths, titles, unresolved = parser._precompute_links(elements)
+
+        assert (duplicates, titles, unresolved) == (0, 1, 0)
+        assert parents == list(range(-1, len(elements) - 1))
+        assert nearest == [0] * len(elements)
+        assert list(paths.values()) == ["root"] * len(elements)
+
 
 class TestStructuredEvidence:
     def test_sanitizes_metadata_and_escapes_delimiter(self):
