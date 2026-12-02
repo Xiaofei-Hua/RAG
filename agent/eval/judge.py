@@ -49,10 +49,14 @@ def _verdict_fields():
 _SINGLE_ENTAIL_FORMAT = _response_format("grounding_verdict", _verdict_fields())
 _BATCH_ENTAIL_FORMAT = _response_format(
     "grounding_batch_verdicts",
-    {"verdicts": {
-        "type": "array", "minItems": 2, "maxItems": 4,
-        "items": _required_object({"id": {"type": "integer"}, **_verdict_fields()}),
-    }},
+    {
+        "verdicts": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 4,
+            "items": _required_object({"id": {"type": "integer"}, **_verdict_fields()}),
+        }
+    },
 )
 
 
@@ -867,7 +871,6 @@ class LLMJudge:
             notes.append(f"{label or name}={value}")
             if note:
                 notes.append(note)
-
 
         if answer.strip() and any(c.strip() for c in contexts):
             # 公开指标允许按实例或子类定制，默认实现共享一次逐声明判定。

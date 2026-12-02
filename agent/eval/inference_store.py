@@ -137,8 +137,7 @@ class InferenceStore(SQLiteStore):
     def list_sampled(self, limit: int = 100, offset: int = 0) -> list[InferenceRecord]:
         """Sampled candidates for review / promotion to golden."""
         rows = self._rows(
-            "SELECT * FROM inference WHERE sampled = 1 "
-            "ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            "SELECT * FROM inference WHERE sampled = 1 ORDER BY created_at DESC LIMIT ? OFFSET ?",
             (limit, offset),
         )
         return [self._row_to_record(r) for r in rows]

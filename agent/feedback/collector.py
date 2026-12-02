@@ -41,8 +41,12 @@ class FeedbackCollector(AgentMemoryDatabase):
             "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, "
             "original_answer, corrected_answer, timestamp) VALUES (:id, :session_id, "
             ":message_id, :feedback_type, :content, :original_answer, :corrected_answer, :timestamp)",
-            {**vars(entry), "session_id": session_id, "message_id": message_id,
-             "feedback_type": entry.feedback_type.value},
+            {
+                **vars(entry),
+                "session_id": session_id,
+                "message_id": message_id,
+                "feedback_type": entry.feedback_type.value,
+            },
         )
 
     def record(self, entry: FeedbackEntry) -> str:
@@ -84,7 +88,9 @@ class FeedbackCollector(AgentMemoryDatabase):
         return entry.id, True
 
     def get_feedback(self, session_id: str) -> list[FeedbackEntry]:
-        rows = self._rows("SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC", (session_id,))
+        rows = self._rows(
+            "SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC", (session_id,)
+        )
         return [self._row_to_entry(row) for row in rows]
 
     def get_stats(self) -> dict:

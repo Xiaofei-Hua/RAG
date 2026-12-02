@@ -245,13 +245,16 @@ def test_batch_shares_prompt_binding_and_keeps_individual_grades(asynchronous):
 
         def with_structured_output(self, *_args, **_options):
             self.bindings += 1
-            return RunnableLambda(lambda prompt: {"relevant": "relevant-document" in prompt.to_string()})
+            return RunnableLambda(
+                lambda prompt: {"relevant": "relevant-document" in prompt.to_string()}
+            )
 
     model = Model()
     docs = [Document(page_content=text) for text in ("first", "relevant-document", "third")]
     answers = (
         asyncio.run(ascore_documents("question", docs, model))
-        if asynchronous else score_documents("question", docs, model)
+        if asynchronous
+        else score_documents("question", docs, model)
     )
     assert [doc.page_content for doc in answers] == ["relevant-document"]
     assert model.bindings == 1

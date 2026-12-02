@@ -101,7 +101,9 @@ def test_public_redaction_reuses_offsets_from_one_scan(monkeypatch):
         return scan(text)
 
     monkeypatch.setattr(pii, "detect_pii", record)
-    guard = OutputGuardrail(GuardrailConfig(enable_safety_check=False, enable_structure_check=False))
+    guard = OutputGuardrail(
+        GuardrailConfig(enable_safety_check=False, enable_structure_check=False)
+    )
     text = "联系人 alice@example.test，备用地址 bob@example.test。"
     result = guard.validate(text)
     assert result.sanitized_content == "联系人 [已脱敏:email]，备用地址 [已脱敏:email]。"

@@ -133,7 +133,9 @@ class GuardrailManager:
         safe = GuardrailManager.unavailable_output()
         result.messages[-1].content = safe.sanitized_content
         result.messages[-1].additional_kwargs["confidence"] = None
-        result.state_updates.setdefault("shared_state", {})["answer_validation"] = safe.metadata["answer_validation"]
+        result.state_updates.setdefault("shared_state", {})["answer_validation"] = safe.metadata[
+            "answer_validation"
+        ]
         result.metadata.update(safe.metadata)
 
     def create_before_hook(self) -> Callable:
@@ -142,8 +144,11 @@ class GuardrailManager:
 
     def _before_hook(self, skill_name: str, context) -> None:
         last_human = next(
-            (msg for msg in reversed(context.messages)
-             if getattr(msg, "type", None) == "human" or msg.__class__.__name__ == "HumanMessage"),
+            (
+                msg
+                for msg in reversed(context.messages)
+                if getattr(msg, "type", None) == "human" or msg.__class__.__name__ == "HumanMessage"
+            ),
             None,
         )
         if last_human is None:
@@ -163,10 +168,18 @@ class GuardrailManager:
         return self._after_hook
 
     def _after_hook(self, skill_name: str, context, result) -> None:
-        if skill_name != "generate" or not result or not result.messages or not result.messages[-1].content:
+        if (
+            skill_name != "generate"
+            or not result
+            or not result.messages
+            or not result.messages[-1].content
+        ):
             return
         message = result.messages[-1]
-        shared = {**getattr(context, "shared_state", {}), **result.state_updates.get("shared_state", {})}
+        shared = {
+            **getattr(context, "shared_state", {}),
+            **result.state_updates.get("shared_state", {}),
+        }
         verdict = self.finalize_output(
             message.content,
             sources=shared.get("sources"),
@@ -192,5 +205,7 @@ class GuardrailManager:
                 message.content = verdict.sanitized_content
             result.metadata["hallucination_flag"] = True
             result.metadata["guardrail_escalation"] = {
-                "reason": "output_requires_review", "confidence": verdict.confidence, **verdict.metadata
+                "reason": "output_requires_review",
+                "confidence": verdict.confidence,
+                **verdict.metadata,
             }

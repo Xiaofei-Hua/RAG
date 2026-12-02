@@ -129,7 +129,8 @@ class MemoryStore(AgentMemoryDatabase):
             placeholders = ",".join("?" for _ in ids)
             self._conn.execute(
                 "UPDATE agent_memory SET access_count = access_count + 1 "
-                f"WHERE id IN ({placeholders})", ids,
+                f"WHERE id IN ({placeholders})",
+                ids,
             )
         return entries
 

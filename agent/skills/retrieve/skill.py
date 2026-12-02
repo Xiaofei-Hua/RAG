@@ -559,7 +559,8 @@ class RetrieveSkill(BaseSkill):
 
         scores = (
             finite_real(doc.metadata.get("rerank_score"))
-            for doc in documents if doc.metadata.get("rerank_applied") is True
+            for doc in documents
+            if doc.metadata.get("rerank_applied") is True
         )
         return raw_logit_probability(max((score for score in scores if score is not None), default=None))
 
