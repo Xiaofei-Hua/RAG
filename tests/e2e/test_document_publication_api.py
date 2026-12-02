@@ -336,3 +336,24 @@ def test_plaintext_title_retrieves_its_fact_and_parent(ingestion, monkeypatch):
 
     parent = get_parent_store().get(docs[0].metadata["parent_id"])
     assert parent["content"] == text
+
+
+def test_fresh_upload_reads_each_duplicate_identity_once(client, monkeypatch):
+    from unittest.mock import Mock
+
+    from api.routers import documents as route
+    from documents.document_registry import get_document_registry
+
+    registry = get_document_registry()
+    by_name = Mock(wraps=registry.find_by_filename)
+    by_hash = Mock(wraps=registry.find_by_file_hash)
+    monkeypatch.setattr(registry, "find_by_filename", by_name)
+    monkeypatch.setattr(registry, "find_by_file_hash", by_hash)
+    monkeypatch.setattr(
+        "documents.milvus_db.get_milvus_manager", lambda: Mock(query=Mock(return_value=[]))
+    )
+    monkeypatch.setattr(route, "_process_document", lambda *args: None)
+    response = client.post("/api/documents/upload", files={"file": ("fresh.txt", b"new content")})
+    assert response.status_code == 200
+    by_name.assert_called_once_with("fresh.txt")
+    by_hash.assert_called_once_with(hashlib.sha256(b"new content").hexdigest())

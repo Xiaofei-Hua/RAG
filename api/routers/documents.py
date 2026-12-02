@@ -11,6 +11,7 @@ import hashlib
 import os
 import time
 import uuid
+from contextlib import nullcontext
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
@@ -182,68 +183,50 @@ def _split_documents(documents: list[Document]) -> list[Document]:
     return chunks
 
 
-def _recover_stale_processing(registry, filename: str, file_hash: str, *, lease_held=False) -> None:
-    """
-    Flip orphaned ``processing`` rows to ``failed`` (B7).
-
-    A background indexing task that dies (process killed, exception before the
-    status update) leaves its registry row in ``processing`` forever, which
-    then blocks any re-upload of the same content. We treat a ``processing``
-    row older than the stale threshold as dead: marking it ``failed`` lets a
-    fresh upload proceed. Never raises — recovery is best-effort.
-    """
-    import time
-
-    # Stale threshold: a healthy index of a single doc completes well under a
-    # minute; anything still processing past this is almost certainly orphaned.
-    stale_seconds = 120.0
+def _recover_stale_processing(registry, filename: str, file_hash: str, *, lease_held=False):
+    """Recover expired uploads and return the identity reads if no write was attempted."""
+    rows = registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)
     now = time.time()
-    for row in (registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)):
-        if not row:
-            continue
-        if row.get("status") != "processing":
+    attempted = False
+    for row in rows:
+        if not row or row.get("status") != "processing":
             continue
         created = row.get("created_at")
-        if isinstance(created, int | float) and (now - float(created)) > stale_seconds:
-            lease = None
+        if isinstance(created, int | float) and (age := now - float(created)) > 120:
+            attempted = True
             try:
-                if not lease_held:
-                    lease = registry.acquire_upload(row["filename"], row["file_hash"])
-                registry.update_status(row["id"], "failed")
-                log.warning(
-                    f"Recovered stale 'processing' doc {row.get('id')} "
-                    f"(age {now - float(created):.0f}s) -> failed"
-                )
-            except Exception as e:  # noqa: BLE001
-                log.debug(f"stale-processing recovery skipped: {e}")
-            finally:
-                if lease is not None:
-                    lease.close()
+                with (
+                    nullcontext()
+                    if lease_held
+                    else registry.acquire_upload(row["filename"], row["file_hash"])
+                ):
+                    registry.update_status(row["id"], "failed")
+                    log.warning(
+                        f"Recovered stale 'processing' doc {row.get('id')} (age {age:.0f}s) -> failed"
+                    )
+            except Exception as exc:
+                log.debug(f"stale-processing recovery skipped: {exc}")
+    return None if attempted else rows
 
 
-def _check_duplicate(filename: str, file_hash: str, *, recover=True) -> str | None:
-    """
-    Check if a file already exists in the vector database or registry.
-
-    Returns an error message if duplicate found, None otherwise. A registry
-    record stuck in ``processing`` for longer than the stale threshold is
-    treated as an orphaned background task (B7): it is flipped to ``failed``
-    and does NOT block re-upload, so a dead worker never wedges the doc.
-    """
-    # Check registry first (fast, always available)
+def _check_duplicate(
+    filename: str, file_hash: str, *, lease_held=False, recover=True
+) -> str | None:
+    """Check the registry and legacy vector rows before claiming a document."""
     registry = get_document_registry()
-
-    # B7: recover orphaned "processing" rows before they block uploads.
-    if recover:
-        _recover_stale_processing(registry, filename, file_hash)
-
-    existing_by_name = registry.find_by_filename(filename)
+    rows = (
+        _recover_stale_processing(registry, filename, file_hash, lease_held=lease_held)
+        if recover
+        else None
+    )
+    if rows is None or not lease_held:
+        rows = registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)
+    existing_by_name, existing_by_hash = rows
     if existing_by_name and (
         existing_by_name["status"] != "failed" or existing_by_name["file_hash"] != file_hash
     ):
         return f"文件 '{filename}' 已上传过，请勿重复上传"
 
-    existing_by_hash = registry.find_by_file_hash(file_hash)
     if existing_by_hash and existing_by_hash["status"] != "failed":
         return f"相同内容的文件已存在（来源: {existing_by_hash.get('filename', '未知')}），请勿重复上传"
 
@@ -259,25 +242,18 @@ def _check_duplicate(filename: str, file_hash: str, *, recover=True) -> str | No
 
         manager = get_milvus_manager()
 
-        safe_name = _escape_filter_value(filename)
-        safe_hash = _escape_filter_value(file_hash)
+        def legacy_match(field, value):
+            return manager.query(
+                filter_expr=f'{field} == "{_escape_filter_value(value)}"',
+                output_fields=["source"],
+                limit=1,
+            )
 
-        results = manager.query(
-            filter_expr=f'source == "{safe_name}"',
-            output_fields=["source"],
-            limit=1,
-        )
-        if results:
+        if legacy_match("source", filename):
             return f"文件 '{filename}' 已上传过，请勿重复上传"
-
-        results = manager.query(
-            filter_expr=f'file_hash == "{safe_hash}"',
-            output_fields=["source"],
-            limit=1,
-        )
-        if results:
-            existing_name = results[0].get("source", "未知")
-            return f"相同内容的文件已存在（来源: {existing_name}），请勿重复上传"
+        matches = legacy_match("file_hash", file_hash)
+        if matches:
+            return f"相同内容的文件已存在（来源: {matches[0].get('source', '未知')}），请勿重复上传"
 
     except Exception as e:
         log.debug(f"Milvus duplicate check skipped: {e}")
@@ -340,8 +316,7 @@ async def upload_document(
             lease = registry.acquire_upload(filename, file_hash)
         except BlockingIOError as exc:
             raise HTTPException(409, "文档正在处理，请稍后重试") from exc
-        _recover_stale_processing(registry, filename, file_hash, lease_held=True)
-        duplicate_msg = _check_duplicate(filename, file_hash, recover=False)
+        duplicate_msg = _check_duplicate(filename, file_hash, lease_held=True)
         if duplicate_msg:
             log.warning(f"Duplicate upload rejected: {filename} (hash={file_hash[:16]}...)")
             raise HTTPException(status_code=409, detail=duplicate_msg)
