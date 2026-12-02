@@ -86,3 +86,24 @@ class TestPIIComposesWithEscalate:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_public_redaction_reuses_offsets_from_one_scan(monkeypatch):
+    from agent.guardrails import pii
+    from agent.guardrails.output_guardrails import OutputGuardrail
+    from agent.guardrails.types import GuardrailConfig
+
+    scan = pii.detect_pii
+    scanned = []
+
+    def record(text):
+        scanned.append(text)
+        return scan(text)
+
+    monkeypatch.setattr(pii, "detect_pii", record)
+    guard = OutputGuardrail(GuardrailConfig(enable_safety_check=False, enable_structure_check=False))
+    text = "联系人 alice@example.test，备用地址 bob@example.test。"
+    result = guard.validate(text)
+    assert result.sanitized_content == "联系人 [已脱敏:email]，备用地址 [已脱敏:email]。"
+    assert result.metadata["pii"] == ["email", "email"]
+    assert scanned == [text]

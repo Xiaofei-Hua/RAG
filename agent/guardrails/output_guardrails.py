@@ -35,64 +35,24 @@ class OutputGuardrail:
         )
 
     def _check_structure(self, answer: str) -> GuardrailResult:
-        """
-        Check that substantive answers (> 50 chars) follow the expected
-        structured format for the active domain.
-
-        The expected section markers come from the domain profile's
-        ``section_template``; when the profile defines no sections (e.g. the
-        general profile), this check is a no-op (free-form answers are fine).
-        """
+        """Add the profile hint when an answer omits its opening or closing sections."""
         if not self._config.enable_structure_check:
             return GuardrailResult(action=GuardrailAction.ALLOW)
-
         from core.prompts.domain_profile import get_active_profile
 
         profile = get_active_profile()
         sections = profile.section_template
-        # No section template -> do not enforce structure (general profile).
-        if not sections:
+        if not sections or len(answer) <= 50:
             return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        if len(answer) <= 50:
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        # An answer is "structured" if it contains the leading section marker.
-        has_conclusion = any(f"【{s}】" in answer or s in answer for s in sections[:2])
-
-        # Truncation signal (Stage C, REQ-RC-007): if the answer has a leading
-        # section but is missing the *last* sections (信息缺口/依据来源), it was
-        # likely cut mid-generation. Append the structure hint so the user sees
-        # the expected completion and the gap is visible (was: leading-only check
-        # let truncated answers pass silently).
-        last_sections = sections[-2:] if len(sections) >= 2 else sections
-        has_completion = any(f"【{s}】" in answer or s in answer for s in last_sections)
-
-        if has_conclusion and has_completion:
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        if has_conclusion and not has_completion:
-            # Leading section present but ending missing -> truncated; nudge.
-            hint = profile.structure_hint
-            if hint:
-                return GuardrailResult(
-                    action=GuardrailAction.SANITIZE,
-                    reason="回答疑似被截断(缺少末段结构)",
-                    sanitized_content=answer + hint,
-                    confidence=0.7,
-                )
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        # Short / unstructured answer -- append the profile's structure hint
-        # (empty hint => no append, just allow).
-        hint = profile.structure_hint
-        if not hint:
+        opening = any(s in answer for s in sections[:2])
+        ending = any(s in answer for s in sections[-2:])
+        if (opening and ending) or not profile.structure_hint:
             return GuardrailResult(action=GuardrailAction.ALLOW)
         return GuardrailResult(
             action=GuardrailAction.SANITIZE,
-            reason="回答缺少结构化内容",
-            sanitized_content=answer + hint,
-            confidence=0.8,
+            reason="回答疑似被截断(缺少末段结构)" if opening else "回答缺少结构化内容",
+            sanitized_content=answer + profile.structure_hint,
+            confidence=0.7 if opening else 0.8,
         )
 
     def _check_hallucination(
@@ -104,20 +64,7 @@ class OutputGuardrail:
         grounding_assessment: dict | None = None,
         numbered_evidence: bool = False,
     ) -> GuardrailResult:
-        """
-        Verify the answer is grounded in the retrieved evidence.
-
-        Two modes, in priority order:
-          1. Semantic grounding (NLI) — when ``contexts`` are available and
-             ``enable_grounding_check`` is on, reuse the eval LLMJudge to check
-             that the answer's hard claims are entailed by the contexts. This
-             is the trustworthy path. When ``cached_faith`` is provided (the
-             generate skill already ran the judge), it is used directly instead
-             of re-invoking the judge — avoids a duplicate per-claim round trip.
-          2. Legacy regex check — falls back when grounding is disabled or the
-             judge is unavailable. Compares cited source names against the
-             actual sources list (best-effort substring match).
-        """
+        """Use available grounding receipts, then check source references on fallback."""
         if not self._config.enable_hallucination_check:
             return GuardrailResult(action=GuardrailAction.ALLOW)
 
@@ -306,9 +253,7 @@ class OutputGuardrail:
         grounding_metadata = result.metadata.get("grounding")
         if result.sanitized_content is not None:
             answer = result.sanitized_content
-        if result.action == GuardrailAction.ESCALATE:
-            worst = result
-        elif result.action.value > worst.action.value:
+        if result.action != GuardrailAction.ALLOW:
             worst = result
 
         # 2. Safety disclaimer (can produce SANITIZE)
@@ -325,28 +270,17 @@ class OutputGuardrail:
         if result.action == GuardrailAction.SANITIZE and worst.action == GuardrailAction.ALLOW:
             worst = result
 
-        # 4. PII redaction (P3.1): redact any PII in the answer before it
-        #    reaches the user. Composes with the worst action found so far
-        #    rather than pre-empting it: a hallucinated answer (ESCALATE) that
-        #    also contains PII must STAY ESCALATE *and* be redacted, so the
-        #    served/escalated text never leaks the PII. Previously this branch
-        #    returned early and silently discarded an ESCALATE verdict.
+        # 升级审核的正文也需要脱敏。
         if self._config.enable_pii_check:
-            from agent.guardrails.pii import detect_pii, redact_pii
+            from agent.guardrails.pii import detect_pii, redact_matches
 
             pii_matches = detect_pii(answer)
             if pii_matches:
-                redacted = redact_pii(answer)
+                redacted = redact_matches(answer, pii_matches)
                 log.info(
                     f"OutputGuardrail: redacting {len(pii_matches)} PII "
                     f"({', '.join(m.kind for m in pii_matches)})"
                 )
-                # Attach the redacted content + PII metadata to whichever action
-                # was worst so far. ESCALATE stays ESCALATE (the safety signal
-                # is preserved) but carries the redacted payload; SANITIZE/ALLOW
-                # are promoted to a SANITIZE carrying the redacted text. Either
-                # way the consumer applies `sanitized_content` to the served
-                # message (see GuardrailManager.create_after_hook).
                 pii_meta = {"pii": [m.kind for m in pii_matches]}
                 if worst.action == GuardrailAction.ESCALATE:
                     worst.sanitized_content = redacted
@@ -359,7 +293,6 @@ class OutputGuardrail:
                         confidence=1.0,
                         metadata={**worst.metadata, **pii_meta},
                     )
-                answer = redacted  # downstream checks see the redacted text
 
         if grounding_metadata is not None:
             worst.metadata["grounding"] = grounding_metadata

@@ -51,13 +51,7 @@ class GuardrailManager:
         grounding_assessment: dict | None = None,
         numbered_evidence: bool = False,
     ) -> GuardrailResult:
-        """Validate an agent response.  Returns the check result.
-
-        ``cached_faith`` is an optional grounding-faithfulness fraction that
-        was already computed upstream (by the generate skill). When provided it
-        short-circuits the semantic grounding check so the judge is not invoked
-        a second time on the hot path.
-        """
+        """Validate the answer, reusing any upstream grounding assessment."""
         options = {"contexts": contexts, "cached_faith": cached_faith}
         if grounding_assessment is not None:
             options["grounding_assessment"] = grounding_assessment
@@ -136,126 +130,67 @@ class GuardrailManager:
     @staticmethod
     def fail_closed(result) -> None:
         """Replace unchecked content before any downstream hook can persist it."""
-        result.messages[-1].content = SAFE_OUTPUT_MESSAGE
+        safe = GuardrailManager.unavailable_output()
+        result.messages[-1].content = safe.sanitized_content
         result.messages[-1].additional_kwargs["confidence"] = None
-        receipt = {"action": "sanitize", "degraded": True, "grounding": None}
-        result.state_updates.setdefault("shared_state", {})["answer_validation"] = receipt
-        result.metadata.update(answer_validation=receipt, output_check_failed=True)
+        result.state_updates.setdefault("shared_state", {})["answer_validation"] = safe.metadata["answer_validation"]
+        result.metadata.update(safe.metadata)
 
     def create_before_hook(self) -> Callable:
-        """
-        Return a ``before`` hook compatible with the harness lifecycle.
+        """Reject blocked input before the skill runs."""
+        return self._before_hook
 
-        Signature: ``(skill_name: str, context: SkillContext) -> None``
-
-        Raises ``GuardrailBlockError`` when the input is blocked.
-        """
-
-        def _before_hook(skill_name: str, context) -> None:  # type: ignore[annots]
-            # Extract last human message
-            last_human = None
-            for msg in reversed(context.messages):
-                if hasattr(msg, "type") and msg.type == "human":
-                    last_human = msg
-                    break
-                # LangChain HumanMessage
-                if msg.__class__.__name__ == "HumanMessage":
-                    last_human = msg
-                    break
-
-            if last_human is None:
-                return
-
-            content = last_human.content if hasattr(last_human, "content") else str(last_human)
-            try:
-                result = self.check_input(content)
-            except Exception as exc:
-                log.warning("Input check failed: {}", type(exc).__name__)
-                raise GuardrailBlockError("guardrail_unavailable", degraded=True) from None
-
-            if result.action == GuardrailAction.BLOCK:
-                log.warning(f"GuardrailManager: blocked input for skill '{skill_name}'")
-                raise GuardrailBlockError(result.reason)
-
-        return _before_hook
+    def _before_hook(self, skill_name: str, context) -> None:
+        last_human = next(
+            (msg for msg in reversed(context.messages)
+             if getattr(msg, "type", None) == "human" or msg.__class__.__name__ == "HumanMessage"),
+            None,
+        )
+        if last_human is None:
+            return
+        content = last_human.content if hasattr(last_human, "content") else str(last_human)
+        try:
+            result = self.check_input(content)
+        except Exception as exc:
+            log.warning("Input check failed: {}", type(exc).__name__)
+            raise GuardrailBlockError("guardrail_unavailable", degraded=True) from None
+        if result.action == GuardrailAction.BLOCK:
+            log.warning(f"GuardrailManager: blocked input for skill '{skill_name}'")
+            raise GuardrailBlockError(result.reason)
 
     def create_after_hook(self) -> Callable:
-        """
-        Return an ``after`` hook compatible with the harness lifecycle.
+        """Apply the final public receipt before downstream hooks persist the answer."""
+        return self._after_hook
 
-        Signature: ``(skill_name: str, context, result: SkillResult) -> None``
-
-        Only activates when ``skill_name == "generate"``.
-        - SANITIZE: modifies ``result.messages[-1].content`` in-place.
-        - ESCALATE: attaches metadata to ``result``.
-        """
-
-        def _after_hook(skill_name: str, context, result) -> None:  # type: ignore[annots]
-            if skill_name != "generate":
-                return
-
-            if not result or not result.messages or not result.messages[-1].content:
-                return
-
-            last_msg = result.messages[-1]
-            content = last_msg.content if hasattr(last_msg, "content") else str(last_msg)
-
-            # Gather sources (names) and contexts (actual chunk text) from
-            # shared_state. contexts enable the semantic grounding check.
-            sources: list[str] | None = None
-            contexts: list[str] | None = None
-            shared = {
-                **getattr(context, "shared_state", {}),
-                **result.state_updates.get("shared_state", {}),
+    def _after_hook(self, skill_name: str, context, result) -> None:
+        if skill_name != "generate" or not result or not result.messages or not result.messages[-1].content:
+            return
+        message = result.messages[-1]
+        shared = {**getattr(context, "shared_state", {}), **result.state_updates.get("shared_state", {})}
+        verdict = self.finalize_output(
+            message.content,
+            sources=shared.get("sources"),
+            contexts=shared.get("retrieved_contexts"),
+            cached_faith=shared.get("grounding_faithfulness"),
+            grounding_assessment=shared.get("grounding_assessment"),
+        )
+        if "grounding" in verdict.metadata:
+            result.metadata["grounding"] = verdict.metadata["grounding"]
+        receipt = verdict.metadata["answer_validation"]
+        result.state_updates.setdefault("shared_state", {})["answer_validation"] = receipt
+        result.metadata["answer_validation"] = receipt
+        if verdict.metadata.get("output_check_failed"):
+            self.fail_closed(result)
+            return
+        if verdict.action == GuardrailAction.SANITIZE:
+            if verdict.sanitized_content is not None:
+                log.info("GuardrailManager: sanitizing output")
+                message.content = verdict.sanitized_content
+        elif verdict.action == GuardrailAction.ESCALATE:
+            log.warning("GuardrailManager: escalating output")
+            if verdict.sanitized_content is not None:
+                message.content = verdict.sanitized_content
+            result.metadata["hallucination_flag"] = True
+            result.metadata["guardrail_escalation"] = {
+                "reason": "output_requires_review", "confidence": verdict.confidence, **verdict.metadata
             }
-            sources = shared.get("sources")
-            contexts = shared.get("retrieved_contexts")
-            # The generate skill already computed grounding faithfulness via the
-            # same judge; reuse it to avoid a duplicate per-claim judge round
-            # trip on the hot path.
-            cached_faith = None
-            assessment = None
-            cached_faith = shared.get("grounding_faithfulness")
-            assessment = shared.get("grounding_assessment")
-
-            guard_result = self.finalize_output(
-                content,
-                sources=sources,
-                contexts=contexts,
-                cached_faith=cached_faith,
-                grounding_assessment=assessment,
-            )
-            if hasattr(result, "metadata") and "grounding" in guard_result.metadata:
-                result.metadata["grounding"] = guard_result.metadata["grounding"]
-            receipt = guard_result.metadata["answer_validation"]
-            result.state_updates.setdefault("shared_state", {})["answer_validation"] = receipt
-            result.metadata["answer_validation"] = receipt
-            if guard_result.metadata.get("output_check_failed"):
-                self.fail_closed(result)
-                return
-
-            if guard_result.action == GuardrailAction.SANITIZE:
-                if guard_result.sanitized_content is not None:
-                    log.info("GuardrailManager: sanitizing output")
-                    last_msg.content = guard_result.sanitized_content
-                # Persist grounding metadata onto the result for confidence calc.
-                if hasattr(result, "metadata") and "grounding" in guard_result.metadata:
-                    result.metadata["grounding"] = guard_result.metadata["grounding"]
-
-            elif guard_result.action == GuardrailAction.ESCALATE:
-                log.warning("GuardrailManager: escalating output")
-                # If the verdict also carries redacted content (e.g. an ESCALATE
-                # hallucination that contained PII), apply the redaction to the
-                # served message so raw PII is never delivered on the escalation
-                # path either. Composes with ESCALATE rather than replacing it.
-                if guard_result.sanitized_content is not None and hasattr(last_msg, "content"):
-                    last_msg.content = guard_result.sanitized_content
-                if hasattr(result, "metadata"):
-                    result.metadata["hallucination_flag"] = True
-                    result.metadata["guardrail_escalation"] = {
-                        "reason": "output_requires_review",
-                        "confidence": guard_result.confidence,
-                        **guard_result.metadata,
-                    }
-
-        return _after_hook
