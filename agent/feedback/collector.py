@@ -71,28 +71,22 @@ class FeedbackCollector(AgentMemoryDatabase):
         if not session_id or not message_id:
             return self.record(entry), True
 
-        with self._locked():
-            try:
-                self._conn.execute("BEGIN IMMEDIATE")
-                existing = self._conn.execute(
-                    "SELECT id FROM feedback "
-                    "WHERE session_id = ? AND message_id = ? "
-                    + (
-                        "AND feedback_type = ? "
-                        if entry.feedback_type == FeedbackType.CORRECTION
-                        else "AND feedback_type != ? "
-                    )
-                    + "ORDER BY timestamp ASC, id ASC LIMIT 1",
-                    (session_id, message_id, FeedbackType.CORRECTION.value),
-                ).fetchone()
-                if existing:
-                    self._conn.commit()
-                    return str(existing["id"]), False
-                self._insert(entry, session_id, message_id)
-                self._conn.commit()
-            except Exception:
-                self._conn.rollback()
-                raise
+        with self._locked(), self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
+            existing = self._conn.execute(
+                "SELECT id FROM feedback "
+                "WHERE session_id = ? AND message_id = ? "
+                + (
+                    "AND feedback_type = ? "
+                    if entry.feedback_type == FeedbackType.CORRECTION
+                    else "AND feedback_type != ? "
+                )
+                + "ORDER BY timestamp ASC, id ASC LIMIT 1",
+                (session_id, message_id, FeedbackType.CORRECTION.value),
+            ).fetchone()
+            if existing:
+                return str(existing["id"]), False
+            self._insert(entry, session_id, message_id)
         log.debug(f"FeedbackCollector: recorded feedback {entry.id}")
         return entry.id, True
 
@@ -106,12 +100,12 @@ class FeedbackCollector(AgentMemoryDatabase):
 
     def get_stats(self) -> dict:
         with self._locked():
-            total = self._conn.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
             by_type = {}
             for row in self._conn.execute(
                 "SELECT feedback_type, COUNT(*) as cnt FROM feedback GROUP BY feedback_type"
             ).fetchall():
                 by_type[row["feedback_type"]] = row["cnt"]
+        total = sum(by_type.values())
         positive = by_type.get(FeedbackType.THUMBS_UP.value, 0)
         positive_rate = positive / total if total > 0 else 0.0
         return {"total": total, "by_type": by_type, "positive_rate": positive_rate}

@@ -157,16 +157,15 @@ class InferenceStore:
 
     def stats(self) -> dict[str, Any]:
         with self._lock:
-            total = self._conn.execute("SELECT COUNT(*) FROM inference").fetchone()[0]
-            sampled = self._conn.execute(
-                "SELECT COUNT(*) FROM inference WHERE sampled = 1"
-            ).fetchone()[0]
-            by_route: dict[str, int] = {}
-            for row in self._conn.execute(
-                "SELECT route, COUNT(*) AS c FROM inference GROUP BY route"
-            ).fetchall():
-                by_route[row["route"] or "unknown"] = row["c"]
-        return {"total": total, "sampled": sampled, "by_route": by_route}
+            rows = self._conn.execute(
+                "SELECT route, count(*) AS n, count(CASE WHEN sampled=1 THEN 1 END) AS sampled "
+                "FROM inference GROUP BY route"
+            ).fetchall()
+        return {
+            "total": sum(row["n"] for row in rows),
+            "sampled": sum(row["sampled"] for row in rows),
+            "by_route": {row["route"] or "unknown": row["n"] for row in rows},
+        }
 
     def _row_to_record(self, row: sqlite3.Row) -> InferenceRecord:
         return InferenceRecord(

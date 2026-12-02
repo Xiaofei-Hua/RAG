@@ -171,3 +171,23 @@ def test_matching_scope_version_and_pii(tmp_path):
         assert not select_corrections(store, "联系 other@example.com", "general")
     finally:
         store.close()
+
+
+def test_exact_correction_does_not_scan_similar_candidates(tmp_path):
+    from agent.feedback.corrections import CorrectionStore, select_corrections
+
+    store = CorrectionStore(str(tmp_path / "matching.db"))
+    try:
+        exact = store.create(payload(), profile="general", active=True)
+        store.create(
+            payload(question="另一个问题", match_question="另一个问题"),
+            profile="general",
+            active=True,
+        )
+        queries = []
+        store._conn.set_trace_callback(queries.append)
+        selected = select_corrections(store, payload()["question"], "general")
+        assert [row["id"] for row in selected] == [exact["id"]]
+        assert len([sql for sql in queries if sql.lstrip().upper().startswith("SELECT")]) == 1
+    finally:
+        store.close()
