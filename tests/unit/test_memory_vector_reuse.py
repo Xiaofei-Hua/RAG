@@ -242,3 +242,22 @@ def test_singleton_initialization_and_reset_are_serialized(monkeypatch, kind):
         resetting_task.result(timeout=5)
     assert get() is not instances[0]
     assert len(instances) == 2
+
+
+@pytest.mark.parametrize("semantic", [True, False])
+def test_hits_are_counted_together_in_rank_order(memory, semantic):
+    store, _ = memory
+    for i in range(36):
+        store.store(MemoryEntry(id=str(i), content="shared", access_count=i))
+    statements = []
+    store._conn.set_trace_callback(statements.append)
+    query = MemoryQuery(query="shared", limit=30)
+    try:
+        hits = store.retrieve_semantic(query) if semantic else store._retrieve_like(query)
+    finally:
+        store._conn.set_trace_callback(None)
+    expected = range(30) if semantic else range(35, 5, -1)
+    assert [(entry.id, entry.access_count) for entry in hits] == [(str(i), i) for i in expected]
+    assert all(store.get_by_id(entry.id).access_count == entry.access_count + 1 for entry in hits)
+    assert sum(sql.startswith("SELECT") for sql in statements) <= 2
+    assert sum(sql.startswith("UPDATE") for sql in statements) == 1

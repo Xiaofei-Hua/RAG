@@ -9,8 +9,6 @@ from agent.memory_db import AgentMemoryDatabase
 from core import request_budget as work
 from utils.log_utils import log
 
-# Module-level path so tests/conftest.py can redirect it to tmp_path
-# (AGENTS.md §6/§10 persistence contract). Shared with FeedbackCollector.
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
@@ -54,14 +52,7 @@ class MemoryStore(AgentMemoryDatabase):
         return entry.id
 
     def retrieve(self, query: MemoryQuery) -> list[MemoryEntry]:
-        """
-        Retrieve memories matching the query.
-
-        Uses semantic (embedding) retrieval when available, falling back to
-        the legacy SQL LIKE substring match if embeddings are unavailable.
-        """
-        # Try semantic retrieval first (handles synonyms / paraphrases that
-        # a substring LIKE match would miss).
+        """Try semantic retrieval before falling back to a substring match."""
         try:
             semantic = self.retrieve_semantic(query)
             if semantic is not None:
@@ -73,21 +64,8 @@ class MemoryStore(AgentMemoryDatabase):
         return self._retrieve_like(query)
 
     def retrieve_semantic(self, query: MemoryQuery) -> list[MemoryEntry] | None:
-        """
-        Embedding-based semantic retrieval. Returns None when embeddings are
-        unavailable (caller falls back to LIKE).
-
-        The expensive embedding step runs outside the connection lock; only the
-        candidate fetch and the access-count write-back are locked.
-        """
-        # Gather candidates with a broad LIKE (or all rows for small stores),
-        # then re-rank by embedding cosine similarity.
-        sql = "SELECT * FROM agent_memory WHERE relevance_score >= ?"
-        params: list = [query.min_relevance]
-        if query.memory_types:
-            placeholders = ",".join("?" for _ in query.memory_types)
-            sql += f" AND memory_type IN ({placeholders})"
-            params.extend(mt.value for mt in query.memory_types)
+        """Rank outside the database lock, then confirm that selected rows are still current."""
+        sql, params = self._candidate_query(query, semantic=True)
         sql += " LIMIT 500"
         with self._locked():
             if self._conn is None:
@@ -106,69 +84,72 @@ class MemoryStore(AgentMemoryDatabase):
             log.debug(f"Embedding retrieval failed: {e}")
             return None  # signal fallback
 
-        # Rank by similarity, take top results.
-        ranked = sorted(enumerate(rows), key=lambda x: sims[x[0]], reverse=True)
-        results = []
+        ranked = [rows[i] for i in sorted(range(len(rows)), key=sims.__getitem__, reverse=True)]
         with self._locked():
             work.check_active()
-            if self._conn is None:
+            if self._conn is None or query.limit <= 0:
                 return []
             allowed_types = {mt.value for mt in query.memory_types or []}
-            for _idx, row in ranked:
-                if len(results) >= query.limit:
-                    break
-                current = self._conn.execute(
-                    "SELECT * FROM agent_memory WHERE id = ?", (row["id"],)
-                ).fetchone()
-                if (
-                    current is None
-                    or current["content"] != row["content"]
-                    or current["relevance_score"] < query.min_relevance
-                    or (allowed_types and current["memory_type"] not in allowed_types)
-                ):
-                    continue
-                entry = self._row_to_entry(current)
-                # Boost access count for retrieved memories.
-                self._conn.execute(
-                    "UPDATE agent_memory SET access_count = access_count + 1 WHERE id = ?",
-                    (entry.id,),
-                )
-                results.append(entry)
-            self._conn.commit()
-        return results
+            hits = []
+            size = min(query.limit, 500)
+            with self._conn:
+                self._conn.execute("BEGIN IMMEDIATE")
+                for offset in range(0, len(ranked), size):
+                    batch = ranked[offset : offset + size]
+                    ids = [row["id"] for row in batch]
+                    live = {row["id"]: row for row in self._rows_by_id(ids)}
+                    for row in batch:
+                        current = live.get(row["id"])
+                        if current is None or current["content"] != row["content"]:
+                            continue
+                        if current["relevance_score"] < query.min_relevance:
+                            continue
+                        if not allowed_types or current["memory_type"] in allowed_types:
+                            hits.append(current)
+                            if len(hits) == query.limit:
+                                return self._record_hits(hits)
+                return self._record_hits(hits)
 
-    def _retrieve_like(self, query: MemoryQuery) -> list[MemoryEntry]:
-        """Legacy substring (LIKE) retrieval — the original implementation."""
-        sql = "SELECT * FROM agent_memory WHERE content LIKE ?"
-        params: list = [f"%{query.query}%"]
-
-        if query.min_relevance > 0:
-            sql += " AND relevance_score >= ?"
+    @staticmethod
+    def _candidate_query(query, *, semantic):
+        conditions, params = [], []
+        if not semantic:
+            conditions.append("content LIKE ?")
+            params.append(f"%{query.query}%")
+        if semantic or query.min_relevance > 0:
+            conditions.append("relevance_score >= ?")
             params.append(query.min_relevance)
-
         if query.memory_types:
             placeholders = ",".join("?" for _ in query.memory_types)
-            sql += f" AND memory_type IN ({placeholders})"
+            conditions.append(f"memory_type IN ({placeholders})")
             params.extend(mt.value for mt in query.memory_types)
+        columns = "id, content" if semantic else "*"
+        return f"SELECT {columns} FROM agent_memory WHERE " + " AND ".join(conditions), params
 
+    def _rows_by_id(self, ids):
+        placeholders = ",".join("?" for _ in ids)
+        return self._conn.execute(f"SELECT * FROM agent_memory WHERE id IN ({placeholders})", ids)
+
+    def _record_hits(self, rows):
+        entries = [self._row_to_entry(row) for row in rows]
+        for start in range(0, len(entries), 500):
+            ids = [entry.id for entry in entries[start : start + 500]]
+            placeholders = ",".join("?" for _ in ids)
+            self._conn.execute(
+                "UPDATE agent_memory SET access_count = access_count + 1 "
+                f"WHERE id IN ({placeholders})", ids,
+            )
+        return entries
+
+    def _retrieve_like(self, query: MemoryQuery) -> list[MemoryEntry]:
+        sql, params = self._candidate_query(query, semantic=False)
         sql += " ORDER BY relevance_score DESC, access_count DESC LIMIT ?"
-        params.append(query.limit)
-
         with self._locked():
             if self._conn is None:
                 return []
-            rows = self._conn.execute(sql, params).fetchall()
-
-            results = []
-            for row in rows:
-                entry = self._row_to_entry(row)
-                self._conn.execute(
-                    "UPDATE agent_memory SET access_count = access_count + 1 WHERE id = ?",
-                    (entry.id,),
-                )
-                results.append(entry)
-            self._conn.commit()
-        return results
+            with self._conn:
+                self._conn.execute("BEGIN IMMEDIATE")
+                return self._record_hits(self._conn.execute(sql, (*params, query.limit)))
 
     def update(self, id: str, updates: dict) -> bool:
         if not updates:
