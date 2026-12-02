@@ -111,35 +111,31 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  async function sendMessage(content: string): Promise<ChatResponse | null> {
-    if (!content.trim()) return null
+  function startChat(content: string) {
     const request = beginRequest()
+    messages.value.push({ role: 'user', content, timestamp: Date.now() })
+    error.value = null
+    return request
+  }
 
-    // Add user message
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: content.trim(),
-      timestamp: Date.now(),
-    }
-    messages.value.push(userMessage)
+  function postChat(message: string, stream: boolean, signal: AbortSignal) {
+    return fetch(apiUrl(stream ? 'api/chat/stream' : 'api/chat'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({ message, session_id: sessionId.value, stream, mode: mode.value }),
+    })
+  }
+
+  async function sendMessage(content: string): Promise<ChatResponse | null> {
+    const text = content.trim()
+    if (!text) return null
+    const request = startChat(text)
 
     isLoading.value = true
-    error.value = null
 
     try {
-      const response = await fetch(apiUrl('api/chat'), {
-        signal: request.controller.signal,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: content.trim(),
-          session_id: sessionId.value,
-          stream: false,
-          mode: mode.value,
-        }),
-      })
+      const response = await postChat(text, false, request.controller.signal)
       if (!isCurrent(request.generation)) return null
 
       if (!response.ok) {
@@ -149,8 +145,7 @@ export const useChatStore = defineStore('chat', () => {
       const data: ChatResponse = await response.json()
       if (!isCurrent(request.generation)) return null
 
-      // Add assistant message
-      const assistantMessage: ChatMessage = {
+      messages.value.push({
         role: 'assistant',
         content: data.response,
         timestamp: Date.now(),
@@ -159,13 +154,9 @@ export const useChatStore = defineStore('chat', () => {
         processingTime: data.processing_time_ms,
         metadata: data.metadata,
         structuredAnswer: data.metadata?.structured_answer || null,
-      }
-      messages.value.push(assistantMessage)
+      })
 
-      // Update session ID if new
-      if (data.session_id !== sessionId.value) {
-        sessionId.value = data.session_id
-      }
+      sessionId.value = data.session_id
 
       return data
     } catch (e: any) {
@@ -173,7 +164,6 @@ export const useChatStore = defineStore('chat', () => {
       error.value = e.message || '发送消息失败'
       console.error('Send message error:', e)
 
-      // Add error message
       messages.value.push({
         role: 'assistant',
         content: '抱歉，发生了错误。请稍后重试。',
@@ -190,18 +180,10 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   async function sendMessageStream(content: string): Promise<void> {
-    if (!content.trim()) return
-    const request = beginRequest()
+    const text = content.trim()
+    if (!text) return
+    const request = startChat(text)
 
-    // Add user message
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: content.trim(),
-      timestamp: Date.now(),
-    }
-    messages.value.push(userMessage)
-
-    // Add placeholder for assistant message
     const assistantId = generateSessionId()
     messages.value.push({
       id: assistantId,
@@ -212,25 +194,10 @@ export const useChatStore = defineStore('chat', () => {
     })
 
     isStreaming.value = true
-    error.value = null
-    currentIntent.value = ''
-    currentNode.value = ''
 
     let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
     try {
-      const response = await fetch(apiUrl('api/chat/stream'), {
-        signal: request.controller.signal,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: content.trim(),
-          session_id: sessionId.value,
-          stream: true,
-          mode: mode.value,
-        }),
-      })
+      const response = await postChat(text, true, request.controller.signal)
       if (!isCurrent(request.generation)) return
 
       if (!response.ok) {
@@ -269,7 +236,6 @@ export const useChatStore = defineStore('chat', () => {
         }
       }
 
-      // Mark streaming as complete
       const assistant = messages.value.find(message => message.id === assistantId)
       if (assistant) assistant.isStreaming = false
     } catch (e: any) {
@@ -277,7 +243,6 @@ export const useChatStore = defineStore('chat', () => {
       error.value = e.message || '流式输出失败'
       console.error('Stream error:', e)
 
-      // Update assistant message with error
       const assistant = messages.value.find(message => message.id === assistantId)
       if (assistant) {
         assistant.content = '抱歉，发生了错误。请稍后重试。'
@@ -312,13 +277,11 @@ export const useChatStore = defineStore('chat', () => {
 
       case 'intent':
         currentIntent.value = event.intent || ''
-        if (message) {
-          message.intent = event.intent || ''
-          message.metadata = {
-            ...(message.metadata || {}),
-            route: event.route || '',
-            force_rag: event.force_rag || false,
-          }
+        message.intent = event.intent || ''
+        message.metadata = {
+          ...(message.metadata || {}),
+          route: event.route || '',
+          force_rag: event.force_rag || false,
         }
         break
 
@@ -333,30 +296,26 @@ export const useChatStore = defineStore('chat', () => {
         break
 
       case 'done':
-        if (message) {
-          message.isStreaming = false
-          if (event.full_response) {
-            message.content = event.full_response
-          }
-          if (event.sources) {
-            message.sources = event.sources
-          }
-          if (event.processing_time_ms !== undefined) {
-            message.processingTime = event.processing_time_ms
-          }
-          if (event.metadata) {
-            message.metadata = event.metadata
-            message.structuredAnswer = event.metadata?.structured_answer || null
-          }
+        message.isStreaming = false
+        if (event.full_response) {
+          message.content = event.full_response
+        }
+        if (event.sources) {
+          message.sources = event.sources
+        }
+        if (event.processing_time_ms !== undefined) {
+          message.processingTime = event.processing_time_ms
+        }
+        if (event.metadata) {
+          message.metadata = event.metadata
+          message.structuredAnswer = event.metadata?.structured_answer || null
         }
         break
 
       case 'error':
         error.value = event.message || '未知错误'
-        if (message) {
-          message.content = `错误: ${event.message || '未知错误'}`
-          message.isStreaming = false
-        }
+        message.content = `错误: ${error.value}`
+        message.isStreaming = false
         break
     }
   }
@@ -404,31 +363,21 @@ export const useChatStore = defineStore('chat', () => {
   }
 
   function newSession() {
-    cancelPending()
-    messages.value = []
+    clearMessages()
     sessionId.value = generateSessionId()
     error.value = null
-    currentIntent.value = ''
-    currentNode.value = ''
   }
 
-  /**
-   * Submit user feedback on an assistant message. Posts to /api/feedback with
-   * the trace_id/message_id carried in the message metadata (needed by the eval
-   * flywheel's on_negative_feedback arm). Marks the message as feedbackSubmitted
-   * on success so the UI can disable the buttons. Returns true on success.
-   */
+  // 反馈沿用消息的 trace_id / message_id，使负反馈能定位到推理记录。
   async function submitFeedback(
     msg: ChatMessage,
     feedbackType: 'THUMBS_UP' | 'THUMBS_DOWN' | 'CORRECTION' | 'FLAG',
     correctedAnswer?: string,
   ): Promise<boolean> {
-    const messageId = msg.metadata?.message_id || ''
-    const traceId = msg.metadata?.trace_id || ''
     const body: Record<string, string> = {
       session_id: sessionId.value,
-      message_id: messageId,
-      trace_id: traceId,
+      message_id: msg.metadata?.message_id || '',
+      trace_id: msg.metadata?.trace_id || '',
       feedback_type: feedbackType,
       content: '',
       original_answer: msg.content,
