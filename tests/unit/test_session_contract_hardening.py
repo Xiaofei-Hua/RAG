@@ -180,3 +180,29 @@ def test_corrupt_history_row_marks_read_incomplete(tmp_path):
     assert result.messages == []
     assert result.complete is False
     assert result.degraded is True
+
+
+def test_legacy_sqlite_session_page_queries_are_independent_of_page_size(tmp_path):
+    from core.memory.redis_memory import _SQLiteStore
+
+    store = _SQLiteStore(str(tmp_path / "sessions.db"))
+    statements = []
+    try:
+        store._conn.executemany(
+            "INSERT INTO session_meta VALUES (?, 1, ?, '')",
+            [(str(i), i) for i in range(8)],
+        )
+        store._conn.executemany(
+            "INSERT INTO sessions(key, idx, value) VALUES (?, 0, '{}')",
+            [(f"rag:session:{i}",) for i in range(0, 8, 2)],
+        )
+        store._conn.commit()
+        store._conn.set_trace_callback(statements.append)
+        sessions, total = asyncio.run(store.list_sessions(1, 6))
+        assert total == 8
+        assert [row["session_id"] for row in sessions] == ["6", "5", "4", "3", "2", "1"]
+        assert [row["message_count"] for row in sessions] == [1, 0, 1, 0, 1, 0]
+        assert len([sql for sql in statements if sql.lstrip().upper().startswith("SELECT")]) <= 2
+        assert asyncio.run(store.list_sessions(8, 6)) == ([], 8)
+    finally:
+        store._close_sync()

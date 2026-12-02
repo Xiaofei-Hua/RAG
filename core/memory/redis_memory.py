@@ -757,16 +757,7 @@ class _SQLiteStore:
                     "DELETE FROM sessions WHERE key = ? AND idx >= ?", (key, max_messages)
                 )
                 if session_id:
-                    now = time.time()
-                    self._conn.execute(
-                        "INSERT INTO session_meta "
-                        "(session_id, created_at, last_active, title) VALUES (?, ?, ?, ?) "
-                        "ON CONFLICT(session_id) DO UPDATE SET "
-                        "last_active=excluded.last_active, "
-                        "title=CASE WHEN session_meta.title='' THEN excluded.title "
-                        "ELSE session_meta.title END",
-                        (session_id, now, now, title),
-                    )
+                    self._upsert_session(session_id, title, time.time())
                 self._conn.commit()
             except Exception:
                 self._conn.rollback()
@@ -805,27 +796,17 @@ class _SQLiteStore:
 
     def _register_session_sync(self, session_id: str, title: str = "") -> None:
         now = time.time()
-        with self._lock:
-            existing = self._conn.execute(
-                "SELECT title FROM session_meta WHERE session_id = ?", (session_id,)
-            ).fetchone()
-            if existing:
-                if title and not existing[0]:
-                    self._conn.execute(
-                        "UPDATE session_meta SET last_active = ?, title = ? WHERE session_id = ?",
-                        (now, title, session_id),
-                    )
-                else:
-                    self._conn.execute(
-                        "UPDATE session_meta SET last_active = ? WHERE session_id = ?",
-                        (now, session_id),
-                    )
-            else:
-                self._conn.execute(
-                    "INSERT INTO session_meta (session_id, created_at, last_active, title) VALUES (?, ?, ?, ?)",
-                    (session_id, now, now, title),
-                )
-            self._conn.commit()
+        with self._lock, self._conn:
+            self._upsert_session(session_id, title, now)
+
+    def _upsert_session(self, session_id: str, title: str, now: float) -> None:
+        self._conn.execute(
+            "INSERT INTO session_meta (session_id, created_at, last_active, title) "
+            "VALUES (?, ?, ?, ?) ON CONFLICT(session_id) DO UPDATE SET "
+            "last_active = excluded.last_active, "
+            "title = CASE WHEN session_meta.title = '' THEN excluded.title ELSE session_meta.title END",
+            (session_id, now, now, title),
+        )
 
     async def list_sessions(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
         return await asyncio.to_thread(self._list_sessions_sync, skip, limit)
@@ -846,30 +827,14 @@ class _SQLiteStore:
     def _list_sessions_sync(self, skip: int = 0, limit: int = 20) -> list[dict[str, Any]]:
         with self._lock:
             rows = self._conn.execute(
-                "SELECT session_id, created_at, last_active, title FROM session_meta "
-                "ORDER BY last_active DESC LIMIT ? OFFSET ?",
+                "SELECT m.session_id, (SELECT COUNT(*) FROM sessions "
+                "WHERE key = 'rag:session:' || m.session_id), m.created_at, m.last_active, m.title "
+                "FROM session_meta AS m ORDER BY m.last_active DESC LIMIT ? OFFSET ?",
                 (limit, skip),
             ).fetchall()
             total = self._conn.execute("SELECT COUNT(*) FROM session_meta").fetchone()[0]
-
-        results = []
-        for session_id, created_at, last_active, title in rows:
-            key = f"rag:session:{session_id}"
-            with self._lock:
-                msg_count = self._conn.execute(
-                    "SELECT COUNT(*) FROM sessions WHERE key = ?", (key,)
-                ).fetchone()[0]
-
-            results.append(
-                {
-                    "session_id": session_id,
-                    "message_count": msg_count,
-                    "created_at": created_at,
-                    "last_active": last_active,
-                    "title": title,
-                }
-            )
-        return results, total
+        fields = ("session_id", "message_count", "created_at", "last_active", "title")
+        return [dict(zip(fields, row, strict=True)) for row in rows], total
 
     async def unregister_session(self, session_id: str):
         await asyncio.to_thread(self._unregister_session_sync, session_id)
