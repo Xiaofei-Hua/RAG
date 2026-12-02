@@ -15,14 +15,17 @@ import asyncio
 import json
 import re
 import time
-from collections import Counter
 from dataclasses import dataclass, replace
 from typing import Any
 
 from langchain_core.documents import Document
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
-from agent.mcp.tool_calls import MAX_TOOL_CALLS, RETRIEVAL_TOOL_NAMES, current_tool_calls
+from agent.mcp.tool_calls import (
+    MAX_TOOL_CALLS,
+    current_tool_calls,
+    selected_tool_calls,
+)
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from core import request_budget as work
 from utils.log_utils import log
@@ -110,37 +113,27 @@ class RetrieveSkill(BaseSkill):
         return self._workflow
 
     def execute(self, context: SkillContext) -> SkillResult:
-        batch = current_tool_calls(context.messages)
-        counts = Counter(c["id"] for c in batch)
-        calls = [
-            (position, c) for position, c in enumerate(batch) if c["name"] in RETRIEVAL_TOOL_NAMES
-        ]
+        calls = list(selected_tool_calls(context.messages, retrieval=True))
         if not calls:
             return self._with_corrections(context, self._execute_single(context))
         results = []
-        for position, call in calls:
-            skill, local = self._call_context(context, call, position, counts[call["id"]] == 1)
+        for call in calls:
+            skill, local = self._call_context(context, *call)
             results.append(skill._execute_single(local) if skill else local)
         return self._with_corrections(
-            context, self._merge_call_results(context, [c for _, c in calls], results)
+            context, self._merge_call_results(context, [call for call, _, _ in calls], results)
         )
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        batch = current_tool_calls(context.messages)
-        counts = Counter(c["id"] for c in batch)
-        calls = [
-            (position, c) for position, c in enumerate(batch) if c["name"] in RETRIEVAL_TOOL_NAMES
-        ]
-        if not calls:
+        calls = list(selected_tool_calls(context.messages, retrieval=True))
+        if calls:
+            results = []
+            for call in calls:
+                skill, local = self._call_context(context, *call)
+                results.append(await skill._aexecute_single(local) if skill else local)
+            result = self._merge_call_results(context, [call for call, _, _ in calls], results)
+        else:
             result = await self._aexecute_single(context)
-            from core.async_work import await_owned
-
-            return await await_owned(self._with_corrections, context, result)
-        results = []
-        for position, call in calls:
-            skill, local = self._call_context(context, call, position, counts[call["id"]] == 1)
-            results.append(await skill._aexecute_single(local) if skill else local)
-        result = self._merge_call_results(context, [c for _, c in calls], results)
         from core.async_work import await_owned
 
         return await await_owned(self._with_corrections, context, result)
@@ -385,12 +378,16 @@ class RetrieveSkill(BaseSkill):
             state_updates={"shared_state": cleared_updates},
         )
 
-    def _execute_single(self, context: SkillContext) -> SkillResult:
-        """Retrieve from the selected synchronous source and publish its evidence."""
+    def _begin_retrieval(self, context):
         start = time.perf_counter()
         messages = context.messages
         cleared_updates = self._retrieval_shared_updates([])
         context.shared_state.update(cleared_updates)
+        return start, messages, cleared_updates
+
+    def _execute_single(self, context: SkillContext) -> SkillResult:
+        """Retrieve from the selected synchronous source and publish its evidence."""
+        start, messages, cleared_updates = self._begin_retrieval(context)
         try:
             query = self._extract_query(context)
             if not query:
@@ -430,8 +427,7 @@ class RetrieveSkill(BaseSkill):
         if self._mcp_client is not None:
             options = {
                 "query": query,
-                "top_k": self._skill_config.top_k,
-                "filter_expr": filter_expr,
+                **self._search_options(filter_expr),
                 "transform": transform,
             }
             if workflow:
@@ -455,10 +451,7 @@ class RetrieveSkill(BaseSkill):
 
     async def _aexecute_single(self, context: SkillContext) -> SkillResult:
         """Prefer MCP when configured, falling back to the matching local retrieval."""
-        start = time.perf_counter()
-        messages = context.messages
-        cleared_updates = self._retrieval_shared_updates([])
-        context.shared_state.update(cleared_updates)
+        start, messages, cleared_updates = self._begin_retrieval(context)
         try:
             query = self._extract_query(context)
             if not query:
@@ -490,23 +483,18 @@ class RetrieveSkill(BaseSkill):
     def _mean_relevance(documents: list[Document]) -> float | None:
         """Mean calibrated relevance, excluding rank-only RRF scores."""
         from agent.skills.grade.per_doc_scoring import _get_rerank_score
+        from core.retrieval.scoring import probability
 
         scores = []
         for document in documents:
             if document.metadata.get("correction_id"):
                 continue
-            from core.retrieval.scoring import probability
-
-            grade = probability(document.metadata.get("grade_score"))
-            if grade is not None:
-                scores.append(grade)
-                continue
-            rerank = _get_rerank_score(document)
-            if rerank is not None:
-                scores.append(rerank)
-        if not scores:
-            return None
-        return sum(scores) / len(scores)
+            score = probability(document.metadata.get("grade_score"))
+            if score is None:
+                score = _get_rerank_score(document)
+            if score is not None:
+                scores.append(score)
+        return sum(scores) / len(scores) if scores else None
 
     def _retrieval_shared_updates(
         self,
@@ -518,7 +506,7 @@ class RetrieveSkill(BaseSkill):
 
         diagnostics = recheck_coverage(documents, diagnostics)
 
-        updates = {
+        return {
             "retrieval_evidence": documents_to_evidence(documents),
             "retrieval_relevance": self._mean_relevance(documents),
             "relevance_scores": [],
@@ -527,7 +515,6 @@ class RetrieveSkill(BaseSkill):
             "max_rerank_prob": self._compute_max_rerank_prob(documents),
             "retrieval_diagnostics": diagnostics,
         }
-        return updates
 
     def _maybe_score_per_doc(
         self, query: str, documents: list[Document], context: SkillContext
@@ -647,6 +634,9 @@ class RetrieveSkill(BaseSkill):
                 probs.append(probability)
         return max(probs) if probs else None
 
+    def _search_options(self, filter_expr):
+        return {"top_k": self._skill_config.top_k, "filter_expr": filter_expr}
+
     def _retrieve(
         self,
         query: str,
@@ -661,8 +651,7 @@ class RetrieveSkill(BaseSkill):
                 return multi_query_retrieve(
                     query,
                     self.retriever,
-                    top_k=self._skill_config.top_k,
-                    filter_expr=filter_expr,
+                    **self._search_options(filter_expr),
                 )
             if transform == "hyde":
                 from core.retrieval.query_transform import hyde
@@ -672,8 +661,7 @@ class RetrieveSkill(BaseSkill):
                     "retrieval",
                     self.retriever.retrieve,
                     hyde_query,
-                    top_k=self._skill_config.top_k,
-                    filter_expr=filter_expr,
+                    **self._search_options(filter_expr),
                 )
         except Exception as e:  # noqa: BLE001 - transform is best-effort
             log.debug(f"query transform '{transform}' failed, direct retrieve: {e}")
@@ -681,8 +669,7 @@ class RetrieveSkill(BaseSkill):
             "retrieval",
             self.retriever.retrieve,
             query,
-            top_k=self._skill_config.top_k,
-            filter_expr=filter_expr,
+            **self._search_options(filter_expr),
         )
 
     @staticmethod
@@ -779,8 +766,7 @@ class RetrieveSkill(BaseSkill):
                 return await amulti_query_retrieve(
                     query,
                     self.retriever,
-                    top_k=self._skill_config.top_k,
-                    filter_expr=filter_expr,
+                    **self._search_options(filter_expr),
                 )
             if transform == "hyde":
                 from core.retrieval.query_transform import ahyde
@@ -790,8 +776,7 @@ class RetrieveSkill(BaseSkill):
                     "retrieval",
                     self.retriever.aretrieve,
                     hyde_query,
-                    top_k=self._skill_config.top_k,
-                    filter_expr=filter_expr,
+                    **self._search_options(filter_expr),
                 )
         except Exception as e:  # noqa: BLE001
             log.debug(f"query transform '{transform}' failed, direct retrieve: {e}")
@@ -799,8 +784,7 @@ class RetrieveSkill(BaseSkill):
             "retrieval",
             self.retriever.aretrieve,
             query,
-            top_k=self._skill_config.top_k,
-            filter_expr=filter_expr,
+            **self._search_options(filter_expr),
         )
 
     def _extract_query(self, context: SkillContext) -> str:
@@ -892,10 +876,10 @@ class RetrieveSkill(BaseSkill):
         try:
             memory_docs = [
                 Document(
-                    page_content=m.get("content", "") if isinstance(m, dict) else str(m),
+                    page_content=m.get("content", ""),
                     metadata={
                         "source": "agent_memory",
-                        "memory_type": (m.get("type") if isinstance(m, dict) else "fact"),
+                        "memory_type": m.get("type"),
                         "score": 1.0,  # memories are high-trust
                         "is_memory": True,
                     },
@@ -926,9 +910,7 @@ class RetrieveSkill(BaseSkill):
         that mirrors what LangGraph's ToolNode would emit.
         """
         if not self._skill_config.return_as_tool_message:
-            # Return as plain content
-            content = self._format_documents(documents)
-            return [AIMessage(content=content)]
+            return [AIMessage(content=self._format_documents(documents))]
 
         # Find the tool_call_id from the last AI message with tool_calls
         tool_call_id = None
@@ -942,13 +924,7 @@ class RetrieveSkill(BaseSkill):
         if tool_call_id is None:
             tool_call_id = "retriever_call"
 
-        content = self._format_documents(documents)
-        return [
-            ToolMessage(
-                content=content,
-                tool_call_id=tool_call_id,
-            )
-        ]
+        return [ToolMessage(content=self._format_documents(documents), tool_call_id=tool_call_id)]
 
     @staticmethod
     def _format_documents(documents: list[Document]) -> str:

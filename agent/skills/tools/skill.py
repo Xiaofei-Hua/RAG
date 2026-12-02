@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from collections import Counter
 
 from langchain_core.documents import Document
 from langchain_core.messages import ToolMessage
 
-from agent.mcp.tool_calls import MAX_TOOL_CALLS, RETRIEVAL_TOOL_NAMES, current_tool_calls
+from agent.mcp.tool_calls import MAX_TOOL_CALLS, selected_tool_calls
 from agent.skills.base import BaseSkill, SkillContext, SkillResult
 from core.retrieval.evidence import documents_to_evidence
 
@@ -74,23 +73,10 @@ class ToolsSkill(BaseSkill):
         )
 
     def execute(self, context: SkillContext) -> SkillResult:
-        calls = current_tool_calls(context.messages)
-        counts = Counter(c["id"] for c in calls)
-        return self._result(
-            [
-                self._call(call, position, counts[call["id"]] == 1)
-                for position, call in enumerate(calls)
-                if call["name"] not in RETRIEVAL_TOOL_NAMES
-            ]
-        )
+        calls = selected_tool_calls(context.messages, retrieval=False)
+        return self._result([self._call(*call) for call in calls])
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        calls = current_tool_calls(context.messages)
-        counts = Counter(c["id"] for c in calls)
-        messages = []
-        for position, call in enumerate(calls):
-            if call["name"] not in RETRIEVAL_TOOL_NAMES:
-                messages.append(
-                    await asyncio.to_thread(self._call, call, position, counts[call["id"]] == 1)
-                )
+        calls = selected_tool_calls(context.messages, retrieval=False)
+        messages = [await asyncio.to_thread(self._call, *call) for call in calls]
         return self._result(messages)
