@@ -90,9 +90,9 @@ class TestBM25SingletonUnification:
                 config=HybridRetrieverConfig(enable_native_sparse=False),
             )
             results = hr.retrieve(marker, top_k=3)
-            assert any(marker in d.page_content for d in results), (
-                "BM25 mutation did not propagate to the hybrid read path"
-            )
+            assert any(
+                marker in d.page_content for d in results
+            ), "BM25 mutation did not propagate to the hybrid read path"
         finally:
             # Clean up: remove the test source so other tests stay hermetic.
             try:
@@ -145,3 +145,40 @@ class TestRetrievalCacheVersionInvalidation:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_cold_hydration_consumes_each_raw_row_before_reading_the_next():
+    from types import SimpleNamespace
+
+    from core.retrieval.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
+
+    consumed = []
+    closed = []
+    documents = []
+
+    class RawRow(dict):
+        def items(self):
+            consumed.append(self["id"])
+            return super().items()
+
+    def raw():
+        try:
+            for i in range(3):
+                assert consumed == list(range(i))
+                yield RawRow(text=f"body-{i}", id=i, dense=[i, i], source="log.txt")
+        finally:
+            closed.append(True)
+
+    retriever = HybridRetriever(
+        dense_manager=SimpleNamespace(iter_raw_documents=raw),
+        sparse_retriever=SimpleNamespace(ensure_hydrated=lambda load: documents.extend(load())),
+        config=HybridRetrieverConfig(enable_dense=True),
+    )
+    try:
+        retriever._ensure_sparse_indexed()
+        assert [(d.page_content, d.metadata) for d in documents] == [
+            (f"body-{i}", {"id": i, "source": "log.txt"}) for i in range(3)
+        ]
+        assert closed == [True]
+    finally:
+        retriever.close()

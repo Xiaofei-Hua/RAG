@@ -19,6 +19,7 @@ rewrite loop); they are exposed for the retrieve skill to use when enabled via
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -27,49 +28,26 @@ from langchain_core.documents import Document
 from langchain_core.messages import BaseMessage
 
 from core import request_budget as work
+from core.retrieval.cache import LRUCache
 from core.retrieval.scoring import reciprocal_rank_fusion
 from utils.log_utils import log
 
 __all__ = ["hyde", "multi_query_retrieve"]
 
 
-# ---------------------------------------------------------------------------
-# Shared LLM helper
-# ---------------------------------------------------------------------------
-
-# LRU cache for transform prompts so the rewrite loop (which re-transforms the
-# same/near-same query across retries) doesn't re-hit the LLM. Keyed on
-# (prompt, model) per AGENTS.md §6 cache-key convention so a model switch
-# invalidates correctly; failures (None) are not cached. Small bound.
-import hashlib as _hashlib
-import threading as _threading
-from collections import OrderedDict as _OrderedDict
-
-_LLM_CACHE: _OrderedDict[tuple[str, str], str] = _OrderedDict()
-_LLM_CACHE_MAX = 128
-_LLM_CACHE_LOCK = _threading.Lock()
+_LLM_CACHE = LRUCache(maxsize=128)
 
 
 def _cache_key(prompt: str, model: str) -> tuple[str, str]:
-    return (_hashlib.sha1(prompt.encode("utf-8")).hexdigest()[:16], model)
+    return hashlib.sha1(prompt.encode("utf-8")).hexdigest()[:16], model
 
 
 def _cache_get(prompt: str, model: str) -> str | None:
-    key = _cache_key(prompt, model)
-    with _LLM_CACHE_LOCK:
-        if key in _LLM_CACHE:
-            _LLM_CACHE.move_to_end(key)  # mark recently used
-            return _LLM_CACHE[key]
-    return None
+    return _LLM_CACHE.get(_cache_key(prompt, model))
 
 
 def _cache_put(prompt: str, model: str, value: str) -> None:
-    key = _cache_key(prompt, model)
-    with _LLM_CACHE_LOCK:
-        _LLM_CACHE[key] = value
-        _LLM_CACHE.move_to_end(key)
-        while len(_LLM_CACHE) > _LLM_CACHE_MAX:
-            _LLM_CACHE.popitem(last=False)
+    _LLM_CACHE.put(_cache_key(prompt, model), value)
 
 
 def _resolve_model() -> str:
@@ -420,7 +398,7 @@ def _rrf_fuse(document_lists: list[list[Document]], k: int = 60) -> list[Documen
     """Fuse query variants using the legacy text-prefix identity."""
 
     def identity(document):
-        return _hashlib.md5(document.page_content[:500].encode()).hexdigest()[:12]
+        return hashlib.md5(document.page_content[:500].encode()).hexdigest()[:12]
 
     ranked = reciprocal_rank_fusion(((docs, 1.0) for docs in document_lists), identity, k)
     return [document for _, document in ranked]

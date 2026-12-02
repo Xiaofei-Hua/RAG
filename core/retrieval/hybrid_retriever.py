@@ -10,6 +10,7 @@ import asyncio
 import concurrent.futures
 import hashlib
 import json
+import os
 import time
 from collections.abc import Iterator
 from contextlib import ExitStack
@@ -56,114 +57,55 @@ def _retrieval_cache_enabled() -> bool:
     return os.getenv("RETRIEVAL_CACHE_ENABLED", "true").lower() in ("1", "true", "yes", "on")
 
 
-def _env_float(name: str, default: float) -> float:
-    """Read a float env var (F4 parameterisation — algorithm constants tunable)."""
-    import os
-
-    val = os.getenv(name)
-    if val is None or val.strip() == "":
-        return default
+def _env_number(cast, name, default):
     try:
-        return float(val)
-    except ValueError:
+        return cast(os.getenv(name, default))
+    except (TypeError, ValueError):
         return default
 
 
-def _env_int(name: str, default: int) -> int:
-    """Read an int env var (F4 parameterisation)."""
-    import os
+_env_float = partial(_env_number, float)
+_env_int = partial(_env_number, int)
 
-    val = os.getenv(name)
-    if val is None or val.strip() == "":
-        return default
-    try:
-        return int(val)
-    except ValueError:
-        return default
+
+def _live(name, default, read):
+    return field(default_factory=partial(read, name, default))
+
+
+def _leg_limit():
+    return _env_int("RETRIEVAL_LEG_TOP_K", RERANKER_CANDIDATE_TOP_K if RERANKER_ENABLED else 5)
+
+
+def _budget_limit(name):
+    return field(default_factory=lambda: _env_int(name, 0) or None)
 
 
 @dataclass
 class HybridRetrieverConfig:
-    """Configuration for hybrid retriever.
+    """Live channel weights, candidate limits and optional ranking settings."""
 
-    F4: algorithm constants (RRF k, MMR lambda, dense/sparse weights) are now
-    env-tunable so the eval flywheel can calibrate them without code changes.
-    Defaults match the pre-F4 hardcoded values (byte-for-byte identical when
-    the env vars are unset).
-    """
-
-    # Dense retrieval
-    enable_dense: bool = field(default_factory=lambda: _env_bool("RETRIEVAL_DENSE_ENABLED", True))
-    dense_weight: float = field(default_factory=lambda: _env_float("DENSE_WEIGHT", 0.5))
-    dense_top_k: int = field(
-        default_factory=lambda: _env_int(
-            "RETRIEVAL_LEG_TOP_K",
-            RERANKER_CANDIDATE_TOP_K if RERANKER_ENABLED else 5,
-        )
-    )
-
-    # Sparse retrieval (BM25)
-    enable_sparse: bool = field(default_factory=lambda: _env_bool("RETRIEVAL_SPARSE_ENABLED", True))
-    sparse_weight: float = field(default_factory=lambda: _env_float("SPARSE_WEIGHT", 0.5))
-    sparse_top_k: int = field(
-        default_factory=lambda: _env_int(
-            "RETRIEVAL_LEG_TOP_K",
-            RERANKER_CANDIDATE_TOP_K if RERANKER_ENABLED else 5,
-        )
-    )
-
-    # RRF parameters — F4: RRF_K env-tunable (eval flywheel calibrates).
-    rrf_k: int = field(default_factory=lambda: _env_int("RRF_K", 60))
-
-    # Final results. Without a reranker, RRF+MMR output is the final ranking —
-    # 3 is too aggressive a cut (loses relevant-but-lower-ranked evidence);
-    # 5 matches the reranker-off candidate pool above.
+    enable_dense: bool = _live("RETRIEVAL_DENSE_ENABLED", True, _env_bool)
+    dense_weight: float = _live("DENSE_WEIGHT", 0.5, _env_float)
+    dense_top_k: int = field(default_factory=_leg_limit)
+    enable_sparse: bool = _live("RETRIEVAL_SPARSE_ENABLED", True, _env_bool)
+    sparse_weight: float = _live("SPARSE_WEIGHT", 0.5, _env_float)
+    sparse_top_k: int = field(default_factory=_leg_limit)
+    rrf_k: int = _live("RRF_K", 60, _env_int)
     final_top_k: int = RERANKER_TOP_K if RERANKER_ENABLED else 5
     enable_reranker: bool = RERANKER_ENABLED
-
-    # MMR de-redundancy (applied after RRF, optionally after reranker).
-    # When enabled, near-duplicate chunks are removed in favour of diverse,
-    # still-relevant evidence. F4: MMR_LAMBDA env-tunable.
-    enable_mmr: bool = field(default_factory=lambda: _env_bool("RETRIEVAL_MMR_ENABLED", True))
-    mmr_lambda: float = field(default_factory=lambda: _env_float("MMR_LAMBDA", 0.7))
-    enable_time_decay: bool = field(
-        default_factory=lambda: _env_bool("RETRIEVAL_TIME_DECAY_ENABLED", True)
-    )
-
-    # Performance
+    enable_mmr: bool = _live("RETRIEVAL_MMR_ENABLED", True, _env_bool)
+    mmr_lambda: float = _live("MMR_LAMBDA", 0.7, _env_float)
+    enable_time_decay: bool = _live("RETRIEVAL_TIME_DECAY_ENABLED", True, _env_bool)
     enable_parallel: bool = True
-
-    # GraphRAG leg (docs/specs/graphrag). Default OFF (REQ-GR-008): when False
-    # the graph leg is never invoked and RRF normalisation excludes graph_weight,
-    # so behaviour is byte-for-byte identical to the pre-graph implementation.
     enable_graph: bool = GRAPH_RAG_ENABLED
     graph_weight: float = GRAPH_RAG_WEIGHT
     graph_top_k: int = GRAPH_RAG_TOP_K
-
-    # Native sparse leg (docs/specs/retrieval-backend-modernization, F-02 方案 A).
-    # When True, the sparse leg uses Milvus sparse_search (BGE-M3 lexical_weights)
-    # instead of the self-implemented BM25Retriever. The dense and sparse legs stay
-    # two INDEPENDENT searches so _rrf_fusion's double-hit accumulation semantics
-    # (hybrid_retriever.py:637-639) are preserved byte-for-byte (F-02). F-01: filter
-    # goes through search(filter=), not hybrid_search's top-level filter.
-    # False reverts to BM25Retriever (REQ-RBM-005 legacy path, BM25 code retained).
     enable_native_sparse: bool = MILVUS_SPARSE_INDEX
-
-    # Independent candidate funnel. ``None`` preserves compatibility by deriving
-    # bounded defaults from the existing dense/sparse/final settings.
-    candidate_k: int | None = field(
-        default_factory=lambda: _env_int("RETRIEVAL_CANDIDATE_K", 0) or None
-    )
-    rerank_k: int | None = field(default_factory=lambda: _env_int("RETRIEVAL_RERANK_K", 0) or None)
-    selection_k: int | None = field(
-        default_factory=lambda: _env_int("RETRIEVAL_SELECTION_K", 0) or None
-    )
-    enable_candidate_funnel: bool = field(
-        default_factory=lambda: _env_bool("RETRIEVAL_CANDIDATE_FUNNEL_ENABLED", False)
-    )
-    enable_query_reuse: bool = field(
-        default_factory=lambda: _env_bool("RETRIEVAL_QUERY_REUSE_ENABLED", False)
-    )
+    candidate_k: int | None = _budget_limit("RETRIEVAL_CANDIDATE_K")
+    rerank_k: int | None = _budget_limit("RETRIEVAL_RERANK_K")
+    selection_k: int | None = _budget_limit("RETRIEVAL_SELECTION_K")
+    enable_candidate_funnel: bool = _live("RETRIEVAL_CANDIDATE_FUNNEL_ENABLED", False, _env_bool)
+    enable_query_reuse: bool = _live("RETRIEVAL_QUERY_REUSE_ENABLED", False, _env_bool)
 
     def active_policy(self) -> ActiveChannelPolicy:
         sparse_backend = (
@@ -600,22 +542,26 @@ class HybridRetriever:
             manager = self.dense_manager
             iterator = getattr(manager, "iter_raw_documents", None)
             results = (
-                list(iterator())
+                iterator()
                 if callable(iterator)
                 else manager.query(filter_expr="id > 0", output_fields=["*"], limit=10000)
             )
-            return [
-                Document(
-                    page_content=r.get("text", ""),
-                    metadata={
-                        key: value
-                        for key, value in r.items()
-                        if key not in {"text", "dense", "sparse"}
-                    },
-                )
-                for r in results
-                if r.get("text")
-            ]
+            with ExitStack() as stack:
+                close = getattr(results, "close", None)
+                if callable(close):
+                    stack.callback(close)
+                return [
+                    Document(
+                        page_content=r.get("text", ""),
+                        metadata={
+                            key: value
+                            for key, value in r.items()
+                            if key not in {"text", "dense", "sparse"}
+                        },
+                    )
+                    for r in results
+                    if r.get("text")
+                ]
 
         hydrate = getattr(self._sparse_retriever, "ensure_hydrated", None)
         if callable(hydrate):
@@ -686,7 +632,7 @@ class HybridRetriever:
 
     def _cache_backend_identity(self) -> str | None:
         """Identify storage and loaded/configured embeddings without loading a model."""
-        from core.retrieval.cache import _known_attr, embedding_fingerprint
+        from core.retrieval.cache import embedding_fingerprint
 
         manager = self.dense_manager
         config = getattr(manager, "config", None)
@@ -696,27 +642,11 @@ class HybridRetriever:
             return None
         embedding = getattr(manager, "_embedding_fn", None)
         if embedding is not None:
-            target = getattr(embedding, "base", embedding)
-            settings = getattr(target, "config", None)
-            model = _known_attr(target, settings, "model_path", "model_name", "model", "model_id")
-            if not isinstance(model, str) or not model:
-                return None
-            values = {
-                key: _known_attr(target, settings, *names)
-                for key, names in {
-                    "revision": ("revision", "model_revision"),
-                    "dimension": ("dimension", "dense_dim", "embedding_dimension"),
-                    "normalize": ("normalize_embeddings", "normalize", "embedding_normalize"),
-                    "prefix": ("query_instruction", "query_prefix", "prompt_name"),
-                    "heads": ("hybrid_head_fingerprint",),
-                }.items()
-            }
-            json.dumps(values, allow_nan=False)
-            model_identity = embedding_fingerprint(embedding)
+            model_identity = embedding_fingerprint(embedding, strict=True)
         else:
             model_identity = manager._embedding_model_name()
-            if not isinstance(model_identity, str) or not model_identity:
-                return None
+        if not isinstance(model_identity, str) or not model_identity:
+            return None
         raw = json.dumps(
             (uri, collection, getattr(config, "dense_dim", None), model_identity),
             ensure_ascii=True,
