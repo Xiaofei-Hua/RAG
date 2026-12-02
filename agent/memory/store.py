@@ -1,14 +1,11 @@
 from __future__ import annotations
 
 import json
-import os
-import sqlite3
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from agent.memory.types import MemoryEntry, MemoryQuery, MemoryType
 from agent.memory.vector_cache import MemoryVectorCache
+from agent.memory_db import AgentMemoryDatabase
 from core import request_budget as work
 from utils.log_utils import log
 
@@ -17,34 +14,12 @@ from utils.log_utils import log
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
-class MemoryStore:
+class MemoryStore(AgentMemoryDatabase):
     def __init__(self, db_path: str | None = None):
-        if db_path is None:
-            db_path = DEFAULT_DB_PATH
-        self._db_path = db_path
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        # WAL improves concurrent reader/writer throughput on the shared file
-        # (this store shares agent_memory.db with FeedbackCollector).
-        try:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        except Exception as e:  # noqa: BLE001 - WAL is best-effort
-            log.debug(f"MemoryStore: WAL mode unavailable: {e}")
-        # Guard all cursor/commit access: the single shared connection is used
-        # from multiple hook callbacks (and across threads), so unsynchronised
-        # commits can interleave and raise "database is locked" / corrupt
-        # cursor state. inference_store fixed this; MemoryStore had not.
-        self._lock = threading.RLock()
+        super().__init__(DEFAULT_DB_PATH if db_path is None else db_path)
         self._vectors = MemoryVectorCache()
         with self._lock:
             self._init_table()
-
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        """Hold the connection lock for a DB transaction."""
-        with self._lock:
-            yield
 
     def _init_table(self):
         self._conn.execute("""
@@ -242,16 +217,10 @@ class MemoryStore:
         )
 
     def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
         with self._lock:
-            conn = getattr(self, "_conn", None)
-            if conn is None:
+            if self._conn is None:
                 return
-            self._conn = None
-            try:
-                conn.close()
-            except Exception:  # noqa: BLE001
-                pass
+            super().close()
         self._vectors.close()
 
 

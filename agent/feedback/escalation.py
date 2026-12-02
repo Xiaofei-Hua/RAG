@@ -1,12 +1,7 @@
 from __future__ import annotations
 
-import os
-import sqlite3
-import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
-
 from agent.feedback.types import EscalationLevel, EscalationRecord
+from agent.memory_db import AgentMemoryDatabase
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -14,31 +9,11 @@ from utils.log_utils import log
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
-class EscalationManager:
+class EscalationManager(AgentMemoryDatabase):
     def __init__(self, db_path: str | None = None):
-        if db_path is None:
-            db_path = DEFAULT_DB_PATH
-        self._db_path = db_path
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        # WAL + locking: this manager shares agent_memory.db with MemoryStore
-        # and FeedbackCollector, which both lock for exactly this reason.
-        # Without synchronisation, concurrent escalation writes interleave with
-        # memory/feedback commits on the same file and intermittently raise
-        # "database is locked" (B8).
-        try:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        except Exception as e:  # noqa: BLE001
-            log.debug(f"EscalationManager: WAL mode unavailable: {e}")
-        self._lock = threading.RLock()
+        super().__init__(DEFAULT_DB_PATH if db_path is None else db_path)
         with self._lock:
             self._init_table()
-
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        with self._lock:
-            yield
 
     def _init_table(self):
         self._conn.execute("""
@@ -125,17 +100,6 @@ class EscalationManager:
             resolved=bool(row["resolved"]),
             timestamp=row["timestamp"],
         )
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
-        conn = getattr(self, "_conn", None)
-        if conn is None:
-            return
-        self._conn = None
-        try:
-            conn.close()
-        except Exception:  # noqa: BLE001
-            pass
 
 
 _escalation_manager: EscalationManager | None = None

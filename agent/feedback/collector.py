@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import os
-import sqlite3
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from agent.feedback.types import FeedbackEntry, FeedbackType
+from agent.memory_db import AgentMemoryDatabase
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -14,33 +11,11 @@ from utils.log_utils import log
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
-class FeedbackCollector:
+class FeedbackCollector(AgentMemoryDatabase):
     def __init__(self, db_path: str | None = None):
-        # Resolve the module-level path at construction time.  Tests and
-        # embedders intentionally redirect this attribute before creating the
-        # singleton; a default argument would otherwise retain the import-time
-        # path and leak writes into the real data directory.
-        db_path = db_path or DEFAULT_DB_PATH
-        self._db_path = db_path
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        # WAL + locking: this collector shares agent_memory.db with MemoryStore.
-        # Without synchronisation, concurrent feedback writes interleave with
-        # memory reads on the same file and intermittently raise
-        # "database is locked". See agent/memory/store.py for the same fix.
-        try:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        except Exception as exc:  # noqa: BLE001
-            log.debug("FeedbackCollector: WAL mode unavailable: {}", type(exc).__name__)
-        self._lock = threading.RLock()
+        super().__init__(db_path or DEFAULT_DB_PATH)
         with self._lock:
             self._init_table()
-
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        with self._lock:
-            yield
 
     def _init_table(self):
         self._conn.execute("""
@@ -61,21 +36,25 @@ class FeedbackCollector:
         )
         self._conn.commit()
 
+    def _insert(self, entry: FeedbackEntry, session_id: str, message_id: str) -> None:
+        self._conn.execute(
+            "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, "
+            "original_answer, corrected_answer, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                entry.id,
+                session_id,
+                message_id,
+                entry.feedback_type.value,
+                entry.content,
+                entry.original_answer,
+                entry.corrected_answer,
+                entry.timestamp,
+            ),
+        )
+
     def record(self, entry: FeedbackEntry) -> str:
-        with self._locked():
-            self._conn.execute(
-                "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, original_answer, corrected_answer, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    entry.id,
-                    entry.session_id,
-                    entry.message_id,
-                    entry.feedback_type.value,
-                    entry.content,
-                    entry.original_answer,
-                    entry.corrected_answer,
-                    entry.timestamp,
-                ),
-            )
+        with self._lock:
+            self._insert(entry, entry.session_id, entry.message_id)
             self._conn.commit()
         log.debug(f"FeedbackCollector: recorded feedback {entry.id}")
         return entry.id
@@ -109,22 +88,7 @@ class FeedbackCollector:
                 if existing:
                     self._conn.commit()
                     return str(existing["id"]), False
-                self._conn.execute(
-                    "INSERT INTO feedback "
-                    "(id, session_id, message_id, feedback_type, content, "
-                    "original_answer, corrected_answer, timestamp) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        entry.id,
-                        session_id,
-                        message_id,
-                        entry.feedback_type.value,
-                        entry.content,
-                        entry.original_answer,
-                        entry.corrected_answer,
-                        entry.timestamp,
-                    ),
-                )
+                self._insert(entry, session_id, message_id)
                 self._conn.commit()
             except Exception:
                 self._conn.rollback()
@@ -163,18 +127,6 @@ class FeedbackCollector:
             corrected_answer=row["corrected_answer"] or "",
             timestamp=row["timestamp"],
         )
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
-        with self._lock:
-            conn = getattr(self, "_conn", None)
-            if conn is None:
-                return
-            self._conn = None
-            try:
-                conn.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 _feedback_collector: FeedbackCollector | None = None
