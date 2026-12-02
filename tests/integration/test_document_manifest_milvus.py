@@ -5,6 +5,61 @@ from types import SimpleNamespace
 from langchain_core.documents import Document
 
 
+def test_vector_search_preserves_revision_applicability(tmp_path, tmp_data_dir, monkeypatch):
+    from core.retrieval.authority import structured_version_conflict
+    from documents.milvus_db import MilvusConfig, MilvusManager
+
+    manager = MilvusManager(
+        MilvusConfig(
+            uri=str(tmp_path / "scope.db"),
+            collection_name="revisions",
+            dense_dim=4,
+            enable_sparse=False,
+        )
+    )
+    vector = [1.0, 0.0, 0.0, 0.0]
+    manager._embedding_fn = SimpleNamespace(embed_documents=lambda texts: [vector] * len(texts))
+    monkeypatch.setattr(manager, "_embedding_model_name", lambda: "scope-test")
+    monkeypatch.setattr(manager, "_assert_collection_compatible", lambda: None)
+    docs = [
+        Document(
+            page_content=f"{family} {revision}",
+            metadata={
+                "source": family,
+                "document_family": family,
+                "revision": revision,
+                "status": "active",
+                "authority": "official",
+                **({"applicability": area} if area else {}),
+            },
+        )
+        for family, revision, area in [
+            ("different", "1", "北区"),
+            ("different", "2", "南区"),
+            ("same", "1", "北区"),
+            ("same", "2", "北区"),
+            ("legacy", "1", None),
+        ]
+    ]
+    try:
+        assert manager.add_documents(docs, show_progress=False)["failed"] == 0
+        for family, areas, conflict in [
+            ("different", {"北区", "南区"}, False),
+            ("same", {"北区"}, True),
+            ("legacy", {None}, False),
+        ]:
+            hits = manager.search_by_vector(vector, filter_expr=f'source == "{family}"')
+            assert {hit.metadata.get("applicability") for hit in hits} == areas
+            assert (
+                structured_version_conflict(
+                    [Document(page_content=h.text, metadata=h.metadata) for h in hits]
+                )
+                is conflict
+            )
+    finally:
+        manager.close()
+
+
 def test_real_milvus_manifest_and_canonical_cleanup(tmp_path, tmp_data_dir, monkeypatch):
     from documents.milvus_db import MilvusConfig, MilvusManager
 

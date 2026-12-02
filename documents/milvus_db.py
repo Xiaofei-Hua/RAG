@@ -78,6 +78,7 @@ class MilvusConfig:
         "status",
         "authority",
         "document_family",
+        "applicability",
     )
 
     contextual_index: bool = field(
