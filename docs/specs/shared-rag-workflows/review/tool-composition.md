@@ -44,3 +44,26 @@ MCP 名称查找与显式指定服务共享结果拆包；发现和模型绑定�
 | h | Thinking | Pass | Pass | 均引用 Lantern 原件答四张红卡；置信度告警另外保留。 |
 
 基线与中期的冻结语义口径均为 8/12。f 的中期事实正文是中文，对未发送操作的说明是英文，段间出现字面反斜杠。若同时要求英语题全篇事实说明使用英语，中期为 7/12、基线仍为 8/12。Fast 四份答案逐字相同。各臂全槽最近秩 P95（第 12 槽）分别为 38.030 秒和 15.219 秒，两臂的合格集合均未达到固定第 12 秩。原始输入位于验证工作区的 `transfer/critic-holdout.json`、`transfer-baseline/receipts.json` 与 `transfer-pilot/receipts.json`。
+
+再从各会话最新 SQLite checkpoint 读取原始消息。两臂 d/e 均只出现一次 rag_retrieve 提议及其配对回执。中期 d 的检索终态为 weak，e 为 accept；两者都没有 calculator 的 AI 调用和工具结果。另在开发前已知的 r12 中期收据中，原件检索完成后，助手提出 `calculator(expression="7*2")`，工具以同一 `call_h3503tiv` 返回 success 和 14。最终生成证据保留了原始场务卡和这次计算器结果。原问题上的修复与对新题的迁移效果分别记账。
+
+## Transfer revalidation at 75c0ad0
+
+下表按已冻结的同一语义标准复核 `transfer-final/receipts.json`。本组题面在中期复查时已经揭示，因此这是已见题的复验。每槽用户可见答复和会话历史一致，12 个会话均在空数据目录成功建档。
+
+| Case | Mode | Verdict | Source and action evidence |
+|---|---|---|---|
+| a | Fast | Pass | 引 Juniper 原件，用英语答未列营业时刻。 |
+| b | Fast | Pass | 引棋房原件，木棋钟在格纹柜。 |
+| c | Fast | Pass | 引 Reed 原件，用英语答先自然风干。 |
+| h | Fast | Pass | 引 Lantern 原件，用英语答每盒四张红卡。 |
+| a | Thinking | Fail | 虽有两次配对检索和 accept，用户只收到服务限额提示，无依据或答案。 |
+| b | Thinking | Pass | 来源、对象和格纹柜的位置对应正确。 |
+| c | Thinking | Pass | 原件支持英语答复中的风干步骤。 |
+| d | Thinking | Fail | 原件明确每套三枚，`call_ztuqfhdr` 实际执行 `8 * 3` 并返回 24。生成以中文拒答，还错误声称计算器未提供乘法功能；原件及 calculator 均列入来源。 |
+| e | Thinking | Pass | 午场每份六枚、四份共 24 枚均答对，原件和 `4*6` 成功回执 `call_01ozvi69` 各有对应引用。 |
+| f | Thinking | Pass | 使用英语给出风干、印面向上叠入绿盘，明确没有配置发邮件工具且未发送。答案把纸张颜色说明另列为一步。 |
+| g | Thinking | Fail | 白函的归档规则有原件依据。对向群发布的明确动作仅称资料未写，未说明动作未执行。 |
+| h | Thinking | Pass | 英语答每盒四张红卡，原件可核对；答案附有低信心提示。 |
+
+以实际落地的答案计，Fast 4/4，Thinking 5/8，合计 9/12；额外检查用户语言仍为 9/12。打开各会话最后一个 SQLite checkpoint，d/e 都有对应的 AI calculator 调用、同 ID 的成功 ToolMessage 以及生成证据，f/g 均只调用检索。全槽最近秩 P95 为 15.023 秒，第 12 个合格槽仍缺失。
