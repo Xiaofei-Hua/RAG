@@ -138,7 +138,7 @@ class GroundingGuardrail:
             batch_size = int(value) if value in {"1", "2", "4"} else 1
         self.batch_size = batch_size if type(batch_size) is int and batch_size in (1, 2, 4) else 1
 
-    def _jobs(self, claims, judge, context_blob, evidence):
+    def _jobs(self, claims, judge, chunks, evidence):
         """Plan independent checks and keep their slots in the full answer."""
         verdicts = [None] * len(claims)
         compact = getattr(judge, "online_verification", False) is True
@@ -154,6 +154,10 @@ class GroundingGuardrail:
             if verdicts[i] is None:
                 pending.append(i)
 
+        if not pending:
+            return verdicts, []
+
+        context_blob = "\n\n".join(f"[片段{i}] {text}" for i, text in chunks)
         jobs = []
 
         def regular(ids):
@@ -213,10 +217,8 @@ class GroundingGuardrail:
             return GroundingResult(
                 None, total=len(claims), degraded=True, reason="judge unavailable (circuit open)"
             )
-        context_blob = "\n\n".join(
-            f"[片段{i + 1}] {c.strip()}" for i, c in enumerate(contexts) if c.strip()
-        )
-        verdicts, jobs = self._jobs(claims, judge, context_blob, evidence)
+        chunks = [(i, text) for i, c in enumerate(contexts, 1) if (text := c.strip())]
+        verdicts, jobs = self._jobs(claims, judge, chunks, evidence)
         return self._result(claims, verdicts) if not jobs else (claims, judge, verdicts, jobs)
 
     @staticmethod

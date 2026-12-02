@@ -217,3 +217,25 @@ def test_all_mapped_claims_finish_without_scheduling_model_jobs(monkeypatch):
     )
     assert (result.supported, result.judged, result.total) == (1, 1, 1)
     assert judge.calls == []
+
+
+def test_offline_source_mapping_avoids_building_judge_context(monkeypatch):
+    monkeypatch.setenv("GROUNDING_SOURCE_MAPPING_ENABLED", "true")
+    formatted = []
+
+    class Chunk(str):
+        def strip(self):
+            return self
+
+        def __format__(self, spec):
+            formatted.append(self)
+            return super().__format__(spec)
+
+    judge = Judge()
+    guard = GroundingGuardrail(judge)
+    chunk = Chunk("知识库资料")
+    local = guard.check("[证据1] 来源=甲.txt", [chunk], evidence=evidence("甲.txt"))
+    assert local.judged == 1 and local.faithfulness == 1
+    assert formatted == []
+    guard.check("压力为9 MPa。", ["", chunk], evidence=evidence("甲.txt"))
+    assert formatted == [chunk] and len(judge.calls) == 1
