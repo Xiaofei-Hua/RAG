@@ -253,15 +253,12 @@ async def get_config(_: None = Depends(require_admin)):
 
     embedding_settings = settings.resolve_embedding_settings()
 
+    def configured(prefix, *names):
+        return {name: getattr(settings, prefix + name.upper()) for name in names}
+
     return {
         "runtime_config": settings.runtime_config_fingerprint(),
-        "llm": {
-            "model": settings.LLM_MODEL,
-            "temperature": settings.LLM_TEMPERATURE,
-            "max_tokens": settings.LLM_MAX_TOKENS,
-            "timeout": settings.LLM_TIMEOUT,
-            "max_retries": settings.LLM_MAX_RETRIES,
-        },
+        "llm": configured("LLM_", "model", "temperature", "max_tokens", "timeout", "max_retries"),
         "embedding": {
             "model": embedding_settings.model,
             "model_source": embedding_settings.model_source,
@@ -296,15 +293,16 @@ async def get_config(_: None = Depends(require_admin)):
             "uri": settings.MILVUS_URI,
             "collection": settings.COLLECTION_NAME,
         },
-        "pdf_ingestion": {
-            "extract_tables": settings.PDF_EXTRACT_TABLES,
-            "ocr_enabled": settings.PDF_OCR_ENABLED,
-            "ocr_engine": settings.PDF_OCR_ENGINE,
-            "ocr_lang": settings.PDF_OCR_LANG,
-            "ocr_dpi": settings.PDF_OCR_DPI,
-            "ocr_min_text_chars": settings.PDF_OCR_MIN_TEXT_CHARS,
-            "asset_dir": settings.PDF_ASSET_DIR,
-        },
+        "pdf_ingestion": configured(
+            "PDF_",
+            "extract_tables",
+            "ocr_enabled",
+            "ocr_engine",
+            "ocr_lang",
+            "ocr_dpi",
+            "ocr_min_text_chars",
+            "asset_dir",
+        ),
         "session": {
             "ttl": 3600,
             "max_messages": 50,
@@ -350,6 +348,10 @@ async def eval_run_detail(run_id: str, _: None = Depends(require_admin)):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _record_fields(record, *names):
+    return {name: getattr(record, name) for name in names}
+
+
 @router.get("/eval/candidates")
 async def eval_candidates(_: None = Depends(require_admin)):
     """List candidates promoted from production feedback (awaiting golden promotion)."""
@@ -360,10 +362,7 @@ async def eval_candidates(_: None = Depends(require_admin)):
         "total": len(cands),
         "candidates": [
             {
-                "candidate_id": c.candidate_id,
-                "feedback_type": c.feedback_type,
-                "source": c.source,
-                "query": c.query,
+                **_record_fields(c, "candidate_id", "feedback_type", "source", "query"),
                 "has_correction": bool(c.corrected_answer.strip()),
                 "created_at": c.created_at,
             }
@@ -384,12 +383,9 @@ async def inferences(limit: int = 50, offset: int = 0, _: None = Depends(require
         "stats": stats,
         "inferences": [
             {
-                "trace_id": r.trace_id,
-                "message_id": r.message_id,
-                "session_id": r.session_id,
+                **_record_fields(r, "trace_id", "message_id", "session_id"),
                 "query": r.query[:200],
-                "route": r.route,
-                "intent": r.intent,
+                **_record_fields(r, "route", "intent"),
                 "source_count": len(r.retrieved_docs),
                 "latency_ms": r.latency_ms,
                 "created_at": r.created_at,
@@ -425,7 +421,7 @@ async def inference_detail(trace_id: str, _: None = Depends(require_admin)):
         "git_commit",
         "created_at",
     )
-    return {key: getattr(rec, key) for key in fields}
+    return _record_fields(rec, *fields)
 
 
 @router.get("/retrieval-misses")

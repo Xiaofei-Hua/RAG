@@ -133,6 +133,13 @@ async def publish(request: CorrectionRequest, _: None = Depends(require_admin)):
     return await _call(lambda: _create(request, True))
 
 
+def _profile_call(operation):
+    from agent.feedback.corrections import get_correction_store
+    from core.prompts.domain_profile import get_active_profile
+
+    return _call(lambda: operation(get_correction_store(), get_active_profile().name))
+
+
 @router.get("")
 async def list_corrections(
     search: str = Query("", max_length=200),
@@ -141,16 +148,9 @@ async def list_corrections(
     offset: int = Query(0, ge=0),
     _: None = Depends(require_admin),
 ):
-    from agent.feedback.corrections import get_correction_store
-    from core.prompts.domain_profile import get_active_profile
-
-    return await _call(
-        lambda: get_correction_store().list(
-            profile=get_active_profile().name,
-            search=search,
-            status=status,
-            limit=limit,
-            offset=offset,
+    return await _profile_call(
+        lambda store, profile: store.list(
+            profile=profile, search=search, status=status, limit=limit, offset=offset
         )
     )
 
@@ -161,29 +161,18 @@ async def update_correction(
     request: CorrectionUpdate,
     _: None = Depends(require_admin),
 ):
-    from agent.feedback.corrections import get_correction_store
-    from core.prompts.domain_profile import get_active_profile
-
     changes = request.model_dump(exclude={"expected_revision"}, exclude_none=True)
-    return await _call(
-        lambda: get_correction_store().update(
-            record_id,
-            request.expected_revision,
-            changes,
-            profile=get_active_profile().name,
+    return await _profile_call(
+        lambda store, profile: store.update(
+            record_id, request.expected_revision, changes, profile=profile
         )
     )
 
 
 @router.get("/{record_id}/history")
 async def correction_history(record_id: str, _: None = Depends(require_admin)):
-    from agent.feedback.corrections import get_correction_store
-    from core.prompts.domain_profile import get_active_profile
-
-    history = await _call(
-        lambda: get_correction_store().history(
-            record_id,
-            profile=get_active_profile().name,
+    return {
+        "history": await _profile_call(
+            lambda store, profile: store.history(record_id, profile=profile)
         )
-    )
-    return {"history": history}
+    }
