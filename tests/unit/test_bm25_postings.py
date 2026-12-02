@@ -93,3 +93,19 @@ def test_append_reuses_untouched_postings_and_preserves_older_generation():
     assert index._postings["alpha"] is original["alpha"]
     assert original["shared"] == [(0, 1), (1, 1)]
     assert index._postings["shared"] == [(0, 1), (1, 1), (2, 1)]
+
+
+def test_removing_final_source_publishes_empty_stats_and_accepts_new_documents():
+    index = BM25Retriever()
+    empty = index.stats
+    index.add_documents(_docs(["alpha alpha"]))
+    index.remove_by_source("0")
+    assert index.stats == empty
+    index.add_documents(_docs(["beta"]))
+    assert index.stats == {
+        "document_count": 1,
+        "term_count": 1,
+        "avg_doc_length": 1.0,
+        "index_built": True,
+    }
+    assert [hit.document.page_content for hit in index.retrieve("beta")] == ["beta"]

@@ -1,9 +1,4 @@
-"""
-BM25 Retriever for Enterprise RAG Platform
-
-Implements sparse retrieval using BM25 algorithm for keyword matching.
-Provides lexical search capability complementary to dense vector search.
-"""
+"""A copy-on-write lexical index with Chinese and English tokenization."""
 
 from __future__ import annotations
 
@@ -12,6 +7,7 @@ import re
 import threading
 from collections import Counter
 from dataclasses import dataclass
+from functools import cache
 from typing import TYPE_CHECKING, Any
 
 from langchain_core.documents import Document
@@ -19,8 +15,6 @@ from langchain_core.documents import Document
 from utils.log_utils import log
 
 if TYPE_CHECKING:
-    # RetrievalResult is constructed at runtime via a lazy import inside
-    # retrieve(); declared here only for the type annotation.
     from core.retrieval.hybrid_retriever import RetrievalResult
 
 __all__ = ["BM25Retriever"]
@@ -33,55 +27,22 @@ class BM25Config:
     k1: float = 1.5  # Term frequency saturation
     b: float = 0.75  # Document length normalization
     top_k: int = 5  # Number of results
-    # Token-length floors split by script: Chinese tokens (containing CJK) use
-    # min_token_length_zh so high-value single-character CJK terms
-    # (e.g. 库/表/链/油) survive; English tokens use min_token_length_en to drop
-    # single-letter noise. A single min_token_length would mis-handle one or
-    # the other (dropping Chinese单字 at >=2, or keeping English 'a' at 1).
+    # 保留中文单字术语，同时过滤英文单字噪音。
     min_token_length_zh: int = 1
     min_token_length_en: int = 2
 
 
 class BM25Retriever:
-    """
-    BM25 sparse retriever for keyword-based search.
-
-    BM25 Formula:
-        score(D, Q) = Σ IDF(qi) * (f(qi, D) * (k1 + 1)) / (f(qi, D) + k1 * (1 - b + b * |D|/avgdl))
-
-    Features:
-    - In-memory index for fast retrieval
-    - Chinese text segmentation (jieba)
-    - Document persistence support
-    """
+    """Score lexical matches with corpus-wide IDF and configurable length normalization."""
 
     def __init__(self, config: BM25Config | None = None):
-        """
-        Initialize BM25 retriever.
-
-        Args:
-            config: BM25 configuration
-        """
         self.config = config or BM25Config()
-        self._documents: list[Document] = []
-        self._doc_lengths: list[int] = []
-        self._postings: dict[str, list[tuple[int, int]]] = {}
-        self._term_count = 0
-        self._avgdl = 0.0
-        self._index_built = False
-        self._hydrated = False
-        # 查询持有一代索引的引用，写操作构造完整新代后再替换。
         self._lock = threading.RLock()
-
-        log.debug("BM25Retriever initialized")
+        self._hydrated = False
+        self._publish_index([], [], {})
 
     def add_documents(self, documents: list[Document]):
-        """
-        Add documents to the BM25 index.
-
-        Args:
-            documents: Documents to index
-        """
+        """Append document postings without modifying an in-flight reader's generation."""
         with self._lock:
 
             def identity(doc):
@@ -121,24 +82,17 @@ class BM25Retriever:
             return []
         text = self._normalize_text(text)
 
-        # Try to use jieba for Chinese text
         try:
             import jieba
 
             tokens = list(jieba.cut(text))
         except ImportError:
-            # Visible degradation: jieba missing collapses Chinese into single
-            # whole-sentence tokens (no shared terms with documents), silently
-            # crippling the sparse retrieval leg. Warn loudly so this never
-            # regresses unnoticed again.
             log.warning(
                 "jieba not installed, BM25 falling back to regex tokenizer "
                 "— Chinese retrieval will be degraded (whole-sentence tokens)"
             )
             tokens = re.findall(r"[a-zA-Z0-9_]+|[\u4e00-\u9fff]+", text.lower())
 
-        # Filter short tokens, with script-aware length floors: CJK-containing
-        # tokens keep single chars (泵/阀/轴), latin tokens drop single letters.
         zh_floor = self.config.min_token_length_zh
         en_floor = self.config.min_token_length_en
         clean_tokens = []
@@ -179,30 +133,22 @@ class BM25Retriever:
     def _normalize_text(self, text: str) -> str:
         """Normalize query/document text for robust matching."""
         normalized = text.lower()
-        # Domain-specific token normalization (e.g. chapter-code unification for
-        # a domain that uses such codes). Applied only when the active profile
-        # declares such patterns — a no-op for domain-agnostic profiles.
         from core.prompts.domain_profile import get_active_profile
 
-        for pattern in get_active_profile().query_patterns:
-            try:
-                # Normalize code-style "ATA 32" / "ATA-32" -> "ata32" so the
-                # token form matches across query and docs.
-                if "ata" in pattern:
-                    normalized = re.sub(r"\bata[\s\-_:]*([0-9]{2})\b", r"ata\1", normalized)
-            except re.error:
-                continue
-        # Normalize repeated whitespace
-        normalized = re.sub(r"\s+", " ", normalized).strip()
-        return normalized
+        if any("ata" in pattern for pattern in get_active_profile().query_patterns):
+            normalized = re.sub(r"\bata[\s\-_:]*([0-9]{2})\b", r"ata\1", normalized)
+        return re.sub(r"\s+", " ", normalized).strip()
 
-    def _publish_index(self, documents, lengths, postings):
+    def _publish_index(
+        self,
+        documents: list[Document],
+        lengths: list[int],
+        postings: dict[str, list[tuple[int, int]]],
+    ) -> None:
         """Publish a complete index generation while holding the writer lock."""
         self._documents, self._doc_lengths, self._postings = documents, lengths, postings
-        if documents:
-            self._avgdl = sum(lengths) / len(documents)
-            self._term_count = len(postings)
-            self._index_built = True
+        self._avgdl = sum(lengths) / len(documents) if documents else 0.0
+        self._index_built = bool(documents)
         log.debug(f"BM25 index built: {len(documents)} docs, {len(postings)} terms")
 
     def retrieve(
@@ -211,17 +157,7 @@ class BM25Retriever:
         top_k: int | None = None,
         allowed_sources: set[str] | frozenset[str] | None = None,
     ) -> list[RetrievalResult]:
-        """
-        Retrieve documents using BM25 scoring.
-
-        Args:
-            query: Search query
-            top_k: Number of results
-            allowed_sources: Optional source set applied before BM25 scoring.
-
-        Returns:
-            List of retrieval results
-        """
+        """Rank visible documents using corpus IDF, optionally scoring only allowed sources."""
         from core.retrieval.hybrid_retriever import RetrievalResult
 
         top_k = top_k or self.config.top_k
@@ -240,6 +176,12 @@ class BM25Retriever:
         from documents.publication import PublicationUnavailable, select_visible
 
         k1, b = self.config.k1, self.config.b
+
+        @cache
+        def term_weight(tf: int, length: int) -> float:
+            denominator = tf + k1 * (1 - b + b * length / avgdl)
+            return tf * (k1 + 1) / denominator if denominator > 0 else 0.0
+
         scores = {}
         for term in query_tokens:
             entries = postings.get(term)
@@ -247,21 +189,18 @@ class BM25Retriever:
                 continue
             df = len(entries)
             idf = math.log((len(documents) - df + 0.5) / (df + 0.5) + 1)
+            if allowed_sources is not None:
+                entries = (
+                    entry
+                    for entry in entries
+                    if str(documents[entry[0]].metadata.get("source", "")) in allowed_sources
+                )
             for idx, tf in entries:
-                denominator = tf + k1 * (1 - b + b * lengths[idx] / avgdl)
-                if denominator > 0:
-                    scores[idx] = scores.get(idx, 0.0) + idf * (tf * (k1 + 1) / denominator)
+                weight = term_weight(tf, lengths[idx])
+                scores[idx] = scores.get(idx, 0.0) + idf * weight
 
         ranked = sorted(
-            (
-                idx
-                for idx, score in scores.items()
-                if score > 0
-                and (
-                    allowed_sources is None
-                    or str(documents[idx].metadata.get("source", "")) in allowed_sources
-                )
-            ),
+            (idx for idx, score in scores.items() if score > 0),
             key=lambda idx: (-scores[idx], idx),
         )
         # 空命中也要实际访问发布表，以便上层区分无结果与服务不可用。
@@ -279,11 +218,7 @@ class BM25Retriever:
     def clear(self):
         """Clear the index."""
         with self._lock:
-            self._documents, self._doc_lengths = [], []
-            self._postings = {}
-            self._term_count = 0
-            self._avgdl = 0.0
-            self._index_built = False
+            self._publish_index([], [], {})
             self._hydrated = False
         log.debug("BM25 index cleared")
 
@@ -315,7 +250,7 @@ class BM25Retriever:
         with self._lock:
             return {
                 "document_count": len(self._documents),
-                "term_count": self._term_count,
+                "term_count": len(self._postings),
                 "avg_doc_length": self._avgdl,
                 "index_built": self._index_built,
             }
