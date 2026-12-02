@@ -289,6 +289,11 @@ class GenerateSkill(BaseSkill):
                 relevance_scores=self._extract_relevance_scores(messages),
             )
 
+        from core.prompts.evidence_answer import correction_prompt_options
+
+        prepared["prompt_options"] = correction_prompt_options(
+            record.get("metadata") or {} for record in prepared["evidence"]
+        )
         shared_state["relevance_scores"] = prepared["scores"]
         shared_state["fallback_general_chat"] = False
         grounding_contexts = self._grounding_contexts(prepared)
@@ -315,7 +320,7 @@ class GenerateSkill(BaseSkill):
                 answer, reasoning = (
                     (planned, "")
                     if planned is not None
-                    else self._invoke_with_reasoning(question, ctx)
+                    else self._invoke_with_reasoning(question, ctx, **prepared["prompt_options"])
                 )
                 answer = strip_think_tags(answer)
                 from core.retrieval.corrections import add_conflict_notice
@@ -699,7 +704,9 @@ class GenerateSkill(BaseSkill):
                     chunks: list[str] = []
                     async for chunk in work.stream_run(
                         "generate",
-                        lambda: self.chain.astream({"question": question, "context": ctx}),
+                        lambda: self.chain.astream(
+                            {"question": question, "context": ctx, **prepared["prompt_options"]}
+                        ),
                     ):
                         text = str(chunk)
                         if not text:
@@ -761,7 +768,7 @@ class GenerateSkill(BaseSkill):
     # Qwen3 reasoning capture (from GenerateNode._invoke_with_reasoning)
     # ------------------------------------------------------------------
 
-    def _invoke_with_reasoning(self, question: str, context: str) -> tuple:
+    def _invoke_with_reasoning(self, question: str, context: str, **prompt_options) -> tuple:
         """
         Invoke LLM via OpenAI SDK to capture Qwen3 reasoning field.
 
@@ -774,7 +781,7 @@ class GenerateSkill(BaseSkill):
         llm = self.llm
         model = getattr(llm, "model_name", None)
         client = getattr(llm, "client", None)
-        values = {"question": question, "context": context}
+        values = {"question": question, "context": context, **prompt_options}
         if not isinstance(model, str) or not callable(getattr(client, "create", None)):
             return work.run("generate", self.chain.invoke, values), ""
         shared = False
@@ -783,7 +790,7 @@ class GenerateSkill(BaseSkill):
             human_msg = self._skill_config.human_prompt.format(**values)
             prompt, shared = self._generation_prompt()
             if shared:
-                rendered = prompt.invoke({"question": question, "context": context}).to_messages()
+                rendered = prompt.invoke(values).to_messages()
                 system_msg, human_msg = rendered[0].content, rendered[-1].content
             options = {"reasoning_effort": "none"} if shared else {}
 
@@ -858,7 +865,7 @@ class GenerateSkill(BaseSkill):
                 if shared and isinstance(exc, BadRequestError)
                 else self.chain
             )
-            answer = work.run("generate", chain.invoke, {"question": question, "context": context})
+            answer = work.run("generate", chain.invoke, values)
             return answer, ""
 
     async def _ainvoke_with_reasoning(self, question: str, context: str) -> tuple:

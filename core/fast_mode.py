@@ -287,12 +287,12 @@ _stream_prompt = ChatPromptTemplate.from_messages(
 
 
 def _prompt_values(question, context, kept_documents):
-    values = {"question": question, "context": context}
-    correction_kinds = {
-        bool((getattr(doc, "metadata", None) or {}).get("correction_id")) for doc in kept_documents
-    }
-    if len(correction_kinds) == 2:
-        values["fast_mixed_corrections"] = True
+    from core.prompts.evidence_answer import correction_prompt_options
+
+    options = correction_prompt_options(
+        getattr(doc, "metadata", None) or {} for doc in kept_documents
+    )
+    values = {"question": question, "context": context, **options}
     if all(
         rag_enabled(flag)
         for flag in ("FAST_NUMERIC_COMPARISON_ENABLED", "FAST_EVIDENCE_LED_ANSWER_ENABLED")

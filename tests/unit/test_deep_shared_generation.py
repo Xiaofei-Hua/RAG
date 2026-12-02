@@ -255,3 +255,63 @@ def test_fixed_preset_uses_the_actual_client(
     else:
         assert "reasoning_effort" not in wire.seen[0]
         assert wire.seen[0]["messages"][0]["content"] == wire.skill._skill_config.system_prompt
+
+
+@pytest.mark.parametrize("entry", ["sdk", "stream", "retry"])
+@pytest.mark.parametrize(
+    "other,is_mixed", [("original", True), ("tool", False), ("correction", False)]
+)
+def test_thinking_uses_the_retained_correction_and_original_on_every_request(
+    wire, monkeypatch, entry, other, is_mixed
+):
+    from unittest.mock import AsyncMock, Mock
+
+    from langchain_core.documents import Document
+    from langchain_core.messages import HumanMessage
+
+    from agent.skills.base import SkillContext
+    from core.prompts.domain_profile import get_active_profile
+    from core.retrieval.evidence import documents_to_evidence
+
+    monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+    monkeypatch.setattr("langgraph.config.get_stream_writer", lambda: lambda event: None)
+    monkeypatch.setattr(
+        "documents.document_registry.get_document_registry",
+        lambda: SimpleNamespace(visible_metadata=lambda metadata: [True] * len(metadata)),
+    )
+    identity = {
+        "tool": {"tool_call_id": "t"},
+        "correction": {"correction_id": "c2", "correction_standalone": True},
+        "original": {},
+    }[other]
+    docs = [
+        Document(
+            page_content="原安排记录入场地点为西门。", metadata={"source": "安排.txt", **identity}
+        ),
+        Document(
+            page_content="本次改在北门入场。",
+            metadata={"source": "更正.txt", "correction_id": "c1", "correction_standalone": True},
+        ),
+    ]
+    context = SkillContext(
+        messages=[HumanMessage(content="这次在哪里入场？")],
+        shared_state={
+            "retrieval_evidence": documents_to_evidence(docs),
+            "intent_confidence": 0.9,
+            "max_rerank_prob": 0.9,
+            "retrieval_diagnostics": {"state": "accept", "should_generate": True},
+        },
+    )
+    wire.skill._grounding_faithfulness = Mock(return_value=None)
+    wire.skill._agrounding_faithfulness = AsyncMock(return_value=None)
+    if entry == "retry":
+        wire.mode = "reject"
+    result = (
+        asyncio.run(wire.skill.aexecute(context))
+        if entry == "stream"
+        else wire.skill.execute(context)
+    )
+    assert result.status.value == "success"
+    assert len(wire.seen) == (2 if entry == "retry" else 1)
+    rule = get_active_profile().prompts["personal_correction_rules"]
+    assert all((rule in request["messages"][-1]["content"]) is is_mixed for request in wire.seen)

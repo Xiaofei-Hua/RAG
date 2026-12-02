@@ -8,6 +8,12 @@ from langchain_core.runnables import RunnableBranch, RunnableLambda
 from utils.log_utils import log
 
 
+def correction_prompt_options(metadata):
+    """Request separate attribution only when the retained documents include both source types."""
+    kinds = {bool(item.get("correction_id")) for item in metadata if not item.get("tool_call_id")}
+    return {"fast_mixed_corrections": True} if len(kinds) == 2 else {}
+
+
 def build_evidence_answer_prompt(*, enabled, compact, numeric, fallback, **model_identity):
     """Use more evidence scaffolding for comparative and verbatim answers."""
     ordinary = _build(enabled=enabled, compact=compact, numeric=numeric, fallback=fallback)
