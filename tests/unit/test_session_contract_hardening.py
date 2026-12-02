@@ -206,3 +206,30 @@ def test_legacy_sqlite_session_page_queries_are_independent_of_page_size(tmp_pat
         assert asyncio.run(store.list_sessions(8, 6)) == ([], 8)
     finally:
         store._close_sync()
+
+
+def test_sqlite_prepend_respects_legacy_dense_offsets_on_repeated_writes(tmp_path):
+    from core.memory.redis_memory import _SQLiteStore
+
+    async def exercise():
+        store = _SQLiteStore(str(tmp_path / "history.db"))
+        try:
+            store._conn.executemany(
+                "INSERT INTO sessions(key, idx, value) VALUES (?, ?, ?)",
+                [("test-key", i, "{}") for i in range(4)],
+            )
+            store._conn.commit()
+            for i in range(5):
+                user = _message_json("HumanMessage", str(i), f"{i}:user", i)
+                assistant = _message_json("AIMessage", str(i), f"{i}:assistant", i)
+                await store.save_exchange("test-key", user, assistant, max_messages=6)
+            await store.lpush("test-key", "new")
+            await store.ltrim("test-key", 1, 4)
+            rows = list(store._conn.execute("SELECT idx, value FROM sessions ORDER BY idx"))
+            assert [index for index, _ in rows] == [0, 1, 2, 3]
+            values = await store.lrange("test-key", 0, 4)
+            assert [json.loads(value)["content"] for value in values] == ["4", "4", "3", "3"]
+        finally:
+            await store.close()
+
+    asyncio.run(exercise())

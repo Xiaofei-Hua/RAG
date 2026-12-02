@@ -14,6 +14,7 @@ import hashlib
 import inspect
 import json
 import os
+import sqlite3
 import threading
 import time
 import uuid
@@ -605,8 +606,6 @@ class _SQLiteStore:
     """
 
     def __init__(self, db_path: str | None = None):
-        import sqlite3
-
         db_path = db_path or DEFAULT_SESSION_DB_PATH
         os.makedirs(os.path.dirname(db_path) if os.path.dirname(db_path) else ".", exist_ok=True)
         self._conn = sqlite3.connect(db_path, check_same_thread=False, timeout=0.25)
@@ -657,13 +656,23 @@ class _SQLiteStore:
         except Exception:
             return None
 
+    def _prepend(self, key, entries):
+        """Make room for new messages without changing durable list offsets."""
+        size = len(entries)
+        try:
+            self._conn.execute("UPDATE sessions SET idx = idx + ? WHERE key = ?", (size, key))
+        except sqlite3.IntegrityError:
+            # 旧库可按正序导入，直接上移会和尚未更新的主键相撞。
+            self._conn.execute("UPDATE sessions SET idx = -idx - 1 WHERE key = ?", (key,))
+            self._conn.execute("UPDATE sessions SET idx = ? - 1 - idx WHERE key = ?", (size, key))
+        self._conn.executemany(
+            "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, ?, ?, ?)",
+            ((key, i, *entries[i]) for i in reversed(range(size))),
+        )
+
     @_sqlite_operation
     def lpush(self, key: str, value: str):
-        self._conn.execute("UPDATE sessions SET idx = idx + 1 WHERE key = ?", (key,))
-        self._conn.execute(
-            "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
-            (key, value, self._json_message_id(value)),
-        )
+        self._prepend(key, [(value, self._json_message_id(value))])
 
     @_sqlite_operation
     def lrange(self, key: str, start: int, end: int) -> list[str]:
@@ -734,15 +743,7 @@ class _SQLiteStore:
             if found:
                 raise RuntimeError("inconsistent exchange")
 
-            self._conn.execute("UPDATE sessions SET idx = idx + 2 WHERE key = ?", (key,))
-            self._conn.execute(
-                "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 1, ?, ?)",
-                (key, user_json, user_id),
-            )
-            self._conn.execute(
-                "INSERT INTO sessions (key, idx, value, message_id) VALUES (?, 0, ?, ?)",
-                (key, assistant_json, assistant_id),
-            )
+            self._prepend(key, [(assistant_json, assistant_id), (user_json, user_id)])
             self._conn.execute(
                 "DELETE FROM sessions WHERE key = ? AND idx >= ?", (key, max_messages)
             )
