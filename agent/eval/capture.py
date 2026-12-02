@@ -58,7 +58,7 @@ def _sources_to_docs(sources: list[Any]) -> list[dict[str, Any]]:
                     "content": getattr(s, "content", ""),
                     "source": getattr(s, "source", None),
                     "title": getattr(s, "title", None),
-                    "score": getattr(s, "score", 0.0),
+                    "score": getattr(s, "score", None),
                 }
             )
     return docs

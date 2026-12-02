@@ -64,11 +64,6 @@ def _extract_contexts(messages: list) -> list[str]:
     return contexts
 
 
-def _count_sources(messages: list) -> int:
-    """Count distinct retrieved source documents in the result messages."""
-    return len(_extract_contexts(messages))
-
-
 def _structured_evidence(items: Any) -> tuple[list[str], int, list[str]]:
     """Read explicit evidence without falling back to composite tool text."""
     if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
@@ -172,30 +167,23 @@ class EvalRunner:
             last = messages[-1]
             answer = getattr(last, "content", str(last)) or ""
 
-        contexts = _extract_contexts(messages)
-
-        # Fast mode attaches sources as a structured list under _sources.
-        fast_sources = result.get("_sources")
-        if isinstance(fast_sources, list):
-            sources_count = len(fast_sources)
-            # Also fold fast-mode source content into contexts for the judge.
-            for s in fast_sources:
-                if isinstance(s, dict):
-                    snippet = s.get("content") or s.get("text")
-                    if snippet and snippet not in contexts:
-                        contexts.append(snippet)
-        else:
-            sources_count = _count_sources(messages)
-
-        # Deterministic chunk ids from the retrieved context texts (Stage D
-        # REQ-RD-001). Mirrors the golden expected_context_ids algorithm so the
-        # set-overlap precision/recall in scorer.score_context_ids works.
-        context_ids = [_content_id(c) for c in contexts if c]
         shared = result.get("shared_state") or {}
         if "retrieval_evidence" in shared:
             contexts, sources_count, context_ids = _structured_evidence(
                 shared["retrieval_evidence"]
             )
+        else:
+            contexts = _extract_contexts(messages)
+            fast_sources = result.get("_sources")
+            sources_count = len(contexts)
+            if isinstance(fast_sources, list):
+                sources_count = len(fast_sources)
+                for source in fast_sources:
+                    if isinstance(source, dict):
+                        snippet = source.get("content") or source.get("text")
+                        if snippet and snippet not in contexts:
+                            contexts.append(snippet)
+            context_ids = [_content_id(content) for content in contexts if content]
 
         # Intent: classify the query directly (Stage D REQ-RD-003). The graph
         # has no intent node, and eval bypasses the API router where intent is

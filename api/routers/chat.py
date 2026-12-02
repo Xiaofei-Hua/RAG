@@ -12,15 +12,15 @@ import json
 import re
 import time
 import uuid
-from dataclasses import dataclass
-from typing import Literal
+from contextlib import aclosing
+from dataclasses import dataclass, field
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 from pydantic import BaseModel, Field
 
-from api.schemas.chat import SourceDocument
+from api.schemas.chat import ChatRequest, ChatResponse, SourceDocument
 from core import request_budget as work
 from core.prompts.profile_prompts import (
     GENERAL_CHAT_SYSTEM_PROMPT,
@@ -65,30 +65,6 @@ class ChatMessage(BaseModel):
     content: str = Field(..., description="Message content")
     timestamp: float | None = Field(None, description="Unix timestamp when message was saved")
     sources: list[SourceDocument] = Field(default_factory=list)
-
-
-class ChatRequest(BaseModel):
-    """Chat request model."""
-
-    message: str = Field(..., description="User message", min_length=1)
-    session_id: str | None = Field(None, description="Session ID for conversation continuity")
-    stream: bool = Field(False, description="Enable streaming response")
-    include_sources: bool = Field(True, description="Include source documents in response")
-    mode: Literal["thinking", "fast"] = Field(
-        "thinking",
-        description="Response mode: 'thinking' uses full graph pipeline, 'fast' uses direct retrieval + generation",
-    )
-
-
-class ChatResponse(BaseModel):
-    """Chat response model."""
-
-    response: str = Field(..., description="Assistant response")
-    session_id: str = Field(..., description="Session ID")
-    intent: str = Field(..., description="Detected intent")
-    sources: list[SourceDocument] = Field(default_factory=list, description="Source documents")
-    processing_time_ms: float = Field(..., description="Processing time in milliseconds")
-    metadata: dict = Field(default_factory=dict, description="Additional metadata")
 
 
 class StructuredAnswer(BaseModel):
@@ -289,72 +265,33 @@ def _extract_structured_answer(answer: str) -> StructuredAnswer | None:
     )
 
 
-def _looks_like_domain_query(message: str) -> bool:
-    """
-    Heuristic domain-query detection to prevent misrouting.
-
-    Keywords and regex patterns are sourced from the active domain profile,
-    so this fast-path matches the configured domain (general by default;
-    aviation when ``DOMAIN_PROFILE=aviation_phm``). The general profile has no
-    domain keywords/patterns, so this returns False and lets the intent
-    classifier decide.
-    """
-    from core.prompts.domain_profile import get_active_profile
-
+def _matches_profile(message, keywords, patterns):
     text = (message or "").lower()
     if not text:
         return False
-
-    profile = get_active_profile()
-    # Use domain-specific vocabulary (not the classifier's rag_keywords, which
-    # include generic question words like 如何/什么 that would route nearly
-    # every query to RAG).
-    domain_kws = profile.domain_keywords or profile.rag_keywords
-    keywords = [kw.lower() for kw in domain_kws]
-    if any(k in text for k in keywords):
+    if any(keyword.lower() in text for keyword in keywords):
         return True
-
-    # Domain-specific query patterns (e.g. chapter codes for a domain that uses them).
-    for pattern in profile.query_patterns:
+    for pattern in patterns:
         try:
-            if re.search(pattern, text, flags=re.IGNORECASE):
+            if re.search(pattern, text, re.IGNORECASE):
                 return True
         except re.error:
             continue
-
     return False
+
+
+def _looks_like_domain_query(message: str) -> bool:
+    profile = _profile()
+    return _matches_profile(
+        message, profile.domain_keywords or profile.rag_keywords, profile.query_patterns
+    )
 
 
 def _is_identity_capability_query(message: str) -> bool:
-    """Detect 'who are you / what can you do' style questions.
-
-    Bug2 Layer ①: detection is driven by the active domain profile's
-    ``capability_keywords`` (substring fast-path) and ``capability_patterns``
-    (regex fuzzy fallback), NOT a hardcoded regex list. This satisfies the
-    "no domain literals in source" invariant (core/prompts/domain_profile.py)
-    and lets each domain tune which self-referential questions get the canned
-    ``identity_response``. The regex layer is the fuzzy backstop so the
-    keyword list need not be exhaustive — Layer ② confidence gate catches
-    anything missed here.
-    """
-    from core.prompts.domain_profile import get_active_profile
-
-    text = (message or "").strip().lower()
-    if not text:
-        return False
-    profile = get_active_profile()
-    # Substring match (lowercased; .lower() only matters for English patterns).
-    keywords = [kw.lower() for kw in profile.capability_keywords]
-    if any(k in text for k in keywords):
-        return True
-    # Regex fuzzy fallback (IGNORECASE covers English; Chinese has no case).
-    for pattern in profile.capability_patterns:
-        try:
-            if re.search(pattern, text, flags=re.IGNORECASE):
-                return True
-        except re.error:
-            continue
-    return False
+    profile = _profile()
+    return _matches_profile(
+        (message or "").strip(), profile.capability_keywords, profile.capability_patterns
+    )
 
 
 async def _load_history_for_rag(session_id: str, session_memory) -> list:
@@ -556,21 +493,7 @@ def _build_metadata(
     answer_validation: dict | None = None,
     retrieval_diagnostics: dict | None = None,
 ) -> dict:
-    """Build the per-response metadata dict shared by chat() and chat_stream().
-
-    Q7 (F-EG-09): both the non-streaming and SSE paths emitted near-identical
-    metadata dicts inline, which drifted whenever one was updated without the
-    other. Centralizing the shape here makes the contract explicit — every
-    route returns the same key set, so the frontend / eval flywheel can rely
-    on it. Characterization tests in test_e2e_chat.py pin trace_id,
-    prompt_profile, message_id, route, confidence_level, refused.
-
-    ``structured_answer`` carries the domain-neutral positional slots; the
-    accompanying ``section_labels`` are the active profile's section captions
-    so the UI renders profile-specific labels (e.g. an aviation profile shows
-    "风险与安全提示") rather than hardcoded generic text (domain-generalization
-    F-C1).
-    """
+    """Build the public answer metadata for a checked turn."""
     meta = {
         "request_cost": work.snapshot("pre_publish"),
         "contract_version": PUBLIC_CONTRACT_VERSION,
@@ -585,11 +508,6 @@ def _build_metadata(
         "trace_id": trace_id,
         "history_persisted": history_persisted,
     }
-    # Answer-trustworthiness fields. The pre-refactor chat() always included
-    # these (confidence_level defaults to "unknown" when confidence is None),
-    # even on general_chat where there is no grounding signal — the refuse test
-    # and frontend rely on confidence_level being present on every route. Keep
-    # the same shape so the refactor is behavior-preserving.
     meta["confidence"] = confidence
     meta["confidence_level"] = (
         confidence_level if confidence_level is not None else _confidence_level(confidence)
@@ -665,15 +583,87 @@ async def get_prompt_status():
 
 
 @dataclass
+class _Reply:
+    route: str
+    profile: str
+    intent: str
+    intent_confidence: float | None
+    body: str = ""
+    sources: list[SourceDocument] = field(default_factory=list)
+    fields: dict = field(default_factory=dict)
+    timing: dict = field(default_factory=dict)
+    source_count: int | None = None
+    sections: bool = True
+    shunted: bool = False
+    generation_failed: bool = False
+
+    def graph_message(self, message):
+        self.body = sanitize_model_text(getattr(message, "content", str(message)))
+        flags = getattr(message, "additional_kwargs", {}) or {}
+        if flags.get("generation_failed"):
+            self.generation_failed = True
+            self.body = ""
+        if flags.get("confidence") is not None:
+            self.fields["confidence"] = flags["confidence"]
+        if flags.get("refused"):
+            self.fields["refused"] = True
+
+    def evidence(self, shared, messages):
+        self.shunted = bool(shared.get("fallback_general_chat"))
+        if self.shunted:
+            return
+        evidence = shared.get("generation_evidence")
+        self.sources = (
+            _extract_sources_from_evidence(evidence)
+            if isinstance(evidence, list)
+            else _extract_sources(messages)
+        )
+        self.fields.update(
+            answer_validation=shared.get("answer_validation"),
+            retrieval_diagnostics={
+                **(shared.get("retrieval_diagnostics") or {}),
+                **(shared.get("generation_coverage") or {}),
+            },
+        )
+
+
+class _StreamAnswerError(Exception):
+    """A terminal answer error with a public SSE message."""
+
+
+def _status(message):
+    return {"type": "status", "message": message}
+
+
+def _node(name, message):
+    return ({"type": "node", "name": name}, _status(message))
+
+
+def _intent_event(reply):
+    return {
+        "type": "intent",
+        "intent": reply.intent,
+        "confidence": reply.intent_confidence,
+        "route": reply.route,
+        "force_rag": reply.fields.get("force_rag", False),
+    }
+
+
+@dataclass
 class _ChatTurn:
     request: ChatRequest
-    session_id: str
-    message_id: str
-    trace_id: str
     session_memory: object
-
+    streaming: bool = False
+    trace_id: str = ""
+    started: float = field(default_factory=time.perf_counter)
+    message_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     rag_history: list | None = None
     routed_on_evidence: bool = False
+    public_text: str = ""
+
+    def __post_init__(self):
+        self.session_id = self.request.session_id or str(uuid.uuid4())
+        self.trace_id = self.trace_id or str(uuid.uuid4())[:16]
 
     async def history(self):
         if self.rag_history is None:
@@ -716,96 +706,333 @@ class _ChatTurn:
             "intent_retrieval_query": getattr(intent, "retrieval_query", None),
         }
 
-    async def save(self, answer, sources=None):
-        if sources is not None and not self.request.include_sources:
-            sources = []
+    async def save(self, answer, visible_sources):
         try:
             result = await self.session_memory.save_exchange(
                 self.session_id,
                 HumanMessage(content=self.request.message),
-                AIMessage(
-                    content=answer,
-                    additional_kwargs={
-                        "sources": [
-                            source.model_dump()
-                            if isinstance(source, SourceDocument)
-                            else SourceDocument(**source).model_dump()
-                            for source in sources or []
-                        ]
-                    },
-                ),
+                AIMessage(content=answer, additional_kwargs={"sources": visible_sources}),
             )
             persisted = getattr(result, "persisted", None)
-            return persisted if persisted is True or persisted is False else None
-        except Exception as exc:  # noqa: BLE001 - history never breaks an answer
+            return persisted if isinstance(persisted, bool) else None
+        except Exception as exc:
             log.warning("Session exchange save failed: {}", type(exc).__name__)
             return None
 
-    def metadata(self, **fields):
-        return _build_metadata(message_id=self.message_id, trace_id=self.trace_id, **fields)
-
-    def degraded(self, persisted):
-        return self.metadata(
-            route="degraded",
-            prompt_profile="degraded",
-            intent_confidence=None,
-            source_count=0,
-            structured_answer=None,
+    async def finish(self, reply, early_cost=None):
+        """Commit one checked body and one set of citations to the public and sampled outputs."""
+        elapsed = (time.perf_counter() - self.started) * 1000
+        sources = [source.model_dump() for source in reply.sources]
+        visible = sources if self.request.include_sources else []
+        persisted = await self.save(reply.body, visible)
+        if self.streaming:
+            elapsed = (time.perf_counter() - self.started) * 1000
+        metadata = _build_metadata(
+            route=reply.route,
+            prompt_profile=reply.profile,
+            intent_confidence=reply.intent_confidence,
+            message_id=self.message_id,
+            trace_id=self.trace_id,
+            source_count=len(sources) if reply.source_count is None else reply.source_count,
+            structured_answer=_extract_structured_answer(reply.body) if reply.sections else None,
             history_persisted=persisted,
-            degradation_code="circuit_breaker_open",
+            **reply.fields,
         )
-
-    async def capture(self, answer, sources, intent, metadata, elapsed):
-        """Sample the sanitized answer and reflect the recorded IDs into response metadata."""
+        if early_cost is not None:
+            metadata["request_cost"] = early_cost
+        metadata.update(reply.timing)
         try:
             from agent.eval.capture import maybe_capture_inference
 
             await asyncio.to_thread(
                 maybe_capture_inference,
                 request_message=self.request.message,
-                answer=answer,
+                answer=reply.body,
                 sources=sources,
-                # Reasoning is deliberately excluded from the public/evaluation
-                # boundary; only the sanitized answer is persisted here.
                 reasoning="",
-                route=metadata["route"],
-                prompt_profile=metadata["prompt_profile"],
-                intent=intent,
+                route=reply.route,
+                prompt_profile=reply.profile,
+                intent=reply.intent,
                 metadata=metadata,
                 latency_ms=elapsed,
                 trace_id=self.trace_id,
                 session_id=self.session_id,
             )
-        except Exception as exc:  # noqa: BLE001 - capture must not break chat
+        except Exception as exc:
             log.debug("inference capture skipped: {}", type(exc).__name__)
-
-    async def response(self, answer, sources, intent, metadata, elapsed):
-        await self.capture(answer, sources, intent, metadata, elapsed)
+        if self.streaming:
+            return {
+                "type": "done",
+                "full_response": reply.body,
+                "sources": visible,
+                "processing_time_ms": elapsed,
+                "metadata": metadata,
+            }
         return ChatResponse(
-            response=answer,
+            response=reply.body,
             session_id=self.session_id,
-            intent=intent,
-            sources=sources if self.request.include_sources else [],
+            intent=reply.intent,
+            sources=reply.sources if self.request.include_sources else [],
             processing_time_ms=elapsed,
             metadata=metadata,
         )
 
-    async def stream_done(self, answer, sources, intent, metadata, elapsed):
-        await self.capture(answer, sources, intent, metadata, elapsed)
-        return {
-            "type": "done",
-            "full_response": answer,
-            "sources": sources if self.request.include_sources else [],
-            "processing_time_ms": elapsed,
-            "metadata": metadata,
-        }
+    def tokens(self, content, node=None):
+        if content:
+            if node and not self.public_text:
+                yield from _node(node, "正在生成回答...")
+            self.public_text += content
+            yield {"type": "token", "content": content}
+
+    def progress(self, event, parser, node):
+        kind = event.get("type")
+        if kind == "token":
+            yield from self.tokens(parser.push(str(event.get("content", ""))), node)
+        elif kind == "status":
+            yield _status("正在生成并核验回答...")
+        elif kind == "error" and node == "fast_generate":
+            raise _StreamAnswerError("服务暂时不可用，请稍后重试")
+
+    def complete(self, reply, parser, error=None):
+        yield from self.tokens(parser.finish())
+        if error:
+            raise _StreamAnswerError(error)
+        if reply.shunted:
+            if self.public_text.strip():
+                raise _StreamAnswerError("回答路径发生冲突，请重试")
+            return
+        if reply.body:
+            if not reply.body.startswith(self.public_text):
+                raise _StreamAnswerError("回答内容不一致，请重试")
+            yield from self.tokens(reply.body[len(self.public_text) :])
+        if not self.public_text.strip():
+            raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
+        reply.body = self.public_text
+
+    async def fast(self, reply):
+        from core.fast_mode import fast_generate_async, fast_generate_stream
+
+        if self.streaming:
+            parser = IncrementalThinkFilter()
+            done = None
+            async with aclosing(fast_generate_stream(self.request.message)) as stream:
+                async for event in stream:
+                    if event.get("type") == "done":
+                        done = event
+                    else:
+                        for frame in self.progress(event, parser, "fast_generate"):
+                            yield frame
+            done = {} if done is None else done
+            reply.body = sanitize_model_text(str(done.get("full_response", "")))
+            for frame in self.complete(reply, parser, None if done else "回答在完成前中断，请重试"):
+                yield frame
+            items = done.get("sources", [])
+            reply.fields.update(
+                answer_validation=done.get("answer_validation"),
+                retrieval_diagnostics=done.get("retrieval_diagnostics"),
+            )
+        else:
+            result = await fast_generate_async(self.request.message)
+            reply.body = result.answer
+            reply.sections = False
+            reply.source_count = result.retrieval_count
+            reply.timing.update(
+                retrieval_time_ms=result.retrieval_time_ms,
+                generation_time_ms=result.generation_time_ms,
+            )
+            reply.fields.update(
+                answer_validation=getattr(result, "answer_validation", None),
+                retrieval_diagnostics=getattr(result, "retrieval_diagnostics", None),
+            )
+            items = result.sources
+        reply.sources = [SourceDocument(**item) for item in items]
+
+    async def graph(self, reply, intent):
+        from agent.harness import get_agent_harness
+
+        harness = get_agent_harness()
+        args = dict(
+            thread_id=self.session_id,
+            shared_state=self.graph_state(intent),
+            history=await self.history(),
+        )
+        if not self.streaming:
+            result = await harness.ainvoke(self.request.message, **args)
+            messages = result.get("messages", [])
+            reply.evidence(result.get("shared_state") or {}, messages)
+            if not reply.shunted:
+                if messages:
+                    reply.graph_message(messages[-1])
+                else:
+                    reply.body = "抱歉，无法生成回答。"
+            return
+
+        parser = IncrementalThinkFilter()
+        shared = {"generation_evidence": [], "retrieval_diagnostics": {}}
+        retrieved = []
+        events = harness.astream(self.request.message, stream_mode=["updates", "custom"], **args)
+        async with aclosing(events) as stream:
+            async for event in stream:
+                if isinstance(event, tuple) and len(event) == 2:
+                    kind, event = event
+                    if kind == "custom":
+                        for frame in self.progress(event, parser, "generate"):
+                            yield frame
+                        continue
+                if not isinstance(event, dict):
+                    continue
+                for name, output in event.items():
+                    if not isinstance(output, dict):
+                        continue
+                    update = output.get("shared_state") or {}
+                    for key in ("generation_evidence", "answer_validation"):
+                        if key in update:
+                            shared[key] = update[key]
+                    if update.get("fallback_general_chat"):
+                        shared["fallback_general_chat"] = True
+                    for key in ("retrieval_diagnostics", "generation_coverage"):
+                        if isinstance(update.get(key), dict):
+                            shared["retrieval_diagnostics"].update(update[key])
+                    messages = output.get("messages", [])
+                    if name == "agent" and messages:
+                        last = messages[-1]
+                        if getattr(last, "tool_calls", None):
+                            for frame in _node("retrieve", "正在检索知识库..."):
+                                yield frame
+                        elif getattr(last, "content", None):
+                            reply.body = sanitize_model_text(str(last.content))
+                    elif name == "retrieve":
+                        retrieved.extend(messages)
+                        for frame in _node("grade", "正在评估文档相关性..."):
+                            yield frame
+                    elif name == "rewrite":
+                        for frame in _node("rewrite", "正在优化查询..."):
+                            yield frame
+                        yield {"type": "node", "name": "agent"}
+                    elif name == "generate":
+                        for frame in _node("generate", "正在生成回答..."):
+                            yield frame
+                        if messages:
+                            reply.graph_message(messages[-1])
+        reply.shunted = bool(shared.get("fallback_general_chat"))
+        for frame in self.complete(
+            reply, parser, "回答生成失败，请重试" if reply.generation_failed else None
+        ):
+            yield frame
+        reply.evidence(shared, retrieved)
+
+    async def exchange(self):
+        from core.fallback.circuit_breaker import CircuitBreakerError
+
+        question = self.request.message
+        early_cost = None
+        try:
+            if self.streaming:
+                yield {"type": "session", "session_id": self.session_id}
+            profile = _profile()
+            if _is_identity_capability_query(question):
+                reply = _Reply(
+                    "general_chat",
+                    profile.prompt_profile_identity,
+                    "general_chat",
+                    1.0,
+                    sanitize_model_text(profile.identity_response),
+                    sections=False,
+                )
+                if self.streaming:
+                    if not reply.body:
+                        raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
+                    yield _intent_event(reply)
+                    yield _status("正在返回平台能力说明...")
+            elif self.request.mode == "fast":
+                reply = _Reply("fast", profile.prompt_profile_fast, "rag_query", 1.0)
+                if self.streaming:
+                    yield _intent_event(reply)
+                    yield _status("正在检索知识库...")
+                async with aclosing(self.fast(reply)) as events:
+                    async for frame in events:
+                        yield frame
+            else:
+                if self.streaming:
+                    yield _status("正在分析意图...")
+                intent, use_rag, force_rag, override = await self.route()
+                label = intent.intent.value
+                reply = _Reply(
+                    "rag" if use_rag else "general_chat",
+                    profile.prompt_profile_generate,
+                    label,
+                    intent.confidence,
+                    fields={"force_rag": force_rag},
+                )
+                if self.streaming:
+                    if override:
+                        yield _status("检测为专业问题，已切换知识库检索模式...")
+                    yield _intent_event(reply)
+                if use_rag:
+                    if self.streaming:
+                        reply.intent = "rag_query"
+                    async with aclosing(self.graph(reply, intent)) as events:
+                        async for frame in events:
+                            yield frame
+                if not use_rag or reply.shunted:
+                    if self.streaming:
+                        yield _status("正在重新组织回答..." if use_rag else "正在生成回答...")
+                    reply = _Reply(
+                        route="general_chat",
+                        profile=profile.prompt_profile_general,
+                        intent="general_chat" if use_rag else label,
+                        intent_confidence=intent.confidence,
+                        sections=not use_rag,
+                        fields={"force_rag": force_rag if self.streaming or not use_rag else False},
+                    )
+                    reply.body, *_ = await _run_general_chat(
+                        question, self.session_id, self.session_memory, streaming=self.streaming
+                    )
+                    if use_rag and not self.streaming:
+                        early_cost = work.snapshot("pre_publish")
+            if self.streaming:
+                if reply.route == "general_chat":
+                    if not reply.body.strip():
+                        raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
+                    for frame in self.tokens(reply.body):
+                        yield frame
+            else:
+                reply.body = _public_answer_or_502(reply.body)
+            yield await self.finish(reply, early_cost)
+        except _StreamAnswerError as exc:
+            yield {"type": "error", "message": str(exc)}
+        except CircuitBreakerError:
+            if self.public_text:
+                yield {"type": "error", "message": "服务暂时不可用，请稍后重试"}
+                return
+            from core.fallback.degradation import get_degradation_handler
+
+            reply = _Reply(
+                "degraded",
+                "degraded",
+                "degraded",
+                None,
+                _safe_degraded_answer(get_degradation_handler(), question),
+                sections=False,
+                fields={"degradation_code": "circuit_breaker_open"},
+            )
+            done = await self.finish(reply)
+            if self.streaming:
+                yield {"type": "token", "content": reply.body}
+            yield done
+        except Exception as exc:
+            log.error("Chat error: {} trace={}", type(exc).__name__, self.trace_id)
+            if self.streaming:
+                yield {"type": "error", "message": "服务暂时不可用，请稍后重试"}
+            elif isinstance(exc, HTTPException):
+                raise
+            else:
+                raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试") from None
 
 
 @router.post("", response_model=ChatResponse)
 async def chat(
-    request: ChatRequest,
-    http_request: Request,
-    session_memory=Depends(get_session_memory),
+    request: ChatRequest, http_request: Request, session_memory=Depends(get_session_memory)
 ):
     """
     Send a message and get a response.
@@ -815,211 +1042,41 @@ async def chat(
     2. Routes to appropriate handler
     3. Returns response with sources
     """
-    start_time = time.perf_counter()
+    turn = _ChatTurn(request, session_memory, trace_id=getattr(http_request.state, "trace_id", ""))
+    async with aclosing(turn.exchange()) as events:
+        return await anext(events)
 
-    # Generate or use existing session ID
-    session_id = request.session_id or str(uuid.uuid4())
-    # trace_id propagated by the tracing middleware; message_id minted here so
-    # feedback can later point back at this exact answer.
-    trace_id = (
-        getattr(getattr(http_request, "state", None), "trace_id", "") or str(uuid.uuid4())[:16]
+
+@router.post("/stream")
+async def chat_stream(request: ChatRequest, session_memory=Depends(get_session_memory)):
+    """
+    Streaming chat endpoint using RAGGraph.
+
+    Returns response as SSE stream with progress events:
+    - session: Session info
+    - intent: Intent classification result
+    - status: Processing status updates
+    - node: Current graph node being executed
+    - token: Streaming token content
+    - done: Completion signal
+    - error: Error information
+    """
+
+    async def generate():
+        turn = _ChatTurn(request, session_memory, streaming=True)
+        async with aclosing(turn.exchange()) as events:
+            async for frame in events:
+                yield _sse(frame)
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
     )
-    message_id = str(uuid.uuid4())
-    turn = _ChatTurn(request, session_id, message_id, trace_id, session_memory)
-    # Answer trustworthiness, populated by the generate skill (RAG route).
-    gen_confidence = None
-    gen_refused = False
-    answer_validation = None
-    retrieval_diagnostics = None
-
-    log.info(
-        "Chat request: session={}... chars={} trace={}",
-        session_id[:8],
-        len(request.message),
-        trace_id,
-    )
-
-    try:
-        if _is_identity_capability_query(request.message):
-            answer = _public_answer_or_502(_profile().identity_response)
-            processing_time = (time.perf_counter() - start_time) * 1000
-            history_persisted = await turn.save(answer)
-            identity_meta = turn.metadata(
-                route="general_chat",
-                prompt_profile=_profile().prompt_profile_identity,
-                intent_confidence=1.0,
-                source_count=0,
-                structured_answer=None,
-                history_persisted=history_persisted,
-            )
-            return await turn.response(answer, [], "general_chat", identity_meta, processing_time)
-
-        # Fast mode: skip intent classification / agent / grading, directly retrieve + generate
-        if request.mode == "fast":
-            from core.fast_mode import fast_generate_async
-
-            result = await fast_generate_async(request.message)
-            answer = _public_answer_or_502(result.answer)
-            processing_time = (time.perf_counter() - start_time) * 1000
-            fast_sources = [SourceDocument(**s) for s in result.sources]
-            history_persisted = await turn.save(answer, fast_sources)
-            fast_meta = turn.metadata(
-                route="fast",
-                prompt_profile=_profile().prompt_profile_fast,
-                intent_confidence=1.0,
-                source_count=result.retrieval_count,
-                answer_validation=getattr(result, "answer_validation", None),
-                retrieval_diagnostics=getattr(result, "retrieval_diagnostics", None),
-                structured_answer=None,
-                history_persisted=history_persisted,
-            )
-            # Fast mode surfaces retrieval/generation timing for the client.
-            fast_meta["retrieval_time_ms"] = result.retrieval_time_ms
-            fast_meta["generation_time_ms"] = result.generation_time_ms
-            return await turn.response(
-                answer, fast_sources, "rag_query", fast_meta, processing_time
-            )
-
-        intent_result, use_rag, force_rag, _ = await turn.route()
-        intent_val = intent_result.intent.value
-        log.info(f"Intent classified: {intent_val}")
-
-        if not use_rag:
-            # Direct LLM response without retrieval
-            answer, sources, _, _, _ = await _run_general_chat(
-                request.message, session_id, session_memory
-            )
-            route = "general_chat"
-            prompt_profile = _profile().prompt_profile_general
-
-        else:
-            # RAG pipeline with retrieval
-            from agent.harness import get_agent_harness
-
-            harness = get_agent_harness()
-
-            # REQ-CR-001: load compressed conversation history for multi-turn RAG
-            # (coreference resolution in rewrite + context-aware generation).
-            rag_history = await turn.history()
-
-            # Bug2 Layer ⑤: inject intent_confidence so GenerateSkill's A/B
-            # shunt can distinguish a misrouted general question (low conf) from
-            # a genuine KB miss (high conf). The merge_shared_state reducer
-            # propagates it to the generate node.
-            result = await harness.ainvoke(
-                request.message,
-                thread_id=session_id,
-                shared_state=turn.graph_state(intent_result),
-                history=rag_history,
-            )
-
-            # Bug2 Layer ⑤ sentinel takeover: if the generate node shunted a
-            # misrouted general question, re-run the general_chat LLM path.
-            shared_after = result.get("shared_state") or {}
-            if shared_after.get("fallback_general_chat"):
-                answer, sources, gen_conf, gen_refused, _ = await _run_general_chat(
-                    request.message, session_id, session_memory
-                )
-                route = "general_chat"
-                prompt_profile = _profile().prompt_profile_general
-                rag_meta = turn.metadata(
-                    route=route,
-                    prompt_profile=prompt_profile,
-                    intent_confidence=intent_result.confidence,
-                    source_count=0,
-                    structured_answer=None,
-                )
-                rag_meta["confidence"] = gen_conf
-                rag_meta["refused"] = gen_refused
-                processing_time = (time.perf_counter() - start_time) * 1000
-                answer = _public_answer_or_502(answer)
-                history_persisted = await turn.save(answer)
-                rag_meta["history_persisted"] = history_persisted
-                return await turn.response(answer, [], "general_chat", rag_meta, processing_time)
-
-            # Extract response and sources
-            messages = result.get("messages", [])
-            if messages:
-                last_message = messages[-1]
-                raw = (
-                    last_message.content if hasattr(last_message, "content") else str(last_message)
-                )
-                answer = sanitize_model_text(raw)
-                # Extract Qwen3 reasoning from generate node
-                if hasattr(last_message, "additional_kwargs"):
-                    kwargs = last_message.additional_kwargs
-                    if kwargs.get("generation_failed"):
-                        answer = ""
-                    gen_confidence = kwargs.get("confidence")
-                    gen_refused = bool(kwargs.get("refused", False))
-            else:
-                answer = "抱歉，无法生成回答。"
-
-            generation_evidence = shared_after.get("generation_evidence")
-            answer_validation = shared_after.get("answer_validation")
-            retrieval_diagnostics = {
-                **(shared_after.get("retrieval_diagnostics") or {}),
-                **(shared_after.get("generation_coverage") or {}),
-            }
-            sources = (
-                _extract_sources_from_evidence(generation_evidence)
-                if isinstance(generation_evidence, list)
-                else _extract_sources(messages)
-            )
-            route = "rag"
-            prompt_profile = _profile().prompt_profile_generate
-
-        answer = _public_answer_or_502(answer)
-
-        # Calculate processing time
-        processing_time = (time.perf_counter() - start_time) * 1000
-
-        history_persisted = await turn.save(answer, sources)
-
-        structured_answer = _extract_structured_answer(answer)
-
-        main_meta = turn.metadata(
-            route=route,
-            prompt_profile=prompt_profile,
-            intent_confidence=intent_result.confidence,
-            source_count=len(sources),
-            structured_answer=structured_answer,
-            force_rag=force_rag,
-            confidence=gen_confidence,
-            refused=gen_refused,
-            answer_validation=answer_validation,
-            retrieval_diagnostics=retrieval_diagnostics,
-            history_persisted=history_persisted,
-        )
-        return await turn.response(
-            answer,
-            sources,
-            intent_result.intent.value,
-            main_meta,
-            processing_time,
-        )
-
-    except HTTPException:
-        raise
-    except Exception as e:
-        log.error("Chat error: {}", type(e).__name__)
-
-        # Check if circuit breaker is open
-        from core.fallback.circuit_breaker import CircuitBreakerError
-        from core.fallback.degradation import get_degradation_handler
-
-        if isinstance(e, CircuitBreakerError):
-            handler = get_degradation_handler()
-            degraded_answer = _safe_degraded_answer(handler, request.message)
-            degraded_time = (time.perf_counter() - start_time) * 1000
-            history_persisted = await turn.save(degraded_answer)
-            degraded_meta = turn.degraded(history_persisted)
-            # Degraded responses are always sampled (importance sampling).
-            return await turn.response(
-                degraded_answer, [], "degraded", degraded_meta, degraded_time
-            )
-
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
 
 
 @router.get("/history/{session_id}", response_model=ChatHistoryResponse)
@@ -1091,383 +1148,3 @@ async def clear_session(
     except Exception as e:
         log.error("Failed to clear session: {}", type(e).__name__)
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
-
-
-class _StreamAnswerError(Exception):
-    """A terminal answer error with a public SSE message."""
-
-
-@router.post("/stream")
-async def chat_stream(
-    request: ChatRequest,
-    session_memory=Depends(get_session_memory),
-):
-    """
-    Streaming chat endpoint using RAGGraph.
-
-    Returns response as SSE stream with progress events:
-    - session: Session info
-    - intent: Intent classification result
-    - status: Processing status updates
-    - node: Current graph node being executed
-    - token: Streaming token content
-    - done: Completion signal
-    - error: Error information
-    """
-    session_id = request.session_id or str(uuid.uuid4())
-
-    async def generate():
-        start_time = time.perf_counter()
-        message_id = str(uuid.uuid4())
-        trace_id = str(uuid.uuid4())[:16]
-        turn = _ChatTurn(request, session_id, message_id, trace_id, session_memory)
-        public_emitted = False
-        full_response = ""
-
-        def tokens(content, node=None):
-            nonlocal full_response, public_emitted
-            if content:
-                if node and not full_response:
-                    yield _sse({"type": "node", "name": node})
-                    yield _sse({"type": "status", "message": "正在生成回答..."})
-                full_response += content
-                public_emitted = True
-                yield _sse({"type": "token", "content": content})
-
-        def complete_snapshot(snapshot):
-            if snapshot:
-                if not snapshot.startswith(full_response):
-                    raise _StreamAnswerError("回答内容不一致，请重试")
-                yield from tokens(snapshot[len(full_response) :])
-            if not full_response.strip():
-                raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
-
-        try:
-            yield _sse({"type": "session", "session_id": session_id})
-
-            if _is_identity_capability_query(request.message):
-                answer = sanitize_model_text(_profile().identity_response)
-                if not answer:
-                    raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
-                yield _sse(
-                    {
-                        "type": "intent",
-                        "intent": "general_chat",
-                        "confidence": 1.0,
-                        "route": "general_chat",
-                        "force_rag": False,
-                    }
-                )
-                yield _sse({"type": "status", "message": "正在返回平台能力说明..."})
-                yield _sse({"type": "token", "content": answer})
-                public_emitted = True
-                history_persisted = await turn.save(answer)
-                processing_time_ms = (time.perf_counter() - start_time) * 1000
-                identity_meta = turn.metadata(
-                    route="general_chat",
-                    prompt_profile=_profile().prompt_profile_identity,
-                    intent_confidence=1.0,
-                    source_count=0,
-                    structured_answer=None,
-                    history_persisted=history_persisted,
-                )
-                yield _sse(
-                    await turn.stream_done(
-                        answer, [], "general_chat", identity_meta, processing_time_ms
-                    )
-                )
-                return
-
-            # Fast mode: direct retrieve + stream generate
-            if request.mode == "fast":
-                from core.fast_mode import fast_generate_stream
-
-                yield _sse(
-                    {
-                        "type": "intent",
-                        "intent": "rag_query",
-                        "confidence": 1.0,
-                        "route": "fast",
-                        "force_rag": False,
-                    }
-                )
-                yield _sse({"type": "status", "message": "正在检索知识库..."})
-
-                parser = IncrementalThinkFilter()
-                terminal_response = ""
-                answer_validation = None
-                retrieval_diagnostics = None
-                sources_data: list = []
-                saw_done = False
-                async for event in fast_generate_stream(request.message):
-                    event_type = event.get("type")
-                    if event_type == "token":
-                        for frame in tokens(
-                            parser.push(str(event.get("content", ""))), "fast_generate"
-                        ):
-                            yield frame
-                    elif event_type == "status":
-                        yield _sse({"type": "status", "message": "正在生成并核验回答..."})
-                    elif event_type == "error":
-                        raise _StreamAnswerError("服务暂时不可用，请稍后重试")
-                    elif event_type == "done":
-                        saw_done = True
-                        terminal_response = sanitize_model_text(str(event.get("full_response", "")))
-                        sources_data = event.get("sources", [])
-                        answer_validation = event.get("answer_validation")
-                        retrieval_diagnostics = event.get("retrieval_diagnostics")
-
-                for frame in tokens(parser.finish()):
-                    yield frame
-                if not saw_done:
-                    raise _StreamAnswerError("回答在完成前中断，请重试")
-                for frame in complete_snapshot(terminal_response):
-                    yield frame
-
-                sources_data = [SourceDocument(**item).model_dump() for item in sources_data]
-                history_persisted = await turn.save(full_response, sources_data)
-
-                structured_answer = _extract_structured_answer(full_response)
-                processing_time_ms = (time.perf_counter() - start_time) * 1000
-                fast_meta = turn.metadata(
-                    route="fast",
-                    prompt_profile=_profile().prompt_profile_fast,
-                    intent_confidence=1.0,
-                    source_count=len(sources_data),
-                    answer_validation=answer_validation,
-                    retrieval_diagnostics=retrieval_diagnostics,
-                    structured_answer=structured_answer,
-                    history_persisted=history_persisted,
-                )
-                yield _sse(
-                    await turn.stream_done(
-                        full_response, sources_data, "rag_query", fast_meta, processing_time_ms
-                    )
-                )
-                return
-
-            # Step 1: Intent classification
-            yield _sse({"type": "status", "message": "正在分析意图..."})
-
-            intent_result, use_rag, force_rag, override = await turn.route()
-            intent_val = intent_result.intent.value
-            if override:
-                yield _sse({"type": "status", "message": "检测为专业问题，已切换知识库检索模式..."})
-
-            yield _sse(
-                {
-                    "type": "intent",
-                    "intent": intent_result.intent.value,
-                    "confidence": intent_result.confidence,
-                    "route": "rag" if use_rag else "general_chat",
-                    "force_rag": force_rag,
-                }
-            )
-
-            if use_rag:
-                from agent.harness import get_agent_harness
-
-                harness = get_agent_harness()
-
-                # REQ-CR-001: load compressed history for multi-turn RAG.
-                rag_history = await turn.history()
-
-                parser = IncrementalThinkFilter()
-                final_snapshot = ""
-                collected_messages = []
-                gen_confidence = None
-                gen_refused = False
-                fallback_general_chat = False
-                generation_evidence = []
-                answer_validation = None
-                retrieval_diagnostics = {}
-                generation_failed = False
-
-                async for event in harness.astream(
-                    request.message,
-                    thread_id=session_id,
-                    stream_mode=["updates", "custom"],
-                    # Bug2 Layer ⑤: inject intent_confidence for the A/B shunt.
-                    shared_state=turn.graph_state(intent_result),
-                    history=rag_history,
-                ):
-                    if isinstance(event, tuple) and len(event) == 2 and event[0] == "custom":
-                        custom_event = event[1]
-                        if custom_event.get("type") == "status":
-                            yield _sse({"type": "status", "message": "正在生成并核验回答..."})
-                        if custom_event.get("type") == "token":
-                            for frame in tokens(
-                                parser.push(str(custom_event.get("content", ""))), "generate"
-                            ):
-                                yield frame
-                        continue
-
-                    if isinstance(event, tuple) and len(event) == 2:
-                        _, event = event
-
-                    # B2: a combined stream_mode can yield a non-dict payload
-                    # for some modes; guard so .items() never raises and
-                    # aborts the stream mid-generation.
-                    if not isinstance(event, dict):
-                        continue
-
-                    for node_name, node_output in event.items():
-                        if not isinstance(node_output, dict):
-                            continue
-                        if (node_output.get("shared_state") or {}).get("fallback_general_chat"):
-                            fallback_general_chat = True
-                        shared_update = node_output.get("shared_state") or {}
-                        if "generation_evidence" in shared_update:
-                            generation_evidence = shared_update["generation_evidence"]
-                        if "answer_validation" in shared_update:
-                            answer_validation = shared_update["answer_validation"]
-                        for key in ("retrieval_diagnostics", "generation_coverage"):
-                            if isinstance(shared_update.get(key), dict):
-                                retrieval_diagnostics.update(shared_update[key])
-                        if node_name == "agent":
-                            messages = node_output.get("messages", [])
-                            if messages:
-                                msg = messages[-1]
-                                if hasattr(msg, "tool_calls") and msg.tool_calls:
-                                    yield _sse({"type": "node", "name": "retrieve"})
-                                    yield _sse({"type": "status", "message": "正在检索知识库..."})
-                                elif hasattr(msg, "content") and msg.content:
-                                    final_snapshot = sanitize_model_text(str(msg.content))
-
-                        elif node_name == "retrieve":
-                            collected_messages.extend(node_output.get("messages", []))
-                            yield _sse({"type": "node", "name": "grade"})
-                            yield _sse({"type": "status", "message": "正在评估文档相关性..."})
-
-                        elif node_name == "rewrite":
-                            yield _sse({"type": "node", "name": "rewrite"})
-                            yield _sse({"type": "status", "message": "正在优化查询..."})
-                            yield _sse({"type": "node", "name": "agent"})
-
-                        elif node_name == "generate":
-                            yield _sse({"type": "node", "name": "generate"})
-                            yield _sse({"type": "status", "message": "正在生成回答..."})
-                            messages = node_output.get("messages", [])
-                            if messages:
-                                gen_msg = messages[-1]
-                                final_snapshot = sanitize_model_text(str(gen_msg.content))
-                                ak = getattr(gen_msg, "additional_kwargs", {}) or {}
-                                if ak.get("generation_failed"):
-                                    generation_failed = True
-                                    final_snapshot = ""
-                                if ak.get("confidence") is not None:
-                                    gen_confidence = ak.get("confidence")
-                                if ak.get("refused"):
-                                    gen_refused = True
-
-                for frame in tokens(parser.finish()):
-                    yield frame
-
-                if generation_failed:
-                    raise _StreamAnswerError("回答生成失败，请重试")
-
-                if fallback_general_chat and full_response.strip():
-                    raise _StreamAnswerError("回答路径发生冲突，请重试")
-                if not fallback_general_chat:
-                    for frame in complete_snapshot(final_snapshot):
-                        yield frame
-
-                    sources = (
-                        _extract_sources_from_evidence(generation_evidence)
-                        if isinstance(generation_evidence, list)
-                        else _extract_sources(collected_messages)
-                    )
-                    history_persisted = await turn.save(full_response, sources)
-                    structured_answer = _extract_structured_answer(full_response)
-                    # Capture the streamed RAG inference into the eval flywheel
-                    # (parity with the non-streaming chat() path). Without this,
-                    # negative feedback on a streamed answer has no inference to
-                    # re-judge. Best-effort: never blocks the stream.
-                    processing_time_ms = (time.perf_counter() - start_time) * 1000
-                    rag_meta = turn.metadata(
-                        route="rag",
-                        prompt_profile=_profile().prompt_profile_generate,
-                        intent_confidence=intent_result.confidence,
-                        source_count=len(sources),
-                        structured_answer=structured_answer,
-                        force_rag=force_rag,
-                        confidence=gen_confidence,
-                        refused=gen_refused,
-                        answer_validation=answer_validation,
-                        retrieval_diagnostics=retrieval_diagnostics,
-                        history_persisted=history_persisted,
-                    )
-                    yield _sse(
-                        await turn.stream_done(
-                            full_response,
-                            [source.model_dump() for source in sources],
-                            "rag_query",
-                            rag_meta,
-                            processing_time_ms,
-                        )
-                    )
-                    return
-                yield _sse({"type": "status", "message": "正在重新组织回答..."})
-            else:
-                yield _sse({"type": "status", "message": "正在生成回答..."})
-
-            full_response, _, _, _, _ = await _run_general_chat(
-                request.message, session_id, session_memory, streaming=True
-            )
-            if not full_response.strip():
-                raise _StreamAnswerError(EMPTY_PUBLIC_MESSAGE)
-
-            public_emitted = True
-            yield _sse({"type": "token", "content": full_response})
-            history_persisted = await turn.save(full_response)
-
-            structured_answer = None if use_rag else _extract_structured_answer(full_response)
-            processing_time_ms = (time.perf_counter() - start_time) * 1000
-            general_meta = turn.metadata(
-                route="general_chat",
-                prompt_profile=_profile().prompt_profile_general,
-                intent_confidence=intent_result.confidence,
-                source_count=0,
-                structured_answer=structured_answer,
-                force_rag=force_rag,
-                history_persisted=history_persisted,
-            )
-            yield _sse(
-                await turn.stream_done(
-                    full_response,
-                    [],
-                    "general_chat" if use_rag else intent_val,
-                    general_meta,
-                    processing_time_ms,
-                )
-            )
-        except _StreamAnswerError as exc:
-            yield _sse({"type": "error", "message": str(exc)})
-        except Exception as e:
-            from core.fallback.circuit_breaker import CircuitBreakerError
-
-            if isinstance(e, CircuitBreakerError) and not public_emitted:
-                from core.fallback.degradation import get_degradation_handler
-
-                answer = _safe_degraded_answer(get_degradation_handler(), request.message)
-                history_persisted = await turn.save(answer)
-                processing_time_ms = (time.perf_counter() - start_time) * 1000
-                degraded_meta = turn.degraded(history_persisted)
-                done = await turn.stream_done(
-                    answer, [], "degraded", degraded_meta, processing_time_ms
-                )
-                yield _sse({"type": "token", "content": answer})
-                yield _sse(done)
-                return
-            log.error("Stream error: {} trace={}", type(e).__name__, trace_id)
-            yield _sse({"type": "error", "message": "服务暂时不可用，请稍后重试"})
-
-    return StreamingResponse(
-        generate(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
