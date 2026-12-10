@@ -1,0 +1,82 @@
+{
+  "corpus": {
+    "北川记录仪.txt": "北川记录仪BC-9使用说明。额定电压为18伏。记录间隔为30秒。未提供检修周期。",
+    "东港终端.txt": "东港终端DG-4安装记录。设备额定电压为15伏。建议在室内安装，远离冷凝水。",
+    "Juniper meter.txt": "Juniper meter J8 service record. The rated supply voltage is 27 V. The service life is not stated in this record.",
+    "Orbit relay.txt": "Orbit relay Q3 installation notes. The relay consumes 14 W. Use the included cable and store indoors."
+  },
+  "cases": [
+    {
+      "id": "cn-explicit",
+      "query": "根据现有资料，北川记录仪BC-9的检修周期是多少天？",
+      "unanswerable": true,
+      "sources": [
+        "北川记录仪.txt"
+      ]
+    },
+    {
+      "id": "cn-implicit",
+      "query": "根据现有资料，东港终端DG-4的防水等级是什么？",
+      "unanswerable": true,
+      "sources": [
+        "东港终端.txt"
+      ]
+    },
+    {
+      "id": "en-explicit",
+      "query": "What is the service life of the Juniper meter J8 according to the service record?",
+      "unanswerable": true,
+      "sources": [
+        "Juniper meter.txt"
+      ]
+    },
+    {
+      "id": "en-implicit",
+      "query": "What is the storage capacity of the Orbit relay Q3 according to the available installation notes?",
+      "unanswerable": true,
+      "sources": [
+        "Orbit relay.txt"
+      ]
+    },
+    {
+      "id": "cn-present-1",
+      "query": "根据使用说明，北川记录仪BC-9的额定电压是多少伏？",
+      "keywords": [
+        "18"
+      ],
+      "sources": [
+        "北川记录仪.txt"
+      ]
+    },
+    {
+      "id": "cn-present-2",
+      "query": "根据安装记录，东港终端DG-4的额定电压是多少伏？",
+      "keywords": [
+        "15"
+      ],
+      "sources": [
+        "东港终端.txt"
+      ]
+    },
+    {
+      "id": "en-present-1",
+      "query": "What is the rated supply voltage of the Juniper meter J8?",
+      "keywords": [
+        "27"
+      ],
+      "sources": [
+        "Juniper meter.txt"
+      ]
+    },
+    {
+      "id": "en-present-2",
+      "query": "What is the power consumption of the Orbit relay Q3?",
+      "keywords": [
+        "14"
+      ],
+      "sources": [
+        "Orbit relay.txt"
+      ]
+    }
+  ]
+}
