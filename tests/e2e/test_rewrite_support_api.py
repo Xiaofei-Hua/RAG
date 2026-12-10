@@ -19,11 +19,13 @@ CASE = json.loads((Path(__file__).parents[1] / "fixtures/rewrite_attribute.json"
 
 
 @pytest.mark.parametrize(
-    "scenario", ["whole", "off", "other", "second", "error", "unknown", "guard"]
+    "scenario,limit",
+    [(name, 2) for name in ("whole", "off", "other", "second", "error", "unknown", "guard")]
+    + [("off", 3), ("other", 3), ("second", 3)],
 )
 @pytest.mark.parametrize("stream", [True, False])
 def test_renewal_after_rewrite(
-    client, monkeypatch, bounded_local_model, fake_session_memory, scenario, stream
+    client, monkeypatch, bounded_local_model, fake_session_memory, scenario, limit, stream
 ):
     from agent.guardrails.manager import GuardrailManager
 
@@ -100,13 +102,14 @@ def test_renewal_after_rewrite(
         }
     )
     harness = AgentHarness(
-        llm=model, config=HarnessConfig(use_memory=False, max_rewrites=2)
+        llm=model, config=HarnessConfig(use_memory=False, max_rewrites=limit)
     ).register_defaults()
     skills = harness.registry
     skills.require("agent")._ainvoke_model = decide
     skills.require("retrieve")._workflow = RetrievalWorkflow(retriever=Retriever())
-    skills.require("grade")._agrade = AsyncMock(
-        side_effect=[False, None if scenario == "unknown" else False]
+    negative = {"binary_score": "no"}
+    skills.require("grade")._chain = SimpleNamespace(
+        ainvoke=AsyncMock(side_effect=[negative, None if scenario == "unknown" else negative])
     )
     rewrite = AsyncMock(return_value=CASE["question"])
     skills.require("rewrite")._chain = SimpleNamespace(ainvoke=rewrite)
@@ -140,6 +143,10 @@ def test_renewal_after_rewrite(
         meta = done["metadata"]
         assert len(queries) == (2 if scenario in {"whole", "guard"} else 3)
         assert rewrite.await_count == len(queries) - 1
+        counts = meta["request_cost"]["operations"]
+        assert counts["rewrite"]["completed"] == len(queries) - 1
+        assert counts["grade"]["started"] == counts["grade"]["completed"] == 2
+        assert counts["grade"]["denied"] == 0
         assert sum(c.get("response_format", {}).get("type") == "json_schema" for c in calls) == 1
         assert "thinking_progress" not in meta["retrieval_diagnostics"]
         if scenario == "guard":

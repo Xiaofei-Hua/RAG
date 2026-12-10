@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import time
 from dataclasses import dataclass
+from itertools import islice
 
 from langchain_core.messages import HumanMessage
 from langchain_core.prompts import ChatPromptTemplate
@@ -84,6 +85,17 @@ class GradeSkill(BaseSkill):
             self._chain = prompt | llm_with_structured
         return self._chain
 
+    @staticmethod
+    def _finished_rewrites(context):
+        budget = work.current_budget()
+        rounds = context.rewrite_count
+        if budget is None or not budget.rewrite_rounds_complete(rounds):
+            return False
+        # 改写返回纯思考标签也会完成模型调用，需确认各轮实际有检索文本。
+        turns = (m.content for m in reversed(context.messages) if isinstance(m, HumanMessage))
+        rewrites = list(islice(turns, rounds))
+        return len(rewrites) == rounds and all(isinstance(q, str) and q.strip() for q in rewrites)
+
     def _prepare_grade(self, context):
         for check, flag in (
             (self._terminal, "retrieval_terminal"),
@@ -93,7 +105,9 @@ class GradeSkill(BaseSkill):
         ):
             if check(context):
                 return SkillResult(next_action="generate", metadata={flag: True})
-        if context.is_rewrite_limit_reached:
+        if context.is_rewrite_limit_reached or (
+            context.rewrite_count and self._finished_rewrites(context)
+        ):
             return SkillResult(next_action="generate", metadata={"forced": True})
         question, text = self._extract_inputs(context.messages)
         if isinstance(context.shared_state.get("retrieval_evidence"), list):

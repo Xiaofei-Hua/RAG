@@ -142,6 +142,30 @@ class RequestBudget:
                     }
                 )
 
+    def rewrite_rounds_complete(self, rounds: int) -> bool:
+        """Return whether normal grade and rewrite pairs filled the request's rewrite quota."""
+        with self._lock:
+            if (
+                rounds <= 0
+                or rounds != self.limits["rewrite"]
+                or self._closed
+                or self._stopped
+                or self.clock() >= self.deadline
+                or self._models >= self.model_limit
+            ):
+                return False
+            # 重试、异常和拒绝占用的额度不能当作正常走完的轮次。
+            for kind in ("grade", "rewrite"):
+                counts = self._operations.get(kind)
+                if (
+                    not counts
+                    or counts["denied"]
+                    or counts["started"] != rounds
+                    or counts["completed"] != rounds
+                ):
+                    return False
+            return True
+
     def cache_hit(self, kind):
         with self._lock:
             self.remaining()
