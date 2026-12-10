@@ -25,6 +25,7 @@ def close_inference_store():
 @pytest.mark.parametrize("mode", ["fast", "thinking"])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("check_fails", [False, True])
+@pytest.mark.parametrize("choice", [None, True, False])
 def test_bounded_api_checks_before_publishing(
     client,
     monkeypatch,
@@ -33,6 +34,7 @@ def test_bounded_api_checks_before_publishing(
     mode,
     streaming,
     check_fails,
+    choice,
 ):
     from agent.guardrails.manager import GuardrailManager
     from agent.harness import AgentHarness, HarnessConfig
@@ -58,7 +60,15 @@ def test_bounded_api_checks_before_publishing(
             metadata={"source": "说明书.txt", "rerank_prob": 0.9},
         ),
     ]
+    question = "Which calibration interval applies to this device?"
     diagnostics = {"state": "accept"}
+    if choice is not None:
+        monkeypatch.setenv("PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", "true")
+        question = "根据维护记录，设备的校准间隔是多少日？"
+        output["text"] = json.dumps({"supported": choice})
+        documents = [documents[1]]
+        documents[0].metadata.update(rerank_score=4, rerank_applied=True)
+        diagnostics.update(should_generate=True, degraded=False, document_count=1)
     retrieval = SimpleNamespace(documents=documents, should_generate=True, diagnostics=diagnostics)
     monkeypatch.setattr(
         "core.retrieval.workflow.get_retrieval_workflow",
@@ -88,7 +98,7 @@ def test_bounded_api_checks_before_publishing(
     response = client.post(
         "/api/chat/stream" if streaming else "/api/chat",
         json={
-            "message": "Which calibration interval applies to this device?",
+            "message": question,
             "mode": mode,
             "session_id": "bounded-api",
         },
@@ -107,8 +117,16 @@ def test_bounded_api_checks_before_publishing(
     assert "13800138000" not in body
     if check_fails:
         assert "输出检查" in body
-    else:
+    elif choice is None:
         assert "120" in body and "[维护记录.txt][说明书.txt]" in body
+    elif choice:
+        assert body.startswith("校准间隔为120日。[维护记录.txt]")
+    else:
+        assert body.startswith("现有资料无法确认所问的数值。[维护记录.txt]")
+        assert "120" not in body
+        assert metadata["refused"] is True
+        assert metadata["reason"] == "unsupported_passage"
+        assert metadata["confidence"] is None and metadata["confidence_level"] == "unknown"
     assert metadata["grounding_faithfulness"] is None
     assert metadata["confidence_degraded"] is True
     assert sum(c.get("response_format", {}).get("type") == "json_schema" for c in calls) == 1

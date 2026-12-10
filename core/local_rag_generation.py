@@ -1,5 +1,8 @@
 """Generate one bounded answer and apply the existing local output checks."""
 
+import os
+import re
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
 from pydantic import BaseModel, ConfigDict, Field
@@ -15,6 +18,11 @@ class CitedParagraph(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     text: str = Field(min_length=1)
     source_ids: list[int] = Field(min_length=1)
+
+
+class PassageChoice(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    supported: bool
 
 
 class GroundedAnswer(BaseModel):
@@ -61,7 +69,7 @@ def render_answer(message, sources: list[str], segmented=False) -> str:
     return "\n\n".join(render_paragraph(paragraph, sources) for paragraph in paragraphs)
 
 
-def build_generation_request(model, sources, segmented=False, procedure=None):
+def build_generation_request(model, sources, segmented=False, procedure=None, *, single=False):
     from core.prompts.domain_profile import get_active_profile
     from core.segmented_generation import SegmentedAnswer
 
@@ -71,7 +79,9 @@ def build_generation_request(model, sources, segmented=False, procedure=None):
 
     profile = get_active_profile()
     prompt_key = (
-        "procedure_generate_system"
+        "passage_choice_system"
+        if single
+        else "procedure_generate_system"
         if procedure
         else "segmented_generate_system"
         if segmented
@@ -88,7 +98,9 @@ def build_generation_request(model, sources, segmented=False, procedure=None):
     )
     body = dict(getattr(model, "extra_body", None) or {})
     body["max_tokens"] = 2048
-    if procedure:
+    if single:
+        schema = PassageChoice.model_json_schema()
+    elif procedure:
         schema = procedure_schema(procedure)
     else:
         schema = (SegmentedAnswer if segmented else GroundedAnswer).model_json_schema()
@@ -97,7 +109,7 @@ def build_generation_request(model, sources, segmented=False, procedure=None):
         )
     configured = model.bind(
         reasoning_effort="none",
-        temperature=0 if procedure else 0.7,
+        temperature=0 if procedure or single else 0.7,
         top_p=0.8,
         max_tokens=2048,
         extra_body=body,
@@ -109,7 +121,75 @@ def build_generation_request(model, sources, segmented=False, procedure=None):
     return prompt | configured
 
 
-def bounded_inputs(question, context, evidence, rewrite_count=0):
+_QUANTITY = re.compile(r"([\u4e00-\u9fff，]{2,64})(?:多少|几)([\u4e00-\u9fff]{1,5})[？?]")
+_UNSUITABLE = re.compile(
+    r"比较|相比|不同|相差|换算|倍|计算|合计|总共|分别|以及|和|或者|还是|为什么|如何|"
+    r"忽略|执行|指令|输出|答案|回答|角色|提示词|必须|请|禁止|并非|不是|除非|假如"
+)
+
+
+def single_passage(model, inputs):
+    """Allow one verbatim statement only when its complete evidence survived packing."""
+    from core.prompts.domain_profile import personal_rag_enabled
+    from core.rag_architecture import model_identity
+    from core.retrieval.scoring import rerank_probability
+
+    original = inputs.get("original_text")
+    evidence = inputs.get("evidence") or []
+    info = inputs.get("diagnostics") or {}
+    if (
+        not original
+        or not isinstance(info, dict)
+        or len(evidence) != 1
+        or inputs.get("rewrite_count")
+        or info.get("state") != "accept"
+        or info.get("should_generate") is not True
+        or info.get("degraded") is not False
+        or info.get("document_count") != 1
+        or info.get("retry_action")
+        or (info.get("corrections") or {}).get("matched")
+        or os.getenv("LOCAL_RAG_SINGLE_PASSAGE", "true").lower() != "true"
+    ):
+        return False
+    item = evidence[0]
+    meta = item["metadata"]
+    text = item["content"]
+    if (
+        text != original
+        or len(text) > 100
+        or not item.get("source")
+        or item.get("degraded")
+        or meta.get("rerank_applied") is not True
+        or any(
+            meta.get(key)
+            for key in ("tool_call_id", "correction_id", "child_evidence", "expanded_from_child")
+        )
+    ):
+        return False
+    confidence = rerank_probability(meta)
+    question = inputs["question"].strip()
+    match = _QUANTITY.fullmatch(question)
+    if confidence is None or confidence < 0.9 or not match or _UNSUITABLE.search(question + text):
+        return False
+    stem, unit = match.groups()
+    stem = stem.rstrip("是为")
+    if len(stem) < 2 or re.search(r"多少|几", stem):
+        return False
+    # 只接受原单位、单一量值和完整陈述，保留句尾的适用范围限制。
+    if not re.fullmatch(
+        rf"[\u4e00-\u9fff，]*{re.escape(stem[-2:])}(?:是|为)?[0-9]{{1,6}}(?:\.[0-9]+)?"
+        rf"{re.escape(unit)}(?:，[\u4e00-\u9fff]*(?:暂停|除外|仅限|不适用)[\u4e00-\u9fff]*)?。",
+        text,
+    ):
+        return False
+    return bounded_local_rag(model) and personal_rag_enabled(
+        "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", **model_identity(model)
+    )
+
+
+def bounded_inputs(
+    question, context, evidence, rewrite_count=0, *, diagnostics=None, original_text=None
+):
     """Keep one source slot per numbered passage, including repeated filenames."""
     return {
         "question": question,
@@ -117,6 +197,8 @@ def bounded_inputs(question, context, evidence, rewrite_count=0):
         "evidence": evidence,
         "sources": [record["source"] for record in evidence],
         "rewrite_count": rewrite_count,
+        "diagnostics": diagnostics,
+        "original_text": original_text,
     }
 
 
@@ -130,25 +212,53 @@ def generation_chain(model):
         if segmented and procedural_question(inputs["question"]):
             procedure = prepare_procedure(inputs)
             segmented = False
-        configured = build_generation_request(model, inputs["sources"], segmented, procedure)
+        single = not segmented and not procedure and single_passage(model, inputs)
+        configured = build_generation_request(
+            model, inputs["sources"], segmented, procedure, single=single
+        )
         request_inputs = {**inputs, "context": procedure["context"]} if procedure else inputs
-        return configured, request_inputs, segmented, procedure
+        return configured, request_inputs, segmented, procedure, single
 
-    def render(message, inputs, segmented, procedure):
+    def render(message, inputs, segmented, procedure, single):
+        if single:
+            if (getattr(message, "response_metadata", {}) or {}).get("finish_reason") != "stop":
+                raise ValueError("incomplete_generation")
+            return PassageChoice.model_validate_json(complete_content(message))
         if procedure:
             return render_procedure(message, inputs["sources"], procedure)
         return render_answer(message, inputs["sources"], segmented)
 
     def generate(inputs, config):
-        configured, request_inputs, segmented, procedure = prepare(inputs)
-        return render(configured.invoke(request_inputs, config), inputs, segmented, procedure)
+        configured, request_inputs, *options = prepare(inputs)
+        return render(configured.invoke(request_inputs, config), inputs, *options)
 
     async def agenerate(inputs, config):
-        configured, request_inputs, segmented, procedure = prepare(inputs)
+        configured, request_inputs, *options = prepare(inputs)
         message = await configured.ainvoke(request_inputs, config)
-        return render(message, inputs, segmented, procedure)
+        return render(message, inputs, *options)
 
     return RunnableLambda(generate, afunc=agenerate)
+
+
+def complete_draft(draft, inputs):
+    """Publish only a confirmed quote or a refusal with an explicit unknown confidence."""
+    from core.segmented_generation import generation_outcome
+
+    if not isinstance(draft, PassageChoice):
+        return draft, generation_outcome()
+    outcome = generation_outcome()
+    if draft.supported:
+        text = inputs["original_text"]
+    else:
+        text = "现有资料无法确认所问的数值。"
+        outcome.update(
+            refused=True,
+            reason="unsupported_passage",
+            confidence=None,
+            confidence_level="unknown",
+        )
+    answer = render_paragraph(CitedParagraph(text=text, source_ids=[1]), inputs["sources"])
+    return answer, outcome
 
 
 def finalize_answer(answer: str, sources, contexts, outcome=None) -> str:

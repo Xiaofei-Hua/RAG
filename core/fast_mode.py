@@ -21,7 +21,12 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
 from core import request_budget as work
-from core.local_rag_generation import UNAVAILABLE_ANSWER, bounded_inputs, generation_chain
+from core.local_rag_generation import (
+    UNAVAILABLE_ANSWER,
+    bounded_inputs,
+    complete_draft,
+    generation_chain,
+)
 from core.model_steps import amodel_step, model_step
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
 from core.rag_architecture import enabled as rag_enabled
@@ -396,7 +401,10 @@ def _prepare_generation(query, documents, workflow_result, retrieval_ms):
             )
         if kept_documents and context.strip():
             planned = _planned_result(query, documents, kept_documents, diagnostics, retrieval_ms)
-            return planned if planned is not None else (context, kept_documents, diagnostics)
+            if planned is not None:
+                return planned
+            original = documents[0].page_content if len(documents) == 1 else None
+            return context, kept_documents, diagnostics, original
 
     return _terminal_result("empty", [], None, retrieval_ms, query)
 
@@ -443,18 +451,26 @@ def _answer_steps(query, retrieved, start, *, asynchronous):
 def _draft_steps(query, prepared, elapsed, llm, asynchronous):
     from core.retrieval.evidence import documents_to_evidence
 
-    context, documents, diagnostics = prepared
+    context, documents, diagnostics, original = prepared
     bounded = bounded_local_rag(llm)
-    outcome = generation_outcome() if bounded else None
+    outcome = None
     chain = None if asynchronous else _get_chain(llm)
     started = time.perf_counter()
     try:
         values = (
-            bounded_inputs(query, context, documents_to_evidence(documents))
+            bounded_inputs(
+                query,
+                context,
+                documents_to_evidence(documents),
+                diagnostics=diagnostics,
+                original_text=original,
+            )
             if bounded
             else _prompt_values(query, context, documents)
         )
         answer = yield "generate", chain if chain is not None else _get_chain(llm), values
+        if bounded:
+            answer, outcome = complete_draft(answer, values)
     except work.BudgetExceeded:
         answer = work.SAFE_BUDGET_MESSAGE
         outcome = generation_outcome(False, "budget_exceeded")
@@ -525,7 +541,7 @@ async def fast_generate_stream(
         yield {"type": "token", "content": prepared.answer}
         yield _done_event(prepared)
         return
-    context, kept_documents, diagnostics = prepared
+    context, kept_documents, diagnostics, _ = prepared
 
     # --- Stream generate ---
     from models.llm_models import bind_task_policy, get_llm

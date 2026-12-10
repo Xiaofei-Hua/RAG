@@ -27,7 +27,12 @@ from agent.skills.generate.prompts import (
     GENERATE_SYSTEM_PROMPT,
 )
 from core import request_budget as work
-from core.local_rag_generation import UNAVAILABLE_ANSWER, bounded_inputs, generation_chain
+from core.local_rag_generation import (
+    UNAVAILABLE_ANSWER,
+    bounded_inputs,
+    complete_draft,
+    generation_chain,
+)
 from core.prompts.domain_profile import get_active_profile
 from core.rag_architecture import enabled as rag_enabled
 from core.rag_architecture import model_identity
@@ -403,13 +408,31 @@ class GenerateSkill(BaseSkill):
                 answer = self._comparison_answer(context, question, prepared, sync=not streaming)
                 reasoning = ""
                 if answer is None and bounded:
-                    values = bounded_inputs(
-                        question, prepared["context"], prepared["evidence"], context.rewrite_count
+                    original = shared.get("retrieval_evidence") or []
+                    can_quote = (
+                        isinstance(original, list)
+                        and len(original) == 1
+                        and isinstance(original[0], dict)
+                        and not note
+                        and not shared.get("conversation_history")
+                        and not shared.get("tool_evidence")
+                        and not prepared.get("calculation_receipt")
+                        and not prepared.get("truncated")
+                        and not prepared.get("degraded")
                     )
-                    answer = yield "bounded", (generation_chain(self.llm), values)
+                    values = bounded_inputs(
+                        question,
+                        prepared["context"],
+                        prepared["evidence"],
+                        context.rewrite_count,
+                        diagnostics=shared.get("retrieval_diagnostics"),
+                        original_text=original[0].get("content") if can_quote else None,
+                    )
+                    draft = yield "bounded", (generation_chain(self.llm), values)
+                    answer, shared["generation_outcome"] = complete_draft(draft, values)
                 elif answer is None:
                     answer, reasoning = yield "draft", (question, prepared)
-                if bounded:
+                elif bounded:
                     shared["generation_outcome"] = generation_outcome()
                 answer = add_conflict_notice(answer, prepared["evidence"])
                 if receipt := prepared.get("calculation_receipt"):
@@ -471,7 +494,10 @@ class GenerateSkill(BaseSkill):
         """Publish the checked answer with the same confidence and evidence on both transports."""
         shared_state["grounding_faithfulness"] = faith
         confidence, degraded = self._compute_confidence(shared_state, faith)
-        extra = {"confidence": confidence}
+        refused = bool((shared_state.get("generation_outcome") or {}).get("refused"))
+        extra = {"confidence": None if refused else confidence}
+        if refused:
+            extra["refused"] = True
         if reasoning:
             extra["reasoning"] = reasoning
             try:
@@ -493,8 +519,10 @@ class GenerateSkill(BaseSkill):
             "confidence": confidence,
             "confidence_degraded": degraded,
             "grounding_faithfulness": faith,
-            "refused": False,
+            "refused": refused,
         }
+        if refused:
+            metadata.update(confidence=None, confidence_degraded=True)
         if streamed:
             metadata["streamed"] = True
         work.check_active()
