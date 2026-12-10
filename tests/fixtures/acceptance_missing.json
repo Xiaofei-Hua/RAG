@@ -1,0 +1,30 @@
+[
+  {
+    "query": "根据现有资料，晨星泵的采购价格是多少？",
+    "name": "晨星泵.txt",
+    "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+    "answer": "根据现有资料，晨星泵的采购价格未知，因为说明书没有提供该信息。[晨星泵.txt]\n\n说明书没有提供采购价格。[晨星泵.txt]\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+    "refused": false
+  },
+  {
+    "query": "根据现有资料，岚桥采集器LQ-6的防护等级是什么？",
+    "name": "岚桥采集器.txt",
+    "content": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。",
+    "answer": "根据现有资料，岚桥采集器 LQ-6 型号的防护等级未知。[岚桥采集器.txt]\n\n提供的资料中未提及岚桥采集器 LQ-6 型号的防护等级信息。[岚桥采集器.txt]\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+    "refused": false
+  },
+  {
+    "query": "What is the warranty period of the Harbor gateway R4 according to the available notes?",
+    "name": "Harbor gateway.txt",
+    "content": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes.",
+    "answer": "The warranty period of the Harbor gateway R4 is not specified in the available notes.[Harbor gateway.txt]\n\nThe warranty period is not specified in the Harbor gateway R4 field notes.[Harbor gateway.txt]\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+    "refused": false
+  },
+  {
+    "query": "What is the ingress protection rating of the Wren gateway G7 according to the available installation notes?",
+    "name": "Wren gateway G7.txt",
+    "content": "Wren gateway G7 installation notes. The nominal input voltage is 12 V DC. The operating temperature range is 10 to 40 degrees Celsius. The gateway is intended for indoor installation.",
+    "answer": "The retrieved material does not establish the ingress protection rating. [证据1]\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+    "refused": true
+  }
+]

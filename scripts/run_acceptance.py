@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 
 import httpx
 
+from scripts.acceptance_evidence import missing_quality
 from scripts.acceptance_runtime import runtime_environment
 from scripts.acceptance_support import (
     create_run_root,
@@ -76,23 +77,21 @@ def quality(case, sample):
     cost = sample.metadata.get("request_cost") or {}
     if (
         sample.metadata.get("degradation_code")
+        or sample.metadata.get("generation_complete") is False
+        or sample.metadata.get("status") in ("incomplete", "unavailable")
         or cost.get("stopped")
         or (diagnostics.get("publication") or {}).get("available") is False
         or any(
-            value.get("denied", 0) or value.get("timed_out", 0)
+            value.get("denied", 0)
+            or value.get("timed_out", 0)
+            or value.get("completion_unknown", 0)
             for value in cost.get("operations", {}).values()
             if isinstance(value, dict)
         )
     ):
         return None
     if case.get("unanswerable"):
-        return bool(
-            sample.metadata.get("refused")
-            or any(
-                term in sample.answer
-                for term in ("未提供", "没有提供", "不足", "无法", "未包含", "未提及")
-            )
-        )
+        return missing_quality(case, sample)
     if "keywords" not in case:
         return None
     actual = {source.get("source") for source in sample.sources}
