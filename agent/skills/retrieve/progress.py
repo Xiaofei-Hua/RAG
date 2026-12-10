@@ -4,7 +4,7 @@ from agent.mcp.tool_calls import current_tool_calls
 from agent.skills.base import SkillContext, SkillResult
 from core.retrieval.coverage import evidence_relevance
 from core.retrieval.evidence import evidence_to_document
-from core.retrieval.scoring import finite_real, probability
+from core.retrieval.scoring import finite_real, probability, rerank_probability
 from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
@@ -63,7 +63,7 @@ def _comparable(context, first, records, info):
     )
 
 
-def _no_gain(old, new):
+def _no_gain(old, new, *, reranked=False):
     if (
         old.get("degraded")
         or new.get("degraded")
@@ -81,15 +81,20 @@ def _no_gain(old, new):
         meta.pop("score", None)
         meta.pop("rrf_score", None)
         meta.pop("retrieval_score", None)
-    for key in ("rerank_score", "rerank_probability", "rerank_prob", "grade_score"):
+    keys = (
+        ("rerank_score",)
+        if reranked
+        else ("rerank_score", "rerank_probability", "rerank_prob", "grade_score")
+    )
+    for key in keys:
         if left.get(key) != right.get(key):
             decode = finite_real if key == "rerank_score" else probability
             a, b = decode(left.pop(key, None)), decode(right.pop(key, None))
-            if a is None or b is None or b > a:
+            if a is None or b is None or (not reranked and b > a):
                 return False
     if "child_evidence" in left or "child_evidence" in right:
         a, b = left.pop("child_evidence", None), right.pop("child_evidence", None)
-        if not a or not b or not _no_gain(a, b):
+        if not a or not b or not _no_gain(a, b, reranked=reranked):
             return False
     return left == right
 
@@ -116,16 +121,28 @@ def record_progress(
         if not _comparable(context, results[0].state_updates["shared_state"], records, info):
             return
         count = context.rewrite_count
-        stalled = (
+        adjacent = (
             count > 0
             and context.shared_state.get("thinking_rewrite_round") == count
             and (previous_info or {}).get("thinking_progress", {}).get("round") == count - 1
             and all(previous_info.get(key) == info.get(key) for key in _SCOPE)
-            and info["max_relevance"] <= previous_info["max_relevance"]
             and len(previous_records) == len(records)
-            and all(_no_gain(old, new) for old, new in zip(previous_records, records))
         )
-        info["thinking_progress"] = {"round": count, "stalled": stalled}
+        progress = {"round": count, "stalled": False}
+        if adjacent and info["max_relevance"] <= previous_info["max_relevance"]:
+            progress["stalled"] = all(
+                _no_gain(old, new) for old, new in zip(previous_records, records)
+            )
+        elif adjacent and count == 1 and len(records) == 1:
+            # 重排分随查询措辞上升，只有同一实测信号变化才允许后续检查具名全文。
+            old, new = previous_records[0], records[0]
+            if (
+                previous_info["max_relevance"] == rerank_probability(old["metadata"])
+                and info["max_relevance"] == rerank_probability(new["metadata"])
+                and _no_gain(old, new, reranked=True)
+            ):
+                progress["reranked_only"] = True
+        info["thinking_progress"] = progress
     except Exception as exc:
         log.debug("Retrieval progress unavailable: {}", type(exc).__name__)
 

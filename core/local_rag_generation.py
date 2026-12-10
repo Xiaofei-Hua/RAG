@@ -2,6 +2,7 @@
 
 import os
 import re
+from copy import deepcopy
 
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
@@ -70,7 +71,14 @@ def render_answer(message, sources: list[str], segmented=False) -> str:
 
 
 def build_generation_request(
-    model, sources, segmented=False, procedure=None, *, single=False, fields=False
+    model,
+    sources,
+    segmented=False,
+    procedure=None,
+    *,
+    single=False,
+    fields=False,
+    rewritten_fact=None,
 ):
     from core.prompts.domain_profile import get_active_profile
     from core.segmented_generation import SegmentedAnswer
@@ -80,7 +88,9 @@ def build_generation_request(
     from core.procedure_generation import procedure_schema
 
     profile = get_active_profile()
-    if fields:
+    if rewritten_fact:
+        prompt_key = "rewritten_attribute_system"
+    elif fields:
         prompt_key = "attribute_choice_system"
     elif single:
         prompt_key = "passage_choice_system"
@@ -90,12 +100,13 @@ def build_generation_request(
         prompt_key = "segmented_generate_system"
     else:
         prompt_key = "bounded_generate_system"
-    human_key = "attribute_choice_human" if fields else "generate_human"
+    human_key = "attribute_choice_human" if fields or rewritten_fact else "generate_human"
     prompt = ChatPromptTemplate.from_messages(
         [("system", profile.prompts[prompt_key]), ("human", profile.prompts[human_key])]
     )
     body = dict(getattr(model, "extra_body", None) or {})
-    body["max_tokens"] = 2048
+    limit = 256 if rewritten_fact else 2048
+    body["max_tokens"] = limit
     if single:
         schema = PassageChoice.model_json_schema()
     elif procedure:
@@ -105,11 +116,16 @@ def build_generation_request(
         schema["$defs"]["CitedParagraph"]["properties"]["source_ids"]["items"]["enum"] = list(
             range(1, len(sources) + 1)
         )
+        if rewritten_fact:
+            # 约束依据逐字来自首句，避免模型改写数值和单位间的空格而误拒。
+            quote = deepcopy(schema["$defs"]["CitedParagraph"])
+            quote["properties"]["text"]["enum"] = [rewritten_fact]
+            schema["properties"]["basis"].update(items=quote, maxItems=1)
     configured = model.bind(
         reasoning_effort="none",
-        temperature=0 if procedure or single else 0.7,
+        temperature=0 if procedure or single or rewritten_fact else 0.7,
         top_p=0.8,
-        max_tokens=2048,
+        max_tokens=limit,
         extra_body=body,
         response_format={
             "type": "json_schema",
@@ -126,7 +142,7 @@ _UNSUITABLE = re.compile(
 )
 
 
-def _passage_score(inputs, *, allow_identical_child=False):
+def _passage_score(inputs, *, allow_identical_child=False, rewritten=False):
     """Return a measured probability only for one complete, unchanged passage."""
     from core.retrieval.scoring import rerank_probability
 
@@ -137,7 +153,7 @@ def _passage_score(inputs, *, allow_identical_child=False):
         not original
         or not isinstance(info, dict)
         or len(evidence) != 1
-        or inputs.get("rewrite_count")
+        or bool(inputs.get("rewrite_count")) != rewritten
         or info.get("state") != "accept"
         or info.get("should_generate") is not True
         or info.get("degraded") is not False
@@ -209,11 +225,14 @@ _UNCLEAR_TAIL = re.compile(
 )
 
 
-def attribute_pair(model, inputs):
+def attribute_pair(model, inputs, *, rewritten=False):
     """Identify a potential field collision without deciding whether two names are synonymous."""
     try:
         query = _FIELD_QUERY.fullmatch(inputs["question"].strip())
-        if not query or _passage_score(inputs, allow_identical_child=True) is None:
+        if (
+            not query
+            or _passage_score(inputs, allow_identical_child=True, rewritten=rewritten) is None
+        ):
             return None
         text = inputs["original_text"]
         fact = _FIELD_STATEMENT.match(text)
@@ -280,6 +299,28 @@ def bounded_inputs(
     }
 
 
+def _first_sentence(text):
+    return text.partition("。")[0] + "。"
+
+
+def _rewritten_choice(message, original):
+    """Verify every cited field before reducing the full answer to a trusted quote."""
+    if (getattr(message, "response_metadata", {}) or {}).get("finish_reason") != "stop":
+        raise ValueError("incomplete_generation")
+    answer = GroundedAnswer.model_validate_json(complete_content(message))
+    verdict = answer.conclusion
+    if (
+        len(answer.basis) != 1
+        or answer.basis[0].source_ids != [1]
+        or answer.basis[0].text != _first_sentence(original)
+        or answer.conditions
+        or verdict.source_ids != [1]
+        or verdict.text not in {"同义", "不同义"}
+    ):
+        raise ValueError("invalid_attribute_answer")
+    return PassageChoice(supported=verdict.text == "同义")
+
+
 def generation_chain(model):
     from core.procedure_generation import prepare_procedure, procedural_question, render_procedure
     from core.segmented_generation import segmented_enabled
@@ -291,9 +332,22 @@ def generation_chain(model):
             procedure = prepare_procedure(inputs)
             segmented = False
         pair = inputs.get("attribute_pair") if not segmented and not procedure else None
-        single = bool(pair) or (not segmented and not procedure and single_passage(model, inputs))
+        single = (
+            not inputs.get("rewrite_count")
+            and not segmented
+            and not procedure
+            and (bool(pair) or single_passage(model, inputs))
+        )
         configured = build_generation_request(
-            model, inputs["sources"], segmented, procedure, single=single, fields=bool(pair)
+            model,
+            inputs["sources"],
+            segmented,
+            procedure,
+            single=single,
+            fields=bool(pair),
+            rewritten_fact=_first_sentence(inputs["original_text"])
+            if pair and not single
+            else None,
         )
         request_inputs = {**inputs, "context": procedure["context"]} if procedure else inputs
         if pair:
@@ -301,6 +355,8 @@ def generation_chain(model):
         return configured, request_inputs, segmented, procedure, single
 
     def render(message, inputs, segmented, procedure, single):
+        if inputs.get("attribute_pair") and inputs.get("rewrite_count"):
+            return _rewritten_choice(message, inputs["original_text"])
         if single:
             if (getattr(message, "response_metadata", {}) or {}).get("finish_reason") != "stop":
                 raise ValueError("incomplete_generation")
@@ -332,7 +388,7 @@ def complete_draft(draft, inputs):
     if draft.supported:
         text = inputs["original_text"]
         if pair:
-            text = text.partition("。")[0] + "。"
+            text = _first_sentence(text)
     else:
         text = f"现有资料无法确认所问的{pair[0] if pair else '数值'}。"
         outcome.update(

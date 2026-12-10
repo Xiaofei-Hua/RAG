@@ -27,6 +27,7 @@ from agent.skills.generate.prompts import (
     GENERATE_SYSTEM_PROMPT,
 )
 from agent.skills.retrieve.progress import stalled_question
+from agent.skills.rewritten_attribute import rewritten_attributes
 from core import request_budget as work
 from core.local_rag_generation import (
     UNAVAILABLE_ANSWER,
@@ -448,7 +449,9 @@ class GenerateSkill(BaseSkill):
                         diagnostics=shared.get("retrieval_diagnostics"),
                         original_text=original[0].get("content") if can_quote else None,
                     )
-                    if can_quote and _plain_attribute_lookup(context, question):
+                    if can_quote and context.rewrite_count:
+                        values["attribute_pair"] = rewritten_attributes(context, self.llm, values)
+                    elif can_quote and _plain_attribute_lookup(context, question):
                         values["attribute_pair"] = attribute_pair(self.llm, values)
                     draft = yield "bounded", (generation_chain(self.llm), values)
                     answer, shared["generation_outcome"] = complete_draft(draft, values)

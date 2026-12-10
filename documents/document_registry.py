@@ -252,17 +252,27 @@ class DocumentRegistry(SQLiteStore):
                 "UPDATE document_publication SET state=? WHERE document_id=?", (state, doc_id)
             )
 
-    def covers_published_file(self, name, document_id, file_hash, generation, chunks) -> bool:
+    def covers_published_file(
+        self, name, document_id, file_hash, generation, chunks, *, title=None
+    ) -> bool:
         """Check the complete chunk set of one unambiguous, currently indexed file."""
+        # 未带扩展名的中文标题可能同时指向多份文件，和发布清单在同一快照中判断。
+        predicate, args = "d.filename=?", (name,)
+        if title:
+            predicate, args = "(d.filename=? OR d.filename GLOB ?)", (title, title + ".*")
         with self._lock:
             rows = self._conn.execute(
-                "SELECT d.id, d.file_hash, p.generation, p.manifest FROM documents d "
+                "SELECT d.id, d.file_hash, p.generation, p.manifest, d.filename FROM documents d "
                 "LEFT JOIN document_publication p ON p.document_id=d.id AND p.state='indexed' "
                 "AND p.filename=d.filename AND p.file_hash=d.file_hash "
-                "WHERE d.filename=? AND d.status='indexed' LIMIT 2",
-                (name,),
+                f"WHERE {predicate} AND d.status='indexed' LIMIT 2",
+                args,
             ).fetchall()
-        if len(rows) != 1 or tuple(rows[0][:3]) != (document_id, file_hash, generation):
+        if (
+            len(rows) != 1
+            or rows[0][4] != name
+            or tuple(rows[0][:3]) != (document_id, file_hash, generation)
+        ):
             return False
         manifest = json.loads(rows[0][3])
         return (

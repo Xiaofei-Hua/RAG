@@ -21,6 +21,7 @@ from agent.context.state import Grade, get_last_human_message, latest_question
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
 from agent.skills.retrieve.progress import stalled_question
+from agent.skills.rewritten_attribute import repeated_source_check
 from core import request_budget as work
 from core.model_steps import amodel_step, model_attempts, model_step
 from core.rag_architecture import enabled as rag_enabled
@@ -103,9 +104,9 @@ class GradeSkill(BaseSkill):
         return stalled_question(context) or question, text
 
     @staticmethod
-    def _graded(relevant, started, context):
+    def _graded(relevant, started, context, *, complete=False):
         elapsed = (time.perf_counter() - started) * 1000
-        stop = relevant is False and bool(stalled_question(context))
+        stop = relevant is False and (complete or bool(stalled_question(context)))
         return SkillResult(
             status=SkillStatus.PARTIAL if relevant is None else SkillStatus.SUCCESS,
             next_action="generate" if relevant or stop else "rewrite",
@@ -146,7 +147,9 @@ class GradeSkill(BaseSkill):
             inputs = self._prepare_grade(context)
             if isinstance(inputs, SkillResult):
                 return inputs
-            return self._graded(self._grade(*inputs), started, context)
+            relevant = self._grade(*inputs)
+            read = repeated_source_check(context, self._llm, relevant)
+            return self._graded(relevant, started, context, complete=read() if read else False)
         except ModelBusyError:
             raise
         except Exception as exc:
@@ -165,7 +168,10 @@ class GradeSkill(BaseSkill):
             )
             if isinstance(inputs, SkillResult):
                 return inputs
-            return self._graded(await self._agrade(*inputs), started, context)
+            relevant = await self._agrade(*inputs)
+            read = repeated_source_check(context, self._llm, relevant)
+            complete = await await_owned(read) if read else False
+            return self._graded(relevant, started, context, complete=complete)
         except ModelBusyError:
             raise
         except Exception as exc:
