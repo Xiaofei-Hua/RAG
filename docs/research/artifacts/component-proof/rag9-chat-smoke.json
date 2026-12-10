@@ -1,0 +1,53 @@
+{
+  "status_code": 200,
+  "elapsed_s": 18.004711700999906,
+  "gpu_before": {
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "total_mib": 16303,
+    "used_mib": 13884,
+    "utilization": 1
+  },
+  "gpu_after": {
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "total_mib": 16303,
+    "used_mib": 13752,
+    "utilization": 89
+  },
+  "body": {
+    "response": "根据提供的上下文信息，回答如下：\n\n1.  **维护周期**：设备 TEST-PHM-5070 型号的合成维护周期为 17 天。\n2.  **来源编号**：资料中的来源编号是 SYNTHETIC-MANUAL-01。\n3.  **数据性质**：该数据为合成测试数据，不是真实维护建议。\n\n**依据**：\n*   [证据1] 来源=phm-evaluation-verified-v1.md",
+    "session_id": "phm-capacity-component-smoke",
+    "intent": "rag_query",
+    "sources": [
+      {
+        "content": "Synthetic PHM benchmark manual\n\nVerified evaluation collection v1. This is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+        "source": "phm-evaluation-verified-v1.md",
+        "title": "Synthetic PHM benchmark manual",
+        "score": 0.7307267083134583,
+        "retrieval_score": 0.016393442622950817,
+        "rerank_score": 0.9983127117156982,
+        "rerank_applied": true
+      }
+    ],
+    "processing_time_ms": 17982.68627699872,
+    "metadata": {
+      "contract_version": 2,
+      "intent_confidence": 1.0,
+      "source_count": 1,
+      "structured_answer": null,
+      "section_labels": [],
+      "route": "fast",
+      "prompt_profile": "general_fast_v1",
+      "force_rag": false,
+      "message_id": "0d46311b-56ff-4263-816a-ccc2ea91d232",
+      "trace_id": "72ce0faa-c61a-48",
+      "history_persisted": true,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "refused": false,
+      "retrieval_time_ms": 199.12295599897334,
+      "generation_time_ms": 17780.071230999965
+    }
+  },
+  "evidence_kind": "rag_component_smoke_not_full_phm",
+  "llm_thinking": "existing_RAG_backend_default_not_overridden"
+}

@@ -1,0 +1,6 @@
+{
+  "vite_build": "passed",
+  "frontend_tracked_hashes_unchanged": true,
+  "tracked_files": 184,
+  "typescript_gate": "upstream_preexisting_four_errors_not_changed"
+}

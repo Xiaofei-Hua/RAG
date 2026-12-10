@@ -29,9 +29,11 @@ from models.inference_engine import local_inference_engine
 from models.local_rag_policy import bounded_local_rag, control_kwargs
 from models.scheduled_chat_model import ScheduledChatOpenAI as ChatOpenAI
 from utils.env_utils import (
+    LLM_API_DIALECT,
     LLM_MAX_RETRIES,
     LLM_MAX_TOKENS,
     LLM_MODEL,
+    LLM_REASONING_EFFORT,
     LLM_TEMPERATURE,
     LLM_TIMEOUT,
     OPENAI_API_KEY,
@@ -73,8 +75,12 @@ class LLMConfig:
     # API settings
     api_key: str | None = None
     base_url: str | None = None
+    reasoning_effort: str | None = field(default_factory=lambda: LLM_REASONING_EFFORT)
+    api_dialect: str = field(default_factory=lambda: LLM_API_DIALECT)
 
     def __post_init__(self):
+        if self.api_dialect not in ("openai", "ollama"):
+            raise ValueError("LLM_API_DIALECT must be openai or ollama")
         if self.api_key is None:
             self.api_key = OPENAI_API_KEY or "ollama"
         if self.base_url is None:
@@ -114,9 +120,19 @@ class _OllamaChatOpenAI(ChatOpenAI):
 
 def _model_class(config: LLMConfig):
     engine = local_inference_engine(config.base_url)
-    if engine == "ollama" and config.ollama_token_limit_compat:
+    if config.api_dialect == "ollama" or (engine == "ollama" and config.ollama_token_limit_compat):
         return _OllamaChatOpenAI
     return ChatOpenAI
+
+
+def llm_reasoning_kwargs(effort: str | None) -> dict[str, str]:
+    """Omit unset or unsupported provider reasoning options."""
+    if effort is None:
+        return {}
+    if effort in ("none", "low", "medium", "high"):
+        return {"reasoning_effort": effort}
+    log.warning("Invalid LLM_REASONING_EFFORT; provider option omitted")
+    return {}
 
 
 # Global instances (lazy loaded)
@@ -156,6 +172,7 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
             api_key=cfg.api_key,
             base_url=cfg.base_url,
             cache=_llm_cache,
+            **llm_reasoning_kwargs(cfg.reasoning_effort),
         )
 
         log.debug("LLM instance created successfully")
@@ -305,9 +322,10 @@ def create_custom_llm(
         temperature=config.temperature,
         max_tokens=config.max_tokens,
         timeout=config.timeout,
-        max_retries=config.max_retries,
+        max_retries=0 if bounded_local_rag(config) else config.max_retries,
         api_key=config.api_key,
         base_url=config.base_url,
+        **llm_reasoning_kwargs(config.reasoning_effort),
     )
 
 

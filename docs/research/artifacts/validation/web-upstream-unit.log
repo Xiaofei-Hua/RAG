@@ -1,0 +1,13 @@
+
+> phm-new@0.0.0 test:unit
+> vitest run --config vitest.config.ts
+
+
+ RUN  v4.1.11 /home/outsiderzz/Projects/PHM-integration/PHM_frontend
+
+
+ Test Files  12 passed (12)
+      Tests  51 passed (51)
+   Start at  19:10:22
+   Duration  962ms (transform 740ms, setup 0ms, import 1.10s, tests 149ms, environment 7.86s)
+

@@ -1,0 +1,9 @@
+history_tokens_target,samples,unique_seeds,duplicate_samples,unknown_seed_samples,missing_samples,business_passed,business_failed,business_unavailable,report_correct,report_scored,report_unknown,final_probe_fact_hits,fact_sample_policy,final_probe_fact_scored,final_probe_expected_facts,final_probe_fact_unknown,final_probe_missing_cases,summary_cases,truncated_cases,truncation_unknown_cases,max_actual_input_tokens,gpu_peak_mib,gpu_min_reserve_mib,elapsed_median_s,full_system_verified_cases,full_system_verified
+8192,3,3,0,0,0,1,2,0,2,3,0,7,first_observation_per_known_seed,9,9,0,0,0,0,0,30057,13383,2920,50.778269646998524,2,False
+16384,3,3,0,0,0,1,1,1,2,3,0,9,first_observation_per_known_seed,9,9,0,0,1,0,0,57504,13295,3008,59.16516670399869,2,False
+32768,3,3,0,0,0,2,1,0,2,3,0,9,first_observation_per_known_seed,9,9,0,0,0,0,0,54845,13380,2923,90.73611906299993,3,True
+49152,3,3,0,0,0,1,2,0,1,3,0,5,first_observation_per_known_seed,9,9,0,0,1,0,0,60784,13297,3006,109.89485188300023,1,False
+57344,3,3,0,0,0,0,1,2,1,3,0,6,first_observation_per_known_seed,9,9,0,0,2,3,0,58449,13386,2917,238.69630900899938,0,False
+65536,3,3,0,0,0,2,1,0,2,3,0,5,first_observation_per_known_seed,9,9,0,0,3,0,0,62587,13389,2914,133.23731109399887,3,True
+98304,3,3,0,0,0,3,0,0,3,3,0,1,first_observation_per_known_seed,9,9,0,0,0,3,0,52477,13352,2951,116.40561696000077,3,True
+131072,3,3,0,0,0,1,2,0,1,3,0,3,first_observation_per_known_seed,9,9,0,0,3,3,0,65536,13390,2913,200.43998328399903,1,False

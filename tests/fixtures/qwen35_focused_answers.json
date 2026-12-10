@@ -1,0 +1,8 @@
+[
+  {"answer":"{\"status\":\"insufficient_evidence\",\"days\":null}","expected":{"status":"insufficient_evidence","days":null},"strict":true,"format":true,"hits":2},
+  {"answer":"```json\n{\"days\":17,\"source\":\"D-19\"}\n```","expected":{"days":17,"source":"D-19"},"strict":false,"format":false,"hits":2},
+  {"answer":"{\"status\":\"insufficient_evidence\"}","expected":{"status":"insufficient_evidence","days":null},"strict":false,"format":true,"hits":1},
+  {"answer":"{\"days\":true,\"source\":\"D-19\"}","expected":{"days":1,"source":"D-19"},"strict":false,"format":true,"hits":1},
+  {"answer":"{\"days\":99,\"source\":\"D-19\"}","expected":{"days":17,"source":"D-19"},"strict":false,"format":true,"hits":1},
+  {"answer":"[17,\"D-19\"]","expected":{"days":17,"source":"D-19"},"strict":false,"format":true,"hits":0}
+]

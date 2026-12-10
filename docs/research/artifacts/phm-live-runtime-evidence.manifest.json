@@ -1,0 +1,773 @@
+{
+  "schema_version": 1,
+  "archive": "phm-live-runtime-evidence.tar.gz",
+  "archive_sha256": "4206dc021ef4677a0aaefd5b5ee6f3eed8298a8926194329ff2cfcfd9f6d8e41",
+  "archive_bytes": 212792,
+  "records": [
+    {
+      "path": "phm_system_eval/live-v1/algorithm-connections-readiness.json",
+      "sha256": "2efd808ab09d49c8505cc5d6c55acc3b03b9f83b6bcf8d9624afed5d746b062e",
+      "bytes": 2020
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-gateway-clean.log",
+      "sha256": "e57785957e70177b8dbc1ebbdeb4c8989559348da89c80ec9575f75db445d72a",
+      "bytes": 77160
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-gateway-ownership.json",
+      "sha256": "08928d147ed908e87e55f3bda333a29194ddb863920a7e304206648ddadf129e",
+      "bytes": 744
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-initial-create.json",
+      "sha256": "6227041de197d5209c9f316b4b1e12bacc5899a0db6e21c71f45daeca64a5e34",
+      "bytes": 1447
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-instance-readiness.json",
+      "sha256": "d5f759a52ad7686bff5fe50df6c853fdde9b0b49865df9ce75593b53c88d3cfe",
+      "bytes": 1999
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-manager-clean.log",
+      "sha256": "2f6c624f18f62569ecbdc1b5d36ab77c25e9f3049edf72642d9e69115841552f",
+      "bytes": 24567
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-manager-initial-ownership.json",
+      "sha256": "c26ac1b93b885e2600af43757cbc4e9cbbc841eb1d23c286439c584a61cc04be",
+      "bytes": 232
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-manager-ownership.json",
+      "sha256": "907a6db68f9b35828722717975fb9e49974e23cbcdf778c1af4b83f3e098d8fe",
+      "bytes": 594
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-manager.log",
+      "sha256": "e20f45fc757b41b1bece13f57a1603d03f01237538a5a4f635900b9ee3a2268a",
+      "bytes": 352
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-state-readiness.json",
+      "sha256": "98b604d80d7eb1869c6affb2c1b58b99165ea674aeb86850fb307571f12af3ff",
+      "bytes": 142
+    },
+    {
+      "path": "phm_system_eval/live-v1/algorithm-web-fresh-probe.json",
+      "sha256": "8fecb5491c7339868d86168a19496cd1f923ebcba756774bd1fab1dccfee3dfb",
+      "bytes": 35845
+    },
+    {
+      "path": "phm_system_eval/live-v1/bridge-ownership.json",
+      "sha256": "550cd272a7fcb96d0871179a020dece35975f4833e97029d5748908894909490",
+      "bytes": 675
+    },
+    {
+      "path": "phm_system_eval/live-v1/bridge-runtime.log",
+      "sha256": "90c5442cb3bd19d711bca8943afc33f9509dc9e6110a7e1aa548672bde189fa1",
+      "bytes": 18088
+    },
+    {
+      "path": "phm_system_eval/live-v1/dependencies/dm8-source.json",
+      "sha256": "f43972ea29a57be38b288a65d7753f5277c7d2e5a7d3691d78da79ecfe56af5f",
+      "bytes": 3052
+    },
+    {
+      "path": "phm_system_eval/live-v1/dm-ownership.json",
+      "sha256": "7123b7fb4a1ae6ad7d100b831cf790e1aa2eaf9a9cd8ba8085d590a706888ab5",
+      "bytes": 411
+    },
+    {
+      "path": "phm_system_eval/live-v1/dm-sql-probe-redacted.log",
+      "sha256": "021ec42e0b2af1d64093cb2e0bcaffb939668aae208f66092cca72c4b10cafa2",
+      "bytes": 108
+    },
+    {
+      "path": "phm_system_eval/live-v1/dm-sql-probe.json",
+      "sha256": "cf2b2d11eb2d6c41706d72909e8d8b4261397594ceef6d2e766f2228b28c33cd",
+      "bytes": 232
+    },
+    {
+      "path": "phm_system_eval/live-v1/dm-start-redacted.log",
+      "sha256": "2fa9dc7fb4791dfebd484ccae64db2e019aca618f349a921d5dea93c5caee7ea",
+      "bytes": 2259
+    },
+    {
+      "path": "phm_system_eval/live-v1/entity-ownership.json",
+      "sha256": "02d021c5acc50f138d7962c73e6cb446d30301cff491a155c56d008ca7570033",
+      "bytes": 603
+    },
+    {
+      "path": "phm_system_eval/live-v1/entity-runtime.log",
+      "sha256": "83ae47b368d1429e8711798375eed21e5cbf2a2c551558cf6ace64bf3782dffa",
+      "bytes": 6896
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/algorithm-gateway-ownership.json",
+      "sha256": "08928d147ed908e87e55f3bda333a29194ddb863920a7e304206648ddadf129e",
+      "bytes": 744
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/algorithm-manager-ownership.json",
+      "sha256": "907a6db68f9b35828722717975fb9e49974e23cbcdf778c1af4b83f3e098d8fe",
+      "bytes": 594
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/cleanup.json",
+      "sha256": "9dc0b59d85824d3c40166db8f7318e2cfff4fdee6e99f6bce392951bccde138f",
+      "bytes": 10803
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/entity-ownership.json",
+      "sha256": "02d021c5acc50f138d7962c73e6cb446d30301cff491a155c56d008ca7570033",
+      "bytes": 603
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/web-identity-reconciliation.json",
+      "sha256": "999eeca715bd1d95200b6da99a00d9373f4e4cf43862139caf6f241598f61d02",
+      "bytes": 2372
+    },
+    {
+      "path": "phm_system_eval/live-v1/final-cleanup/web-ownership.json",
+      "sha256": "742696d43fda650c3804a98a0d4588aff5ebe49daeb0fc47b674a6802e8d382a",
+      "bytes": 317
+    },
+    {
+      "path": "phm_system_eval/live-v1/frontend-network-ownership.json",
+      "sha256": "e6f4225ee97f8d4eb11b7e66418202f7ecd4e828a2666f3f88ba73f03888414e",
+      "bytes": 265
+    },
+    {
+      "path": "phm_system_eval/live-v1/gateway-child-ownership.json",
+      "sha256": "4c27f7b3ec887d8124dcc0c13f69c2eea121303f3b597e6b0a3bdc37b68d205a",
+      "bytes": 405
+    },
+    {
+      "path": "phm_system_eval/live-v1/gateway-distributions.json",
+      "sha256": "be897eb7f82b7dbd446669108d05b143bbe09f755131be33342bffc3c8b87ba4",
+      "bytes": 5472
+    },
+    {
+      "path": "phm_system_eval/live-v1/gateway-rules.json",
+      "sha256": "7e630c363b5bc6dda7c976205dcc39075e4bbd769e03e5b3c4859a75d4263bc7",
+      "bytes": 2404
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-01-proof.json",
+      "sha256": "6843c00490314e2b02909fa5ba2d9a12641d109dd24d7c6481f09f7d4484f5d0",
+      "bytes": 3697
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-01.json",
+      "sha256": "f0b85c46d8896acf79e4cd3265d300818f6ed8ed0e401ebc4b1904b84d5fec2e",
+      "bytes": 1961
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-02-proof.json",
+      "sha256": "006865e77e6702f2b58a1dd21b044a1095388b4b86891fc68de82831e54a69cc",
+      "bytes": 3703
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-02.json",
+      "sha256": "2150c352b2dfa22146adac7797087ef6cc95bd54cdd84a7c5d753ce27300ba23",
+      "bytes": 1967
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-03-proof.json",
+      "sha256": "69c111d9063c5c4d4b534f3c5efcc0a3fecb6d3c98a025059a212050fe339ee8",
+      "bytes": 3703
+    },
+    {
+      "path": "phm_system_eval/live-v1/instance-owners/seed-03.json",
+      "sha256": "9cb2662561751461e4258a9fe920775c427975257e53b29ca73126f89970a77f",
+      "bytes": 1967
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/confignode-env.bat",
+      "sha256": "160cca7a5c57648022df277e184dcc4c6aa086f5a9eb04765b8e3616e8eb4ce4",
+      "bytes": 6891
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/confignode-env.sh",
+      "sha256": "d6df2f84bc8c3431d306a27bb486e355a0d75b85fc7b7d18e593e0e76561271c",
+      "bytes": 12534
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/datanode-env.bat",
+      "sha256": "32ee1cbf3ee7d7e522b31b1924fc5667944fd7810b677aa8e6e3dd9ebffddd15",
+      "bytes": 9165
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/datanode-env.sh",
+      "sha256": "4aae3695e6badf6188c7c5143b572a2696f95d44c2bbc8b56bf96dba95fb5fe4",
+      "bytes": 14382
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/iotdb-cluster.properties",
+      "sha256": "7be57c622940183393bdefd7ecce0cc6e61a4efa398a2ed14a01d35968e4e896",
+      "bytes": 1410
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/iotdb-common.properties",
+      "sha256": "a86efe9ad5be3a5edd19ce0edaa6218e212dded7505e733b612f441d1cfc5ccc",
+      "bytes": 43295
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/iotdb-confignode.properties",
+      "sha256": "9ea6acc0a56b1aed72060631428b4ec87b7e91bf117c9ad8ffbcaf5dd886848e",
+      "bytes": 6361
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/iotdb-datanode.properties",
+      "sha256": "a7cc05f94fbb1381d4a794c7d81f3381c18490cb439a0869c2aae9c01f92e2f8",
+      "bytes": 13404
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/jmx.access",
+      "sha256": "180b93e25267daf5baa08024013c2acb6736e26a02debce02b80cbd4322627ed",
+      "bytes": 911
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/jmx.password",
+      "sha256": "d4aad734bb595581906ff302293e41481dfbc1e2259d34ad01bcb6edb54c417b",
+      "bytes": 908
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/logback-backup.xml",
+      "sha256": "9ec6b5286da905b4b40b782cbf6c145933cd985fb62a91d95c24262c68a0cda5",
+      "bytes": 2203
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/logback-confignode.xml",
+      "sha256": "5bc5335d04b8513e3ce9ab0703cd872310f659cd8ebf0fdec7fea139981fe51c",
+      "bytes": 5299
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/logback-datanode.xml",
+      "sha256": "9faaaeed5b9cb0258ba938a0adc0db2c51bab5f9023aaad67d53b32a1175841d",
+      "bytes": 12757
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-conf/logback-tool.xml",
+      "sha256": "d6ab590afe6c60dc07e8bff11943272c89487cd1187b190123902dffaa58d3dd",
+      "bytes": 1389
+    },
+    {
+      "path": "phm_system_eval/live-v1/iotdb-ownership.json",
+      "sha256": "4082ee7f33b16d311703dade193d669aa14596450c7824b312f0d6197424ca36",
+      "bytes": 585
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-ownership.json",
+      "sha256": "c5f175c64ff1a32128ec06f9db4e48d7ec3dc4c12acbb90a24b471e91f22e7fb",
+      "bytes": 1600
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-v1-ownership.json",
+      "sha256": "382e50a133cef6e9582a0e8c16a9fe48df32e5fdb210ddfb90caec81428a3f8c",
+      "bytes": 537
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-v1.log",
+      "sha256": "77a7d6aa4cc632acb4d0c8790914c05eddc40dff154ce80721eb9ab8cab1f54d",
+      "bytes": 1647
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-v2-ownership.json",
+      "sha256": "9da79f0f7f0a1c9e4b2e438d8f073a6c5cbd7f6a86bc8b126eacce16150a43b6",
+      "bytes": 1577
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-v2.log",
+      "sha256": "e97e7578cef5514539b91160b163b90f875644ce1b4f12a9239294ceb752b4c4",
+      "bytes": 228594
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-build-v3.log",
+      "sha256": "4fef8dbce7e845550afbcc12f4182adace1bb76a0520d954f15018ac195960c7",
+      "bytes": 2444
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-ownership.json",
+      "sha256": "d861afa2b520151c3d01c254380884174667361739e7163e392d108d69555c7c",
+      "bytes": 1359
+    },
+    {
+      "path": "phm_system_eval/live-v1/java-start-redacted.log",
+      "sha256": "7a894e1d12ff284172e8e0fff009fbf68623672cb734db4cf0143325b78f9959",
+      "bytes": 3328
+    },
+    {
+      "path": "phm_system_eval/live-v1/maven-settings.xml",
+      "sha256": "023176991448616139b41cb9c9997ccc58d4988b7e20309d6658d33f058b5807",
+      "bytes": 199
+    },
+    {
+      "path": "phm_system_eval/live-v1/opencode-ownership.json",
+      "sha256": "8fc9fb9f71cfb3481aee542c1cf4efc196e5fa7778485bf9064064ef9fc08fee",
+      "bytes": 456
+    },
+    {
+      "path": "phm_system_eval/live-v1/opencode-runtime.log",
+      "sha256": "ca384972cf88c2dd5c3e1b102843584eedf0d819bf3369bd1415a86d91dc166d",
+      "bytes": 118
+    },
+    {
+      "path": "phm_system_eval/live-v1/rag-ownership.json",
+      "sha256": "8438c27c9c1f09e36ee3ac42653b344a422fc488623ddde5787b6e59a65463f6",
+      "bytes": 451
+    },
+    {
+      "path": "phm_system_eval/live-v1/rag-runtime.log",
+      "sha256": "4304aacaa3b70fcca9a0d41c399719bb03554d05b86415d68edaac3f3058d413",
+      "bytes": 108299
+    },
+    {
+      "path": "phm_system_eval/live-v1/recorder-ownership.json",
+      "sha256": "5fd50299259d45c78324995b51e984fe7675ba44c3d4b0118af234101aab7b76",
+      "bytes": 801
+    },
+    {
+      "path": "phm_system_eval/live-v1/recorder-runtime.log",
+      "sha256": "fc7a0dd62b6ad5b12e4969728e22147c49cb58cb15e60b45316129361744935b",
+      "bytes": 22384
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/128k-bindings-before-recovery.json",
+      "sha256": "c227306ebb7551c5d4f7344ef033571a7d29fcdb1331e1ba3a589335e2b54c5a",
+      "bytes": 1487
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/algorithm-gateway.log",
+      "sha256": "5a6f4d7be9ce51cb9e4a691e271150d6977c6946aab7bb9b83d35b999040dd69",
+      "bytes": 63157
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/algorithm-manager.log",
+      "sha256": "f1f19dc88748f7479fe4562f16bd30df05d65aa94a6ea61ee3aa6ace52612730",
+      "bytes": 21532
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/bridge.log",
+      "sha256": "c55da6cfe166efb8f86a70c7fbb8bb25951c16e92c7dac800efb145558f20585",
+      "bytes": 8314
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/dm-restart-redacted.log",
+      "sha256": "058b0ff7802539f856b5adb130419c0a34967e6b8eea7e37cac5fad6532caaba",
+      "bytes": 1885
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/entity.log",
+      "sha256": "8b95bc0b83461db1d3c4ee78511cb15b50e5edbf1622010c6ab42136a2f0f666",
+      "bytes": 6480
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/gateway-child-ownership.json",
+      "sha256": "a1d4a791bc442b784629544b6286606bdf3ad7bbad89398da47e67e81ba6a46d",
+      "bytes": 456
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/gateway-distributions.json",
+      "sha256": "2219f8b895e77636b299c875820dd28fbd7248d8535c170cbfba145568bf1d7f",
+      "bytes": 5472
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-01-start.json",
+      "sha256": "08a686dbd2cd544c77d6092e6cdaac363fd8f8f3044a8090571d0db140b9d887",
+      "bytes": 7317
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-01.json",
+      "sha256": "da39926be9c5909ba73be178123774e3685507ba435f4ac270e2f4a168bdde34",
+      "bytes": 2012
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-02-start.json",
+      "sha256": "645321211deee4c7daf51db79099c239d5da2f5e202d6aee5627fc705d81a396",
+      "bytes": 7353
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-02.json",
+      "sha256": "57bc74cad330c17504c0d061bb90b343b61f8467bf1a9be9c62ef4dc9d4ae2f5",
+      "bytes": 2018
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-03-start.json",
+      "sha256": "cf95239751070960a85fcf84dc6bc8f239789f71bbf6da398cf109abd46685cf",
+      "bytes": 7353
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/instance-owners/seed-03.json",
+      "sha256": "76441ad4eab9fe61a9e2082ba61709779916098266ed30f63a6abf94104c0b49",
+      "bytes": 2018
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/interruption.json",
+      "sha256": "91e3b2433def96c06a513da56682f1fa587d1abd1efd0aa3ae65004f47b7e37b",
+      "bytes": 2322
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/iotdb-restart-redacted.log",
+      "sha256": "058d2df0c3b8ca2a7f8f7adbca56e9984752eff71d963a44c8d8439792fedc4f",
+      "bytes": 40314
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/java-restart-log-provenance.json",
+      "sha256": "6b0b059337f1c825a64efcc449c26dbc4c5b54f733034e7411c29893ffffe3d6",
+      "bytes": 381
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/java-restart-redacted.log",
+      "sha256": "aab02ab439c93ac80c252aaeb8deb08ad577fb949e43ed647e794321b6e6366c",
+      "bytes": 23680
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/opencode.log",
+      "sha256": "ca384972cf88c2dd5c3e1b102843584eedf0d819bf3369bd1415a86d91dc166d",
+      "bytes": 118
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-gateway-rules.json",
+      "sha256": "3495472fea5120541c7144f6192799b63040c94f4aecac78076bc72ee38f305b",
+      "bytes": 2404
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/algorithm-gateway-ownership.json",
+      "sha256": "357e5826b370223a01f893e7baa8d89c071ac7647560e1f6f8f0732f72f2d516",
+      "bytes": 874
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/algorithm-manager-ownership.json",
+      "sha256": "05cd70ef5a8c0699ab10e3a82937e6d7533c7e769d2a1b106a1192cc358974e2",
+      "bytes": 678
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/bridge-ownership.json",
+      "sha256": "8fa2838dec537f7a717d5f0a17ef80d34adf9b97c51dc0ebedf26df2565ccc34",
+      "bytes": 620
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/entity-ownership.json",
+      "sha256": "a0b177cfe41ea137cddd9b8b3357fac99b55b4d3cc7530e7af887d6b8d539a1a",
+      "bytes": 543
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/opencode-ownership.json",
+      "sha256": "950758c2f59fcb2b802d32fd5f25307acafaa6a8f1c666de8775fdde3ffbac85",
+      "bytes": 403
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/rag-ownership.json",
+      "sha256": "132475667db5fd4fc86f70bc7f9da8d0b6e00693e880b447535edecb787309b7",
+      "bytes": 398
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/recorder-ownership.json",
+      "sha256": "95bdc3a1491b21eeb0781ef7e47e8c47d9695c77302ad5a3ff1bf9284371ceae",
+      "bytes": 746
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/prior-service-owners/web-ownership.json",
+      "sha256": "f2104cd6eda103490666e66d39da2f7e70b6f165b047aef227b6c84396dcc8b3",
+      "bytes": 485
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/rag.log",
+      "sha256": "d9812d3f984254e7dc61bb47669b2eeedefe9f79b7bbcb1112c5f544716d3d09",
+      "bytes": 45200
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/recorder.log",
+      "sha256": "c81b2eb6653362dc151d660b0eda11fb5c67c23c1929e1c355c28fefc361ae61",
+      "bytes": 9984
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/recovery-plan-frozen.json",
+      "sha256": "e90c16c0a166d4376c7776dc438ddc16e02470cff74ca1f234b2fc519a417e1f",
+      "bytes": 1071
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/runtime-proof.json",
+      "sha256": "ac8b816d93d17b763de0549062529e5e28673c2276efd6b08e989db5d814be8b",
+      "bytes": 1085
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/seed-01-full-readback-proof.json",
+      "sha256": "c919ae0c67a454864a98ac3eb3c0942c1893ef27d76ae46584d8b7b0c8cf71dc",
+      "bytes": 78147
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/seed-02-full-readback-proof.json",
+      "sha256": "1504f2648168f0cea6dcaf1c6aef7bf7f071183ee04c3cc9a74c5887b809c1a9",
+      "bytes": 78197
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/seed-03-full-readback-proof.json",
+      "sha256": "a12535ad3e5eb18549e6a452db3b12cdefa280a39640c6f470187038f30e93fd",
+      "bytes": 78211
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/service-start.json",
+      "sha256": "baa75889ac289920e003b06db1d2581e182232556cc36f92e954124156a6736f",
+      "bytes": 307
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/temporary-log-loss-ledger-addendum.json",
+      "sha256": "da8800c5e9eda4c36ba015639ccf1f9633f86d5b6607578529fa58bbb701cefa",
+      "bytes": 557
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/temporary-log-loss-ledger.json",
+      "sha256": "9b865fe68bbfaa4cc4bce5843fbf0cbc98670a86f4331741c23b48641a4628d5",
+      "bytes": 840
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/upstream-final-precheck.json",
+      "sha256": "a24b4617664b9587431dcdcd887d67f8bda7605c6c29a1628acae0b3fc748e21",
+      "bytes": 1083
+    },
+    {
+      "path": "phm_system_eval/live-v1/recovery-20260913/web.log",
+      "sha256": "e89ed65eeeb3b4afe423b48008547bfd48221627da3b11a8c33b606cf84f892c",
+      "bytes": 257
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/bindings.json",
+      "sha256": "27b894a536d08925696d65253ae5d9e45448f96d5ad5b4a53784909815e60afb",
+      "bytes": 1115
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/model-response.json",
+      "sha256": "698991dda896cc9d320f6fc8e3770b4f0c04826ee4b4403514c4c89154d8f7bc",
+      "bytes": 106
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-01/binding.json",
+      "sha256": "8e43522995f4a877623f32aa6ca4fbcd4d6df8efc2476187fd1b0ce5d6e7b8c4",
+      "bytes": 342
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-01/database-proof-recovered.json",
+      "sha256": "3435c8e715c6d1f79c334eacd543aaa40a66d1c578fd3553ab3a39ee71c454f7",
+      "bytes": 30275
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-01/requests.json",
+      "sha256": "bd78c00717b3235004f68a5b5d9a02cfd583a78a95690ec01272ef9c518abd5c",
+      "bytes": 1644
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-02/binding.json",
+      "sha256": "d3715bdad58fdffaaf26ab58d8ef3e14973d84038895d3a39ceb14ff1cf6f437",
+      "bytes": 342
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-02/database-proof.json",
+      "sha256": "60462a2a1de9f080771aaf6f767b43e4e6462b67bfca8551fe6ceb4fe0457e34",
+      "bytes": 26990
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-02/requests.json",
+      "sha256": "35df121a7a80282bfeb022906f536953b1b5c804154d60da308f94d8b5fff121",
+      "bytes": 2690
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-03/binding.json",
+      "sha256": "c283ee30232a690d530bc4ae5a68547c39c2cbb0c26a1fc65ba42cd4333bf446",
+      "bytes": 342
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-03/database-proof.json",
+      "sha256": "b71bab3a262e5fb6b916f15f24c6e506533b005cf689818b916cffd44ef34506",
+      "bytes": 27000
+    },
+    {
+      "path": "phm_system_eval/live-v1/seeding/seed-03/requests.json",
+      "sha256": "b8c7d48a1a7a4d8fe546cfd5b6c2e98ec708e4c1f43be91f1f69162657095b4f",
+      "bytes": 2690
+    },
+    {
+      "path": "phm_system_eval/live-v1/source-snapshot.json",
+      "sha256": "8f8611c267b19c747647d6de59e46d473e38b7cf077335307a457eceaca36bdf",
+      "bytes": 28318
+    },
+    {
+      "path": "phm_system_eval/live-v1/supplemental-diagnostics/common-gradients.json",
+      "sha256": "999e0bec625d96389ea3c5a7551c940e4413796036535c3b816d6e1f29815161",
+      "bytes": 1152
+    },
+    {
+      "path": "phm_system_eval/live-v1/supplemental-diagnostics/derivation-recipe.txt",
+      "sha256": "187fdaa5564b30584601aab3957f71e740309e78158604dd925307475dfd6036",
+      "bytes": 4064
+    },
+    {
+      "path": "phm_system_eval/live-v1/supplemental-diagnostics/run-4b-128k.json",
+      "sha256": "c46b5afeda6b036e390f1b5d7c62fe01b1f02229ad49e6f22f7303fe608baf04",
+      "bytes": 27247
+    },
+    {
+      "path": "phm_system_eval/live-v1/supplemental-diagnostics/run-4b-64k-recovery.json",
+      "sha256": "6b95252541a96667aa7e8ea567095d1047a5f2b74e337bb016aca0c7da74dfbb",
+      "bytes": 20349
+    },
+    {
+      "path": "phm_system_eval/live-v1/supplemental-diagnostics/run-9b.json",
+      "sha256": "ef7ec37df0576657473e85d9340229daebbb6fa900cd0b892421c8ef208d91c0",
+      "bytes": 40276
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-full-v2.log",
+      "sha256": "4dd82a99082a057eae2052646e7e0b218a57884312c75bbd1580738b0ca642da",
+      "bytes": 2735
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-full.log",
+      "sha256": "09e8a4b52b31cfc6c8802a6981d24881b63b6558a3642ad4ff2382b8e64331b6",
+      "bytes": 2735
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-invocation.json",
+      "sha256": "5783f7cb446502fccc836f8ffaedd244c44e945c9f376e20393e7c21add5039d",
+      "bytes": 4370
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-result.json",
+      "sha256": "33a02892a28577fbd6814ce0902b6a52ccacce9122eb8e52687fb237ab7cfdc3",
+      "bytes": 5348
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-v2-invocation.json",
+      "sha256": "6c99136eadc7a04a3559ea3bb482bc5cea347b926eb0f412047373ea14334a06",
+      "bytes": 3142
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/backend-v2-result.json",
+      "sha256": "c53f0b0bf63865f286e82029a286bac4bddf601e2466bf1a33664d2a8a592e78",
+      "bytes": 5417
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/browser-invocation.json",
+      "sha256": "560b4663e2ddbe2d5d6ffdb640fc01df5cbedfd0123e1088ce866d9589302c51",
+      "bytes": 346
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/browser-result.json",
+      "sha256": "d311658de691d9c70b44dfdb6bcefc4f64234680298e79f45177814fd187baf9",
+      "bytes": 482
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/browser.log",
+      "sha256": "7f79d4eac3bd2960dd05053b6fa75a8d596f7a9d8a2038cd847d0acf718976fe",
+      "bytes": 137
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/frozen-code-final-audit.json",
+      "sha256": "a1872713473f98b9a5be1bf244b972c90a2b6b3c38f7f0b9ae2dbc62ba51c70c",
+      "bytes": 4395
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/parent-path-red-v2.log",
+      "sha256": "dee175f1e845695126bc7facad8e372bb54daf03235031900ca4cbb7d61a55a8",
+      "bytes": 4189
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/parent-path-red.log",
+      "sha256": "0df6ad5c098f95d8259790466f4bb582490a72a5e9be125733a5121bbe9c1130",
+      "bytes": 264
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/persistence-fix/agent--feedback--escalation.py",
+      "sha256": "b0c01fd93ab665202b9cfd46f33ad5dea0971d7e9d66cde1a05cbac85e1a2ca2",
+      "bytes": 5300
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/persistence-fix/agent--memory--store.py",
+      "sha256": "3a69d9075502b3d304abdc345d5b8622cba221d20bea327c445504802ab32642",
+      "bytes": 9542
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/persistence-fix/first-test-write-audit.json",
+      "sha256": "62b75dc2855f8f1785b0a7818de58f15601854da5862349fd25fb552fe095cc4",
+      "bytes": 1823
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/persistence-fix/tests--unit--test_rag_core_correctness.py",
+      "sha256": "ff30e91b360d3d83906293b5d2ba105a49d8ef3886fffda3cda6b2252ecffbf4",
+      "bytes": 68495
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-check-v2.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-format-fix.json",
+      "sha256": "e6f71a2a8e4c16270428360b1cb099990b99f4fac82dcdb55cbf37b95a4e758a",
+      "bytes": 824
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-format-fix.log",
+      "sha256": "878d50bf4ab752ab41ae942ac518b87e744d994b21bb15dca142ed7a470b3b3a",
+      "bytes": 20
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-format-v2.log",
+      "sha256": "d29644cebc037e2a733db225b8964bef215b4d0e037a4d4d2ce1aeb46f05a78c",
+      "bytes": 27
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-format.log",
+      "sha256": "b0c51fd9903d0644bc548c74ca7d3a947f2b998fa878ceac834d236dfd5507db",
+      "bytes": 238
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-result-v2.json",
+      "sha256": "c92e3286c6846e437a815360133f8a6d6c0c787a510746efa0cbf0450b0f87ee",
+      "bytes": 4628
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/ruff-result.json",
+      "sha256": "50103153eafe5dde5b1c125edfee346124e8caf68a154cd703fb4a9a64fb39fd",
+      "bytes": 4666
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/store-parent-path-green.log",
+      "sha256": "cecc714ce2d13ee8d2fbdd4947c97af0594d5266124347829586058cd2d6f76f",
+      "bytes": 803
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/store-path-red.log",
+      "sha256": "da6903f2fb37c4361f2204dcf675464800f13d18509aebc08d7aecd77812bf81",
+      "bytes": 9822
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/upstream-final-audit.json",
+      "sha256": "f9961f7250d7833cb2d0070df85171589464eae35554b81480b3923b7324ea1d",
+      "bytes": 2520
+    },
+    {
+      "path": "phm_system_eval/live-v1/validation/web-adapter-browser-proof.json",
+      "sha256": "18519cb3dded09bb1d326fa4a00cbcdd832146c1b9daed8f45179ef9f941e386",
+      "bytes": 2380
+    },
+    {
+      "path": "phm_system_eval/live-v1/web-ownership.json",
+      "sha256": "742696d43fda650c3804a98a0d4588aff5ebe49daeb0fc47b674a6802e8d382a",
+      "bytes": 317
+    },
+    {
+      "path": "phm_system_eval/live-v1/web.log",
+      "sha256": "fd39fd66b755d68d64815eb83cce8e0d04acdf338ed0f9cd4bcae4b2e72d89e5",
+      "bytes": 257
+    }
+  ]
+}

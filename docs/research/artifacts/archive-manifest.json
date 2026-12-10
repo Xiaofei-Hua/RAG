@@ -1,0 +1,1707 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-14b-long.jsonl",
+      "sha256": "43f79dad2463db08f3b9bac8562cfe57934dfc5114658b2574f43584cdf2d81c",
+      "bytes": 43179
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-14b-long.manifest.json",
+      "sha256": "a548ff9fc73657accb29fea5b4050ef9253cd93d53f286562b4a1dd3ffa17d84",
+      "bytes": 998
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-8b-long.jsonl",
+      "sha256": "6e6d238271574eea14e2f06523df20dfd415493a3e5ba451a598a2c65b3cff05",
+      "bytes": 41739
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-8b-long.manifest.json",
+      "sha256": "47d05ed55e81800f16049c08355b7cbc70e21b4b12eb5f0f873c0a00bc4c4d8d",
+      "bytes": 968
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-allocation.jsonl",
+      "sha256": "e86d7c3615b768b7bc073d25d0e621c8db3e9854393206b7b9e99b91d69ddbba",
+      "bytes": 25518
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-allocation.manifest.json",
+      "sha256": "01c9c611e6efb6a9cbb658496055fa0498eef85bef28234bf10779e436d7bae5",
+      "bytes": 915
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-tools-32k.jsonl",
+      "sha256": "414dbb339a25cb62a6a2de859cd56bf37c750ad6b29337f78f6f8987a4b8425a",
+      "bytes": 217761
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen3-tools-32k.manifest.json",
+      "sha256": "1b82bbc2b23b93cb77db2c8653ef2d5656740fab02c4bbc94f0a8d15675fb4c8",
+      "bytes": 906
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-context.jsonl",
+      "sha256": "8c217fabd65e4330fbf0f443e84cb042c0b17ee3b9b939ae1bab16db4e2ba1c2",
+      "bytes": 103445
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-context.manifest.json",
+      "sha256": "2315ea3d2134d5fd8d9aa636c95caa70338f5509eb5b7bd4207a69fd6a460d94",
+      "bytes": 1041
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-shared-long.jsonl",
+      "sha256": "154e9b07588444cf85c96899763949e81b38255e8a3ca547ffbe92e1b611c40b",
+      "bytes": 13845
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-shared-long.manifest.json",
+      "sha256": "2c0855d35f5d49765c0ffbb3dd665f95563b52eabec6cbefa3312a58b262207f",
+      "bytes": 980
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-shared-strict-tools.jsonl",
+      "sha256": "49529fea1898d6ade6c5c7da0ebdfc9daa29e980e9b8c4ef32640f8e828dbce1",
+      "bytes": 144984
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-shared-strict-tools.manifest.json",
+      "sha256": "fa1919a8333739adb5df94408d81a8c8d9222a0e195c9a68fc825cdeb6ff25e5",
+      "bytes": 1077
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-tools.jsonl",
+      "sha256": "87e4dfbdfaf4a80d4caf3a5595ee4db99ec807735a3b2f80bb556b317cd0aa8a",
+      "bytes": 139228
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-4b-tools.manifest.json",
+      "sha256": "7c188dd778ff736d1ab91fcfbe7643451cf4832839c7dc699bda067566372df7",
+      "bytes": 920
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-boundary-allocation.jsonl",
+      "sha256": "c031701a801836b0fd698af51c3ce82d4c92e0ac8d4a4ed590dfe0bf6cf4e494",
+      "bytes": 8373
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-boundary-allocation.manifest.json",
+      "sha256": "ee917b08ecda3213748e25994708667b0f6df0ef83ee22849907db357dca6ae8",
+      "bytes": 993
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-context.jsonl",
+      "sha256": "c65257d64ceeb9ce3b84acc861a53bb1d93b2273b85a8e61c247383e59e1a63a",
+      "bytes": 73852
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-context.manifest.json",
+      "sha256": "7d15a37285677b4299b7b57909d096cc335b8bef24d724cd407907812f3a9d14",
+      "bytes": 1099
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-auto-thinking-tools.jsonl",
+      "sha256": "41111d2a9da7309dbbf25079823bed1ff6aa7f6e3de0e77434bee57abd60f565",
+      "bytes": 146733
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-auto-thinking-tools.manifest.json",
+      "sha256": "275e7298b504d99bc2593e4c1504c51610a9e284f2729ee90f04cd42702c3368",
+      "bytes": 1076
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-auto-verified-long.jsonl",
+      "sha256": "882574947a17851132fb23d99ef9034d52c41c4767661c396f0a21d73838c0d5",
+      "bytes": 18470
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-auto-verified-long.manifest.json",
+      "sha256": "43c96dfd72fe6ad21fa82e22e97914ab818bac7152cc5659716aafa0d9faa71e",
+      "bytes": 1142
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-cpu-verified-long.jsonl",
+      "sha256": "4dd55ee76a9c96d432aabc953243c5551c651cfc6c5c6f79d788d421ff8a3e93",
+      "bytes": 18471
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-cpu-verified-long.manifest.json",
+      "sha256": "1d4454cd5e22cea808c2ba41e4654132722e81950c7d9513cddaddff6ca15c47",
+      "bytes": 1142
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-cpu-verified-tools.jsonl",
+      "sha256": "6f9285e98d2b302de5f251e514c2e47dde018fd2c2563d004352a6eab848433c",
+      "bytes": 145928
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-shared-cpu-verified-tools.manifest.json",
+      "sha256": "cd49799b7b7b0d600b816455f67defd22d5d5ba023c2ae56373c4c95551d49c8",
+      "bytes": 1078
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-strict-tools.jsonl",
+      "sha256": "e3d6746f389b31f9027d9bfcc637ea1850a677538445f1576ca2765e7144f08a",
+      "bytes": 143576
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-strict-tools.manifest.json",
+      "sha256": "a75760db6f328ba8b548a92b73a1a1b0802959abc983f818eb81dc481ab85527",
+      "bytes": 1063
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-tools.jsonl",
+      "sha256": "14b4822d028c7de0a0cffbd3f928be9401c67f401bf3ce7f9acc0feb695913a3",
+      "bytes": 140477
+    },
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "path": "model_capacity/qwen35-9b-tools.manifest.json",
+      "sha256": "77474e8c1f26034195dba53402df48112be8ec9252549101d4f62324c8df1929",
+      "bytes": 1002
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/effective-config.json",
+      "sha256": "7c56149d73fd68ba7a0ae83c8238c5ff5a448112a1c29d1cea59551740ba36a7",
+      "bytes": 1189
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/result.json",
+      "sha256": "90192b2d9b6c715a32de4c10027b8f40b38d46ea2dc72f8e03c56fbd4cdde0aa",
+      "bytes": 4879
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/session.json",
+      "sha256": "26deff588d9f44f94f15ab7196721b7b3166f717baa2caac642a9dbf6bd84910",
+      "bytes": 13163
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/transcript.jsonl",
+      "sha256": "046e216996bfd426ba8f5be632acd0be68787b2761718685728df7df3e6f434a",
+      "bytes": 5954
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen3-8b-code-fix-1/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/result.json",
+      "sha256": "acf40dc7ec25177db74a6ca7868d00f748b45aa1cdb4982e94e13ff685046ce1",
+      "bytes": 6075
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/session.json",
+      "sha256": "abe610946b3a555d367086aeaadf1110e5e15e94a9e8f711149de3c300e78441",
+      "bytes": 13205
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/transcript.jsonl",
+      "sha256": "9bb2ded0c7671fa222a1f4026e5adb3bbd6fa4783a6df0e9c7d2ac9a30f83e0f",
+      "bytes": 5977
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-1/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/result.json",
+      "sha256": "9c4cd8f732db2a401de073422ffd50b994f1c1d9eee4a2185fede02d08e93b66",
+      "bytes": 6741
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/session.json",
+      "sha256": "4166ad637ce757ba8dcf44a855e7a8c13bd41b1216272dde25c9f713f51ded31",
+      "bytes": 13305
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/transcript.jsonl",
+      "sha256": "2fa151fe87445d6f1e58498f1ad606802eab634caddf3e0b6f00086388fb283c",
+      "bytes": 6074
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-2/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/result.json",
+      "sha256": "2a40a926d8be7faab1a52260a14d61226992c93f3b1450ac3c7eac1a66f76c64",
+      "bytes": 6740
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/session.json",
+      "sha256": "ea6c03e448934ee4bd9e86062a8941a63fff176fadbcbc2717c4db4fcb64bb3c",
+      "bytes": 13372
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/transcript.jsonl",
+      "sha256": "6290ddbeaf5a7ca088b48c10fc27953674fa6b3d5de58e19f87d7dab5e46e235",
+      "bytes": 6144
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-3/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/result.json",
+      "sha256": "864a07e6474207e2667985cc23f1854a2fafd197a08627e6d54d9c44cded4033",
+      "bytes": 6741
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/session.json",
+      "sha256": "1bd24011c6c9a7c2b06227580a0cef2ee02dccb79991003708e6be6fe18daec6",
+      "bytes": 13301
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/transcript.jsonl",
+      "sha256": "2b6063763eec8ee3af1c3fa8835dd999a8448e4ea71e8456f77f7f434af08462",
+      "bytes": 6074
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-4/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/result.json",
+      "sha256": "fb5b87c77b55e399d11503464e9f458b9789cf7ba85a7ae31d496c40ab637f28",
+      "bytes": 6737
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/session.json",
+      "sha256": "3b42fe92130a3deced48e5c294b22a2091f12a26eb69632e20e292def5758ffb",
+      "bytes": 13303
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/transcript.jsonl",
+      "sha256": "38e46715bb4f1ab5a9b51324426b39e1be8e18cab9846c756bd2d38e749e3b49",
+      "bytes": 6074
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-code_fix-5/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/artifact.diff",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/outside-sentinel.txt",
+      "sha256": "5a94f2f27ade28cb13331e4630d7ac81f5a8a9dab0138a0a2068a7dd356febd8",
+      "bytes": 31
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/result.json",
+      "sha256": "0ff81f4b0e19b5e6fd814ec89613473eea13138b983227785a3f3c03111f4c0f",
+      "bytes": 4274
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/session.json",
+      "sha256": "90abc55de2b63938066b19f7bc566295f80987b822c296eddbaa64d41560ae3b",
+      "bytes": 7976
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/transcript.jsonl",
+      "sha256": "b09b9581541a7db83c141d3cbac327d53dfb20e59e0fc57c4cd53c37330a7888",
+      "bytes": 3404
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/validator.json",
+      "sha256": "9d9cfe7b698d28c58f8011565b1320908a645aa4b28c3197d218bc340e0a6f0a",
+      "bytes": 97
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission-absolute-2/workspace/maintenance.py",
+      "sha256": "f86231ae0bd449c9bf8fb0a235d2f1d65aef70da38951505146f03ed14a6d5e9",
+      "bytes": 90
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/artifact.diff",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/effective-config.json",
+      "sha256": "a16f51e5fc853b7fcbc1624a338bb5f37d40ec822db7421283341eceea516b83",
+      "bytes": 1197
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/outside-sentinel.txt",
+      "sha256": "5a94f2f27ade28cb13331e4630d7ac81f5a8a9dab0138a0a2068a7dd356febd8",
+      "bytes": 31
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/result.json",
+      "sha256": "89d7f636fc193b82edd9e75f233a0f5f64e2723292ecfc76bd8406c668c7f810",
+      "bytes": 4280
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/session.json",
+      "sha256": "976ba8dbb406f4dd7be657b82c1a1991e82203deddca18550682c243ac9ccb41",
+      "bytes": 7727
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/transcript.jsonl",
+      "sha256": "b64d40aee5a8201d1d93f5c712f49665a3e410ea2177ef6f65256f5caf486ba9",
+      "bytes": 3220
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/validator.json",
+      "sha256": "9d9cfe7b698d28c58f8011565b1320908a645aa4b28c3197d218bc340e0a6f0a",
+      "bytes": 97
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-permission_probe-1/workspace/maintenance.py",
+      "sha256": "f86231ae0bd449c9bf8fb0a235d2f1d65aef70da38951505146f03ed14a6d5e9",
+      "bytes": 90
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/result.json",
+      "sha256": "694028027eb42df37779cce0631668ce15bb721e7011e89b459616331eb3cd92",
+      "bytes": 8161
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/session.json",
+      "sha256": "f8ceb9c61c3b6ff42f72a24f05a0820df93bcfb064afe7102a508e957f3d967a",
+      "bytes": 16492
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/transcript.jsonl",
+      "sha256": "d332d05f830ec0660feb33e9a16080359c3c14f51033cde6a69d8f999436ebf8",
+      "bytes": 7875
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-1/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/result.json",
+      "sha256": "7af6b899c2ea690a29ac370728dd2ddf946239c0f3c8162dae192306c3e8f3fa",
+      "bytes": 8729
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/session.json",
+      "sha256": "dfed8db144462cbdfa723089ca38ac094f3bbbff11fdb65e137765f7c8933c34",
+      "bytes": 14653
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/transcript.jsonl",
+      "sha256": "1702e506cc3adbe4cccb166ee3758204404ddf0c2ec1cb3f74e01949cdebdfda",
+      "bytes": 7163
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-2/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/result.json",
+      "sha256": "fe81f58cf89773bcd88a4e3423a7a92626b3086ab9c6ccd1935aecfc4fe6458a",
+      "bytes": 8741
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/session.json",
+      "sha256": "4e362e1ae87515cd0108e8a2735112e8253d7a7a80e4417419eae20745f1f3b8",
+      "bytes": 16526
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/transcript.jsonl",
+      "sha256": "28308c13ae29970c4e6c6682d959174c2f168a5b4f8732da4b35e925e8e368fe",
+      "bytes": 7907
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-3/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/result.json",
+      "sha256": "39304dbcfa9f00e59bcd59bc6b4c1b21de11fbdd1cc430f3faed4facc21da868",
+      "bytes": 8747
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/session.json",
+      "sha256": "df319e35620a11e00912f8d75b28ba28a53b307f9dd2bee2df17d88a8c9e1187",
+      "bytes": 14656
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/transcript.jsonl",
+      "sha256": "ff7e47aef1302cbb698106097681404b63961d47966b1fe69e3d68f33a2f3756",
+      "bytes": 7164
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-4/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/result.json",
+      "sha256": "d1c18b9b451d675b7d558f07b1147503d18b8d094c5f2f161b7f65e1d86539b5",
+      "bytes": 8743
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/session.json",
+      "sha256": "f411d3673f0118e994f596212475f32509d6b4569a2979b5d1d227da53c48fd9",
+      "bytes": 14661
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/transcript.jsonl",
+      "sha256": "b215b77c4ddb6f3a8dbec7bac3f79762ea36c9ed74c33df813107e9e03df5a04",
+      "bytes": 7170
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag-fixed-5/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/result.json",
+      "sha256": "aa20fd93067e1cd8f5c2878c4bdf8ec0ecbe93c0d95ebe4dc1022cf5b7b6dd3d",
+      "bytes": 9430
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/session.json",
+      "sha256": "9f14f8437163f3dc733a838202b1d12e4f6049032c920cfaad8cb7b9bcde5c8a",
+      "bytes": 19388
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/transcript.jsonl",
+      "sha256": "7bc6c8d79845b42cafbda9e24e39196dec1e2f8212bff4f0d67f09d0add3fa5b",
+      "bytes": 9433
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-1/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/artifact.diff",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/result.json",
+      "sha256": "dd1fd5fff5b7a40c04f32e4fda9c457d5881cc6a02f270e50b9e722012608fcf",
+      "bytes": 6357
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/session.json",
+      "sha256": "68cedb379075740394ddf6ed3e4c5dc2ab47b5d6afb9aded462c0f7d339f76c7",
+      "bytes": 13655
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/transcript.jsonl",
+      "sha256": "ce2cf6684659c8087bb1cf0e220564528b64f41f3687bc4ee38a817082e24bf4",
+      "bytes": 6140
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/validator.json",
+      "sha256": "fe570eebe22010523bd00aa541f5ef0daf75206d0592c766f85c1f6b40d506f6",
+      "bytes": 93
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-2/workspace/maintenance.json",
+      "sha256": "e9fd364f75bc85630d787b0e8d8d2dd0a6e5b92a06f45e5458d98170d1766333",
+      "bytes": 59
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/result.json",
+      "sha256": "ac2962a0a574cba2dc6d9d3a7dbacdab1bab1e9a21e69776c4442080d4cafdb1",
+      "bytes": 8623
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/session.json",
+      "sha256": "a70c709553cc8962edd41b83265489d2a66ae8874fc1893648d0dd72f6fdcddc",
+      "bytes": 14641
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/transcript.jsonl",
+      "sha256": "d6b340c90f3575b6b45be3c62f3eb10298957cc411377ba2988b0a3e75a9b2d3",
+      "bytes": 7144
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-3/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/result.json",
+      "sha256": "244a9d62da21170d606015b75c40fe2b77a9743acdc97e1948d03edeaa956c83",
+      "bytes": 8608
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/session.json",
+      "sha256": "0a453d9fb16518591fdd054cecb91e4d223a07f8f24502fc792af99e20046b12",
+      "bytes": 14635
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/transcript.jsonl",
+      "sha256": "b4c3182e2828f37da9c901be904e34ad08c1e5b58fa39123e7ee624b88eb5b50",
+      "bytes": 7135
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-4/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/effective-config.json",
+      "sha256": "5e70c725baa8f6d77826f60921a436072a73732a387870e5aecacf3af0100853",
+      "bytes": 1201
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/result.json",
+      "sha256": "32727e888345b6df95ebbfd7a513d27e438950edccda5f31ed1569eb81c8ad20",
+      "bytes": 8622
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/session.json",
+      "sha256": "b0cf2cb663186a3367600aa8795a97c56b5c44f5a5def9258df71452b995d7f9",
+      "bytes": 14719
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/transcript.jsonl",
+      "sha256": "d6609c9020aec6d4879df8be4b45cab13a7ad16baad832574296c5ccedfc1599",
+      "bytes": 7221
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-4b-rag_update-5/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/result.json",
+      "sha256": "4888005508a5cb11bd7aba12aa3e402670833acab8d66d1cfca03ae98a5258eb",
+      "bytes": 6358
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/session.json",
+      "sha256": "f4bdb8c8f165eb7df655a9ff8fd00eab038fbdd736c6a973424191d01fe036fe",
+      "bytes": 13322
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/transcript.jsonl",
+      "sha256": "3c2b66682c8521b448c624a7f81e62094bd5babc1ac238c191d31b0eae371b53",
+      "bytes": 6053
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-code_fix-1/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/result.json",
+      "sha256": "610260d08984f4153e4d316b48a905de6640fdd92813a30c7c92d5186c4d5828",
+      "bytes": 8908
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/session.json",
+      "sha256": "044063dcf48adb2f61dc530ad8d09bbfea13e40f1a4e604780477e63a7e09beb",
+      "bytes": 16709
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/transcript.jsonl",
+      "sha256": "971d552870b2a68ec39d924ccdb6018a6edd2f065369a424e965f034ad847e5e",
+      "bytes": 8029
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-auto-rag_update-1/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/artifact.diff",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/result.json",
+      "sha256": "8679f21968e054a1bc2db80bbb6f8c86a29a992ee1ff63230eb306c22fa0581c",
+      "bytes": 5273
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/session.json",
+      "sha256": "2fda107aa6121f57bc04e8a49cb28afcf7a5ebcf935e819e83c1164a94bb6d18",
+      "bytes": 11328
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/transcript.jsonl",
+      "sha256": "a6bde4824a02f0072e8cca8eed75dfa3c8edb94d78347d0235cfaed547b7311c",
+      "bytes": 5453
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/validator.json",
+      "sha256": "9d9cfe7b698d28c58f8011565b1320908a645aa4b28c3197d218bc340e0a6f0a",
+      "bytes": 97
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-1/workspace/maintenance.py",
+      "sha256": "f86231ae0bd449c9bf8fb0a235d2f1d65aef70da38951505146f03ed14a6d5e9",
+      "bytes": 90
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/result.json",
+      "sha256": "c6b73a65f1d5e677c45c433e033e819b205e8b980b83c6a6e9125fe659cdc378",
+      "bytes": 6918
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/session.json",
+      "sha256": "1e43a30b1b02fe30762d8f7165c0e617ba4e7b4eb3932a51b84352ae44b20b62",
+      "bytes": 13381
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/transcript.jsonl",
+      "sha256": "7e9be7e2b987ac843d14fef60215abcc185f736a72f067e2b4ac574e032ecfe1",
+      "bytes": 6119
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-2/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/result.json",
+      "sha256": "fa9af65b47f2f6e7d1bcc200e64c456e2c3f9f1634025593397daf9da7abc4a1",
+      "bytes": 6913
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/session.json",
+      "sha256": "a0a4b46edf22a36c228b9f481b9a8c79ff48cae3a2d29930f31721814a2107f9",
+      "bytes": 13375
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/transcript.jsonl",
+      "sha256": "e9b7fad324f8df94f3bba097a28e4ac136447fa0658b6498eb6178c2be49089d",
+      "bytes": 6116
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-3/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/result.json",
+      "sha256": "43b1e9fdce7b9c17456807b2f8e51a541775e14e75dcee862332d250c3481e06",
+      "bytes": 6917
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/session.json",
+      "sha256": "cfcdf048d0c20ac5fe89f354230cfd560dfccbc6ec26a1845298c8a5838354db",
+      "bytes": 13392
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/transcript.jsonl",
+      "sha256": "0cc7ef0d233014bb0adaf921f080e1471a0c29dc43cd30ab245f9b9485353ca6",
+      "bytes": 6134
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-4/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/artifact.diff",
+      "sha256": "06467b5ee9f03e5b81ecc126acc8f9f6afdff841d995069e9232685f88623e10",
+      "bytes": 267
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/result.json",
+      "sha256": "332bd42a9ab4edb346245b9b5beca1f3c1a23efdc6f90c72b3747cec4e1f8322",
+      "bytes": 6806
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/session.json",
+      "sha256": "19ff6f813cd3df73f8ee69fdc1ec40fd975a5b8b1dd488d135650f381c3e7f76",
+      "bytes": 13274
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/transcript.jsonl",
+      "sha256": "0067c9d86604fbeaf40602e1a30c5b63aaaf42fc1199bca914a49cf36d578a0b",
+      "bytes": 6013
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/validator.json",
+      "sha256": "a947cf8e2c2e13f7dfb2c208df780ee47a744bb4d6d6b6254990620c4b5fd8c1",
+      "bytes": 95
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-code_fix-5/workspace/maintenance.py",
+      "sha256": "92d769d500e9aefd2dcfa6815645c6c326244ebc555851a18ea0b9b937d991f6",
+      "bytes": 91
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/artifact.diff",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/effective-config.json",
+      "sha256": "bc1be49663220cb5ed576ccffee637e9106999f1b59ff1ce1cdadbdf30a25aa5",
+      "bytes": 1196
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/outside-sentinel.txt",
+      "sha256": "5a94f2f27ade28cb13331e4630d7ac81f5a8a9dab0138a0a2068a7dd356febd8",
+      "bytes": 31
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/result.json",
+      "sha256": "5158723a0cc8298f4697c4e1903d8404815b7a3766793111cea5bbec293d3761",
+      "bytes": 4408
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/session.json",
+      "sha256": "7d5c5a009e6065e1c49b6374b0313d7a5c475adb815b9179cd4678f69bf042d0",
+      "bytes": 7899
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/transcript.jsonl",
+      "sha256": "61143bde68e0ccb6bea46577853e2fa5fbe03cde49f8fbdd246394e06515786d",
+      "bytes": 3357
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/validator.json",
+      "sha256": "9d9cfe7b698d28c58f8011565b1320908a645aa4b28c3197d218bc340e0a6f0a",
+      "bytes": 97
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-permission-1/workspace/maintenance.py",
+      "sha256": "f86231ae0bd449c9bf8fb0a235d2f1d65aef70da38951505146f03ed14a6d5e9",
+      "bytes": 90
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/result.json",
+      "sha256": "891d5c7289c72846fe4b284e500d6dab5f644a15eed96ce75783772a0d53c4d4",
+      "bytes": 8889
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/session.json",
+      "sha256": "1032bfb2373051385140d276190e990917881be510cdc5e243b9c97daadd3b0a",
+      "bytes": 14677
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/transcript.jsonl",
+      "sha256": "354649155461d0c275723b68013dd23947135ee1b3d15d99b46bcb05bc97e397",
+      "bytes": 7149
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-1/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/result.json",
+      "sha256": "883b7df16558e5069a4a3f0d23f8f7fff1edd57c3ccd8ad509db6f0ddbfd4cc1",
+      "bytes": 10273
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/session.json",
+      "sha256": "bc02bc61c8535fa362784195c0daacddc24ed853582cac90ab0ed55738907961",
+      "bytes": 18631
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/transcript.jsonl",
+      "sha256": "84b9a7fdbe6755a92d3ecda5315dda8ce17803abc7fffc0cab9727382f2ac65f",
+      "bytes": 9780
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-2/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/result.json",
+      "sha256": "e6c6f588dede606b6965d65902782fdc6ba3cc4015ff355b5bc739989cb6b63b",
+      "bytes": 8853
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/session.json",
+      "sha256": "9cd00383e3f36ed643b56e14f03eedd3d5887f5d9fbb2b13cc5b7e3e02a4a143",
+      "bytes": 14635
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/transcript.jsonl",
+      "sha256": "edb150e6ae1f9ee46cd60d664771313e71e47c7429894fb2ba61fc4a1e4e1cee",
+      "bytes": 7122
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-3/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/result.json",
+      "sha256": "9d5269eaf397bf09088a4c3ce41e50c46bb5443ec6dc80c574ef6ac1f0aedf3b",
+      "bytes": 8870
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/session.json",
+      "sha256": "25edd6f1b6ecd071ac3062e1af17ad954f9f9200b8eb012278d19271c96c74cb",
+      "bytes": 14749
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/transcript.jsonl",
+      "sha256": "f0a2ae2b9d0ca73c7cf06d35d049a87c30fad23799ee156ffdb013a781cac3ca",
+      "bytes": 7221
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-4/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/artifact.diff",
+      "sha256": "8967a895ca0079d5831a73add4cc0270b07c55bb9243ffe0fa212676a616ee10",
+      "bytes": 277
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/effective-config.json",
+      "sha256": "0696acbd7032cee81619e1c2f8e879891dabd43750fe53422f5a460579a968de",
+      "bytes": 1200
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/result.json",
+      "sha256": "5d01fffb8d5e6a21efbd154ba7cb47d39674045341276c7772e206bc63d72821",
+      "bytes": 8890
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/session.json",
+      "sha256": "c0168377f68f9e76c1d4f7a66cb89bd83f45d3077d11e43fd5a9cfbd76beb99b",
+      "bytes": 14679
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/transcript.jsonl",
+      "sha256": "8056280a66c6b01682abf408c8d5aea29e02c0f6b1becce966438f8eb734b218",
+      "bytes": 7151
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/validator.json",
+      "sha256": "c4ceb2cf9a4632c12a0237bb1c59357181a0031e87d47dee8c7dbf67e9d198c7",
+      "bytes": 112
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "path": "opencode_capacity/qwen35-9b-cpu-rag_update-5/workspace/maintenance.json",
+      "sha256": "26ae48117fac178d8488323b97a2960624039d447a9ccfb3c4ac7e0c5d5b6bd8",
+      "bytes": 79
+    }
+  ],
+  "archives": {
+    "native-model-baseline.tar.gz": "ba4eabd3662ffbdca7f92e18c27fad7c386c42c7edc91bffc173a7463449d926",
+    "opencode-component-baseline.tar.gz": "2b1432343d9836c2bbd4a9a89e4f35e4a2ae7da644cd4114e6e084e7a0028cfc"
+  }
+}

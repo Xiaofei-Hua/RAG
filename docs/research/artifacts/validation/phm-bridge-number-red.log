@@ -1,0 +1,60 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+____ test_out_of_range_json_number_degrades_without_http_500[phm_algorithm] ____
+
+bridge_case = ({'aircraft_number': 'PHM-SYN-0001', 'evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0001-20260912', 'full_system_verified': False, ...}, <function bridge_case.<locals>.call at 0x7c099ef885e0>)
+name = 'phm_algorithm'
+
+    @pytest.mark.parametrize("name", ["phm_algorithm", "phm_timeseries"])
+    def test_out_of_range_json_number_degrades_without_http_500(bridge_case, name):
+        scenario, call = bridge_case
+        raw = copy.deepcopy(scenario["tools"][name]["response"])
+        if name == "phm_algorithm":
+            raw["result"][0]["outputs"][0][0] = 10**400
+        else:
+            raw["data"]["parameters"][0]["values"][0] = 10**400
+>       _unavailable(call(name, raw, headers={"x-phm-evidence-kind": "synthetic_contract_replay"}))
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [500 Internal Server Error]>
+
+    def _unavailable(response):
+>       assert response.status_code == 200
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:45: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:06:03 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+___ test_out_of_range_json_number_degrades_without_http_500[phm_timeseries] ____
+
+bridge_case = ({'aircraft_number': 'PHM-SYN-0001', 'evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0001-20260912', 'full_system_verified': False, ...}, <function bridge_case.<locals>.call at 0x7c08a41e77e0>)
+name = 'phm_timeseries'
+
+    @pytest.mark.parametrize("name", ["phm_algorithm", "phm_timeseries"])
+    def test_out_of_range_json_number_degrades_without_http_500(bridge_case, name):
+        scenario, call = bridge_case
+        raw = copy.deepcopy(scenario["tools"][name]["response"])
+        if name == "phm_algorithm":
+            raw["result"][0]["outputs"][0][0] = 10**400
+        else:
+            raw["data"]["parameters"][0]["values"][0] = 10**400
+>       _unavailable(call(name, raw, headers={"x-phm-evidence-kind": "synthetic_contract_replay"}))
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:177: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [500 Internal Server Error]>
+
+    def _unavailable(response):
+>       assert response.status_code == 200
+E       assert 500 == 200
+E        +  where 500 = <Response [500 Internal Server Error]>.status_code
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:45: AssertionError
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_bridge_defender_boundaries.py::test_out_of_range_json_number_degrades_without_http_500[phm_algorithm]
+FAILED tests/e2e/test_phm_bridge_defender_boundaries.py::test_out_of_range_json_number_degrades_without_http_500[phm_timeseries]
+2 failed in 1.59s

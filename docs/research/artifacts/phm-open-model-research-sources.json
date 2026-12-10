@@ -1,0 +1,2356 @@
+{
+  "schema_version": 1,
+  "phase": "research_only",
+  "assembled_at_utc": "2026-09-13T09:32:39.055826+00:00",
+  "report": {
+    "path": "/home/outsiderzz/Projects/PHM-integration/RAG/docs/research/phm-open-model-tool-use-survey.md",
+    "sha256": "bc70cb0f726d8cf0937cdf5cf684344d92840e36ec33ebb222e5a94a5382fdbf"
+  },
+  "scope_note": "No model inference, new test runs, package installation or business source changes during the research phase. Remote snapshots are metadata, documentation and source code only.",
+  "timestamp_note": "local_mtime_utc is the saved file timestamp, not a claim about upstream publication or the exact start of an HTTP request.",
+  "citations": [
+    {
+      "id": "bfcl",
+      "citation": "Berkeley 官方 [BFCL leaderboard](https://gorilla.cs.berkeley.edu/leaderboard.html) 与 [data_overall.csv](https://gorilla.cs.berkeley.edu/data_overall.csv)。本次页签日期 2026-04-12；具体分项以保存的 CSV 为准。",
+      "urls": [
+        "https://gorilla.cs.berkeley.edu/leaderboard.html",
+        "https://gorilla.cs.berkeley.edu/data_overall.csv"
+      ]
+    },
+    {
+      "id": "tau2",
+      "citation": "Sierra Research [τ²-bench paper](https://arxiv.org/abs/2506.07982) 与 [official repository](https://github.com/sierra-research/tau2-bench)。",
+      "urls": [
+        "https://arxiv.org/abs/2506.07982",
+        "https://github.com/sierra-research/tau2-bench"
+      ]
+    },
+    {
+      "id": "ruler",
+      "citation": "[RULER: What's the Real Context Size of Your Long-Context Language Models?](https://arxiv.org/abs/2404.06654)。用于解释测量维度，不用于排名 2026 新模型。",
+      "urls": [
+        "https://arxiv.org/abs/2404.06654"
+      ]
+    },
+    {
+      "id": "qwen35",
+      "citation": "Qwen 官方 [Qwen3.5-9B model card](https://huggingface.co/Qwen/Qwen3.5-9B)，读取 revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a`；表含同系列 4B。采样建议与服务示例见同卡。",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen3.5-9B"
+      ]
+    },
+    {
+      "id": "gemma12",
+      "citation": "Google 官方 [Gemma 4 12B IT model card](https://huggingface.co/google/gemma-4-12B-it)，读取 revision `707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7`。12B 与 26B/31B 列严格区分。",
+      "urls": [
+        "https://huggingface.co/google/gemma-4-12B-it"
+      ]
+    },
+    {
+      "id": "gemmaguide",
+      "citation": "Google [Gemma 4 12B: The Developer Guide](https://developers.googleblog.com/gemma-4-12b-the-developer-guide/)，2026-06-03。",
+      "urls": [
+        "https://developers.googleblog.com/gemma-4-12b-the-developer-guide/"
+      ]
+    },
+    {
+      "id": "granite42",
+      "citation": "IBM 官方 [Granite 4.2 8B model card](https://huggingface.co/ibm-granite/granite-4.2-8b) 与 [Granite 4.2 technical article](https://huggingface.co/blog/ibm-granite/granite-4-2)，2026-08-25。BFCL v4、τ³、RULER 与工具推理模式来自这两份一手资料。",
+      "urls": [
+        "https://huggingface.co/ibm-granite/granite-4.2-8b",
+        "https://huggingface.co/blog/ibm-granite/granite-4-2"
+      ]
+    },
+    {
+      "id": "granite41",
+      "citation": "IBM 官方 [Granite 4.1 8B model card](https://huggingface.co/ibm-granite/granite-4.1-8b)，2026-04-29；其 BFCL 为 v3。",
+      "urls": [
+        "https://huggingface.co/ibm-granite/granite-4.1-8b"
+      ]
+    },
+    {
+      "id": "nemotron9",
+      "citation": "NVIDIA 官方 [Nemotron Nano 9B v2 model card](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2)。表中 BFCL reasoning-on，RULER reasoning-off。",
+      "urls": [
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2"
+      ]
+    },
+    {
+      "id": "ministral8",
+      "citation": "Mistral 官方 [Ministral 3 8B Instruct 2512](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512)。不使用旧版 Ministral 8B 2410 的榜单分数代替。",
+      "urls": [
+        "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512"
+      ]
+    },
+    {
+      "id": "ministral14",
+      "citation": "Mistral 官方 [Ministral 3 14B Instruct 2512](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512)。",
+      "urls": [
+        "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512"
+      ]
+    },
+    {
+      "id": "gptoss",
+      "citation": "OpenAI 官方 [gpt-oss-20b model documentation](https://developers.openai.com/api/docs/models/gpt-oss-20b) 与 [model card](https://huggingface.co/openai/gpt-oss-20b)。",
+      "urls": [
+        "https://developers.openai.com/api/docs/models/gpt-oss-20b",
+        "https://huggingface.co/openai/gpt-oss-20b"
+      ]
+    },
+    {
+      "id": "xlam",
+      "citation": "Salesforce 官方 [Llama-xLAM-2-8b-fc-r](https://huggingface.co/Salesforce/Llama-xLAM-2-8b-fc-r) 与 [xLAM paper](https://arxiv.org/abs/2504.03601)。",
+      "urls": [
+        "https://huggingface.co/Salesforce/Llama-xLAM-2-8b-fc-r",
+        "https://arxiv.org/abs/2504.03601"
+      ]
+    },
+    {
+      "id": "functiongemma",
+      "citation": "Google 官方 [FunctionGemma 270M model card](https://huggingface.co/google/functiongemma-270m-it)。网页可读，原始权重/文件访问另有许可门槛；本次未下载其权重。",
+      "urls": [
+        "https://huggingface.co/google/functiongemma-270m-it"
+      ]
+    },
+    {
+      "id": "qwen38",
+      "citation": "Qwen 官方 [Qwen3.8 27B](https://huggingface.co/Qwen/Qwen3.8-27B)。编码 Agent 基准不等于 PHM 工具任务。",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen3.8-27B"
+      ]
+    },
+    {
+      "id": "qwen36",
+      "citation": "Qwen 官方 [Qwen3.6 35B-A3B](https://huggingface.co/Qwen/Qwen3.6-35B-A3B)。",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen3.6-35B-A3B"
+      ]
+    },
+    {
+      "id": "gemma26",
+      "citation": "Google 官方 [Gemma 4 26B-A4B IT](https://huggingface.co/google/gemma-4-26B-A4B-it)。",
+      "urls": [
+        "https://huggingface.co/google/gemma-4-26B-A4B-it"
+      ]
+    },
+    {
+      "id": "nemotron30",
+      "citation": "NVIDIA 官方 [Nemotron 3 Nano 30B-A3B](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16)。",
+      "urls": [
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+      ]
+    },
+    {
+      "id": "qwenflash",
+      "citation": "Qwen 官方 [Qwen3.8-Flash-Next](https://huggingface.co/Qwen/Qwen3.8-Flash-Next)。",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
+      ]
+    },
+    {
+      "id": "glm53",
+      "citation": "Z.ai 官方 [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash)。",
+      "urls": [
+        "https://huggingface.co/zai-org/GLM-5.3-Flash"
+      ]
+    },
+    {
+      "id": "deepseek41",
+      "citation": "DeepSeek 官方 [DeepSeek-V4.1-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash)。",
+      "urls": [
+        "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash"
+      ]
+    },
+    {
+      "id": "liquid",
+      "citation": "Liquid AI 官方 [LFM2-8B-A1B](https://huggingface.co/LiquidAI/LFM2-8B-A1B)。",
+      "urls": [
+        "https://huggingface.co/LiquidAI/LFM2-8B-A1B"
+      ]
+    },
+    {
+      "id": "weights",
+      "citation": "[Ollama model registry](https://registry.ollama.ai/v2/library/gemma4/manifests/12b-it-qat) 的各明确标签 manifest；完整标签和 manifest SHA 见研究索引。Granite 使用 IBM 官方 [8B GGUF repository](https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF)，Q4_K_M 文件 5,347,917,952 bytes。",
+      "urls": [
+        "https://registry.ollama.ai/v2/library/gemma4/manifests/12b-it-qat",
+        "https://huggingface.co/ibm-granite/granite-4.2-8b-GGUF"
+      ]
+    },
+    {
+      "id": "configs",
+      "citation": "官方配置：[Qwen3.5 9B](https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json)、[Nemotron Nano 9B v2](https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/blob/main/config.json)、[Ministral 3 8B](https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/blob/main/config.json)、[Ministral 3 14B](https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/blob/main/config.json)、[Granite 4.2 8B](https://huggingface.co/ibm-granite/granite-4.2-8b/blob/main/config.json)。KV 数字为本文基于这些配置的计算。",
+      "urls": [
+        "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/config.json",
+        "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/blob/main/config.json",
+        "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/blob/main/config.json",
+        "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/blob/main/config.json",
+        "https://huggingface.co/ibm-granite/granite-4.2-8b/blob/main/config.json"
+      ]
+    },
+    {
+      "id": "gemmaconfig",
+      "citation": "Google 官方 [Gemma 4 12B config.json](https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json)，尤其 `num_global_key_value_heads`、`layer_types`、`global_head_dim`。",
+      "urls": [
+        "https://huggingface.co/google/gemma-4-12B-it/blob/main/config.json"
+      ]
+    },
+    {
+      "id": "gemmaimpl",
+      "citation": "固定 [Ollama v0.34.0 Gemma conversion](https://github.com/ollama/ollama/blob/v0.34.0/convert/convert_gemma4.go#L98)；其引用的 [llama.cpp b10760 Gemma attention](https://github.com/ggml-org/llama.cpp/blob/b10760/src/models/gemma4.cpp#L215)。这只是源码核对，不是本机 CUDA 运行验证。",
+      "urls": [
+        "https://github.com/ollama/ollama/blob/v0.34.0/convert/convert_gemma4.go#L98",
+        "https://github.com/ggml-org/llama.cpp/blob/b10760/src/models/gemma4.cpp#L215"
+      ]
+    },
+    {
+      "id": "ollamafaq",
+      "citation": "Ollama 官方 [FAQ: memory, concurrency and KV cache](https://docs.ollama.com/faq)。采用当前文档作为待验证选项说明，不倒推 0.24.0 的全部能力。",
+      "urls": [
+        "https://docs.ollama.com/faq"
+      ]
+    },
+    {
+      "id": "webcode",
+      "citation": "固定 Web [API clients](https://github.com/PHMgogogo/PHM_frontend/tree/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/api)、[OpenCode client](https://github.com/PHMgogogo/PHM_frontend/blob/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/api/opencode.ts#L83)、[router](https://github.com/PHMgogogo/PHM_frontend/blob/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/router/index.ts)。",
+      "urls": [
+        "https://github.com/PHMgogogo/PHM_frontend/tree/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/api",
+        "https://github.com/PHMgogogo/PHM_frontend/blob/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/api/opencode.ts#L83",
+        "https://github.com/PHMgogogo/PHM_frontend/blob/e9e2ca6c478a00f1104f5d1375abfb741d92fb05/src/router/index.ts"
+      ]
+    },
+    {
+      "id": "entitycode",
+      "citation": "固定 Entity [application/router registration](https://github.com/PHMgogogo/PHM_entity/blob/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/main.py#L38) 与 [routers](https://github.com/PHMgogogo/PHM_entity/tree/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/routers)。",
+      "urls": [
+        "https://github.com/PHMgogogo/PHM_entity/blob/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/main.py#L38",
+        "https://github.com/PHMgogogo/PHM_entity/tree/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/routers"
+      ]
+    },
+    {
+      "id": "entitycrud",
+      "citation": "固定 Entity [task instructions and task selection](https://github.com/PHMgogogo/PHM_entity/blob/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/crud.py#L14)。",
+      "urls": [
+        "https://github.com/PHMgogogo/PHM_entity/blob/d6f2595ce8a318c628211380efb7ff4dd7cf9bac/app/crud.py#L14"
+      ]
+    },
+    {
+      "id": "datacode",
+      "citation": "固定 [data_module source](https://github.com/PHMgogogo/data_module/tree/5279069552176befa10cb6b4ffedc0fbfff6fc67)。控制器逐文件路径和映射保存在研究索引。",
+      "urls": [
+        "https://github.com/PHMgogogo/data_module/tree/5279069552176befa10cb6b4ffedc0fbfff6fc67"
+      ]
+    },
+    {
+      "id": "algocode",
+      "citation": "固定 [algorithm manager](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/asgi.py) 与 [algorithm modules](https://github.com/PHMgogogo/openarch_algo/tree/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms)。",
+      "urls": [
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/asgi.py",
+        "https://github.com/PHMgogogo/openarch_algo/tree/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms"
+      ]
+    },
+    {
+      "id": "algogpu",
+      "citation": "固定 [DL device configuration](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/analysis_dl_afd/base.py#L122) 与 [YOLO call site](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/yolo_http_server/main.py#L24)。",
+      "urls": [
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/analysis_dl_afd/base.py#L122",
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/yolo_http_server/main.py#L24"
+      ]
+    },
+    {
+      "id": "pipelinecode",
+      "citation": "固定 Pipeline [tools and full-source instructions](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/tools.py#L55)、[LLMNode](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/base.py#L727)、[Responses routes](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/asgi.py#L167)。",
+      "urls": [
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/tools.py#L55",
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/base.py#L727",
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/open_pipeline/asgi.py#L167"
+      ]
+    },
+    {
+      "id": "ezagent",
+      "citation": "固定 [ez_agent command tool](https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/ez_agent/main.py#L211)。",
+      "urls": [
+        "https://github.com/PHMgogogo/openarch_algo/blob/92cf4bbc56d40d7ea394c45c4ac7fc634784f438/algorithms/ez_agent/main.py#L211"
+      ]
+    },
+    {
+      "id": "ragpaths",
+      "citation": "RAG [low-level retrieval route](/home/outsiderzz/Projects/PHM-integration/RAG/api/routers/retrieval.py:1)、[in-process MCP](/home/outsiderzz/Projects/PHM-integration/RAG/agent/mcp/retrieval_server.py:1)、[LLM configuration](/home/outsiderzz/Projects/PHM-integration/RAG/models/llm_models.py:125)。",
+      "urls": []
+    },
+    {
+      "id": "ragadapter",
+      "citation": "RAG [component configuration](/home/outsiderzz/Projects/PHM-integration/RAG/scripts/configure_phm_component.py:125)、[tool bridge](/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/bridge.py:257)、[live bridge](/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/live_bridge.py)。",
+      "urls": []
+    },
+    {
+      "id": "raglc",
+      "citation": "[Long Context vs. RAG for LLMs: An Evaluation and Revisits](https://arxiv.org/abs/2501.01880)。用于说明任务与检索方式的影响，不用于直接选择本机模型。",
+      "urls": [
+        "https://arxiv.org/abs/2501.01880"
+      ]
+    },
+    {
+      "id": "ollamaapi",
+      "citation": "Ollama 官方 [OpenAI compatibility](https://docs.ollama.com/api/openai-compatibility)。Responses 限制与当前源码需一起判断。",
+      "urls": [
+        "https://docs.ollama.com/api/openai-compatibility"
+      ]
+    },
+    {
+      "id": "thinkingcode",
+      "citation": "固定 [Ollama v0.34.0 OpenAI Message](https://github.com/ollama/ollama/blob/v0.34.0/openai/openai.go#L31)；OpenCode [interleaved schema](/home/outsiderzz/Projects/PHM-integration/opencode-v1-src/packages/opencode/src/provider/provider.ts:1021) 与 [message transform](/home/outsiderzz/Projects/PHM-integration/opencode-v1-src/packages/opencode/src/provider/transform.ts:322)。",
+      "urls": [
+        "https://github.com/ollama/ollama/blob/v0.34.0/openai/openai.go#L31"
+      ]
+    },
+    {
+      "id": "aisdk",
+      "citation": "Vercel 发布的 [@ai-sdk/openai-compatible 2.0.41 metadata](https://registry.npmjs.org/@ai-sdk/openai-compatible/2.0.41) 及其 dist tarball。读取固定包的序列化与响应解析源码，没有安装或执行该包。",
+      "urls": [
+        "https://registry.npmjs.org/@ai-sdk/openai-compatible/2.0.41"
+      ]
+    },
+    {
+      "id": "vllmtools",
+      "citation": "vLLM 官方 [Tool Calling: constrained decoding and parsers](https://docs.vllm.ai/en/latest/features/tool_calling/)。",
+      "urls": [
+        "https://docs.vllm.ai/en/latest/features/tool_calling/"
+      ]
+    },
+    {
+      "id": "quantagents",
+      "citation": "[Flat Score, Amplified Failures: How the Error Budget Masks Damage in Quantized LLM Agents](https://arxiv.org/abs/2607.27275)。仅作为后续同时记录过程错误与最终结果的方法依据，不将不同模型、量化格式或任务的结果外推成本机测量。",
+      "urls": [
+        "https://arxiv.org/abs/2607.27275"
+      ]
+    }
+  ],
+  "model_card_metadata": [
+    {
+      "model": "Salesforce/Llama-xLAM-2-8b-fc-r",
+      "source": "https://huggingface.co/Salesforce/Llama-xLAM-2-8b-fc-r/raw/main/README.md",
+      "snapshot_sha256": "c4b20fab7d3918710a0b87ab67158f20c0d12b77f2f9db28b80187d107c2cfed",
+      "snapshot_local_mtime_utc": "2026-09-13T09:04:32.640034+00:00",
+      "revision_at_metadata_check": "a0efe39a575ef33d1d233cb2e799ae053b636c0e",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/Salesforce/Llama-xLAM-2-8b-fc-r/raw/a0efe39a575ef33d1d233cb2e799ae053b636c0e/README.md"
+    },
+    {
+      "model": "Qwen/Qwen3.5-9B",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "source": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/README.md",
+      "sha256": "c5f5a8c2dddab69cfbf05279235aa5fddb137939a06539c4c7637aa900fef6d0",
+      "read_at": "2026-09-13T09:00:08.546652+00:00"
+    },
+    {
+      "model": "mistralai/Ministral-3-14B-Instruct-2512",
+      "revision": "29439f81c2be264d8d393273f99e7db9c0961120",
+      "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/raw/main/README.md",
+      "sha256": "cc013914f873e709e3f2710e8d1fc8e5ed8ec4cc7a484e7af4445baa8450aeec",
+      "read_at": "2026-09-13T09:00:12.618768+00:00"
+    },
+    {
+      "model": "LiquidAI/LFM2-8B-A1B",
+      "source": "https://huggingface.co/LiquidAI/LFM2-8B-A1B/raw/main/README.md",
+      "snapshot_sha256": "ea491a723c7c665a8920348b822dd3f1521f3aa7de28f9ada19580a881b31ef7",
+      "snapshot_local_mtime_utc": "2026-09-13T09:04:29.989484+00:00",
+      "revision_at_metadata_check": "c1c44ff9fc00db3ebf4516970563f5f383d23670",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/LiquidAI/LFM2-8B-A1B/raw/c1c44ff9fc00db3ebf4516970563f5f383d23670/README.md"
+    },
+    {
+      "model": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "source": "https://huggingface.co/google/gemma-4-26B-A4B-it/raw/main/README.md",
+      "sha256": "4f463225c4fe49ec120115b0f9bb6713ff1556293a909903ffdae3df7bf974da",
+      "read_at": "2026-09-13T09:00:09.220722+00:00"
+    },
+    {
+      "model": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16",
+      "revision": "bf77c3174f68ad409e1c2aa60daeb46e32d1c606",
+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/raw/main/README.md",
+      "sha256": "faec6eef185d9993d92a0f03c6ad872381bf252b21699bf5b3ecb52fdeac112b",
+      "read_at": "2026-09-13T09:00:12.915069+00:00"
+    },
+    {
+      "model": "nvidia/NVIDIA-Nemotron-Nano-9B-v2",
+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/raw/main/README.md",
+      "snapshot_sha256": "626593b2bdc0f473e2870d0f5e478d63348e53137c4e22f3fca3557234541042",
+      "snapshot_local_mtime_utc": "2026-09-13T09:08:00.151207+00:00",
+      "revision_at_metadata_check": "6533e8de2c68e4536bf7c411d7a3ce5734111476",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/raw/6533e8de2c68e4536bf7c411d7a3ce5734111476/README.md"
+    },
+    {
+      "model": "ibm-granite/granite-4.1-8b",
+      "source": "https://huggingface.co/ibm-granite/granite-4.1-8b/raw/main/README.md",
+      "snapshot_sha256": "218ca03fa60c23052fd4eba9fce500649360caa1eef30757e4aa2ce4b3390691",
+      "snapshot_local_mtime_utc": "2026-09-13T09:08:00.514202+00:00",
+      "revision_at_metadata_check": "1504002f650e656a0a3789d99574df12e3e94ed0",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/ibm-granite/granite-4.1-8b/raw/1504002f650e656a0a3789d99574df12e3e94ed0/README.md"
+    },
+    {
+      "model": "Qwen/Qwen3.8-Flash-Next",
+      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/raw/main/README.md",
+      "snapshot_sha256": "35ca37ccc366f1ba478dab33841a2c0c18ce53fd62f291ca05341f7728b225b2",
+      "snapshot_local_mtime_utc": "2026-09-13T09:04:30.959198+00:00",
+      "revision_at_metadata_check": "de4b8e4d43b917e7706784d8bb445c9af86a3540",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/raw/de4b8e4d43b917e7706784d8bb445c9af86a3540/README.md"
+    },
+    {
+      "model": "mistralai/Ministral-3-8B-Instruct-2512",
+      "revision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/main/README.md",
+      "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+      "read_at": "2026-09-13T09:00:09.621640+00:00"
+    },
+    {
+      "model": "Qwen/Qwen3.8-27B",
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "source": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+      "sha256": "57e4bdb258ee1a7d2635c5174ebd4e56abe392505cdb5f8bbb356b0dc4293641",
+      "read_at": "2026-09-13T09:00:11.762078+00:00"
+    },
+    {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash",
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/README.md",
+      "snapshot_sha256": "347c9db4e5506acb531cbc3b724407ab88e9af8781679152f0823d7bac16d251",
+      "snapshot_local_mtime_utc": "2026-09-13T09:04:29.365825+00:00",
+      "revision_at_metadata_check": "dba1be0a40aa45a94ad051997016db3960a90277",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/dba1be0a40aa45a94ad051997016db3960a90277/README.md"
+    },
+    {
+      "model": "ibm-granite/granite-4.0-h-small",
+      "revision": "b8c0982bab7fde4eb48110f5a069527c008fab39",
+      "source": "https://huggingface.co/ibm-granite/granite-4.0-h-small/raw/main/README.md",
+      "sha256": "d8afa48cec7096978d19fdf19fd9012b9505f428c5d64c231fde63241be176ea",
+      "read_at": "2026-09-13T09:00:11.761719+00:00"
+    },
+    {
+      "model": "Qwen/Qwen3.6-35B-A3B",
+      "revision": "995ad96eacd98c81ed38be0c5b274b04031597b0",
+      "source": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/raw/main/README.md",
+      "sha256": "c4ddaa065649ff6352648f64747a16eda31726f3e34add94ce04abb461c77b75",
+      "read_at": "2026-09-13T09:00:13.188485+00:00"
+    },
+    {
+      "model": "ibm-granite/granite-4.1-3b",
+      "source": "https://huggingface.co/ibm-granite/granite-4.1-3b/raw/main/README.md",
+      "snapshot_sha256": "7868b8ead19d157ad23ec827f252f6709a380d1b2cedc35c0e7a533b91550f1f",
+      "snapshot_local_mtime_utc": "2026-09-13T09:08:01.192527+00:00",
+      "revision_at_metadata_check": "c0650403e44e78ec0262dab1c90914c65b196c4e",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/ibm-granite/granite-4.1-3b/raw/c0650403e44e78ec0262dab1c90914c65b196c4e/README.md"
+    },
+    {
+      "model": "ibm-granite/granite-4.2-8b",
+      "source": "https://huggingface.co/ibm-granite/granite-4.2-8b/raw/main/README.md",
+      "snapshot_sha256": "01396b1a8596586986fea22cfaa86d0255d19113d71fe09e0b69cc2bfa4307da",
+      "snapshot_local_mtime_utc": "2026-09-13T09:15:42.036438+00:00",
+      "revision_at_metadata_check": "f8de16cdcdbc6c779ca517604e050d82cc119e44",
+      "revision_content_matches_snapshot": true,
+      "pinned_source": "https://huggingface.co/ibm-granite/granite-4.2-8b/raw/f8de16cdcdbc6c779ca517604e050d82cc119e44/README.md"
+    },
+    {
+      "model": "google/gemma-4-12B-it",
+      "revision": "707f0a3b8a3c7ad586ed01e27eafbad8a27dd0f7",
+      "source": "https://huggingface.co/google/gemma-4-12B-it/raw/main/README.md",
+      "sha256": "04a06469e3d83b941eaa776a3647b8690b5a7cc5c833af2381e5345bb1bb45c0",
+      "read_at": "2026-09-13T09:00:10.383844+00:00"
+    }
+  ],
+  "remote_snapshots": [
+    {
+      "source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/DeepSeek-V4.1-Flash.md",
+      "sha256": "347c9db4e5506acb531cbc3b724407ab88e9af8781679152f0823d7bac16d251",
+      "bytes": 13110,
+      "local_mtime_utc": "2026-09-13T09:04:29.365825+00:00"
+    },
+    {
+      "source": "https://huggingface.co/LiquidAI/LFM2-8B-A1B/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/LFM2-8B-A1B.md",
+      "sha256": "ea491a723c7c665a8920348b822dd3f1521f3aa7de28f9ada19580a881b31ef7",
+      "bytes": 15890,
+      "local_mtime_utc": "2026-09-13T09:04:29.989484+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/Qwen3.8-Flash-Next.md",
+      "sha256": "35ca37ccc366f1ba478dab33841a2c0c18ce53fd62f291ca05341f7728b225b2",
+      "bytes": 65155,
+      "local_mtime_utc": "2026-09-13T09:04:30.959198+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/Qwen__Qwen3.5-9B-config.json",
+      "sha256": "0dfe422f1a729b9561be47c9bbae9ec8908eaf2b5bbfd8ee441f773f43acf27f",
+      "bytes": 2660,
+      "local_mtime_utc": "2026-09-13T09:06:51.486743+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/Qwen__Qwen3.5-9B.md",
+      "sha256": "c5f5a8c2dddab69cfbf05279235aa5fddb137939a06539c4c7637aa900fef6d0",
+      "bytes": 77643,
+      "local_mtime_utc": "2026-09-13T09:00:08.139859+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Qwen/Qwen3.6-35B-A3B/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/Qwen__Qwen3.6-35B-A3B.md",
+      "sha256": "c4ddaa065649ff6352648f64747a16eda31726f3e34add94ce04abb461c77b75",
+      "bytes": 64550,
+      "local_mtime_utc": "2026-09-13T09:00:12.700134+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/Qwen__Qwen3.8-27B.md",
+      "sha256": "57e4bdb258ee1a7d2635c5174ebd4e56abe392505cdb5f8bbb356b0dc4293641",
+      "bytes": 65012,
+      "local_mtime_utc": "2026-09-13T09:00:10.432747+00:00"
+    },
+    {
+      "source": "https://gorilla.cs.berkeley.edu/data_agentic.csv",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/bfcl-data_agentic.csv",
+      "sha256": "92cc312ff1fa7935ff20687dd1075540243dc1366f52efd71e2192265919bb0d",
+      "bytes": 8959,
+      "local_mtime_utc": "2026-09-13T09:03:46.832751+00:00"
+    },
+    {
+      "source": "https://gorilla.cs.berkeley.edu/data_multi_turn.csv",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/bfcl-data_multi_turn.csv",
+      "sha256": "504d79bfaf9d67dda30f519ed3f77c335b117bd4131722a1605694a26b9e00ad",
+      "bytes": 6761,
+      "local_mtime_utc": "2026-09-13T09:03:46.195551+00:00"
+    },
+    {
+      "source": "https://gorilla.cs.berkeley.edu/data_overall.csv",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/bfcl-data_overall.csv",
+      "sha256": "ede5081a24bc5ac7f9b3b09a52af6bcfcd35aa0f1709239fed979db77a8159a6",
+      "bytes": 33046,
+      "local_mtime_utc": "2026-09-13T09:03:45.612351+00:00"
+    },
+    {
+      "source": "https://gorilla.cs.berkeley.edu/leaderboard.html",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/bfcl-leaderboard.html",
+      "sha256": "ef72a8621b6ea1b8aa1d1b7691f73cc3079fd38e86f599c9a38cb626c911fc29",
+      "bytes": 16207,
+      "local_mtime_utc": "2026-09-13T09:03:44.949951+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/huggingface/transformers/main/src/transformers/models/gemma4/modeling_gemma4.py",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/gemma4-reference.py",
+      "sha256": "ed5794973ee39b0216e1a0ff0d9db5b2be84078a18a88a70d8c301130dc21c79",
+      "bytes": 124235,
+      "local_mtime_utc": "2026-09-13T09:16:16.965974+00:00"
+    },
+    {
+      "source": "https://huggingface.co/google/gemma-4-12B-it/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/google__gemma-4-12B-it-config.json",
+      "sha256": "93885e87e7bb2a663d6d26773c693d74f23a6d928aebe8a6601b6310dc1e3f86",
+      "bytes": 4422,
+      "local_mtime_utc": "2026-09-13T09:06:52.286773+00:00"
+    },
+    {
+      "source": "https://huggingface.co/google/gemma-4-12B-it/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/google__gemma-4-12B-it.md",
+      "sha256": "04a06469e3d83b941eaa776a3647b8690b5a7cc5c833af2381e5345bb1bb45c0",
+      "bytes": 28484,
+      "local_mtime_utc": "2026-09-13T09:00:09.767810+00:00"
+    },
+    {
+      "source": "https://huggingface.co/google/gemma-4-26B-A4B-it/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/google__gemma-4-26B-A4B-it.md",
+      "sha256": "4f463225c4fe49ec120115b0f9bb6713ff1556293a909903ffdae3df7bf974da",
+      "bytes": 27979,
+      "local_mtime_utc": "2026-09-13T09:00:08.881227+00:00"
+    },
+    {
+      "source": "https://huggingface.co/blog/ibm-granite/granite-4-2",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/granite-42-blog.html",
+      "sha256": "bef8acb1292dcb65d5f6c27b82c2c7f6a65e64b634451d83a370d0f4fef18a0b",
+      "bytes": 252192,
+      "local_mtime_utc": "2026-09-13T09:14:51.436741+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.0-h-small/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.0-h-small.md",
+      "sha256": "d8afa48cec7096978d19fdf19fd9012b9505f428c5d64c231fde63241be176ea",
+      "bytes": 34481,
+      "local_mtime_utc": "2026-09-13T09:00:11.128257+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.1-3b/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.1-3b.md",
+      "sha256": "7868b8ead19d157ad23ec827f252f6709a380d1b2cedc35c0e7a533b91550f1f",
+      "bytes": 32480,
+      "local_mtime_utc": "2026-09-13T09:08:01.192527+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.1-8b/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.1-8b-config.json",
+      "sha256": "dea9d856cb57018117fe2fe3366f37cb4aa39424890061db2c0045a6a4efbda0",
+      "bytes": 803,
+      "local_mtime_utc": "2026-09-13T09:13:57.464963+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.1-8b/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.1-8b.md",
+      "sha256": "218ca03fa60c23052fd4eba9fce500649360caa1eef30757e4aa2ce4b3390691",
+      "bytes": 32332,
+      "local_mtime_utc": "2026-09-13T09:08:00.514202+00:00"
+    },
+    {
+      "source": "https://huggingface.co/api/models/ibm-granite/granite-4.2-8b-GGUF?blobs=true",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.2-8b-GGUF-metadata.json",
+      "sha256": "3db868b09dd3388c6cd66e78a37e270c47d4eb1a33c2ccdc9f371ea296dc2869",
+      "bytes": 14176,
+      "local_mtime_utc": "2026-09-13T09:15:40.706619+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.2-8b/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.2-8b-config.json",
+      "sha256": "85611f4e34633d4e148e6a5f64bc2d3a23ebbc2b014bc87fbda764eecf261cd9",
+      "bytes": 907,
+      "local_mtime_utc": "2026-09-13T09:15:41.636443+00:00"
+    },
+    {
+      "source": "https://huggingface.co/ibm-granite/granite-4.2-8b/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ibm-granite__granite-4.2-8b.md",
+      "sha256": "01396b1a8596586986fea22cfaa86d0255d19113d71fe09e0b69cc2bfa4307da",
+      "bytes": 38624,
+      "local_mtime_utc": "2026-09-13T09:15:42.036438+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ggml-org/llama.cpp/b10760/src/models/gemma4.cpp",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/llama-b10760-gemma4.cpp",
+      "sha256": "816f8480e003ce41f6489b2b2064b1a6fd7aed9aa1f58527be7968b5f0eda3ba",
+      "bytes": 21920,
+      "local_mtime_utc": "2026-09-13T09:17:37.704758+00:00"
+    },
+    {
+      "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/mistralai__Ministral-3-14B-Instruct-2512-config.json",
+      "sha256": "ccfa55aa539ac1b45854e7cbaa18a77e50efc78ef1f05acaa10309a631f9aa31",
+      "bytes": 1905,
+      "local_mtime_utc": "2026-09-13T09:06:53.698768+00:00"
+    },
+    {
+      "source": "https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/mistralai__Ministral-3-14B-Instruct-2512.md",
+      "sha256": "cc013914f873e709e3f2710e8d1fc8e5ed8ec4cc7a484e7af4445baa8450aeec",
+      "bytes": 20322,
+      "local_mtime_utc": "2026-09-13T09:00:10.050599+00:00"
+    },
+    {
+      "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/mistralai__Ministral-3-8B-Instruct-2512-config.json",
+      "sha256": "a0ef835e2f0b31171ef38e9a7b44e604bab8f0693c424fb71d307c98322f4cd8",
+      "bytes": 1902,
+      "local_mtime_utc": "2026-09-13T09:06:52.990799+00:00"
+    },
+    {
+      "source": "https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/mistralai__Ministral-3-8B-Instruct-2512.md",
+      "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+      "bytes": 20311,
+      "local_mtime_utc": "2026-09-13T09:00:08.961478+00:00"
+    },
+    {
+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/nvidia__NVIDIA-Nemotron-3-Nano-30B-A3B-BF16.md",
+      "sha256": "faec6eef185d9993d92a0f03c6ad872381bf252b21699bf5b3ecb52fdeac112b",
+      "bytes": 73449,
+      "local_mtime_utc": "2026-09-13T09:00:11.758801+00:00"
+    },
+    {
+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/raw/main/config.json",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/nvidia__NVIDIA-Nemotron-Nano-9B-v2-config.json",
+      "sha256": "642dc554a725ea216be55c3018d0a6f3dc9963b24779c3cc97f5a0ea21e9dcc3",
+      "bytes": 1507,
+      "local_mtime_utc": "2026-09-13T09:13:57.863258+00:00"
+    },
+    {
+      "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/nvidia__NVIDIA-Nemotron-Nano-9B-v2.md",
+      "sha256": "626593b2bdc0f473e2870d0f5e478d63348e53137c4e22f3fca3557234541042",
+      "bytes": 47338,
+      "local_mtime_utc": "2026-09-13T09:08:00.151207+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/openai/openai.go",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ollama-v024-openai.go",
+      "sha256": "9b27b765f9d0b6367f7684caf38c7cee6ca70b3709ca6287124d196326aaab14",
+      "bytes": 26834,
+      "local_mtime_utc": "2026-09-13T09:04:29.727091+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/convert/convert_gemma4.go",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ollama-v034-convert-gemma4.go",
+      "sha256": "59e4bdecd9cf19f7dcb13a92cd017ff9c7a90fcad5fb2844153724cdb5589c04",
+      "bytes": 21606,
+      "local_mtime_utc": "2026-09-13T09:14:00.864732+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/x/models/gemma4/gemma4.go",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ollama-v034-gemma4.go",
+      "sha256": "137a661f89396a786c0c8ba2a87f571b9df21cf31ff4c3f03d8f5020149b3f6e",
+      "bytes": 53333,
+      "local_mtime_utc": "2026-09-13T09:13:57.588261+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/LLAMA_CPP_VERSION",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ollama-v034-llama-version.txt",
+      "sha256": "4d5c180fe57d99c6b51b44acddc06b573273db8826cab51415cede36957b3e57",
+      "bytes": 7,
+      "local_mtime_utc": "2026-09-13T09:16:16.379192+00:00"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/openai/openai.go",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/ollama-v034-openai.go",
+      "sha256": "425c68495c50a6f5020466d01e1f588ac8ebcf112e223b2fba29ca99aec72b3b",
+      "bytes": 27226,
+      "local_mtime_utc": "2026-09-13T09:04:29.498923+00:00"
+    },
+    {
+      "source": "https://registry.npmjs.org/@ai-sdk/openai-compatible/2.0.41",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/openai-compatible-2.0.41-metadata.json",
+      "sha256": "305d431f034106c4fcc5a2f03dde4681d451b9ddfb5e3a9af86fbd5f2b64166f",
+      "bytes": 725,
+      "local_mtime_utc": "2026-09-13T09:19:40.312261+00:00"
+    },
+    {
+      "source": "https://registry.npmjs.org/@ai-sdk/openai-compatible/-/openai-compatible-2.0.41.tgz",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/openai-compatible-2.0.41.js",
+      "sha256": "aa643a8778eabc86d6d72d052c2ee209454e3c08f1d518e3dd78debe39964013",
+      "bytes": 62396,
+      "local_mtime_utc": "2026-09-13T09:19:41.386595+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/gemma4/manifests/12b-it-qat",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gemma4-12b-it-qat.json",
+      "sha256": "de2de239ea5955cc59dd93358338c7f1f7b1763050ce2011cd1a79fb2986e73c",
+      "bytes": 1094,
+      "local_mtime_utc": "2026-09-13T09:05:09.411276+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/gemma4/manifests/26b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gemma4-26b.json",
+      "sha256": "471531233d0055a21ab13e229f37d4d3865a8c818878a5165fbf8a51a11c7e88",
+      "bytes": 1488,
+      "local_mtime_utc": "2026-09-13T09:05:10.128290+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/glm-4.7-flash/manifests/q4_K_M",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-glm-4.7-flash-q4_K_M.json",
+      "sha256": "8ea4455f06e60201c2c7f94b12003e31621f62a16e1d5c02ac08ca6082d178fa",
+      "bytes": 928,
+      "local_mtime_utc": "2026-09-13T09:05:10.179788+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/gpt-oss/manifests/20b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gpt-oss-20b.json",
+      "sha256": "c97da73d3a2e72f1014546a1784ee9d2dbd1a7096fa1d4994c3d62da81103b8e",
+      "bytes": 1036,
+      "local_mtime_utc": "2026-09-13T09:05:09.700459+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/ministral-3/manifests/14b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-ministral-3-14b.json",
+      "sha256": "a895a6cb52c8c5628ff5ee09a624b1dfe0077ad29d5913997fa520010f86744f",
+      "bytes": 1035,
+      "local_mtime_utc": "2026-09-13T09:05:09.023059+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/ministral-3/manifests/8b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-ministral-3-8b.json",
+      "sha256": "96080fc7d9dec2b6458afe723d73277d7feec0ac285eeb64b2a86ccb21d0102d",
+      "bytes": 1035,
+      "local_mtime_utc": "2026-09-13T09:05:08.555613+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/nemotron-3-nano/manifests/30b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-nemotron-3-nano-30b.json",
+      "sha256": "c53272bbf015ee467be17bf4158fad5e55813ede67fbd053dd25b0a8843bd23d",
+      "bytes": 853,
+      "local_mtime_utc": "2026-09-13T09:05:10.334283+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/qwen3.5/manifests/4b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.5-4b.json",
+      "sha256": "e5d5f134262390be6cba6edc629f0d3d80afd9b48abcd3d34ff5076547cdd104",
+      "bytes": 852,
+      "local_mtime_utc": "2026-09-13T09:05:08.365466+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/qwen3.5/manifests/9b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.5-9b.json",
+      "sha256": "ef8806e19ea6c94485a162cc824fcf403347b6e8829c5c7d467f53c983c6450e",
+      "bytes": 852,
+      "local_mtime_utc": "2026-09-13T09:05:09.617269+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/qwen3.6/manifests/35b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.6-35b.json",
+      "sha256": "c7aca5667dda50c01090b54b4aca62fe2f4bca76fa7d4e930090f6f75c6879d5",
+      "bytes": 1223,
+      "local_mtime_utc": "2026-09-13T09:05:13.396447+00:00"
+    },
+    {
+      "source": "https://registry.ollama.ai/v2/library/qwen3.8/manifests/27b",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.8-27b.json",
+      "sha256": "46d9aeba86260be12a3b9481bd2ad033e92377e5755680b5e0f8aa814d07cc2f",
+      "bytes": 1151,
+      "local_mtime_utc": "2026-09-13T09:05:11.562318+00:00"
+    },
+    {
+      "source": "https://huggingface.co/Salesforce/Llama-xLAM-2-8b-fc-r/raw/main/README.md",
+      "local_snapshot": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/xLAM2-8B.md",
+      "sha256": "c4b20fab7d3918710a0b87ab67158f20c0d12b77f2f9db28b80187d107c2cfed",
+      "bytes": 15201,
+      "local_mtime_utc": "2026-09-13T09:04:32.640034+00:00"
+    }
+  ],
+  "quantized_weights": [
+    {
+      "model": "qwen3.5:9b",
+      "manifest_sha256": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+      "model_gib": 6.142,
+      "all_gib": 6.142,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.5-9b.json",
+      "local_snapshot_sha256": "ef8806e19ea6c94485a162cc824fcf403347b6e8829c5c7d467f53c983c6450e",
+      "source": "https://registry.ollama.ai/v2/library/qwen3.5/manifests/9b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+          "size": 6594462816
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+          "size": 11355
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+          "size": 65
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:4b",
+      "manifest_sha256": "2a654d98e6fba55d452b7043684e9b57a947e393bbffa62485a7aac05ee4eefd",
+      "model_gib": 3.157,
+      "all_gib": 3.157,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.5-4b.json",
+      "local_snapshot_sha256": "e5d5f134262390be6cba6edc629f0d3d80afd9b48abcd3d34ff5076547cdd104",
+      "source": "https://registry.ollama.ai/v2/library/qwen3.5/manifests/4b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:81fb60c7daa80fc1123380b98970b320ae233409f0f71a72ed7b9b0d62f40490",
+          "size": 3389971840
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:7339fa418c9ad3e8e12e74ad0fd26a9cc4be8703f9c110728a992b193be85cb2",
+          "size": 11355
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:9371364b27a52acac9d87f88bd93c9db1174d8d6ec57f6888925cdc1788871ff",
+          "size": 65
+        }
+      ]
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "manifest_sha256": "38044be4f923e5a55264ed7df4eaac2676651a905f735197c504045140c02bd3",
+      "model_gib": 6.497,
+      "all_gib": 6.66,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gemma4-12b-it-qat.json",
+      "local_snapshot_sha256": "de2de239ea5955cc59dd93358338c7f1f7b1763050ce2011cd1a79fb2986e73c",
+      "source": "https://registry.ollama.ai/v2/library/gemma4/manifests/12b-it-qat",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:faff1a63667fac17ac5e777f47114688fcefea96e220e211aaa8d62c2c4561f1",
+          "size": 6975877728
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:e70b0e5cd80323d5d588b4ed06780356b7b1ba03995a4b8164c6ae9db0ff5989",
+          "size": 175115264
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "size": 10174
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:56380ca2ab89f1f68c283f4d50863c0bcab52ae3f1b9a88e4ab5617b176f71a3",
+          "size": 42
+        }
+      ]
+    },
+    {
+      "model": "gemma4:26b",
+      "manifest_sha256": "08ae7ec1744bd7f451c4a530afb39d2673ad9d07a8369b8a33a3613b41212a68",
+      "model_gib": 15.784,
+      "all_gib": 17.326,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gemma4-26b.json",
+      "local_snapshot_sha256": "471531233d0055a21ab13e229f37d4d3865a8c818878a5165fbf8a51a11c7e88",
+      "source": "https://registry.ollama.ai/v2/library/gemma4/manifests/26b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:dfd98d2734212d0c128e128e5d88edac764aaa4f4af2f4c196941f2354aab8da",
+          "size": 16947541728
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:41926ed5f1403cf5add23b0684992805ea6f97253096132e769e65646b8cef9d",
+          "size": 1194828256
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.draft",
+          "digest": "sha256:6326fb9f5e487aa8dcdd313a091e3c67724cb2a666ec3b7d2895b5b26d93ed1b",
+          "size": 461766816
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:b507b9c2f6ca642bffcd06665ea7c91f235fd32daeefdf875a0f938db05fb315",
+          "size": 13
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:a66d4e37329585c918619de71e426057186cb725fbe572e7f28e498077798d52",
+          "size": 11358
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:2365fbb6d97bf654fdda0353b7505baa2254c662122cff0f153e4b47e6220ded",
+          "size": 64
+        }
+      ]
+    },
+    {
+      "model": "ministral-3:8b",
+      "manifest_sha256": "1922accd5827ebe6829e536369195db25eaf664528dc66206d646ea3bb386b71",
+      "model_gib": 5.609,
+      "all_gib": 5.609,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-ministral-3-8b.json",
+      "local_snapshot_sha256": "96080fc7d9dec2b6458afe723d73277d7feec0ac285eeb64b2a86ccb21d0102d",
+      "source": "https://registry.ollama.ai/v2/library/ministral-3/manifests/8b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:3ea32f882c990baebcfe6ab5cda2e3167d54ab16d7937c0b9aa3db11aba01574",
+          "size": 6022221312
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:5b74c26b9e0b6358e73d0a7eb2f955105097e7bd10b45fa0d2a50f0a906e0798",
+          "size": 3413
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+          "size": 11356
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:e0daf17ff83eace4813f9e8554b262f6cc33ad880ff8df41a156ff9ef5522ddb",
+          "size": 21
+        }
+      ]
+    },
+    {
+      "model": "ministral-3:14b",
+      "manifest_sha256": "4760c35aeb9d9e9c6174c2492562c0b999e80a222804fd96b1915ab72bbcdcf7",
+      "model_gib": 8.459,
+      "all_gib": 8.459,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-ministral-3-14b.json",
+      "local_snapshot_sha256": "a895a6cb52c8c5628ff5ee09a624b1dfe0077ad29d5913997fa520010f86744f",
+      "source": "https://registry.ollama.ai/v2/library/ministral-3/manifests/14b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:bfb40fc6bb9c3b2ed529b480e04f824c005ea8f86733d4ebbf0c204de484891e",
+          "size": 9082522240
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:aa65b5aebf89e7dfb3aa05af9220299a7e1cebe3ab97daae3c2e259acbdf278c",
+          "size": 3414
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1",
+          "size": 11356
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:e0daf17ff83eace4813f9e8554b262f6cc33ad880ff8df41a156ff9ef5522ddb",
+          "size": 21
+        }
+      ]
+    },
+    {
+      "model": "nemotron-3-nano:30b",
+      "manifest_sha256": "b725f11174073334edd0c2ff396b8d4e66d7dab22a5a63717ccad5a08a270cf1",
+      "model_gib": 22.605,
+      "all_gib": 22.605,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-nemotron-3-nano-30b.json",
+      "local_snapshot_sha256": "c53272bbf015ee467be17bf4158fad5e55813ede67fbd053dd25b0a8843bd23d",
+      "source": "https://registry.ollama.ai/v2/library/nemotron-3-nano/manifests/30b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:a70437c41b3b0b768c48737e15f8160c90f13dc963f5226aabb3a160f708d1ce",
+          "size": 24271924224
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:bca58c750377d01da1bea95cdbc6f0176f3b58003f6a31c7b069a2746cbea78f",
+          "size": 10126
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:12e88b2a8727339b5a4a8b3e2d0d637ac1c61085b1072e77865f0c25d6e468eb",
+          "size": 28
+        }
+      ]
+    },
+    {
+      "model": "gpt-oss:20b",
+      "manifest_sha256": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+      "model_gib": 12.846,
+      "all_gib": 12.846,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-gpt-oss-20b.json",
+      "local_snapshot_sha256": "c97da73d3a2e72f1014546a1784ee9d2dbd1a7096fa1d4994c3d62da81103b8e",
+      "source": "https://registry.ollama.ai/v2/library/gpt-oss/manifests/20b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:e7b273f9636059a689e3ddcab3716e4f65abe0143ac978e46673ad0e52d09efb",
+          "size": 13793422144
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.template",
+          "digest": "sha256:fa6710a93d78da62641e192361344be7a8c0a1c3737f139cf89f20ce1626b99c",
+          "size": 7240
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:f60356777647e927149cbd4c0ec1314a90caba9400ad205ddc4ce47ed001c2d6",
+          "size": 11353
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:d8ba2f9a17b3bbdeb5690efaa409b3fcb0b56296a777c7a69c78aa33bbddf182",
+          "size": 18
+        }
+      ]
+    },
+    {
+      "model": "glm-4.7-flash:q4_K_M",
+      "manifest_sha256": "4475827791a269b02c8ec49b1c3bc1abb5846bacf3fae015b75d33986322d8f6",
+      "model_gib": 17.713,
+      "all_gib": 17.713,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-glm-4.7-flash-q4_K_M.json",
+      "local_snapshot_sha256": "8ea4455f06e60201c2c7f94b12003e31621f62a16e1d5c02ac08ca6082d178fa",
+      "source": "https://registry.ollama.ai/v2/library/glm-4.7-flash/manifests/q4_K_M",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:9eba2761cf0b88b8bc11a065a7b5b47f1b13ce820e8e492cb1010b450f9ec950",
+          "size": 19019269280
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:b1bca6ec8117a09783df643e500e7331c5d6ea79fe4ba4d29d9a256c2f794a83",
+          "size": 1068
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:543c6a8262f92e6383f5ab7c13f8a55e8f4c2a00b5ecdf3822c6d5489ffd66b7",
+          "size": 63
+        }
+      ]
+    },
+    {
+      "model": "qwen3.8:27b",
+      "manifest_sha256": "22130167c4c20e20c7b71454612966ca8e8171e9b3cc8ab6ce8aa6cbfec79643",
+      "model_gib": 15.656,
+      "all_gib": 16.523,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.8-27b.json",
+      "local_snapshot_sha256": "46d9aeba86260be12a3b9481bd2ad033e92377e5755680b5e0f8aa814d07cc2f",
+      "source": "https://registry.ollama.ai/v2/library/qwen3.8/manifests/27b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:ac3714bfdddeca31351f2752bf1a63f266f4df87c0b68c895e44945ca704448e",
+          "size": 931146016
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:f5f1dd8920d417aac2718b0bda3403da274301efdd6760b4f0f4b864ff2ad57d",
+          "size": 16810714464
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:4c6a8e842ef0d8504549facfb03f1273a8d0022991519bc1888522cc1a5517d1",
+          "size": 11345
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:906ee87bde6cff7bf3c3b1550f55cbbec261e027187fbb9f511f908ffc418334",
+          "size": 114
+        }
+      ]
+    },
+    {
+      "model": "qwen3.6:35b",
+      "manifest_sha256": "096fdbd02fe620fc10cbeb6537e080f8041aece851e5d696aed024d4f70f2e47",
+      "model_gib": 20.227,
+      "all_gib": 21.068,
+      "manifest_file": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_research/20260913/registry-qwen3.6-35b.json",
+      "local_snapshot_sha256": "c7aca5667dda50c01090b54b4aca62fe2f4bca76fa7d4e930090f6f75c6879d5",
+      "source": "https://registry.ollama.ai/v2/library/qwen3.6/manifests/35b",
+      "layers": [
+        {
+          "mediaType": "application/vnd.ollama.image.model",
+          "digest": "sha256:d372de8e934898a59e6ccfabc3368474711384d8f1fd4d22d87a3f0a45400cdc",
+          "size": 21718480960
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.projector",
+          "digest": "sha256:a62390d25b4b4a2d8afd7cc3c90021c11935c1fdd48d7cb0723ab71cd02a598e",
+          "size": 902821728
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.license",
+          "digest": "sha256:5f3a3c817e78f5b8a4ad2d2c458a3e4b2cce470d6c12642c4eeb12cb8a9bf51d",
+          "size": 11357
+        },
+        {
+          "mediaType": "application/vnd.ollama.image.params",
+          "digest": "sha256:ce44c0f3ca1f7a126724e5285be7e1afdab202186c6379515ab0c1ffd40d3ecc",
+          "size": 116
+        }
+      ]
+    }
+  ],
+  "kv_estimates": {
+    "tokens": 65536,
+    "kv_precision": "FP16, K and V each 2 bytes",
+    "formula_full": "2 * layers * kv_heads * head_dim * tokens * 2 / (2**30)",
+    "rows": [
+      {
+        "model": "Qwen3.5-9B",
+        "full_attention_layers": 8,
+        "kv_heads": 4,
+        "head_dim": 256,
+        "full_kv_gib": 2.0,
+        "excludes": "linear recurrent state and all runtime buffers"
+      },
+      {
+        "model": "Gemma-4-12B-IT",
+        "full_attention_layers": 8,
+        "global_kv_heads": 1,
+        "global_head_dim": 512,
+        "global_kv_gib": 1.0,
+        "sliding_layers": 40,
+        "sliding_kv_heads": 8,
+        "sliding_head_dim": 256,
+        "sliding_tokens": 1024,
+        "sliding_kv_gib": 0.3125,
+        "total_theoretical_kv_gib": 1.3125,
+        "excludes": "cache padding, batch buffers and runtime allocation policy"
+      },
+      {
+        "model": "Nemotron-Nano-9B-v2",
+        "full_attention_layers": 4,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "full_kv_gib": 1.0,
+        "excludes": "Mamba state and all runtime buffers"
+      },
+      {
+        "model": "Ministral-3-8B",
+        "full_attention_layers": 34,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "full_kv_gib": 8.5
+      },
+      {
+        "model": "Ministral-3-14B",
+        "full_attention_layers": 40,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "full_kv_gib": 10.0
+      },
+      {
+        "model": "Granite-4.2-8B",
+        "full_attention_layers": 40,
+        "kv_heads": 8,
+        "head_dim": 128,
+        "full_kv_gib": 10.0
+      }
+    ]
+  },
+  "known_source_disagreements": [
+    {
+      "subject": "Granite 4.2 8B BFCL v4",
+      "model_card": 52.39,
+      "official_technical_blog": 50.29,
+      "treatment": "Both retained; not averaged or ranked as a single authoritative score."
+    }
+  ],
+  "repositories": [
+    {
+      "name": "RAG",
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG",
+      "revision": "e5e7a19913d11e269ea3920f08c12465e15825c7",
+      "tracked_diff": "",
+      "worktree_status": "?? docs/research/phm-open-model-tool-use-survey.md\n?? docs/specs/phm-agent-optimization/\n"
+    },
+    {
+      "name": "PHM_frontend",
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend",
+      "revision": "e9e2ca6c478a00f1104f5d1375abfb741d92fb05",
+      "tracked_diff": "",
+      "worktree_status": ""
+    },
+    {
+      "name": "PHM_entity",
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity",
+      "revision": "d6f2595ce8a318c628211380efb7ff4dd7cf9bac",
+      "tracked_diff": "",
+      "worktree_status": ""
+    },
+    {
+      "name": "data_module",
+      "path": "/home/outsiderzz/Projects/PHM-integration/data_module",
+      "revision": "5279069552176befa10cb6b4ffedc0fbfff6fc67",
+      "tracked_diff": "",
+      "worktree_status": ""
+    },
+    {
+      "name": "openarch_algo",
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo",
+      "revision": "92cf4bbc56d40d7ea394c45c4ac7fc634784f438",
+      "tracked_diff": "",
+      "worktree_status": ""
+    },
+    {
+      "name": "opencode-v1-src",
+      "path": "/home/outsiderzz/Projects/PHM-integration/opencode-v1-src",
+      "revision": "3104c1428ec91f809e5ab86631300de41eb6952e",
+      "tracked_diff": "",
+      "worktree_status": ""
+    }
+  ],
+  "static_input_files": [
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/crud.py",
+      "sha256": "d7ca5c60623223e19d989cb3be97cc035028b1912a9e5f312ce4a459acd7c8d9",
+      "bytes": 6039
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/main.py",
+      "sha256": "fb0a181e378ad0cfee5abb5fb43f02462678bc435f626318b0a39ce1c30813a1",
+      "bytes": 1108
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/analysis_alarm.py",
+      "sha256": "85c2c213c4c4b0fa2e240e7399185ff2caa79b51cdb15e3536355fbe4c1b1955",
+      "bytes": 2809
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/analysis_model.py",
+      "sha256": "b3d2b614a3679a7ff2ce6670622af7d87b39ad04c0603e67fe0e1564b524c1aa",
+      "bytes": 7476
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/analysis_pipeline.py",
+      "sha256": "f311a4adeb6fa58a3b74b856435c394920f7a268fef5fc32aab5873227852a05",
+      "bytes": 3261
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/analysis_result.py",
+      "sha256": "6b3dd5414fddb4f5248619b47f3aceb0f7c4e57042e4be52b926a3d970019465",
+      "bytes": 9235
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/csv_export.py",
+      "sha256": "adde9afc173d704c0475464fe03d9928dc810fb9bb9f701be39988ee88367c89",
+      "bytes": 8191
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/display.py",
+      "sha256": "2c3c64a78734d32e07e4220b86c7c2843f1c48da809abfbd6f7f87f9b0f2ad0e",
+      "bytes": 17681
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_entity/app/routers/tasks.py",
+      "sha256": "00fba9911e5a408ac58f0a3c138a1015d25a6c0710095d0b934d1c72d94a5db2",
+      "bytes": 2926
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/aircraft.ts",
+      "sha256": "0524d1b071ea468469b9fb08f59f713a3831fc808077a951104dc70dd8df6716",
+      "bytes": 3588
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/algorithm.ts",
+      "sha256": "2b28e963749ef96ba68180a728939e36a2e6586f459523c0d12e7d24a26432ac",
+      "bytes": 6427
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/analysisPipeline.ts",
+      "sha256": "84cfefa00b30e165339aa65421a16c87dc5871d86d6d769184df152949909a4b",
+      "bytes": 1484
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/client.ts",
+      "sha256": "753a5ddfa869608ef3905ad584a536f690d31a456e87d45244ac898839621ba9",
+      "bytes": 6503
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/csv.ts",
+      "sha256": "a2196dadd0096bbbec62bd0bc632e105b02cee939fb926d78b720aa1676aa46c",
+      "bytes": 2320
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/display.ts",
+      "sha256": "52ae3753cfddd0312e01ccac9cda4dd1a50ea541daa65970d5fbdfb22be5c900",
+      "bytes": 5618
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/document.ts",
+      "sha256": "802b529ce1679de1b7a38fef797e75047a3d119e2cbf95bc490b177925cee03c",
+      "bytes": 4979
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/externalPlatform.ts",
+      "sha256": "b968121104e26f53e5631ebedcc5527ce7f8f79717c6e2b22f0af090fd3c35f1",
+      "bytes": 3762
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/instance-worker.ts",
+      "sha256": "e70d15dada0a4767c68588601325682bf2deb73c32205bb2f84f89dfe89d2820",
+      "bytes": 2540
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/instance.ts",
+      "sha256": "4eacd9939444e61b2967d5866b2bc41d6f2d4380f7413f00600b32709211d9a7",
+      "bytes": 935
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/knowledge-agent.ts",
+      "sha256": "75bfff7f003873187828a0ba83c5447c3b6310be39f366b1571b7bdf351c5d91",
+      "bytes": 5459
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/opencode.ts",
+      "sha256": "bd384c1617ed6f96ebe6c27778ea47bb480da72965b9109d6d83ccf63daf8ab9",
+      "bytes": 4614
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/pipelines.ts",
+      "sha256": "006691a2c70f8457c175ba290586aee13ec62170183e9288bbc3f0b7d3ae649f",
+      "bytes": 2441
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/task.ts",
+      "sha256": "8c60e18833230bf74744e831a6e8e39d14231ac1d7604a956eebb52f4235bb90",
+      "bytes": 1906
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/api/unified.ts",
+      "sha256": "c86e3ff8b47849fb5972350c32cc45d903bb2646966f41c31eb5caee9fe31fb9",
+      "bytes": 4465
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/config/endpoints.ts",
+      "sha256": "1a5fa708271ba21262284c20aa6c945f1ed7d5be07e74388b75b6646833bddf4",
+      "bytes": 921
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/router/index.ts",
+      "sha256": "1fe4728162f4d8f920c0f1dab7736e4e0a33e058634b8ea92259d76568d2f1c8",
+      "bytes": 1670
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/aircraft.ts",
+      "sha256": "2f812f46ee4efbe82222ad028dbf684c7170ac1b22d93e2880f90eaaf78a7c8f",
+      "bytes": 1978
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/app.ts",
+      "sha256": "27f3f6cb5a6a52535cee648571abd15fe0c93fafd7bd55b05c6af6171a9a588b",
+      "bytes": 692
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/chat.ts",
+      "sha256": "f1a0cd7ec5c85d7ee44f6eb52ccbb10a311cd2c6bf8891e8765a000dfd1bcea7",
+      "bytes": 17706
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/configItem.ts",
+      "sha256": "db32eeda265c43e0a7cdcd622d8dee7313b95386714560b28f1ffa8099208e1c",
+      "bytes": 2356
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/dataMapping.ts",
+      "sha256": "2284e028ab4bfac7a23396e3d69dd953defc88bd479f98c3485fa0b956b1303e",
+      "bytes": 2785
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/demoAppStore.ts",
+      "sha256": "c58464037344978eca71a82e0f3b15be3ad9e44fb6a7a78fbe92fa198866119a",
+      "bytes": 1139
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/knowledge-agent.ts",
+      "sha256": "d97b7b19f206f35798797828bc2d29a4fd368dd450f41ba6b74ebde6062dbf24",
+      "bytes": 15207
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/knowledge.ts",
+      "sha256": "8a428f562fd6a27cd2cd894f21222aad97c1e66a6cbb6b12f4c9762be46a611f",
+      "bytes": 14370
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/task.ts",
+      "sha256": "774e465f440399754872278b7ab414305de4123c51611ebae43a54717317a4fa",
+      "bytes": 12630
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend/src/stores/unified.ts",
+      "sha256": "112913bc30d87153db4a73e9445637189a43c4c97c22b099a05b99feee0e349c",
+      "bytes": 2768
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/agent/mcp/retrieval_server.py",
+      "sha256": "ea1f9a442b09e117b8556b5aacb533c368c7d8cff70d670438f2ca30f764a9d9",
+      "bytes": 12235
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/api/routers/retrieval.py",
+      "sha256": "7ba72429ce733ad3b871265b41c712f31f0565293df5838b82f87979dd4da6a8",
+      "bytes": 5650
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/models/llm_models.py",
+      "sha256": "5772ba53eac8635a542292183177a0de6476c0d8189b748b1b71d88113d784e6",
+      "bytes": 6306
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/configure_phm_component.py",
+      "sha256": "6028135418c8f6a2c791954d277f2f6492ef13527bcb426a1a61627034b7e1b5",
+      "bytes": 15042
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/bridge.py",
+      "sha256": "192597e7a1e2da0460236de00a58b1c344d181fe9151740ca8b33d1f78126557",
+      "bytes": 12747
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/scripts/phm_system_eval/live_bridge.py",
+      "sha256": "048530b8b169d5082ba64d29d68930c4fcc12fd7d3592f7d6d32a82cfdc03e3e",
+      "bytes": 9690
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/data_module/src/main/java/com/project/phm/controller/AircraftController.java",
+      "sha256": "7d17c9f7f26dd69d3d1300674a5237a32b4de3249f072f45e7ed50bbe2c86988",
+      "bytes": 19845
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/data_module/src/main/java/com/project/phm/controller/CsvController.java",
+      "sha256": "10b4a69d3d2d2c6827db814028be8d54be64f5bede9ae482e26204a3180c7106",
+      "bytes": 33253
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/data_module/src/main/java/com/project/phm/controller/PlatformConfigController.java",
+      "sha256": "8e4e0798dc80a1f3ddadbd01832d561ad0ca32e7f132d47aee047f92182517b7",
+      "bytes": 5610
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/data_module/src/main/java/com/project/phm/controller/UnifiedSortieController.java",
+      "sha256": "04c5a2cc79994f8fdb5705fc18352845f4a73e81e60a37873f9fd0d95b0d76c9",
+      "bytes": 7692
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/analysis_dl_afd/base.py",
+      "sha256": "e3427839aff853647d9aee2b1d8419cf82dc5ed404cb3e85c32012cae83f33ee",
+      "bytes": 6672
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/ez_agent/main.py",
+      "sha256": "4038a06dab63ca5b8e319f68e8f09b56b5bac608017f89a6a873c75c38e8b44e",
+      "bytes": 11201
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/framework/server.py",
+      "sha256": "e0a885599b3b04c1a5ef2ddaa7d4034fdae45ff3fccacca411e93f76fecaee6f",
+      "bytes": 10210
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/open_pipeline/agent.py",
+      "sha256": "ba4c9b012b925c4d31aa3b4d0e3c541fd8a93eeb6f74f17a3d535613de5de63c",
+      "bytes": 5050
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/open_pipeline/asgi.py",
+      "sha256": "33795f5498da5c5dc727fbc5b3693dfdd071d7bba55f415b9cc07ec328be7824",
+      "bytes": 10679
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/open_pipeline/base.py",
+      "sha256": "5c3431302a04aabb2bd047078e05c2c02266c6f7efbea603ae7cee88ba97f77d",
+      "bytes": 41678
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/open_pipeline/tools.py",
+      "sha256": "17f865f8a3c64e27af71e4cb514e78440a503d1b3161678286034090f4765b62",
+      "bytes": 6862
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/algorithms/yolo_http_server/main.py",
+      "sha256": "babf9934e65382355141e8c99245e797b76df9b70856b070201fb1761b322171",
+      "bytes": 2636
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/openarch_algo/asgi.py",
+      "sha256": "f41526e212190393e76d61ad595038c1734873f1a1a60cad4242395c9ea7b149",
+      "bytes": 16532
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/opencode-v1-src/packages/opencode/package.json",
+      "sha256": "8e966e28bc7511058a782b2c21de831d24daa60af1ef2ada005a603acb017465",
+      "bytes": 5290
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/opencode-v1-src/packages/opencode/src/provider/provider.ts",
+      "sha256": "77216c71fd0079da036ac25af516a29ee45f58b52e7c63987065ca97583ee364",
+      "bytes": 80947
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/opencode-v1-src/packages/opencode/src/provider/transform.ts",
+      "sha256": "c07d49e48dd2478ad2813a10805781a72551db2fd847b7df994cc854bf654c16",
+      "bytes": 69944
+    }
+  ],
+  "static_route_inventory": {
+    "PHM_entity": {
+      "../PHM_entity/app/routers/__init__.py": [],
+      "../PHM_entity/app/routers/analysis_pipeline.py": [
+        {
+          "method": "post",
+          "path": "/",
+          "function": "create_analysis_pipeline",
+          "line": 17
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "list_analysis_pipelines",
+          "line": 35
+        },
+        {
+          "method": "get",
+          "path": "/{pipeline_id}",
+          "function": "get_analysis_pipeline",
+          "line": 48
+        },
+        {
+          "method": "put",
+          "path": "/{pipeline_id}",
+          "function": "update_analysis_pipeline",
+          "line": 59
+        },
+        {
+          "method": "delete",
+          "path": "/{pipeline_id}",
+          "function": "delete_analysis_pipeline",
+          "line": 81
+        }
+      ],
+      "../PHM_entity/app/routers/tasks.py": [
+        {
+          "method": "post",
+          "path": "/",
+          "function": "create_task",
+          "line": 13
+        },
+        {
+          "method": "delete",
+          "path": "/{task_id}",
+          "function": "delete_task",
+          "line": 20
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "list_tasks",
+          "line": 29
+        },
+        {
+          "method": "get",
+          "path": "/search",
+          "function": "search_tasks",
+          "line": 35
+        },
+        {
+          "method": "get",
+          "path": "/aircraft/{aircraft_id}",
+          "function": "get_tasks_by_aircraft",
+          "line": 41
+        },
+        {
+          "method": "get",
+          "path": "/{task_id}",
+          "function": "get_task",
+          "line": 53
+        },
+        {
+          "method": "put",
+          "path": "/{task_id}",
+          "function": "update_task",
+          "line": 62
+        }
+      ],
+      "../PHM_entity/app/routers/analysis_result.py": [
+        {
+          "method": "post",
+          "path": "/upload",
+          "function": "upload_result",
+          "line": 92
+        },
+        {
+          "method": "post",
+          "path": "/register",
+          "function": "register_result",
+          "line": 136
+        },
+        {
+          "method": "put",
+          "path": "/{result_id}",
+          "function": "update_result",
+          "line": 158
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "list_results",
+          "line": 206
+        },
+        {
+          "method": "get",
+          "path": "/{result_id}",
+          "function": "get_result",
+          "line": 220
+        },
+        {
+          "method": "delete",
+          "path": "/{result_id}",
+          "function": "delete_result",
+          "line": 246
+        }
+      ],
+      "../PHM_entity/app/routers/analysis_model.py": [
+        {
+          "method": "post",
+          "path": "/",
+          "function": "upload_model",
+          "line": 61
+        },
+        {
+          "method": "put",
+          "path": "/",
+          "function": "upsert_model",
+          "line": 114
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "list_models",
+          "line": 147
+        },
+        {
+          "method": "get",
+          "path": "/{model_id}",
+          "function": "get_model",
+          "line": 153
+        },
+        {
+          "method": "delete",
+          "path": "/{model_id}",
+          "function": "delete_model",
+          "line": 190
+        }
+      ],
+      "../PHM_entity/app/routers/analysis_alarm.py": [
+        {
+          "method": "post",
+          "path": "/",
+          "function": "create_analysis_alarms",
+          "line": 30
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "list_analysis_alarms",
+          "line": 56
+        },
+        {
+          "method": "delete",
+          "path": "/",
+          "function": "delete_analysis_alarms",
+          "line": 73
+        }
+      ],
+      "../PHM_entity/app/routers/csv_export.py": [
+        {
+          "method": "post",
+          "path": "/tasks/train",
+          "function": "train_model",
+          "line": 46
+        },
+        {
+          "method": "post",
+          "path": "/tasks/infer",
+          "function": "infer_model",
+          "line": 121
+        }
+      ],
+      "../PHM_entity/app/routers/display.py": [
+        {
+          "method": "post",
+          "path": "/display/raw-data",
+          "function": "display",
+          "line": 191
+        },
+        {
+          "method": "post",
+          "path": "/display/save",
+          "function": "save_canvas",
+          "line": 347
+        },
+        {
+          "method": "get",
+          "path": "/display/load",
+          "function": "load_canvas",
+          "line": 390
+        }
+      ]
+    },
+    "openarch_algo": {
+      "../openarch_algo/asgi.py": [
+        {
+          "method": "get",
+          "path": "/algorithms/{algorithm_id}",
+          "function": "get_algorithm_detail",
+          "line": 94
+        },
+        {
+          "method": "put",
+          "path": "/algorithms/{algorithm_id}",
+          "function": "update_algorithm",
+          "line": 111
+        },
+        {
+          "method": "get",
+          "path": "/instances",
+          "function": "get_instances",
+          "line": 129
+        },
+        {
+          "method": "get",
+          "path": "/algorithms",
+          "function": "list_algorithms",
+          "line": 151
+        },
+        {
+          "method": "post",
+          "path": "/algorithms/upload",
+          "function": "upload_algorithm",
+          "line": 162
+        },
+        {
+          "method": "post",
+          "path": "/algorithms/{algorithm_id}/cat",
+          "function": "cat_algorithm_file",
+          "line": 195
+        },
+        {
+          "method": "post",
+          "path": "/instances/{instance_id}/cat",
+          "function": "cat_algorithm_file",
+          "line": 200
+        },
+        {
+          "method": "get",
+          "path": "/templates",
+          "function": "list_templates",
+          "line": 205
+        },
+        {
+          "method": "get",
+          "path": "/templates/{template_id}",
+          "function": "get_template_detail",
+          "line": 216
+        },
+        {
+          "method": "post",
+          "path": "/templates",
+          "function": "create_template",
+          "line": 226
+        },
+        {
+          "method": "put",
+          "path": "/templates/{template_id}",
+          "function": "update_template",
+          "line": 238
+        },
+        {
+          "method": "delete",
+          "path": "/templates/{template_id}",
+          "function": "delete_template",
+          "line": 249
+        },
+        {
+          "method": "post",
+          "path": "/instances",
+          "function": "create_instance",
+          "line": 258
+        },
+        {
+          "method": "get",
+          "path": "/instances/{instance_id}",
+          "function": "get_instance",
+          "line": 272
+        },
+        {
+          "method": "get",
+          "path": "/instances/{instance_id}/publish",
+          "function": "publish_instance",
+          "line": 286
+        },
+        {
+          "method": "get",
+          "path": "/instances/{instance_id}/logs/out",
+          "function": "get_instance_logs_out",
+          "line": 301
+        },
+        {
+          "method": "get",
+          "path": "/instances/{instance_id}/logs/err",
+          "function": "get_instance_logs_err",
+          "line": 307
+        },
+        {
+          "method": "get",
+          "path": "/instances/{instance_id}/connections",
+          "function": "get_instance_connections",
+          "line": 313
+        },
+        {
+          "method": "post",
+          "path": "/instances/{instance_id}/stop",
+          "function": "stop_instance",
+          "line": 319
+        },
+        {
+          "method": "post",
+          "path": "/instances/{instance_id}/start",
+          "function": "start_instance",
+          "line": 325
+        },
+        {
+          "method": "delete",
+          "path": "/instances/{instance_id}",
+          "function": "delete_instance",
+          "line": 343
+        },
+        {
+          "method": "get",
+          "path": "/highlevel",
+          "function": "highlevel_create",
+          "line": 349
+        },
+        {
+          "method": "delete",
+          "path": "/highlevel/{instance_id_or_prefix}",
+          "function": "highlevel_delete",
+          "line": 414
+        },
+        {
+          "method": "post",
+          "path": "/highlevel/{instance_id_or_prefix}/load",
+          "function": "highlevel_load",
+          "line": 419
+        },
+        {
+          "method": "get",
+          "path": "/highlevel/{instance_id_or_prefix}/restart",
+          "function": "highlevel_restart",
+          "line": 431
+        },
+        {
+          "method": "post",
+          "path": "/highlevel/{instance_id_or_prefix}/infer",
+          "function": "highlevel_infer",
+          "line": 436
+        },
+        {
+          "method": "post",
+          "path": "/highlevel/{instance_id_or_prefix}/train",
+          "function": "highlevel_train",
+          "line": 454
+        },
+        {
+          "method": "get",
+          "path": "/highlevel/{instance_id_or_prefix}/state",
+          "function": "highlevel_state",
+          "line": 472
+        },
+        {
+          "method": "websocket",
+          "path": "/instances/{instance_id}/attach/{iowrapper_id}",
+          "function": "attach_instance",
+          "line": 495
+        },
+        {
+          "method": "get",
+          "path": "/rlfa",
+          "function": "rlfa",
+          "line": 508
+        },
+        {
+          "method": "get",
+          "path": "/console",
+          "function": "get_console",
+          "line": 513
+        },
+        {
+          "method": "get",
+          "path": "/index.html",
+          "function": "read_root",
+          "line": 518
+        }
+      ],
+      "../openarch_algo/algorithms/open_pipeline/asgi.py": [
+        {
+          "method": "get",
+          "path": "/pipeline",
+          "function": "list_pipelines",
+          "line": 57
+        },
+        {
+          "method": "get",
+          "path": "/pipeline/{pipeline_id}",
+          "function": "get_pipeline",
+          "line": 61
+        },
+        {
+          "method": "post",
+          "path": "/pipeline",
+          "function": "create_pipeline",
+          "line": 70
+        },
+        {
+          "method": "put",
+          "path": "/pipeline/{pipeline_id}",
+          "function": "update_pipeline",
+          "line": 76
+        },
+        {
+          "method": "delete",
+          "path": "/pipeline/{pipeline_id}",
+          "function": "delete_pipeline",
+          "line": 84
+        },
+        {
+          "method": "put",
+          "path": "/{pipeline_id}/rename",
+          "function": "rename_pipeline",
+          "line": 97
+        },
+        {
+          "method": "post",
+          "path": "/{pipeline_id}/run",
+          "function": "run_pipeline_with_id",
+          "line": 115
+        },
+        {
+          "method": "post",
+          "path": "/run",
+          "function": "run_pipeline",
+          "line": 139
+        },
+        {
+          "method": "post",
+          "path": "/cron/generate",
+          "function": "cron_generate",
+          "line": 168
+        },
+        {
+          "method": "get",
+          "path": "/node/types",
+          "function": "list_node_types",
+          "line": 206
+        },
+        {
+          "method": "get",
+          "path": "/node/schema/{type}",
+          "function": "node_schema",
+          "line": 222
+        },
+        {
+          "method": "get",
+          "path": "/node/help/{type}",
+          "function": "node_help",
+          "line": 230
+        },
+        {
+          "method": "post",
+          "path": "/agent/chat",
+          "function": "agent_chat",
+          "line": 301
+        },
+        {
+          "method": "get",
+          "path": "/instance/list",
+          "function": "instances",
+          "line": 321
+        },
+        {
+          "method": "get",
+          "path": "/{pipeline_id}/cron/contexts",
+          "function": "list_cron_contexts",
+          "line": 326
+        },
+        {
+          "method": "get",
+          "path": "/{pipeline_id}/cron/contexts/{filename:path}",
+          "function": "get_cron_context",
+          "line": 331
+        },
+        {
+          "method": "get",
+          "path": "/cron/status",
+          "function": "cron_status",
+          "line": 339
+        },
+        {
+          "method": "get",
+          "path": "/{pipeline_id}/cron/next",
+          "function": "cron_next",
+          "line": 344
+        },
+        {
+          "method": "get",
+          "path": "/",
+          "function": "serve_index",
+          "line": 352
+        }
+      ],
+      "../openarch_algo/algorithms/framework/server.py": [
+        {
+          "method": "get",
+          "path": "/",
+          "function": "index",
+          "line": 286
+        },
+        {
+          "method": "post",
+          "path": "/save",
+          "function": "save",
+          "line": 290
+        },
+        {
+          "method": "post",
+          "path": "/load",
+          "function": "load",
+          "line": 294
+        },
+        {
+          "method": "get",
+          "path": "/unload",
+          "function": "unload",
+          "line": 298
+        },
+        {
+          "method": "post",
+          "path": "/train",
+          "function": "train",
+          "line": 302
+        },
+        {
+          "method": "post",
+          "path": "/infer",
+          "function": "infer",
+          "line": 308
+        },
+        {
+          "method": "get",
+          "path": "/state/{n}",
+          "function": "state",
+          "line": 314
+        },
+        {
+          "method": "get",
+          "path": "/wait",
+          "function": "wait",
+          "line": 323
+        },
+        {
+          "method": "get",
+          "path": "/stop",
+          "function": "stop",
+          "line": 327
+        }
+      ]
+    },
+    "data_module": {
+      "../data_module/src/main/java/com/project/phm/controller/PlatformConfigController.java": [
+        {
+          "line": 19,
+          "mapping": "@RequestMapping(\"/external-platforms\")"
+        },
+        {
+          "line": 30,
+          "mapping": "@GetMapping"
+        },
+        {
+          "line": 36,
+          "mapping": "@GetMapping(\"/{id}\")"
+        },
+        {
+          "line": 44,
+          "mapping": "@PostMapping"
+        },
+        {
+          "line": 69,
+          "mapping": "@PutMapping(\"/{id}\")"
+        },
+        {
+          "line": 95,
+          "mapping": "@DeleteMapping(\"/{id}\")"
+        },
+        {
+          "line": 112,
+          "mapping": "@PostMapping(\"/{id}/test\")"
+        },
+        {
+          "line": 129,
+          "mapping": "@PostMapping(\"/test\")"
+        }
+      ],
+      "../data_module/src/main/java/com/project/phm/controller/CsvController.java": [
+        {
+          "line": 36,
+          "mapping": "@RequestMapping(\"/csv\")"
+        },
+        {
+          "line": 66,
+          "mapping": "@PostMapping(value = \"/analyze-columns\", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)"
+        },
+        {
+          "line": 91,
+          "mapping": "@PostMapping(value = \"/preview\", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)"
+        },
+        {
+          "line": 121,
+          "mapping": "@PostMapping(value = \"/upload\", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)"
+        },
+        {
+          "line": 155,
+          "mapping": "@GetMapping(\"/query\")"
+        },
+        {
+          "line": 181,
+          "mapping": "@GetMapping(\"/tables\")"
+        },
+        {
+          "line": 224,
+          "mapping": "@GetMapping(\"/overview\")"
+        },
+        {
+          "line": 278,
+          "mapping": "@GetMapping(\"/query-range\")"
+        },
+        {
+          "line": 320,
+          "mapping": "@PostMapping(\"/sql\")"
+        },
+        {
+          "line": 353,
+          "mapping": "@GetMapping(\"/list\")"
+        },
+        {
+          "line": 369,
+          "mapping": "@PostMapping(\"/delete\")"
+        },
+        {
+          "line": 386,
+          "mapping": "@PostMapping(\"/truncate\")"
+        },
+        {
+          "line": 402,
+          "mapping": "@PostMapping(\"/drop\")"
+        },
+        {
+          "line": 424,
+          "mapping": "@GetMapping(\"/export\")"
+        },
+        {
+          "line": 503,
+          "mapping": "@GetMapping(\"/export-columns\")"
+        },
+        {
+          "line": 574,
+          "mapping": "@PostMapping(\"/query-timeseries\")"
+        }
+      ],
+      "../data_module/src/main/java/com/project/phm/controller/UnifiedSortieController.java": [
+        {
+          "line": 40,
+          "mapping": "@RequestMapping(\"/unified\")"
+        },
+        {
+          "line": 66,
+          "mapping": "@PostMapping(\"/sortie/query\")"
+        },
+        {
+          "line": 77,
+          "mapping": "@GetMapping(\"/model/query\")"
+        },
+        {
+          "line": 90,
+          "mapping": "@GetMapping(\"/aircraft/query\")"
+        },
+        {
+          "line": 105,
+          "mapping": "@GetMapping(\"/config/query\")"
+        },
+        {
+          "line": 122,
+          "mapping": "@PostMapping(\"/timeseries/query\")"
+        }
+      ],
+      "../data_module/src/main/java/com/project/phm/controller/AircraftController.java": [
+        {
+          "line": 20,
+          "mapping": "@RequestMapping(\"/aircraft\")"
+        },
+        {
+          "line": 36,
+          "mapping": "@GetMapping(\"/models\")"
+        },
+        {
+          "line": 56,
+          "mapping": "@PostMapping(\"/models\")"
+        },
+        {
+          "line": 71,
+          "mapping": "@DeleteMapping(\"/models/{modelCode}\")"
+        },
+        {
+          "line": 91,
+          "mapping": "@GetMapping(\"/plane\")"
+        },
+        {
+          "line": 104,
+          "mapping": "@GetMapping(\"/plane/{aircraftNumber}\")"
+        },
+        {
+          "line": 132,
+          "mapping": "@PostMapping(\"/plane\")"
+        },
+        {
+          "line": 147,
+          "mapping": "@DeleteMapping(\"/plane/{aircraftNumber}\")"
+        },
+        {
+          "line": 163,
+          "mapping": "@GetMapping(\"/aircraft-numbers\")"
+        },
+        {
+          "line": 179,
+          "mapping": "@GetMapping(\"/config-items\")"
+        },
+        {
+          "line": 192,
+          "mapping": "@GetMapping(\"/config-items/tree\")"
+        },
+        {
+          "line": 205,
+          "mapping": "@GetMapping(\"/config-items/select-list\")"
+        },
+        {
+          "line": 250,
+          "mapping": "@PostMapping(\"/config-items\")"
+        },
+        {
+          "line": 267,
+          "mapping": "@DeleteMapping(\"/config-items/{itemId}\")"
+        },
+        {
+          "line": 288,
+          "mapping": "@GetMapping(\"/mappings\")"
+        },
+        {
+          "line": 310,
+          "mapping": "@GetMapping(\"/sorties\")"
+        },
+        {
+          "line": 323,
+          "mapping": "@GetMapping(\"/sorties/{sortieId}\")"
+        },
+        {
+          "line": 350,
+          "mapping": "@PostMapping(\"/sorties\")"
+        },
+        {
+          "line": 365,
+          "mapping": "@DeleteMapping(\"/sorties/{sortieId}\")"
+        }
+      ]
+    }
+  },
+  "historical_reports": [
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/docs/research/qwen35-9b-64k-focused.md",
+      "sha256": "b20de2050fd51ba73131e8833bdbed4ac22146c5222ee25f1a188fe634594747"
+    },
+    {
+      "path": "/home/outsiderzz/Projects/PHM-integration/RAG/docs/research/phm-live-context-results.md",
+      "sha256": "44c4717bf4427d649985e003db75b2bfcf15936c37e58dcf67edad4ae4aa29d8"
+    }
+  ],
+  "pause_cleanup": {
+    "path": "/home/outsiderzz/Projects/PHM-integration/RAG/data/phm_system_eval/optimization-v1/runtime/research-pause-cleanup.json",
+    "sha256": "8ed7a9eae9efd6d839deee568a32af66550c6c94a0524a37e7a4dd641ddc5b47"
+  },
+  "limitations": [
+    "Static route inventory is not a live endpoint or full behavioral test.",
+    "Model-card numbers are issuer-reported and not local quantized results.",
+    "Theoretical KV payloads are not whole-GPU measured peaks.",
+    "Downloaded source files were read, not executed."
+  ]
+}

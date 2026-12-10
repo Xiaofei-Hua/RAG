@@ -1,0 +1,191 @@
+{
+  "at": "2026-09-13T06:52:56.866418+00:00",
+  "new_archives": [
+    {
+      "archive": "phm-live-corpus.tar.gz",
+      "files": 480,
+      "sha256": "fed9181af1ff2e3d8f812348e8d5c10f8576d3ae38e48058d2f9e5b8051a553c"
+    },
+    {
+      "archive": "phm-live-9b-64k.tar.gz",
+      "files": 1815,
+      "sha256": "62237cac31677f692fd08e28f2fdb4647018bf74137af8d5a95dfe9ef64ec723"
+    },
+    {
+      "archive": "phm-live-4b-64k-partial.tar.gz",
+      "files": 227,
+      "sha256": "3dfe1eb050f50530646ec1697601e31c09428bfb207c247b29c74482a074e15a"
+    },
+    {
+      "archive": "phm-live-4b-64k-recovery.tar.gz",
+      "files": 841,
+      "sha256": "bb2cd9cd6fdb48fe935ab9736ed543a254501e819917b1f4aad84fc242b86ab1"
+    },
+    {
+      "archive": "phm-live-4b-128k.tar.gz",
+      "files": 986,
+      "sha256": "24eaa1ee42cf1877de5e0d9b6fc5f2ceb293092c40afdbb7f0541524c06e5359"
+    },
+    {
+      "archive": "phm-live-runtime-evidence.tar.gz",
+      "files": 153,
+      "sha256": "4206dc021ef4677a0aaefd5b5ee6f3eed8298a8926194329ff2cfcfd9f6d8e41"
+    }
+  ],
+  "new_archived_files": 4502,
+  "old_archives": [
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "sha256": "ba4eabd3662ffbdca7f92e18c27fad7c386c42c7edc91bffc173a7463449d926",
+      "unchanged_from_commit": "a080fd2"
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "sha256": "2b1432343d9836c2bbd4a9a89e4f35e4a2ae7da644cd4114e6e084e7a0028cfc",
+      "unchanged_from_commit": "a080fd2"
+    },
+    {
+      "archive": "phm-context-corpus-v3.tar.gz",
+      "sha256": "8c6f9642d4e5f7d62bb9fe87be9df38e8e878d2f2b50f07bfeacf3db8f5a88e9",
+      "unchanged_from_commit": "a080fd2"
+    },
+    {
+      "archive": "phm-system-4b-canonical.tar.gz",
+      "sha256": "febc54de0a8b74de4acfd46b3c899e15805fbe237b0a8b25a00fd7c21919b8c4",
+      "unchanged_from_commit": "a080fd2"
+    },
+    {
+      "archive": "phm-system-9b-canonical.tar.gz",
+      "sha256": "bfdd7ff6cc31d8e7c338756159f2045f36fd1c5433ae7693cfa0702c0bb46bcc",
+      "unchanged_from_commit": "a080fd2"
+    }
+  ],
+  "direct_exports_verified": 10,
+  "changed_markdown_links_verified": 27,
+  "formal_live_results": {
+    "run-9b": {
+      "cases": 24,
+      "pass": 11,
+      "fail": 10,
+      "unavailable": 3,
+      "full_chain": 15
+    },
+    "run-4b-64k-recovery": {
+      "cases": 12,
+      "pass": 7,
+      "fail": 5,
+      "unavailable": 0,
+      "full_chain": 8
+    },
+    "run-4b-128k": {
+      "cases": 15,
+      "pass": 8,
+      "fail": 7,
+      "unavailable": 0,
+      "full_chain": 8
+    }
+  },
+  "code_commits": [
+    {
+      "commit": "fb539d7e0ddff8d7b3376d01addd5b8cd8dce72d",
+      "subject": "docs(phm): specify original-component live acceptance",
+      "changed_lines": 276,
+      "paths": [
+        "docs/specs/phm-live-acceptance/requirements.md",
+        "docs/specs/phm-live-acceptance/design.md",
+        "docs/specs/phm-live-acceptance/tasks.md",
+        "docs/specs/phm-live-acceptance/review/critic.md",
+        "docs/specs/phm-live-acceptance/review/defender.md"
+      ]
+    },
+    {
+      "commit": "ce59e16c6f675ab304521e4e1342a900575b1571",
+      "subject": "feat(phm): verify database bindings and canonical input rows",
+      "changed_lines": 429,
+      "paths": [
+        "scripts/phm_system_eval/live_contracts.py",
+        "tests/unit/test_phm_live_contracts.py",
+        "tests/e2e/test_phm_live_database.py"
+      ]
+    },
+    {
+      "commit": "fcfc10ba5dc08d6ab41664159483c8c4bcd04863",
+      "subject": "feat(phm): verify live process source and routing ownership",
+      "changed_lines": 306,
+      "paths": [
+        "scripts/phm_system_eval/live_ownership.py",
+        "tests/e2e/test_phm_live_critic_routing.py",
+        "tests/e2e/test_phm_live_inference.py"
+      ]
+    },
+    {
+      "commit": "5e52ff2ad6d38daf83fde4e2008e91d3bf26b941",
+      "subject": "feat(phm): bridge original components with failure quarantine",
+      "changed_lines": 346,
+      "paths": [
+        "scripts/phm_system_eval/live_bridge.py",
+        "tests/e2e/test_phm_live_bridge.py"
+      ]
+    },
+    {
+      "commit": "873085d0408f753e0514e498a9e8032a3d2efc9e",
+      "subject": "feat(phm): prepare isolated live corpus and database fixtures",
+      "changed_lines": 392,
+      "paths": [
+        "scripts/phm_system_eval/live_prepare.py",
+        "tests/unit/test_phm_live_corpus.py",
+        "tests/e2e/test_phm_live_seeding.py"
+      ]
+    },
+    {
+      "commit": "4af83b754ca98161fc25d825772d792765bc474a",
+      "subject": "feat(phm): inspect effective container resource boundaries",
+      "changed_lines": 201,
+      "paths": [
+        "scripts/phm_system_eval/live_resources.py",
+        "tests/unit/test_phm_live_resources.py",
+        "tests/unit/test_phm_live_defender_resources.py"
+      ]
+    },
+    {
+      "commit": "c59b329081e33772647527ef498f62bbd05e3a47",
+      "subject": "feat(phm): require complete live evidence in system matrices",
+      "changed_lines": 406,
+      "paths": [
+        "scripts/phm_system_eval/live_gate.py",
+        "tests/unit/test_phm_live_gate.py",
+        "tests/unit/test_phm_live_critic_gate.py",
+        "scripts/phm_system_eval/runner.py",
+        "scripts/phm_system_eval/analyze.py",
+        "tests/unit/test_phm_system_analysis.py"
+      ]
+    },
+    {
+      "commit": "c1543eae71f83449e17f608d90ce35f883a73803",
+      "subject": "test(phm): cover live cancellation and evidence substitution",
+      "changed_lines": 442,
+      "paths": [
+        "tests/e2e/test_phm_live_critic_lifecycle.py",
+        "tests/e2e/test_phm_live_defender_boundaries.py"
+      ]
+    },
+    {
+      "commit": "059f4271bebfe802cabe5ae4e00e2843c0b289ca",
+      "subject": "fix(storage): resolve redirected default paths at construction",
+      "changed_lines": 330,
+      "paths": [
+        "agent/memory/store.py",
+        "agent/feedback/escalation.py",
+        "tests/unit/test_rag_core_correctness.py",
+        "tests/unit/test_store_default_paths.py",
+        "tests/e2e/test_store_path_sealing.py",
+        "docs/specs/phm-test-data-isolation/requirements.md",
+        "docs/specs/phm-test-data-isolation/design.md",
+        "docs/specs/phm-test-data-isolation/tasks.md",
+        "docs/specs/phm-test-data-isolation/review/critic.md",
+        "docs/specs/phm-test-data-isolation/review/defender.md"
+      ]
+    }
+  ],
+  "note": "Read-only verification of compressed bytes, existing commits and final raw scores; no regrading or model/service runs."
+}

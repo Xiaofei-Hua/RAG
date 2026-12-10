@@ -1,0 +1,366 @@
+{
+  "phase": "exploration",
+  "native_cases": 65,
+  "runs": [
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p0-exploration",
+      "profile": "p0",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": false,
+      "phase": "exploration",
+      "results": 15,
+      "strict": 5,
+      "unknown": 0,
+      "tools": {
+        "passed": 3,
+        "total": 6
+      },
+      "qa": {
+        "strict": 2,
+        "total": 9,
+        "output_limit": 0
+      },
+      "elapsed_sum_s": 96.518664979998,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 1,
+          "cases": 5,
+          "seconds": 10.549450304002676
+        },
+        {
+          "target": 16384,
+          "strict": 3,
+          "cases": 5,
+          "seconds": 30.664077678997273
+        },
+        {
+          "target": 32768,
+          "strict": 1,
+          "cases": 5,
+          "seconds": 55.305136996998044
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_chain-s101-t4096/result.json": "cf5b6f486e698417a32583f50ff1b0eebda0b5d3f93c05bd77f750f8a825067b",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_single-s101-t16384/result.json": "19f3bb0266094bc4eaa925496c3ed3da8ec6bb23bf5adbacc667e08e3bd8d5b7",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_chain-s101-t16384/result.json": "dd21bf0057c4f2c8ba96e6a08121a1b0967f0135cc1842512624976111ecfd39",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_single-s101-t4096/result.json": "17311ca24cdb6ecf820b8e47fb8e4607314b772dc031a872db81a122370c3a89",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/missing_evidence-s101-t32768/result.json": "f1fc89fbb4cb3003828815834d3f8c3e296a429cba07f006f25de7bc8abf9a92",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/multi_hop-s101-t32768/result.json": "d5f0fe0f77775d584da008e963419e6b8a9b0b640d9fb03449e5ed1914ffa3bf",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/version_conflict-s101-t32768/result.json": "01145b1e999299fa0ceb6601dcd75d639b03b065996ea9f2d10eca5971e57079",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/multi_hop-s101-t4096/result.json": "969da9b87de37f6434b51dd687c713c96181e4163e26612510ea7e81e64dabe5",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/missing_evidence-s101-t16384/result.json": "8119270687cfb0f17e351349bdc6ea4df4f256674c975d91896b4764787cf2a0",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_single-s101-t32768/result.json": "e354f0843f544201c1224f9dd82be2d22d468b1f5f49902da96006089930b0ca",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/missing_evidence-s101-t4096/result.json": "6bc59e3000aee3f66fe4647d4cad7b50f866720a4a65b6154eb693e610fa58c0",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/version_conflict-s101-t16384/result.json": "d73b985c4d960af4505fd8d8cbdb79d23f2101b72721a71071cba8a1f56e37e1",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/multi_hop-s101-t16384/result.json": "351d496751a1ed3ed8f46b265d21351a71c3de1c8adca00e5ec29cb1767d645b",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/tool_chain-s101-t32768/result.json": "221e39d123168a114f7ea35eeffde2e1c95d36f4799005ad5abdd3e9d2d50415",
+        "data/phm_system_eval/optimization-v2/native-p0-exploration/cases/version_conflict-s101-t4096/result.json": "cf2cde7a85c40f330f474dcbdd61fb531c38b396002c98bc319e1e22d5452f4b"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p1-exploration",
+      "profile": "p1",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": false,
+      "phase": "exploration",
+      "results": 15,
+      "strict": 5,
+      "unknown": 0,
+      "tools": {
+        "passed": 3,
+        "total": 6
+      },
+      "qa": {
+        "strict": 2,
+        "total": 9,
+        "output_limit": 0
+      },
+      "elapsed_sum_s": 96.41078038600608,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 1,
+          "cases": 5,
+          "seconds": 10.347723571001552
+        },
+        {
+          "target": 16384,
+          "strict": 3,
+          "cases": 5,
+          "seconds": 30.311048461004248
+        },
+        {
+          "target": 32768,
+          "strict": 1,
+          "cases": 5,
+          "seconds": 55.75200835400028
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_chain-s101-t4096/result.json": "b21beaa63a091fe4a471a6fea2f3b03990a7227b67c9ac6e5859c6b8043ad43c",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_single-s101-t16384/result.json": "2b73d02283ec7be48bfefa674b69a33c09ca09bc8e3df2b25ad2ab519a2cb8b9",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_chain-s101-t16384/result.json": "d2efdd488a6035da79f22ccb84b91932ac5c5c61692088cdceed620ef9b83bb1",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_single-s101-t4096/result.json": "4d7b8f7df08f9e8e70bac25c6d5647fa0e6d1affa698fcd395e26c7565c9e5f2",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/missing_evidence-s101-t32768/result.json": "2cdc774425573eae50e38c08121a73239531950a2f8e8fb75cc2d293d3fa6e8c",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/multi_hop-s101-t32768/result.json": "29c9d4bae63ddf1465d9a9c8d1e9a589e40ec09c164871f09c7375738fb87e84",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/version_conflict-s101-t32768/result.json": "028af3f5ea5abd8f0992134938eb4ae3cc4a85fd81799407215b4d8ab07e21c8",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/multi_hop-s101-t4096/result.json": "843c6393a0238dc2fde912c807478476b99e8a1a9f3c158c6bea9f2347c35429",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/missing_evidence-s101-t16384/result.json": "fcd3ec604a0738d157eaac766470bc97b31ddf4c9aa2261804f2770830764877",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_single-s101-t32768/result.json": "13615cba2b3cd8608205862307242ccc5e27d2311c7e3aa4fd774bbfa086e763",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/missing_evidence-s101-t4096/result.json": "86eaf200b7205391db6837982aa5720e8cfd85a38fda6a18dce3173496b2981d",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/version_conflict-s101-t16384/result.json": "2c93714a14c51d9d011ab53b5322ae907f858190d25c95e7a620ec044c7760d0",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/multi_hop-s101-t16384/result.json": "652ecc8948314c5c0f2043f46ef2e425ef3d885c8024cf13560da5ea74c58ecc",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/tool_chain-s101-t32768/result.json": "513198af720520e85efa565344b14f0265ad835d36044e95f7603eddfc9f944a",
+        "data/phm_system_eval/optimization-v2/native-p1-exploration/cases/version_conflict-s101-t4096/result.json": "be71c18123ad286edee6e9e94df4e8eaf5a2d8b25cec32c5d788c521cfe38273"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p2-exploration",
+      "profile": "p2",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": true,
+      "phase": "exploration",
+      "results": 15,
+      "strict": 6,
+      "unknown": 0,
+      "tools": {
+        "passed": 6,
+        "total": 6
+      },
+      "qa": {
+        "strict": 0,
+        "total": 9,
+        "output_limit": 9
+      },
+      "elapsed_sum_s": 507.0408649990022,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 2,
+          "cases": 5,
+          "seconds": 134.15211044300668
+        },
+        {
+          "target": 16384,
+          "strict": 2,
+          "cases": 5,
+          "seconds": 161.23071557299772
+        },
+        {
+          "target": 32768,
+          "strict": 2,
+          "cases": 5,
+          "seconds": 211.65803898299782
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_chain-s101-t4096/result.json": "b8d90915b69f58a6542061d67210e10f495dc3c19b83822f8485f908c6cab78d",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_single-s101-t16384/result.json": "f74bbfaddc7410ad85137d0906b50cd57beda7e1e95e20c3878eb3f7ce6cfd7b",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_chain-s101-t16384/result.json": "ac565068db3b9f682133c5e513cf7c759d8b80d29dee0f2c238a998618e8b10a",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_single-s101-t4096/result.json": "80550815a2c963871a15023d78feea2e305a7331e68ecf06ef17dac9be9ad3bb",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/missing_evidence-s101-t32768/result.json": "812776747232f4f3150c25b0614e82da2d455a0bc1b5167948c98414d768d1d7",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/multi_hop-s101-t32768/result.json": "92d8c6e96df12bbeffd249f07ddb40947d763a18710e95a22a5d2c2153efed2e",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/version_conflict-s101-t32768/result.json": "533a4b69726f592f75001f6c9de9bb12733bdee7f9558a38d875135ed93c1993",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/multi_hop-s101-t4096/result.json": "3143daeb9fdfa16b2fbe7a5ebc1a18c1dd598361360de52ce4e3116048b78849",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/missing_evidence-s101-t16384/result.json": "3ac5c6f8835fbf80874961ba92f2016a553985ac498bef35927347875a4994e1",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_single-s101-t32768/result.json": "ca88cf30c0b4656ee4d743263c3ce8f3d5e7f14e207bb0c58fe0e0599a7cbf47",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/missing_evidence-s101-t4096/result.json": "03c280f1c9aba673beb09bec826cb2c68d17dbeae73492ba9e32902d078a4050",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/version_conflict-s101-t16384/result.json": "f0e8fe54b6b6e8ee9ef806a01fb1ca610a6b9ba255b951643de2c481845e68eb",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/multi_hop-s101-t16384/result.json": "6d494a2fdb8f0f9aad0e098de876c001faca9174255b83a12c128448d959ec47",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/tool_chain-s101-t32768/result.json": "cf144f81615fb87a22b6681107034f99d28d37f992266288b5524c5f1fefdc01",
+        "data/phm_system_eval/optimization-v2/native-p2-exploration/cases/version_conflict-s101-t4096/result.json": "37ce98f33bdcb9378cde2317bd808e45c1a106e53f4c05ada7317c8834a19119"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p3-short-exploration",
+      "profile": "p3",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 0.0
+      },
+      "thinking": true,
+      "phase": "exploration",
+      "results": 5,
+      "strict": 2,
+      "unknown": 0,
+      "tools": {
+        "passed": 2,
+        "total": 2
+      },
+      "qa": {
+        "strict": 0,
+        "total": 3,
+        "output_limit": 3
+      },
+      "elapsed_sum_s": 133.41058477999468,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 2,
+          "cases": 5,
+          "seconds": 133.41058477999468
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p3-short-exploration/cases/tool_chain-s101-t4096/result.json": "09b9eafb00db6ecf49407e29e234cec5f872ab722089f16eafd71e52bcfe1aca",
+        "data/phm_system_eval/optimization-v2/native-p3-short-exploration/cases/tool_single-s101-t4096/result.json": "ce620b32eb7157972474e1bf3dcbeb247b634a801c6b0ea2432eeddff0572573",
+        "data/phm_system_eval/optimization-v2/native-p3-short-exploration/cases/multi_hop-s101-t4096/result.json": "26bcd8763f273d64c86e2ac39db64c7aac2945bf4967d3d14ff11e7cab8ba80a",
+        "data/phm_system_eval/optimization-v2/native-p3-short-exploration/cases/missing_evidence-s101-t4096/result.json": "5fbd985266d704cb4fb9c0da54a0676170e9c46162fb6fa7b6ca626993800443",
+        "data/phm_system_eval/optimization-v2/native-p3-short-exploration/cases/version_conflict-s101-t4096/result.json": "b25bb5c9d01f40bcd101656838f864a2b64af5c35d4e30980e86baac38d5c3ce"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p4-short-exploration",
+      "profile": "p4",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 8192,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": true,
+      "phase": "exploration",
+      "results": 5,
+      "strict": 3,
+      "unknown": 0,
+      "tools": {
+        "passed": 2,
+        "total": 2
+      },
+      "qa": {
+        "strict": 1,
+        "total": 3,
+        "output_limit": 1
+      },
+      "elapsed_sum_s": 223.62390284499998,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 3,
+          "cases": 5,
+          "seconds": 223.62390284499998
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p4-short-exploration/cases/tool_chain-s101-t4096/result.json": "29bf94e0949a4441904e5567ef05ad316f33c7a61fff26fe4474e7f11b152b5f",
+        "data/phm_system_eval/optimization-v2/native-p4-short-exploration/cases/tool_single-s101-t4096/result.json": "2065f64c1352b359f785c4c91eb86c0a91fef43d67f5c8f8d17662b45746bf8c",
+        "data/phm_system_eval/optimization-v2/native-p4-short-exploration/cases/multi_hop-s101-t4096/result.json": "eaab27a8acee249a9d25482cee64c97be44d567ec19ad8e37afec53221274f88",
+        "data/phm_system_eval/optimization-v2/native-p4-short-exploration/cases/missing_evidence-s101-t4096/result.json": "eec6299efd62fdc495c36a718cf9da870269804962c2c14bfc8b00f5d8f686db",
+        "data/phm_system_eval/optimization-v2/native-p4-short-exploration/cases/version_conflict-s101-t4096/result.json": "13e37136e3b225dc8c7702ba5652f912920d03739b2ae4c17dc87525df6a29bf"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p5-short-exploration",
+      "profile": "p5",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": false,
+      "phase": "exploration",
+      "results": 5,
+      "strict": 4,
+      "unknown": 0,
+      "tools": {
+        "passed": 2,
+        "total": 2
+      },
+      "qa": {
+        "strict": 2,
+        "total": 3,
+        "output_limit": 0
+      },
+      "elapsed_sum_s": 11.51734658899295,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 4,
+          "cases": 5,
+          "seconds": 11.51734658899295
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p5-short-exploration/cases/tool_chain-s101-t4096/result.json": "72ac0786be53f33462bdf7f10ca5bcbbef58134f4ca40878f07ec3b91a83c9f3",
+        "data/phm_system_eval/optimization-v2/native-p5-short-exploration/cases/tool_single-s101-t4096/result.json": "8644ff81eb03052229591fdeb52291310de00e83186aa7ea63f8c8a034525690",
+        "data/phm_system_eval/optimization-v2/native-p5-short-exploration/cases/multi_hop-s101-t4096/result.json": "924ac71e2797c470b86cd299d571e0eb56760f0065d7c3469f4966b8a60543ff",
+        "data/phm_system_eval/optimization-v2/native-p5-short-exploration/cases/missing_evidence-s101-t4096/result.json": "85aa99be64eda3f9aa50fce863016d79a2be6cea42988d28a12f3f86e09df555",
+        "data/phm_system_eval/optimization-v2/native-p5-short-exploration/cases/version_conflict-s101-t4096/result.json": "1e92f18730cd6d3edd38a42289429f3ce7cc55055a53def3a610a4174889f1dc"
+      }
+    },
+    {
+      "run": "data/phm_system_eval/optimization-v2/native-p6-short-exploration",
+      "profile": "p6",
+      "options": {
+        "num_ctx": 65536,
+        "num_predict": 4096,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "top_k": 20,
+        "presence_penalty": 1.5
+      },
+      "thinking": true,
+      "phase": "exploration",
+      "results": 5,
+      "strict": 2,
+      "unknown": 0,
+      "tools": {
+        "passed": 2,
+        "total": 2
+      },
+      "qa": {
+        "strict": 0,
+        "total": 3,
+        "output_limit": 3
+      },
+      "elapsed_sum_s": 133.2754616260063,
+      "per_length": [
+        {
+          "target": 4096,
+          "strict": 2,
+          "cases": 5,
+          "seconds": 133.2754616260063
+        }
+      ],
+      "source_sha256": {
+        "data/phm_system_eval/optimization-v2/native-p6-short-exploration/cases/tool_chain-s101-t4096/result.json": "028aa84f258a2da0650fa2332d822e8bc954ca18ab99953e25232695bf17e5e2",
+        "data/phm_system_eval/optimization-v2/native-p6-short-exploration/cases/tool_single-s101-t4096/result.json": "366bacde48a3e08034962d85cf53a28cc164dd682814fcc9f4855f2ba3975bf4",
+        "data/phm_system_eval/optimization-v2/native-p6-short-exploration/cases/multi_hop-s101-t4096/result.json": "0deda0b0a14034ab196cf50cb1856938e4d5a97ad9d05cc3907e9212eeb8ff51",
+        "data/phm_system_eval/optimization-v2/native-p6-short-exploration/cases/missing_evidence-s101-t4096/result.json": "41a71a8354dec6bf3dd2c6351efc2b19cf8119a8d4bbcafdb398789ce2361146",
+        "data/phm_system_eval/optimization-v2/native-p6-short-exploration/cases/version_conflict-s101-t4096/result.json": "7dda626d0381190c33d87dd6657877a26ec3cc5dbb421aeb0bd21d9530813c37"
+      }
+    }
+  ]
+}

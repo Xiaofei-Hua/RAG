@@ -1,0 +1,30 @@
+{
+  "all_verified": true,
+  "archives": [
+    {
+      "archive": "native-model-baseline.tar.gz",
+      "files_verified": 32,
+      "sha256": "ba4eabd3662ffbdca7f92e18c27fad7c386c42c7edc91bffc173a7463449d926"
+    },
+    {
+      "archive": "opencode-component-baseline.tar.gz",
+      "files_verified": 251,
+      "sha256": "2b1432343d9836c2bbd4a9a89e4f35e4a2ae7da644cd4114e6e084e7a0028cfc"
+    },
+    {
+      "archive": "phm-context-corpus-v3.tar.gz",
+      "files_verified": 240,
+      "sha256": "8c6f9642d4e5f7d62bb9fe87be9df38e8e878d2f2b50f07bfeacf3db8f5a88e9"
+    },
+    {
+      "archive": "phm-system-4b-canonical.tar.gz",
+      "files_verified": 723,
+      "sha256": "febc54de0a8b74de4acfd46b3c899e15805fbe237b0a8b25a00fd7c21919b8c4"
+    },
+    {
+      "archive": "phm-system-9b-canonical.tar.gz",
+      "files_verified": 1698,
+      "sha256": "bfdd7ff6cc31d8e7c338756159f2045f36fd1c5433ae7693cfa0702c0bb46bcc"
+    }
+  ]
+}

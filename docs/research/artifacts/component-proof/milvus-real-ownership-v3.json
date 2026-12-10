@@ -1,0 +1,184 @@
+[
+  {
+    "health_path": "/health",
+    "before": {
+      "query": "TEST-PHM-5070 PHM-EVIDENCE-63A9 核验前0",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.01639344262295082,
+          "retrieval_score": 0.01639344262295082,
+          "rerank_score": 0.7576674818992615,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 18577.91608200023
+    },
+    "health": {
+      "status": "healthy",
+      "timestamp": 1789207546.4597201,
+      "circuits": {
+        "llm": "closed",
+        "retriever": "closed"
+      },
+      "embedding_compatible": true,
+      "runtime_config": {
+        "schema_version": 1,
+        "fingerprint": "58073acd151c"
+      }
+    },
+    "after": {
+      "query": "TEST-PHM-5070 SYNTHETIC-MANUAL-01 核验后0",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.01639344262295082,
+          "retrieval_score": 0.01639344262295082,
+          "rerank_score": 0.7801008224487305,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 62.49951500012685
+    },
+    "dense": {
+      "query": "TEST-PHM-5070 维护周期 dense after0",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.6662646532058716,
+          "retrieval_score": null,
+          "rerank_score": null,
+          "rerank_applied": false
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 278.6278700004914
+    }
+  },
+  {
+    "health_path": "/api/admin/health",
+    "before": {
+      "query": "TEST-PHM-5070 PHM-EVIDENCE-63A9 核验前1",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.01639344262295082,
+          "retrieval_score": 0.01639344262295082,
+          "rerank_score": 0.8120719194412231,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 63.27428099939425
+    },
+    "health": {
+      "status": "healthy",
+      "services": {
+        "llm": {
+          "status": "healthy",
+          "circuit": "closed",
+          "stats": {
+            "name": "llm_service",
+            "state": "closed",
+            "total_calls": 0,
+            "successful_calls": 0,
+            "failed_calls": 0,
+            "consecutive_failures": 0,
+            "last_failure_reason": null
+          }
+        },
+        "retriever": {
+          "status": "healthy",
+          "circuit": "closed",
+          "stats": {
+            "name": "retriever_service",
+            "state": "closed",
+            "total_calls": 0,
+            "successful_calls": 0,
+            "failed_calls": 0,
+            "consecutive_failures": 0,
+            "last_failure_reason": null
+          }
+        },
+        "milvus": {
+          "status": "healthy",
+          "details": {
+            "connected": true,
+            "server_info": {
+              "version": "lite",
+              "mode": "local"
+            },
+            "error": null,
+            "embedding_compatible": true,
+            "embedding_compatibility": {
+              "compatible": true,
+              "reason": "compatible"
+            },
+            "collections": [
+              "rag_knowledge_base"
+            ]
+          }
+        },
+        "reranker": {
+          "status": "healthy",
+          "details": {
+            "model": "BAAI/bge-reranker-v2-m3",
+            "model_source": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "device": "cuda",
+            "cached": true,
+            "load_attempted": true,
+            "loaded": true,
+            "degraded": false,
+            "load_error": null
+          }
+        }
+      },
+      "runtime_config": {
+        "schema_version": 1,
+        "fingerprint": "58073acd151c"
+      }
+    },
+    "after": {
+      "query": "TEST-PHM-5070 SYNTHETIC-MANUAL-01 核验后1",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.01639344262295082,
+          "retrieval_score": 0.01639344262295082,
+          "rerank_score": 0.9082919955253601,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 61.94674399921496
+    },
+    "dense": {
+      "query": "TEST-PHM-5070 维护周期 dense after1",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nThis is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-manual.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.6790528893470764,
+          "retrieval_score": null,
+          "rerank_score": null,
+          "rerank_applied": false
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 21.694533000299998
+    }
+  }
+]

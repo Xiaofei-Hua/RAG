@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "url": "/api/documents?page=1",
+      "actual": {
+        "owner": "rag",
+        "path": "/api/documents?page=1",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/documents-old",
+      "actual": {
+        "owner": "core",
+        "path": "/api/documents-old",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/retrieval",
+      "actual": {
+        "owner": "rag",
+        "path": "/api/retrieval",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/analysis/pipelines?aircraft_id=fixture",
+      "actual": {
+        "owner": "entity",
+        "path": "/api/analysis/pipelines?aircraft_id=fixture",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/analysis/infer",
+      "actual": {
+        "owner": "core",
+        "path": "/api/analysis/infer",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/tasks/train",
+      "actual": {
+        "owner": "entity",
+        "path": "/api/tasks/train",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/api/unified/aircraft/query",
+      "actual": {
+        "owner": "core",
+        "path": "/api/unified/aircraft/query",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/instance/fixture/state/1",
+      "actual": {
+        "owner": "core",
+        "path": "/fixture/state/1",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/opencode/global/health",
+      "actual": {
+        "owner": "opencode",
+        "path": "/global/health",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/document/retrieval?x=1",
+      "actual": {
+        "owner": "rag",
+        "path": "/api/retrieval?x=1",
+        "method": "GET",
+        "body": ""
+      }
+    },
+    {
+      "url": "/task/tasks",
+      "actual": {
+        "owner": "entity",
+        "path": "/api/tasks",
+        "method": "GET",
+        "body": ""
+      }
+    }
+  ],
+  "post": {
+    "owner": "rag",
+    "path": "/api/retrieval",
+    "method": "POST",
+    "body": "{\"query\":\"fixture\"}"
+  },
+  "sse": "data: {\"type\":\"connected\"}\n\n",
+  "tracked_source_hashes_unchanged": true,
+  "tracked_files": 184,
+  "frontend_sha": "e9e2ca6c478a00f1104f5d1375abfb741d92fb05"
+}

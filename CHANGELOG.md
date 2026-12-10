@@ -247,6 +247,40 @@ starting from 0.1.0.
   and js-yaml advisories without changing dependency ranges.
 
 
+### Fixed — RAG provider contracts
+
+- Aligned the general relevance prompt with the existing `binary_score` JSON contract.
+- Added explicit `LLM_API_DIALECT=ollama` serialization so configured and per-call output budgets
+  reach Ollama as `max_tokens`; new PHM bundles opt in. The default `openai` dialect is unchanged.
+- Included whole-context grading prompts in startup and prompt-status signatures.
+
+### Added — Focused Qwen3.5 9B evaluation
+
+- Added paired long-context PHM question and native tool-call cases, with frozen input budgets,
+  independent fact/citation/protocol scoring, raw streaming evidence and shared RAG residency checks.
+
+### Added — PHM component deployment and capacity evaluation
+
+- Added isolated, loopback component bundles for headless RAG, pinned OpenCode, Ollama and the
+  current PHM Web entry; generated environments are consumed by the actual launch commands.
+- Added a RAG-owned external Vite adapter for unchanged upstream Web sources, with generated
+  declarations/cache/output and Entity runtime assets kept inside RAG.
+- Added reproducible native-model and real OpenCode evaluations, plus 8K–128K synthetic PHM
+  histories with attributed provider usage, tool evidence, isolated truth and independent report
+  validation. Historical replay observations retain their explicitly unverified live-system status.
+- Added an optional live PHM evaluation path using original Java/DM readback and fresh upstream
+  algorithm execution, with process/source/route ownership, input attribution, persistent failure
+  quarantine and an independent full-chain evidence gate. All runtime adapters stay in RAG.
+
+### Fixed — Component connection and test isolation
+
+- Isolated each Milvus manager's SDK connection and finalized only owned clients, so short-lived
+  health checks no longer disconnect subsequent retrieval.
+- Kept headless and built-UI OpenAPI schemas consistent, and sealed legacy tests against runtime
+  model endpoints, document registries and persistent stores.
+- Resolved memory/escalation default paths at construction and isolated the small Markdown parser
+  test, with unchanged runtime database fingerprints across the final regression matrix.
+
 ### Fixed — Frontend contract hardening (`frontend-contract-hardening`)
 
 - `[breaking]` Public chat contract v2 removes raw `reasoning`, `intent_reasoning` and exception text,

@@ -34,7 +34,9 @@ class TestMarkdownHeadingStack:
         assert titles["D"]["parent_id"] == titles["A"]["element_id"]
         assert titles["E"]["parent_id"] is None
 
-    def test_small_document_does_not_initialize_embeddings(self, tmp_path, monkeypatch):
+    def test_small_document_does_not_initialize_embeddings(
+        self, tmp_path, monkeypatch, tmp_data_dir
+    ):
         import documents.markdown_parser as markdown_parser
 
         path = tmp_path / "small.md"
@@ -48,6 +50,10 @@ class TestMarkdownHeadingStack:
         documents = markdown_parser.MarkdownParser().parse_markdown_to_documents(path)
 
         assert [document.page_content for document in documents] == ["Heading\n\nSmall body."]
+
+        from documents.parent_store import get_parent_store
+
+        assert Path(get_parent_store()._db_path).resolve().is_relative_to(tmp_path)
 
     def test_imported_section_shortcuts_existing_doc_id_and_keeps_order(
         self, tmp_path, monkeypatch
@@ -1031,6 +1037,13 @@ class TestPerDocumentPromptSource:
 
 
 class TestEmbeddingCollectionMigration:
+    @pytest.fixture(autouse=True)
+    def _isolate_document_registry(self, monkeypatch):
+        from types import SimpleNamespace
+
+        registry = SimpleNamespace(count=lambda: 0, list_all=lambda **kwargs: [])
+        monkeypatch.setattr("documents.document_registry.get_document_registry", lambda: registry)
+
     @staticmethod
     def _install_gate_fakes(monkeypatch, *, parents, registry_rows, search_hits):
         from types import SimpleNamespace

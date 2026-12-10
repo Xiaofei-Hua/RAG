@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "你是PHM检索评估器，负责判断检索文档是否足以支持故障诊断回答。\n\n判定标准：\n- 文档包含相关系统/部件、故障现象、故障代码、ATA章节、排故流程之一，判定为相关\n- 文档仅泛泛描述且无法支持诊断步骤，判定为不相关\n\n请以JSON格式回答，格式为：{\"binary_score\": \"yes\"} 或 {\"binary_score\": \"no\"}。\n必须包含 binary_score 字段，值为 yes 或 no。\n"
+  },
+  {
+    "role": "human",
+    "content": "检索到的文档：\n维护周期为17天。\n\n用户的问题：\n维护周期是多少？\n\n请判断文档是否与问题相关，以JSON格式 {\"binary_score\": \"yes\" 或 \"no\"} 回答。\n"
+  }
+]

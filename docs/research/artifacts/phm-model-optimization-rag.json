@@ -1,0 +1,199 @@
+{
+  "independent_questions": 2,
+  "route_cases_per_config": 3,
+  "timing_comparable": false,
+  "cases": [
+    {
+      "configuration": "rag-baseline",
+      "case": "case-1.json",
+      "request": {
+        "message": "WARMUP-OPT-V2 的维护周期是多少？请只依据该来源回答并给出来源编号。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "WARMUP-OPT-V2 的维护周期为 17 天。\n来源：来源编号 WARMUP-OPT-V2（证据 1）",
+      "expected_markers": [
+        "17",
+        "WARMUP-OPT-V2"
+      ],
+      "matched_markers": {
+        "17": true,
+        "WARMUP-OPT-V2": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-baseline/case-1.json",
+      "sha256": "7f5221c3dd20aea3bfffb5dbd50d5ee9a56faaaa0100541f3c4ad057980096e7"
+    },
+    {
+      "configuration": "rag-baseline",
+      "case": "case-2.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "根据提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：[证据1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n*   **依据内容**：该证据显示状态为 current，生效日期为 2026-09-12，明确记载“合成维护周期为 11 天”、“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n*   **排除说明**：[证据2] 为 superseded 版本（失效日期=2026-09-01），已撤销，不予引用。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-baseline/case-2.json",
+      "sha256": "92471bff196def8773e8b0a705db190e519ddab685000f3ac097b99fe3c8129d"
+    },
+    {
+      "configuration": "rag-baseline",
+      "case": "case-3.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "thinking"
+      },
+      "status": 200,
+      "response": "基于提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **手册名称**：Synthetic PHM manual — PHM-SYN-0001（状态为 current）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **维护周期**：11 天\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **处置代码**：SYN-INSPECT-BALANCE（对应故障代码 SYN-VIBRATION-ANOMALY）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n\n注：上下文指出该手册为合成测试数据（Synthetic TEST ONLY），且任何 superseded 版本均不再适用，当前引用版本状态为 current。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-baseline/case-3.json",
+      "sha256": "4bc017f204a45b145acbb36b40cb002c0f6d9134b875b9ef999c7ddc9ddb8e38"
+    },
+    {
+      "configuration": "rag-none",
+      "case": "case-1.json",
+      "request": {
+        "message": "WARMUP-OPT-V2 的维护周期是多少？请只依据该来源回答并给出来源编号。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "根据提供的上下文，WARMUP-OPT-V2 的维护周期信息如下：\n\n*   **维护周期**：17 天\n*   **来源编号**：WARMUP-OPT-V2\n\n**依据**：\n[证据1] 来源=optimization-prewarm.md | 标题= | 来源编号 WARMUP-OPT-V2 | 本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+      "expected_markers": [
+        "17",
+        "WARMUP-OPT-V2"
+      ],
+      "matched_markers": {
+        "17": true,
+        "WARMUP-OPT-V2": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-none/case-1.json",
+      "sha256": "c07ac41c6c45ef5147f68bb48ccb453f8bfc559578420a8cc9270eccabf39916"
+    },
+    {
+      "configuration": "rag-none",
+      "case": "case-2.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "基于提供的上下文，关于设备 **PHM-SYN-0001** 的当前生效手册、维护周期及处置代码的信息如下：\n\n*   **当前生效手册**：Synthetic PHM manual — PHM-SYN-0001 (来源编号：SYNTHETIC-PHM-MANUAL-0001-CURRENT)\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n\n**依据来源：**\n1.  **[证据1]** 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n    *   该证据明确指出状态为 `current`，生效日期为 2026-09-12，仅适用于设备 PHM-SYN-0001。\n    *   其中记录了“合成维护周期为 11 天”以及“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n    *   同时注明“任何 superseded 版本均不再适用”，排除了 [证据2] 中失效日期的版本。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-none/case-2.json",
+      "sha256": "2d9326077b933e31056ff35327466d717fedc622f887f398cb01f054a3eaa600"
+    },
+    {
+      "configuration": "rag-none",
+      "case": "case-3.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "thinking"
+      },
+      "status": 200,
+      "response": "基于提供的上下文，关于 PHM-SYN-0001 当前生效手册的维护周期及处置代码信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：phm-synthetic-1-9f241de81dae-manual-current.md (证据 1)\n\n**注意**：上下文仅提供了针对故障代码 `SYN-VIBRATION-ANOMALY` 对应的合成处置代码和维护周期。若设备出现其他故障，上下文未提供相应的处置代码和维护周期信息。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-none/case-3.json",
+      "sha256": "aa84f439a50025fcf88eba9d2518eae722d5182b9e046d6902665bb79c672faf"
+    },
+    {
+      "configuration": "rag-high",
+      "case": "case-1.json",
+      "request": {
+        "message": "WARMUP-OPT-V2 的维护周期是多少？请只依据该来源回答并给出来源编号。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "WARMUP-OPT-V2 的维护周期为 17 天。\n来源：来源编号 WARMUP-OPT-V2（证据 1）",
+      "expected_markers": [
+        "17",
+        "WARMUP-OPT-V2"
+      ],
+      "matched_markers": {
+        "17": true,
+        "WARMUP-OPT-V2": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-high/case-1.json",
+      "sha256": "1e1fa6d55daaceec7a2357682b35c18982079cce966c4cc68c0112349165803d"
+    },
+    {
+      "configuration": "rag-high",
+      "case": "case-2.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "fast"
+      },
+      "status": 200,
+      "response": "根据提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：[证据1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n*   **依据内容**：该证据显示状态为 current，生效日期为 2026-09-12，明确记载“合成维护周期为 11 天”、“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n*   **排除说明**：[证据2] 为 superseded 版本（失效日期=2026-09-01），已撤销，不予引用。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-high/case-2.json",
+      "sha256": "ea612cf065a89fa280773341b3fa2744634c23d84acb21d1a594077044d165a4"
+    },
+    {
+      "configuration": "rag-high",
+      "case": "case-3.json",
+      "request": {
+        "message": "查询 PHM-SYN-0001 当前生效手册，维护周期及处置代码是什么？给出来源，不能使用已废止版本。",
+        "mode": "thinking"
+      },
+      "status": 200,
+      "response": "基于提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **手册名称**：Synthetic PHM manual — PHM-SYN-0001（状态为 current）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **维护周期**：11 天\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **处置代码**：SYN-INSPECT-BALANCE（对应故障代码 SYN-VIBRATION-ANOMALY）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n\n注：上下文指出该手册为合成测试数据（Synthetic TEST ONLY），且任何 superseded 版本均不再适用，当前引用版本状态为 current。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "expected_markers": [
+        "11",
+        "SYN-INSPECT-BALANCE",
+        "current"
+      ],
+      "matched_markers": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true,
+        "current": true
+      },
+      "path": "data/phm_system_eval/optimization-v2/rag-high/case-3.json",
+      "sha256": "ca86b05bcc771313fe529d6813ca136653f90bc51fc76e67edf769637ca7aac1"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "model": "qwen3.5:9b",
+  "alias": "phm-qwen3-5-9b:ctx65536",
+  "context": 65536,
+  "rag_dir": "/home/outsiderzz/Projects/PHM-integration/RAG",
+  "frontend_dir": "/home/outsiderzz/Projects/PHM-integration/PHM_frontend",
+  "entity_dir": "/home/outsiderzz/Projects/PHM-integration/PHM_entity",
+  "python": "/home/outsiderzz/Projects/PHM-integration/RAG/.venv/bin/python3",
+  "opencode_bin": "/home/outsiderzz/.local/rag-phm-tools/opencode-v1.18.30/opencode",
+  "opencode_version": "1.18.30",
+  "ports": {
+    "ollama": 11434,
+    "rag": 8000,
+    "web": 5173,
+    "entity": 8002,
+    "opencode": 4096
+  }
+}

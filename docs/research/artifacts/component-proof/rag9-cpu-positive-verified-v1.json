@@ -1,0 +1,133 @@
+[
+  {
+    "retrieval": {
+      "query": "TEST-PHM-5070 CPU reranker 验证0",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nVerified evaluation collection v1. This is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-verified-v1.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.00819672131147541,
+          "retrieval_score": 0.00819672131147541,
+          "rerank_score": 0.4955021142959595,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 8366.88468200009
+    },
+    "health_path": "/health",
+    "health": {
+      "status": "healthy",
+      "timestamp": 1789210834.011854,
+      "circuits": {
+        "llm": "closed",
+        "retriever": "closed"
+      },
+      "embedding_compatible": true,
+      "runtime_config": {
+        "schema_version": 1,
+        "fingerprint": "6d7e3ecc3815"
+      }
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "total_mib": 16303,
+      "used_mib": 3407,
+      "utilization": 0
+    }
+  },
+  {
+    "retrieval": {
+      "query": "TEST-PHM-5070 CPU reranker 验证1",
+      "results": [
+        {
+          "content": "Synthetic PHM benchmark manual\n\nVerified evaluation collection v1. This is synthetic test data, not real maintenance advice. 设备 TEST-PHM-5070 型号的合成维护周期为 17 天。唯一证据标记是 PHM-EVIDENCE-63A9。来源编号是 SYNTHETIC-MANUAL-01。",
+          "source": "phm-evaluation-verified-v1.md",
+          "title": "Synthetic PHM benchmark manual",
+          "score": 0.01639344262295082,
+          "retrieval_score": 0.01639344262295082,
+          "rerank_score": 0.9304964542388916,
+          "rerank_applied": true
+        }
+      ],
+      "total": 1,
+      "retrieval_time_ms": 173.93975100094394
+    },
+    "health_path": "/api/admin/health",
+    "health": {
+      "status": "healthy",
+      "services": {
+        "llm": {
+          "status": "healthy",
+          "circuit": "closed",
+          "stats": {
+            "name": "llm_service",
+            "state": "closed",
+            "total_calls": 0,
+            "successful_calls": 0,
+            "failed_calls": 0,
+            "consecutive_failures": 0,
+            "last_failure_reason": null
+          }
+        },
+        "retriever": {
+          "status": "healthy",
+          "circuit": "closed",
+          "stats": {
+            "name": "retriever_service",
+            "state": "closed",
+            "total_calls": 0,
+            "successful_calls": 0,
+            "failed_calls": 0,
+            "consecutive_failures": 0,
+            "last_failure_reason": null
+          }
+        },
+        "milvus": {
+          "status": "healthy",
+          "details": {
+            "connected": true,
+            "server_info": {
+              "version": "lite",
+              "mode": "local"
+            },
+            "error": null,
+            "embedding_compatible": true,
+            "embedding_compatibility": {
+              "compatible": true,
+              "reason": "compatible"
+            },
+            "collections": [
+              "phm_capacity_verified_v1",
+              "rag_knowledge_base"
+            ]
+          }
+        },
+        "reranker": {
+          "status": "healthy",
+          "details": {
+            "model": "BAAI/bge-reranker-v2-m3",
+            "model_source": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "device": "cpu",
+            "cached": true,
+            "load_attempted": true,
+            "loaded": true,
+            "degraded": false,
+            "load_error": null
+          }
+        }
+      },
+      "runtime_config": {
+        "schema_version": 1,
+        "fingerprint": "6d7e3ecc3815"
+      }
+    },
+    "gpu": {
+      "name": "NVIDIA GeForce RTX 5070 Ti",
+      "total_mib": 16303,
+      "used_mib": 3409,
+      "utilization": 0
+    }
+  }
+]

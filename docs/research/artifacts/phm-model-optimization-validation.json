@@ -1,0 +1,151 @@
+{
+  "recorded_at": "2026-09-13T13:43:46.861916+00:00",
+  "base_head_at_test": "b7fcdad385fc65cfc8201ced81e67e98a6638dcb",
+  "increment_uncommitted_at_test": true,
+  "source_snapshot_is_authoritative": true,
+  "changed_python_sha256": {
+    "agent/skills/generate/skill.py": "b77eb4c568a32657a59d51a50fe06fa69d9beda9865c70e428731610880492bf",
+    "models/llm_models.py": "8a2101997bbe8f62ed53c6632c3f7c37dcf2e59b3cefa53c5db218b1d38f1a5a",
+    "scripts/configure_phm_component.py": "37138f90b0bd792644516ae1fd443233a3168059d2c6739818dd2e11642b2b1c",
+    "scripts/model_capacity/focused_eval.py": "d8118e75bb446b591fe399f5075223940206c9bd27572b29eeedb088fcb21cb1",
+    "scripts/phm_system_eval/acceptance.py": "971580199ee5445cdee7e0e0f0e67dc402d83973d0fdf3a254f54204477f5390",
+    "scripts/phm_system_eval/bridge.py": "f477d8bb07e8db4d8802eeae4008d7e73592208b7c0d8d49476d46f8431b6d18",
+    "scripts/phm_system_eval/corpus.py": "4ed079f64ce4caf3327203f0181c0a634110020449772f13d417e5bd0595fb77",
+    "scripts/phm_system_eval/live_bridge.py": "0a9984d2b662307c72a4c543c926049364b66c6b13b2925cae556dfd4a86b125",
+    "scripts/phm_system_eval/live_gate.py": "147a2fef39f39846648462fd1d3702727941e02275c47958bc9857693f629076",
+    "scripts/phm_system_eval/live_view.py": "c6095ca0bd1b7a6171fb829b812e0e8f84773ced20611c70ee18902ea23b5e70",
+    "scripts/phm_system_eval/runner.py": "0582ba69cdd9be00c7548a2e1a378bc68fa4707fbccdebb0f365669de8988771",
+    "tests/e2e/test_phm_live_bridge.py": "08a8e149800a66510be5b8b0b1173bdb502e3df579c1304c063f31b4f5a4d58f",
+    "tests/e2e/test_phm_optimization_resources.py": "a217ec29fe4a7941a224592a17566d24eb9d66d4835db369d299e1d927118a8a",
+    "tests/e2e/test_qwen35_focused_defender_e2e.py": "12f108dd5e14e9b76d131a4b4882cc332bc4b34cc1c290c69f69956f855adbee",
+    "tests/e2e/test_rag_reasoning_config.py": "9073faffa8bba29174d17ab18fd558c61dd105e7713e5c9eda4525e9ec337db1",
+    "tests/unit/test_llm_reasoning_config.py": "a2f87fdc9065958408035a21da947bb5377ab041caed93c3103ebd51861f75b5",
+    "tests/unit/test_p2p3.py": "13bba6b4124924945232093538d9ac373caaf657e0e56b6d0231565ccc921542",
+    "tests/unit/test_phm_compact_view.py": "b4ed4ea74ca14f0eb8d5006d6d01199eef6fad2bc0d115c24887d6a32fbbbae3",
+    "tests/unit/test_phm_component.py": "46f2efe01adf89738fe4a267bd5dfc0ede94d92e118700ce49839632601d3470",
+    "tests/unit/test_phm_live_critic_gate.py": "f60709b29586585598ebcd9c8c72036b023dc8be0592e09fce2a1de238de28af",
+    "tests/unit/test_phm_live_gate.py": "82b611e94bf431df6d17ae5ff4cc38ace1ade8b1e4054faa63952b9fa04ab3ae",
+    "tests/unit/test_phm_optimization_acceptance.py": "7ccf0b6c92eef87a26e07c9bcd8879540927920c555068c4efad8efe8463bfef",
+    "tests/unit/test_phm_optimization_gates.py": "59a9946bf793c6621f3874d0686bfdf00842431ecac1e3477a34e018d59c6215",
+    "tests/unit/test_phm_optimization_profiles.py": "fa0ca3db14c2709b1aba38d041e9e502f19b98d7bb7fb09201ce0c2058f9b080",
+    "tests/unit/test_phm_optimization_tools.py": "411b30169ff6165ed77739de8d6b667cbbb6cf33cbe60cee9c8a3db968ea5eb6",
+    "utils/env_utils.py": "1900cb126fb224478679d08cb1756b44c4ccc5bd8714089bc219cb2133afd81c"
+  },
+  "changed_since_previous_validation": [
+    "scripts/model_capacity/focused_eval.py",
+    "tests/e2e/test_qwen35_focused_defender_e2e.py",
+    "tests/unit/test_phm_component.py",
+    "tests/unit/test_phm_optimization_profiles.py"
+  ],
+  "golden_sha256": {
+    "tests/fixtures/phm_citation_guidance.json": "73c8d284f68e68a8b66adeaaf053382ac6bbab388ffb88cb0a7f33c530317c49"
+  },
+  "matrix": {
+    "command": "PYTHON_DOTENV_DISABLED=1 OPENAI_BASE_URL=http://127.0.0.1:9/v1 OPENAI_API_KEY=ollama LLM_TIMEOUT=2 LLM_MAX_RETRIES=0 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 uv run --frozen --no-sync pytest tests/unit/ tests/e2e/ tests/perf/ -q -o faulthandler_timeout=90",
+    "exit_code": 0,
+    "passed": 1570,
+    "skipped": 9,
+    "warnings": 3,
+    "seconds": 84.53
+  },
+  "guidance_red_green": {
+    "red": {
+      "failed": 5,
+      "passed": 51
+    },
+    "green": {
+      "passed": 56
+    }
+  },
+  "ruff_increment": [
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "--with",
+        "ruff==0.16.4",
+        "ruff",
+        "check",
+        "scripts/model_capacity/focused_eval.py",
+        "tests/unit/test_phm_optimization_profiles.py",
+        "tests/unit/test_phm_component.py",
+        "tests/e2e/test_qwen35_focused_defender_e2e.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "uv",
+        "run",
+        "--frozen",
+        "--no-sync",
+        "--with",
+        "ruff==0.16.4",
+        "ruff",
+        "format",
+        "--check",
+        "scripts/model_capacity/focused_eval.py",
+        "tests/unit/test_phm_optimization_profiles.py",
+        "tests/unit/test_phm_component.py",
+        "tests/e2e/test_qwen35_focused_defender_e2e.py"
+      ],
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    }
+  ],
+  "browser": {
+    "routes": 11,
+    "post_sse": true,
+    "upstream_tracked_files_unchanged": 184,
+    "scope": "same previously tested browser adapter; subsequent changes do not change adapter/frontend"
+  },
+  "source_evidence": {
+    "data/phm_system_eval/optimization-v2/full-matrix-final.log": {
+      "sha256": "31e471f8b4045e102d7ecb0ae2675aaea0591fb9cfe58731f8788f117415c604",
+      "bytes": 2894
+    },
+    "data/phm_system_eval/optimization-v2/full-matrix-sealed.log": {
+      "sha256": "fd47127890acf5a966b2c76741bc8d95a296e9ecd57f3b1e50f9b42065408744",
+      "bytes": 2894
+    },
+    "data/phm_system_eval/optimization-v2/gemma-guidance-red-complete.log": {
+      "sha256": "6c9e0c7c0ea3cfa4c8a4e9a0a92c705e0800b85e6c40f4f57ad7f243f79ccd8a",
+      "bytes": 9099
+    },
+    "data/phm_system_eval/optimization-v2/gemma-guidance-green-final.log": {
+      "sha256": "b10bd7671f6515b3ffb55efe1b209d1794eceddff6477751b2377ce8ee562d38",
+      "bytes": 99
+    },
+    "data/phm_system_eval/optimization-v2/browser-regression.log": {
+      "sha256": "bcb5580e5cbf502edc7ee3333e273c0829661379c685dbbc64f3e7b984e11ad8",
+      "bytes": 137
+    },
+    "data/phm_system_eval/optimization-v2/ruff-increment-final.json": {
+      "sha256": "b70311d950d32e75fbcdb1b9cb19e3efc300dce73fb6dc66e9a3deaa006a7abb",
+      "bytes": 892
+    },
+    "data/phm_system_eval/optimization-v2/upstream-final-status-2.json": {
+      "sha256": "cfe03b343335e9c9d34254ed062a76afa507929ab3e65be11f2b1ce3fd8e3704",
+      "bytes": 759
+    },
+    "data/phm_system_eval/optimization-v2/final-cleanup/after.json": {
+      "sha256": "a689e87f642e7c6c33fa2ab4789fbb2e2ae8c86d15b220c7a462be114db2793a",
+      "bytes": 1418
+    },
+    "data/phm_system_eval/optimization-v2/validation-manifest.json": {
+      "sha256": "f5cdda1bd849101805f2118772d9fa82665a235eefa7a89ed1b8d98b592b75aa",
+      "bytes": 4831
+    }
+  },
+  "notes": [
+    "Old 1561-case matrix is retained and not relabeled as the new source version.",
+    "Reviewers audited code and raw evidence without rerunning model or engineering tests.",
+    "No model benchmark was running during the final matrix.",
+    "Runtime and source artifact checks are separate from quality scores."
+  ]
+}

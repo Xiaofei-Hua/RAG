@@ -1,0 +1,34 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+______ test_web_launcher_consumes_external_adapter_with_query_boundaries _______
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-39/test_web_launcher_consumes_ext0')
+
+    def test_web_launcher_consumes_external_adapter_with_query_boundaries(tmp_path):
+        bundle = tmp_path / "bundle"
+        manifest = render_bundle(bundle, frontend_dir=tmp_path / "immutable-web")
+        launch = build_launch(bundle, "web", {"PATH": "/bin"})
+>       assert "--config" in launch["argv"]
+E       AssertionError: assert '--config' in ['npm', 'run', 'dev', '--', '--host', '127.0.0.1', ...]
+
+tests/unit/test_phm_web_adapter.py:12: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 19:18:46 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+___________ test_recommended_shared_profile_defaults_to_cpu_reranker ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-39/test_recommended_shared_profil0')
+
+    def test_recommended_shared_profile_defaults_to_cpu_reranker(tmp_path):
+        bundle = tmp_path / "bundle"
+        render_bundle(bundle)
+>       assert build_launch(bundle, "rag", {})["env"]["RERANKER_DEVICE"] == "cpu"
+E       AssertionError: assert 'auto' == 'cpu'
+E         
+E         - cpu
+E         + auto
+
+tests/unit/test_phm_web_adapter.py:27: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_web_adapter.py::test_web_launcher_consumes_external_adapter_with_query_boundaries
+FAILED tests/unit/test_phm_web_adapter.py::test_recommended_shared_profile_defaults_to_cpu_reranker
+2 failed in 2.58s

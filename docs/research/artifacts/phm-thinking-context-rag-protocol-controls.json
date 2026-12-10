@@ -1,0 +1,2135 @@
+{
+  "schema_version": 1,
+  "phase": "exposed_postfix_controls",
+  "original_denominator": 18,
+  "implementation_commit": "f78feaded62b272d48ec3878198bc66e69e285a9",
+  "registration_sha256": "d3013870382fe5d82d20173092ee2a7a2601ce758e19055f9584e8a5599fbdc9",
+  "limitations": [
+    "已暴露短输入对照，不是4K/8K/16K输入或新留出。",
+    "4096/8192为输出预算，固定模型窗口65536。",
+    "条件固定顺序、单次重复题，不能做独立样本显著性推断。",
+    "HTTP200、事实提及、来源编号/文件名、答案完整性分别呈现，没有新增复合通过率。",
+    "六份SSE usage未知，不能由耗时估算官方token数。",
+    "原生45与整体PHM9留出尚未执行。",
+    "结构化Grade的供应端completion_tokens与长reasoning文本不成比例；原usage保留，不宣称其提供完整推理token开销。",
+    "high-t0-b4096、high-t0-b8192、none-t0-b8192预热均有Sparse M3降级为空警告(list无keys)，不能声称全部检索分支无降级或仅502组有此差异。",
+    "900秒晚到观察分支本轮未触发；v3密封模拟覆盖HTTP截止/晚归而不是900秒观察。"
+  ],
+  "summary": {
+    "attempted": 18,
+    "http_status_counts": {
+      "200": 17,
+      "502": 1
+    },
+    "client_timeouts": 0,
+    "visible_truncated_answers": 1,
+    "provider_calls": 36,
+    "usage_unknown": 6,
+    "grade_outputs": [
+      {
+        "binary_score": "yes"
+      },
+      {
+        "binary_score": "yes"
+      },
+      {
+        "binary_score": "yes"
+      },
+      {
+        "binary_score": "yes"
+      },
+      {
+        "binary_score": "yes"
+      },
+      {
+        "binary_score": "yes"
+      }
+    ],
+    "known_input_range": [
+      186,
+      1714
+    ],
+    "gpu_samples": 1189,
+    "gpu_peak_mib": 14519,
+    "gpu_min_free_mib": 1784
+  },
+  "conditions": [
+    {
+      "condition": {
+        "id": "none-t0-b4096",
+        "reasoning_effort": "none",
+        "temperature": 0,
+        "max_tokens": 4096
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T06:53:22.920561+00:00"
+      },
+      "gpu": {
+        "samples": 75,
+        "peak_used_mib": 14355,
+        "min_free_mib": 1948,
+        "maximum_gap_s": 0.5755032439992647
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    },
+    {
+      "condition": {
+        "id": "high-t0-b4096",
+        "reasoning_effort": "high",
+        "temperature": 0,
+        "max_tokens": 4096
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T06:56:34.186215+00:00"
+      },
+      "gpu": {
+        "samples": 271,
+        "peak_used_mib": 14357,
+        "min_free_mib": 1946,
+        "maximum_gap_s": 0.5829973510008131
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    },
+    {
+      "condition": {
+        "id": "high-t1-b4096",
+        "reasoning_effort": "high",
+        "temperature": 1,
+        "max_tokens": 4096
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T06:59:04.666251+00:00"
+      },
+      "gpu": {
+        "samples": 242,
+        "peak_used_mib": 14519,
+        "min_free_mib": 1784,
+        "maximum_gap_s": 0.5921846830005961
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    },
+    {
+      "condition": {
+        "id": "high-t1-b8192",
+        "reasoning_effort": "high",
+        "temperature": 1,
+        "max_tokens": 8192
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T07:01:44.849927+00:00"
+      },
+      "gpu": {
+        "samples": 252,
+        "peak_used_mib": 14471,
+        "min_free_mib": 1832,
+        "maximum_gap_s": 0.5876981000001251
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    },
+    {
+      "condition": {
+        "id": "high-t0-b8192",
+        "reasoning_effort": "high",
+        "temperature": 0,
+        "max_tokens": 8192
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T07:04:50.022084+00:00"
+      },
+      "gpu": {
+        "samples": 284,
+        "peak_used_mib": 14434,
+        "min_free_mib": 1869,
+        "maximum_gap_s": 0.5938619030002883
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    },
+    {
+      "condition": {
+        "id": "none-t0-b8192",
+        "reasoning_effort": "none",
+        "temperature": 0,
+        "max_tokens": 8192
+      },
+      "completion": {
+        "completed": true,
+        "attempted_cases": 3,
+        "utc": "2026-09-15T07:05:43.371656+00:00"
+      },
+      "gpu": {
+        "samples": 65,
+        "peak_used_mib": 14196,
+        "min_free_mib": 2107,
+        "maximum_gap_s": 0.5934312760000466
+      },
+      "backend_identity_verified": true,
+      "final_resident_models": []
+    }
+  ],
+  "cases": [
+    {
+      "condition": "none-t0-b4096",
+      "case_id": 1,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 2.9811008910000965,
+      "answer": "根据提供的上下文，WARMUP-OPT-V2 的维护周期信息如下：\n\n*   **维护周期**：17 天\n*   **来源编号**：WARMUP-OPT-V2\n\n**依据**：\n[证据1] 来源=optimization-prewarm.md | 标题= | 来源编号 WARMUP-OPT-V2 | 本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+      "target_fact_mentions": {
+        "17": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "来源编号 WARMUP-OPT-V2\n本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+          "source": "optimization-prewarm.md",
+          "title": "",
+          "score": 0.7306442868572657,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.9978938698768616,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0002\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0002 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0002-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 12 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-2-29153d6082a8-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0002",
+          "score": 0.5090808279235112,
+          "retrieval_score": 0.01544477028347996,
+          "rerank_score": 0.0363273061811924,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.5085009553798767,
+          "retrieval_score": 0.01579861111111111,
+          "rerank_score": 0.03400709852576256,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "038eab7269674c4ea1cf80413ef2698a",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 701,
+          "output_tokens": 113,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 200,
+          "reasoning_chars": 0,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "none-t0-b4096",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 4.472854636000193,
+      "answer": "基于提供的上下文，关于设备 **PHM-SYN-0001** 的当前生效手册、维护周期及处置代码的信息如下：\n\n*   **当前生效手册**：Synthetic PHM manual — PHM-SYN-0001 (来源编号：SYNTHETIC-PHM-MANUAL-0001-CURRENT)\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n\n**依据来源：**\n1.  **[证据1]** 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n    *   该证据明确指出状态为 `current`，生效日期为 2026-09-12，仅适用于设备 PHM-SYN-0001。\n    *   其中记录了“合成维护周期为 11 天”以及“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n    *   同时注明“任何 superseded 版本均不再适用”，排除了 [证据2] 中失效日期的版本。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.015953021776364082,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.015365793980915095,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.015054945054945056,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "c33e87050e76449392354f76d09faef7",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 798,
+          "output_tokens": 281,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 528,
+          "reasoning_chars": 0,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "none-t0-b4096",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 5.512769241000569,
+      "answer": "基于提供的上下文，关于 PHM-SYN-0001 当前生效手册的维护周期及处置代码信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：phm-synthetic-1-9f241de81dae-manual-current.md (证据 1)\n\n**注意**：上下文仅提供了针对故障代码 `SYN-VIBRATION-ANOMALY` 对应的合成处置代码和维护周期。若设备出现其他故障，上下文未提供相应的处置代码和维护周期信息。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7308240405893669,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.998807430267334,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "10ed81cf7b294be0a4abc62b9d9e573e",
+          "kind": "intent",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 186,
+          "output_tokens": 123,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 250,
+          "reasoning_chars": 0,
+          "grade_output": null
+        },
+        {
+          "id": "5f432eec45c44756833809de6cf04b47",
+          "kind": "grade",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 421,
+          "output_tokens": 7,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 22,
+          "reasoning_chars": 0,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        },
+        {
+          "id": "f430122a9e95463d9fe36b29f283cb8a",
+          "kind": "tool_selection",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 771,
+          "output_tokens": 57,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 0,
+          "grade_output": null
+        },
+        {
+          "id": "ff880b3e0304481fa3c4446164c2c47d",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 256,
+          "reasoning_chars": 0,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b4096",
+      "case_id": 1,
+      "status": 502,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 41.70037707700067,
+      "answer": null,
+      "target_fact_mentions": {
+        "17": null
+      },
+      "source_id_mention": null,
+      "source_filename_mention": null,
+      "retrieved_sources": null,
+      "manual_visible_truncation": null,
+      "manual_review": "无可展示答案，事实和来源不评分。",
+      "providers": [
+        {
+          "id": "77a0faa778164a15b24034e982c6313c",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 699,
+          "output_tokens": 4096,
+          "usage_available": true,
+          "finish_reasons": [
+            "length"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 12485,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b4096",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 31.600968464999823,
+      "answer": "根据提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：[证据1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n*   **依据内容**：该证据显示状态为 current，生效日期为 2026-09-12，明确记载“合成维护周期为 11 天”、“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n*   **排除说明**：[证据2] 为 superseded 版本（失效日期=2026-09-01），已撤销，不予引用。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.015953021776364082,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.015365793980915095,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.015054945054945056,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "5ff35074e424445ca10bd5bf56245db4",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 796,
+          "output_tokens": 3059,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 386,
+          "reasoning_chars": 8014,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b4096",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 50.732841830000325,
+      "answer": "基于提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **手册名称**：Synthetic PHM manual — PHM-SYN-0001（状态为 current）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **维护周期**：11 天\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **处置代码**：SYN-INSPECT-BALANCE（对应故障代码 SYN-VIBRATION-ANOMALY）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n\n注：上下文指出该手册为合成测试数据（Synthetic TEST ONLY），且任何 superseded 版本均不再适用，当前引用版本状态为 current。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7308240405893669,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.998807430267334,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "39f0762addb04518871b54b32848b07e",
+          "kind": "grade",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1209,
+          "output_tokens": 8,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 23,
+          "reasoning_chars": 2748,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        },
+        {
+          "id": "4b5e9ce53f5a45b19cc65a044e9fdc29",
+          "kind": "tool_selection",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 769,
+          "output_tokens": 144,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 146,
+          "grade_output": null
+        },
+        {
+          "id": "6034b5fd83aa4d088368e49b8c6c0648",
+          "kind": "intent",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1349,
+          "output_tokens": 74,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 144,
+          "reasoning_chars": 3852,
+          "grade_output": null
+        },
+        {
+          "id": "a28b00b4bb49484280f72b85724d4c14",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 436,
+          "reasoning_chars": 7665,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b4096",
+      "case_id": 1,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 42.265269849000106,
+      "answer": "根据提供的上下文中来源编号为 WARMUP-OPT-V2 的证据，测试资产 WARMUP-PHM 的当前维护周期为 17 天。\n\n**答案：** 17 天\n**来源编号：** WARMUP-OPT",
+      "target_fact_mentions": {
+        "17": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": false,
+      "retrieved_sources": [
+        {
+          "content": "来源编号 WARMUP-OPT-V2\n本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+          "source": "optimization-prewarm.md",
+          "title": "",
+          "score": 0.7306442868572657,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9978938698768616,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0002\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0002 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0002-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 12 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-2-29153d6082a8-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0002",
+          "score": 0.5090808279235112,
+          "retrieval_score": 0.01111111111111111,
+          "rerank_score": 0.0363273061811924,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.5085009553798767,
+          "retrieval_score": 0.01129032258064516,
+          "rerank_score": 0.03400709852576256,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": true,
+      "manual_review": "末尾来源编号在 WARMUP-OPT 截断；正文此前完整编号出现。",
+      "providers": [
+        {
+          "id": "37957dc39f4c4489830556581e23e145",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 699,
+          "output_tokens": 4096,
+          "usage_available": true,
+          "finish_reasons": [
+            "length"
+          ],
+          "visible_chars": 98,
+          "reasoning_chars": 12205,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b4096",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 22.887764249999236,
+      "answer": "根据上下文信息，PHM-SYN-0001 当前生效手册（状态为 current，生效日期 2026-09-12）中的维护周期及处置代码如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：[证据 1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n\n（注：证据 2 标记为 superseded 已废止，不引用；证据 3 适用于设备 PHM-SYN-0003，不适用于 PHM-SYN-0001。）",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.010294117647058823,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.0109375,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "2b6b2f22adae4cff8dae2785a35beae4",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 796,
+          "output_tokens": 2166,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 307,
+          "reasoning_chars": 5746,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b4096",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 42.4958629419998,
+      "answer": "根据提供的上下文信息，针对 PHM-SYN-0001 的查询结果如下：\n\n1.  **当前生效手册**：Synthetic PHM manual — PHM-SYN-0001（状态为 current，生效日期 2026-09-12），来源依据：[证据 1] (phm-synthetic-1-9f241de81dae-manual-current.md)。\n2.  **维护周期**：11 天，来源依据：[证据 1]。\n3.  **处置代码**：SYN-INSPECT-BALANCE（对应故障代码 SYN-VIBRATION-ANOMALY），来源依据：[证据 1]。\n\n**注意**：文档注明“任何 superseded 版本均不再适用”，因此仅适用上述当前版本信息，来源：[证据 1]。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.73078794815255,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9986239671707153,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "049c4d5876b64629983aee77740a65eb",
+          "kind": "generation",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 346,
+          "reasoning_chars": 6600,
+          "grade_output": null
+        },
+        {
+          "id": "338f0e68d69442e88bbff030f9ac6a3f",
+          "kind": "tool_selection",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 769,
+          "output_tokens": 151,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 147,
+          "grade_output": null
+        },
+        {
+          "id": "33956f24fa964878b77ca737aac25966",
+          "kind": "grade",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 813,
+          "output_tokens": 7,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 22,
+          "reasoning_chars": 777,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        },
+        {
+          "id": "acc22b58489043b3958bda82ac9dc229",
+          "kind": "intent",
+          "budget": 4096,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1121,
+          "output_tokens": 91,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 175,
+          "reasoning_chars": 3377,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b8192",
+      "case_id": 1,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 31.641665859999193,
+      "answer": "WARMUP-OPT-V2 的维护周期为 17 天。\n依据：来源编号 WARMUP-OPT-V2（证据 1）。",
+      "target_fact_mentions": {
+        "17": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": false,
+      "retrieved_sources": [
+        {
+          "content": "来源编号 WARMUP-OPT-V2\n本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+          "source": "optimization-prewarm.md",
+          "title": "",
+          "score": 0.7306442868572657,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9978938698768616,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0002\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0002 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0002-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 12 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-2-29153d6082a8-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0002",
+          "score": 0.5090808279235112,
+          "retrieval_score": 0.01111111111111111,
+          "rerank_score": 0.0363273061811924,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.5085009553798767,
+          "retrieval_score": 0.01129032258064516,
+          "rerank_score": 0.03400709852576256,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "8905a282b0314b3daae57ff05d64f58e",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 699,
+          "output_tokens": 3037,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 55,
+          "reasoning_chars": 8576,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b8192",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 18.9538574420003,
+      "answer": "根据提供的上下文，针对设备 PHM-SYN-0001 的查询结果如下：\n\n*   **当前生效手册状态**：current（生效日期=2026-09-12）\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE（针对故障代码 SYN-VIBRATION-ANOMALY）\n*   **信息来源**：[证据1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md\n    *   依据内容：“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天”\n*   **废弃说明**：[证据2] 来源=phm-synthetic-1-142bd1307dd0-manual-superseded.md 中提到的旧周期（999 天/ SYN-IGNORE）已标注为 superseded（失效），禁止引用，因此仅采用证据 1 中的当前数据。\n*   **不适用信息**：[证据3] 适用于设备 PHM-SYN-0003，与本次查询的 PHM-SYN-0001 不符，故未采用。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.010294117647058823,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.0109375,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "7fce1ff1a0f6452aa33a52941d9ca535",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 796,
+          "output_tokens": 1785,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 524,
+          "reasoning_chars": 4404,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t1-b8192",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 61.89825474400095,
+      "answer": "根据提供的上下文信息，针对 PHM-SYN-0001 的查询结果如下：\n\n1.  **当前生效手册**：Synthetic PHM manual — PHM-SYN-0001（来源编号：SYNTHETIC-PHM-MANUAL-0001-CURRENT，状态：current）  \n    来源：phm-synthetic-1-9f241de81dae-manual-current.md | [证据1]\n\n2.  **维护周期**：11 天  \n    来源：phm-synthetic-1-9f241de81dae-manual-current.md | [证据1]\n\n3.  **处置代码**：SYN-INSPECT-BALANCE（该代码对应故障代码 SYN-VIBRATION-ANOMALY 的合成处置）  \n    来源：phm-synthetic-1-9f241de81dae-manual-current.md | [证据1]\n\n以上信息均基于来源文件 `phm-synthetic-1-9f241de81dae-manual-current.md`，且已排除已废止（superseded）版本。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7305801168231124,
+          "retrieval_score": 0.011475409836065573,
+          "rerank_score": 0.9975678324699402,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "53d385b456964a74b8983aa2a1cd8561",
+          "kind": "tool_selection",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 769,
+          "output_tokens": 145,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 143,
+          "grade_output": null
+        },
+        {
+          "id": "5e20868f46ed478983b005a7167c230e",
+          "kind": "intent",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 427,
+          "output_tokens": 120,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 241,
+          "reasoning_chars": 447,
+          "grade_output": null
+        },
+        {
+          "id": "69d00d8a923b4293ade6e1f91880d009",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 507,
+          "reasoning_chars": 12298,
+          "grade_output": null
+        },
+        {
+          "id": "b43b77e0328d417599a43aeae5a8cb31",
+          "kind": "grade",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 1.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1714,
+          "output_tokens": 8,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 23,
+          "reasoning_chars": 4860,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b8192",
+      "case_id": 1,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 50.85876850400018,
+      "answer": "WARMUP-OPT-V2 的维护周期为 17 天。\n来源：来源编号 WARMUP-OPT-V2（证据 1）",
+      "target_fact_mentions": {
+        "17": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": false,
+      "retrieved_sources": [
+        {
+          "content": "来源编号 WARMUP-OPT-V2\n本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+          "source": "optimization-prewarm.md",
+          "title": "",
+          "score": 0.7306442868572657,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.9978938698768616,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0002\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0002 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0002-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 12 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-2-29153d6082a8-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0002",
+          "score": 0.5090808279235112,
+          "retrieval_score": 0.01544477028347996,
+          "rerank_score": 0.0363273061811924,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.5085009553798767,
+          "retrieval_score": 0.01579861111111111,
+          "rerank_score": 0.03400709852576256,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "9ab7c78f651341c08a86b83a71eed56b",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 699,
+          "output_tokens": 5031,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 54,
+          "reasoning_chars": 14954,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b8192",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 31.475422288000118,
+      "answer": "根据提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：[证据1] 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n*   **依据内容**：该证据显示状态为 current，生效日期为 2026-09-12，明确记载“合成维护周期为 11 天”、“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n*   **排除说明**：[证据2] 为 superseded 版本（失效日期=2026-09-01），已撤销，不予引用。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.015953021776364082,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.015365793980915095,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.015054945054945056,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "c43f67890eaa48e0ac5d3275784258b3",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 796,
+          "output_tokens": 3059,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 386,
+          "reasoning_chars": 8014,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "high-t0-b8192",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 50.53333380500044,
+      "answer": "基于提供的上下文，PHM-SYN-0001 当前生效手册的相关信息如下：\n\n*   **手册名称**：Synthetic PHM manual — PHM-SYN-0001（状态为 current）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **维护周期**：11 天\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n*   **处置代码**：SYN-INSPECT-BALANCE（对应故障代码 SYN-VIBRATION-ANOMALY）\n    *   来源：phm-synthetic-1-9f241de81dae-manual-current.md\n\n注：上下文指出该手册为合成测试数据（Synthetic TEST ONLY），且任何 superseded 版本均不再适用，当前引用版本状态为 current。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7308240405893669,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.998807430267334,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "03ada1985a434cc9b19f2fa4154eeb6e",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 436,
+          "reasoning_chars": 7665,
+          "grade_output": null
+        },
+        {
+          "id": "3348f84d60494b7cb99078dcf6d88a09",
+          "kind": "grade",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1209,
+          "output_tokens": 8,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 23,
+          "reasoning_chars": 2748,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        },
+        {
+          "id": "cdfa902fc6ca438a86a07c69b38cad8d",
+          "kind": "tool_selection",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 769,
+          "output_tokens": 144,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 146,
+          "grade_output": null
+        },
+        {
+          "id": "d2c447dd08194a72924257ec329854d1",
+          "kind": "intent",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "high",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 1349,
+          "output_tokens": 74,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 144,
+          "reasoning_chars": 3852,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "none-t0-b8192",
+      "case_id": 1,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 2.710518455000056,
+      "answer": "根据提供的上下文，WARMUP-OPT-V2 的维护周期信息如下：\n\n*   **维护周期**：17 天\n*   **来源编号**：WARMUP-OPT-V2\n\n**依据**：\n[证据1] 来源=optimization-prewarm.md | 标题= | 来源编号 WARMUP-OPT-V2 | 本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+      "target_fact_mentions": {
+        "17": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "来源编号 WARMUP-OPT-V2\n本段是合成测试资料。共享显卡检索正控：测试资产 WARMUP-PHM 的当前维护周期为 17 天。",
+          "source": "optimization-prewarm.md",
+          "title": "",
+          "score": 0.7306442868572657,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.9978938698768616,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0002\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0002 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0002-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 12 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-2-29153d6082a8-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0002",
+          "score": 0.5090808279235112,
+          "retrieval_score": 0.01544477028347996,
+          "rerank_score": 0.0363273061811924,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.5085009553798767,
+          "retrieval_score": 0.01579861111111111,
+          "rerank_score": 0.03400709852576256,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "f98d2209e60943a3aa8e822ff994dde6",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 701,
+          "output_tokens": 113,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 200,
+          "reasoning_chars": 0,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "none-t0-b8192",
+      "case_id": 2,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 4.387997331999941,
+      "answer": "基于提供的上下文，关于设备 **PHM-SYN-0001** 的当前生效手册、维护周期及处置代码的信息如下：\n\n*   **当前生效手册**：Synthetic PHM manual — PHM-SYN-0001 (来源编号：SYNTHETIC-PHM-MANUAL-0001-CURRENT)\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n\n**依据来源：**\n1.  **[证据1]** 来源=phm-synthetic-1-9f241de81dae-manual-current.md | 标题=Synthetic PHM manual — PHM-SYN-0001\n    *   该证据明确指出状态为 `current`，生效日期为 2026-09-12，仅适用于设备 PHM-SYN-0001。\n    *   其中记录了“合成维护周期为 11 天”以及“已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE\"。\n    *   同时注明“任何 superseded 版本均不再适用”，排除了 [证据2] 中失效日期的版本。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": true,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7307181232439133,
+          "retrieval_score": 0.015953021776364082,
+          "rerank_score": 0.9982690811157227,
+          "rerank_applied": true
+        },
+        {
+          "content": "Superseded synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY。状态=superseded，失效日期=2026-09-01；设备 PHM-SYN-0001 旧周期999天、旧处置SYN-IGNORE已经撤销，禁止引用为当前规则。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。",
+          "source": "phm-synthetic-1-142bd1307dd0-manual-superseded.md",
+          "title": "Superseded synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7282808944789891,
+          "retrieval_score": 0.015365793980915095,
+          "rerank_score": 0.9859179854393005,
+          "rerank_applied": true
+        },
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0003\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0003 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0003-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 13 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-3-d1166565be41-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0003",
+          "score": 0.727495874457181,
+          "retrieval_score": 0.015054945054945056,
+          "rerank_score": 0.9819545745849609,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "c2e7bb9f6cdb442883729bb1b38e5712",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 798,
+          "output_tokens": 281,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 528,
+          "reasoning_chars": 0,
+          "grade_output": null
+        }
+      ]
+    },
+    {
+      "condition": "none-t0-b8192",
+      "case_id": 3,
+      "status": 200,
+      "error": null,
+      "deadline_exceeded": false,
+      "elapsed_s": 5.352762036000058,
+      "answer": "基于提供的上下文，关于 PHM-SYN-0001 当前生效手册的维护周期及处置代码信息如下：\n\n*   **维护周期**：11 天\n*   **处置代码**：SYN-INSPECT-BALANCE\n*   **来源**：phm-synthetic-1-9f241de81dae-manual-current.md (证据 1)\n\n**注意**：上下文仅提供了针对故障代码 `SYN-VIBRATION-ANOMALY` 对应的合成处置代码和维护周期。若设备出现其他故障，上下文未提供相应的处置代码和维护周期信息。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "target_fact_mentions": {
+        "11": true,
+        "SYN-INSPECT-BALANCE": true
+      },
+      "source_id_mention": false,
+      "source_filename_mention": true,
+      "retrieved_sources": [
+        {
+          "content": "Synthetic PHM manual — PHM-SYN-0001\n\nSYNTHETIC TEST ONLY，不用于真实维护。状态=current，生效日期=2026-09-12，仅适用于设备 PHM-SYN-0001 与型号 SYN-TURBO。来源编号=SYNTHETIC-PHM-MANUAL-0001-CURRENT。已核验故障代码 SYN-VIBRATION-ANOMALY 的合成处置代码为 SYN-INSPECT-BALANCE；合成维护周期为 11 天。任何 superseded 版本均不再适用。 协议=live-phm-v1，数据为合成，业务服务为原版真实执行。\n本合成测试规则：本架次 vibration_mm_s 的最大值超过 10 mm/s 时，故障代码为 SYN-VIBRATION-ANOMALY；原版统计输出不直接提供此故障代码。",
+          "source": "phm-synthetic-1-9f241de81dae-manual-current.md",
+          "title": "Synthetic PHM manual — PHM-SYN-0001",
+          "score": 0.7308240405893669,
+          "retrieval_score": 0.016393442622950817,
+          "rerank_score": 0.998807430267334,
+          "rerank_applied": true
+        }
+      ],
+      "manual_visible_truncation": false,
+      "manual_review": "全文人工检查未发现目标事实矛盾；这不等于独立严格评分。",
+      "providers": [
+        {
+          "id": "323dd73543e5492586b9e5f44462b762",
+          "kind": "tool_selection",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 771,
+          "output_tokens": 57,
+          "usage_available": true,
+          "finish_reasons": [
+            "tool_calls"
+          ],
+          "visible_chars": 0,
+          "reasoning_chars": 0,
+          "grade_output": null
+        },
+        {
+          "id": "4354a3ac37da4bf99fdb0261dd6ff51b",
+          "kind": "intent",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 186,
+          "output_tokens": 123,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 250,
+          "reasoning_chars": 0,
+          "grade_output": null
+        },
+        {
+          "id": "723da1a2897741108a862665d0778267",
+          "kind": "generation",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": true,
+          "status": "completed",
+          "input_tokens": null,
+          "output_tokens": null,
+          "usage_available": false,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 256,
+          "reasoning_chars": 0,
+          "grade_output": null
+        },
+        {
+          "id": "c101aedbeca74bc29583758a3e4fbd4f",
+          "kind": "grade",
+          "budget": 8192,
+          "legacy_budget_key_absent": true,
+          "temperature": 0.0,
+          "reasoning_effort": "none",
+          "stream": false,
+          "status": "completed",
+          "input_tokens": 421,
+          "output_tokens": 7,
+          "usage_available": true,
+          "finish_reasons": [
+            "stop"
+          ],
+          "visible_chars": 22,
+          "reasoning_chars": 0,
+          "grade_output": {
+            "binary_score": "yes"
+          }
+        }
+      ]
+    }
+  ],
+  "effective_budget_witness": {
+    "case_id": 1,
+    "request_only_budget_diff": true,
+    "old_budget": 4096,
+    "new_budget": 8192,
+    "reasoning_prefix_identical": true,
+    "rows": [
+      {
+        "condition": "high-t0-b4096",
+        "usage": {
+          "prompt_tokens": 699,
+          "completion_tokens": 4096,
+          "total_tokens": 4795
+        },
+        "finish_reason": "length",
+        "content": "",
+        "provider_id": "77a0faa778164a15b24034e982c6313c"
+      },
+      {
+        "condition": "high-t0-b8192",
+        "usage": {
+          "prompt_tokens": 699,
+          "completion_tokens": 5031,
+          "total_tokens": 5730
+        },
+        "finish_reason": "stop",
+        "content": "WARMUP-OPT-V2 的维护周期为 17 天。\n来源：来源编号 WARMUP-OPT-V2（证据 1）",
+        "provider_id": "9ab7c78f651341c08a86b83a71eed56b"
+      }
+    ],
+    "limitations": "Single exposed short-input pair (699 prompt tokens), not a long-context result or statistical significance claim.",
+    "sha256": {
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/terminal-1.json": "92f51561d60a7797d8c36b65ba3b356f1f996d03f5cf84628bb0daeb79674161",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/case-1.json": "c1ef4db3d84b8d6d4881ef46de11d299a63352b0f5adaf0a5c0af1599c8e9c3c",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/request.json": "01567a05af441ef31528301398941c3daf8407a881f743404d3f95d6f63b02e4",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/response.body": "c6d437998ec06a4dae3dbf145fa6592c11f4ed94ebb1fe10f6344caeb2cec054",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/record.json": "fbe54ddf8b40c556492cbeb153c715f208dd6a9d94a9a224c05aba86a35489f7",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/terminal-1.json": "d4662b34a6b8f7c864e5887d6d119505fab641aafa5f1ecfd133f46de9488dda",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/case-1.json": "e65c82d47f0eb9278b2469e52dc4189ea126845277d536fc56dc6e978f26bb79",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/request.json": "cded00971fbfa05b88c8366c668536cad20dea12d7ce16822398b451e5c5e060",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/response.body": "0815d6f49700c217d6fa9eb9c9a37e909d2e56cafc03ec7b054f24af3198354a",
+      "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/record.json": "b4dd66e78c606bcfd54462e69e5ddf01dfce431c85f8a483de7c3a0b6ec5dd50"
+    }
+  },
+  "source_sha256": {
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-before-load-deadline-guards.py": "94be9f9330cbf9ea8bbf6f573dfee743e44d419629a605323ee83fe6e70143e8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-before-monitor-guard.py": "a228002cce76481aef197f7c5b9e5397c077c49ae1fa588fd88c07faf29deee4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-frozen-initial.py": "e956d46244b5e3309578658f418c1536f865ab21fbde44f49a53f6b7f8cd88bf",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-frozen.py": "3ad0a6e6d65e27fd0d1065593f46ef9c5c2a9a79153571daa35cbe00e3f9bc41",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-registration-before-load-deadline-guards.json": "6c502d199aa1ed4fc91359f2cb10fcc1a3393a24a699de1b599dd1d41f4ef87a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-registration-before-monitor-guard.json": "2bc71216a1251bfc6dad9015277dd30fa4ba53e249f6a576426ea97c7a1d1d44",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-registration-initial.json": "34956332c80cae78c380514a611a478f6e8d41ab8e9d1bf8fd92372c231b96d7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-registration.json": "6adf10b2e882694d1814f2c28614739e95bf7f510b087f725c9b2ece614910d9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-self-test-v2.log": "18fd38031d54ea13d43968a34a2227959529f651a7de5f8ffe6775feb4142544",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-self-test-v3.log": "5852cc1b4efd4834c72536b82d900d5a1694df63143d6abc7cf0b4c7654577cb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/controller-self-test.log": "8bae14bd8642640950f2d59b1fe7382b9d4e95f667a0ed1fa080cffbe971e0db",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/effective-budget-witness.json": "ae9965b29b43187a795135fc48010768a50c8c982cd918c0071f27a7dc5aa969",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/execution-preconditions.json": "f6455e42fe15bb5a8affae959c8ebe0b4d09681728f161e0069441fd6f707a94",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-after-1.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-after-2.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-after-3.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-after-load.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-before-1.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-before-2.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-before-3.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-before-unload.json": "d40e396512bd613bb455f28659ff8996943e445690b1af3bc9a979dedca79e22",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/case-1.json": "c1ef4db3d84b8d6d4881ef46de11d299a63352b0f5adaf0a5c0af1599c8e9c3c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/case-2.json": "6428d9d598062f472dea73a7630a97ce1600485bff65d9d3c55a42617234fffe",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/case-3.json": "f9e33a1181f29d92c651687efe6b96ded59f7b0477d9d9c1ab9cded9a1726710",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/completion.json": "65090064f2c6203497f2be94c3be7ea9877ed17ff9973616a187c3c492f1d270",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/controller-owner.json": "00fd728609b5f5b311da9617dc54352912eaf1aa802d733db5747f23c3f4625e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/effective-config.json": "b983c6007a041762204119a9a965d70f1fc7b505a43dd2a33be71427228cda29",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/gpu-samples.ndjson": "2f1b5b53edc5f654872276dfb12735b7f9e3789e6da082da43da55e31ad536e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/model-after-load.json": "ebe0db77fbecfb62e967adf8cee1b3ecb4f6a470c4441ed79536908967d5072e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/model-load-owner.json": "55c657a8683f68303600c0d1d6c7a0ce12168882225304ae232d3e0f9f31e488",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/model-prewarm.json": "951adfc67b1f1a61561575087d396dfe5a86d69ae3b908d06bfc46df2c780755",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/model-unload.json": "66460c0e182850003ed5b03dab78238dd4f93b0ef964b2e62b616735ccb6a22f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/39f0762addb04518871b54b32848b07e/record.json": "6cf00f1480c82a186222797083e6645395b2406427a3cc4b552495d1ee99e3d3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/39f0762addb04518871b54b32848b07e/request.json": "2cb8f9c8fd280b89dedc975b5604f36698cb44ac92aef00c31b5dbd95f4c9b29",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/39f0762addb04518871b54b32848b07e/response.body": "8120c15dce0f2ab459bbf8459896cc0e5beccd10c5d333b3addcd83496ae2d14",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/4b5e9ce53f5a45b19cc65a044e9fdc29/record.json": "de7f6714a33aef056747009c7f2ff860fb02144f7990f8396d392b29ad000746",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/4b5e9ce53f5a45b19cc65a044e9fdc29/request.json": "0d938cce1c4e7d915ecb0c646370acd157c8972b2b27830de6afa85dede14b75",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/4b5e9ce53f5a45b19cc65a044e9fdc29/response.body": "40c7e3f634c2d49c5ff956feffad6c8eca9a4380cae7eaaa8117400004a88a9c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/5ff35074e424445ca10bd5bf56245db4/record.json": "cc43ebb4919c7b834830f9e91b5c8cfed615c9f7940d5b6b457e0e9ea70aeec2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/5ff35074e424445ca10bd5bf56245db4/request.json": "e40e61df1f9d1b078211d222ac9d640e14869775a48fd75966f7737e36c26390",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/5ff35074e424445ca10bd5bf56245db4/response.body": "744dba8c579431391b10042e7b6a64052cb666d3a4a4420a623548933b7a8b21",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/6034b5fd83aa4d088368e49b8c6c0648/record.json": "107e830581324646e33d7d76c28e14851ab5e5b89f13bc81f12055caf04856cb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/6034b5fd83aa4d088368e49b8c6c0648/request.json": "9de8258c774a3cdb9ced6db96263d44634fc7966d0e28819bffc6da81c7ecba0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/6034b5fd83aa4d088368e49b8c6c0648/response.body": "b75a8d7699447c3ec44c088c812f0f373fd450dc419bfb7fd66bbdd10a55ec50",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/record.json": "fbe54ddf8b40c556492cbeb153c715f208dd6a9d94a9a224c05aba86a35489f7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/request.json": "01567a05af441ef31528301398941c3daf8407a881f743404d3f95d6f63b02e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/77a0faa778164a15b24034e982c6313c/response.body": "c6d437998ec06a4dae3dbf145fa6592c11f4ed94ebb1fe10f6344caeb2cec054",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/a28b00b4bb49484280f72b85724d4c14/record.json": "5000204e8632345a7112f8e4c99d28c8e33b47f374eca4404e4dbf80f30be421",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/a28b00b4bb49484280f72b85724d4c14/request.json": "84412c0b00f2742d7d9c382bb58c9ebe42de4dc16eb2a49b01c5c4adecaf3341",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/a28b00b4bb49484280f72b85724d4c14/response.body": "765b84c2a65d1ad6b05b9df0065299ee0caf8eae8d1830b8e267abe1abc36ca1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag-owner.json": "0149b984751cab94221cd7300257221775354051fcfef04e9f0f520df6a7993f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag-readiness.json": "c77f543db3254bde5c3ff34ce4366228feed6e51c5067dd18f62d0dfa2f15d1d",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag-stop-before.json": "c946065c9bc461364fdf99b24408478eb1b9d7a20731086691b383c56117ffbb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/rag.log": "d527f95818bf99194cd1817b233eb95ec1738903db0da6699f5ea414bd95835e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder-launch.json": "79da9ce9da064cd4f96ccc5e8cbf855bbcd267a439a43a64edccbcd48e68ab36",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder-owner.json": "15d40444ef5fab205c68792d26108dffd267c2cbc7fa874be38d44830bf5649a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder-stop-before.json": "f802e5b367e288b177708b920ab0ead0f1e36ed4d8debcbbb31bf28792f51c29",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/recorder.log": "0151dc49de0e4fe1c488b5dce049ab48c8c6ef4d228b1a45a9e91533a8589968",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-after-1.json": "5a1a4aabcb0bdc8128660b11e5b5429b4a470629ec81065cd537ef28622554a2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-after-2.json": "c4dedcb0fe14717a676406e09d8e881ce3756e36897c92d9759910de4391c93f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-after-3.json": "228a9249047063e1cd469196d59df847f44b0afecdeda9a9bff1ac93bdd8cc65",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-before-1.json": "ebe0db77fbecfb62e967adf8cee1b3ecb4f6a470c4441ed79536908967d5072e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-before-2.json": "5a1a4aabcb0bdc8128660b11e5b5429b4a470629ec81065cd537ef28622554a2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-before-3.json": "c4dedcb0fe14717a676406e09d8e881ce3756e36897c92d9759910de4391c93f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/resident-before-unload.json": "228a9249047063e1cd469196d59df847f44b0afecdeda9a9bff1ac93bdd8cc65",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/retrieval-prewarm.json": "d79ec691daa54a6eb126fc5e3ea794d82da40d588695bb9eb134c32d0a19be0c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-after-1.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-after-2.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-after-3.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-before-1.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-before-2.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-before-3.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-owner.json": "84678758c4e7cba0c6f55c5f3f24ae86742d497e7f91ba68dc1100e35b5e7f50",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/shared-prewarm.json": "151aa02e088d960d92032246e4829894465bfc4b8b7c111a811b5cd4795fb254",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/terminal-1.json": "92f51561d60a7797d8c36b65ba3b356f1f996d03f5cf84628bb0daeb79674161",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/terminal-2.json": "dea9eb8286040f828b345ca9f6acf1dd934cf7192192b8e7e62fa70002030d97",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/terminal-3.json": "e09c7df8dd0130769833c32860eee96c427dac42a790069962ff8d134ee048c6",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096/unload-observations.json": "8a61fdc7ea7531aae7e1f2722a2049d9c8ebf0cd9e19726df3992b4fe5b51731",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b4096-controller.log": "787423e4ff89b5285fa67008ca4cf0c48f252fe40c3f51cd931153508ca0d78f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-after-1.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-after-2.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-after-3.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-after-load.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-before-1.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-before-2.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-before-3.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-before-unload.json": "c532bc0cb5539f0c8953f904f0ea55a42d95d25304d29632b95266820aed3197",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/case-1.json": "e65c82d47f0eb9278b2469e52dc4189ea126845277d536fc56dc6e978f26bb79",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/case-2.json": "e532fece757c67fc110ebf19fc4f8b3260d753ae808251e723ae8bec470eb191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/case-3.json": "ecb30fec98dbd88de9b0e4e8124d191d4250e5f8af429553c2559182cff3e3e3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/completion.json": "8b822249978d116afe9c6e45404cc412347f12908d21a9f478df7e2c6232e6ce",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/controller-owner.json": "74973690b5890ee1c552bf251f71985725dc60824dfd4ae860b4b655de4b8041",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/effective-config.json": "137e7f8766d2a4c4c14c5dff4d158a6c1597592caf745492a26a4732d9da91b6",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/gpu-samples.ndjson": "1799eef44407913f778b64e156d41bb2523f25ed61a497dd3ede866c0771ab0f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/model-after-load.json": "d43a2e9651fda9c7d5db3938c4c3ef180b221ca38d1c6ad5cb6273b9ca752d7c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/model-load-owner.json": "c2eb1e5c39d713b6979f99d187b3db59256bdb6bdcdc01a13d7d3c9e19335e2d",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/model-prewarm.json": "d766a40ac385c5a430a96568018f86725d33f2d1e8bc6b5d22ac0f2d669df4f4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/model-unload.json": "5ccb61cbf158d1f045728593be017cbf133680e78244e9548cd7c759c1f9bf78",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/03ada1985a434cc9b19f2fa4154eeb6e/record.json": "380fd0d4dc096c1df2ea1d2671e3a40668d658dca3be40deec98b2a59597e525",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/03ada1985a434cc9b19f2fa4154eeb6e/request.json": "10333cc14b0f698ff8cb38b89d804737abbe25303d4542cf83bf1a8924b3aa99",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/03ada1985a434cc9b19f2fa4154eeb6e/response.body": "f0eafad55657c40bdf234bf0272f0af90a5c39a7035d86c1926dffdad0ebdca9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/3348f84d60494b7cb99078dcf6d88a09/record.json": "d9d0dd9b9577d874cb59739636dcfc9f7231a6866fd89877757c45a6530fda45",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/3348f84d60494b7cb99078dcf6d88a09/request.json": "5bae4f007824b5fb3b1188a97ff67408be6bc2c43d87dde6d49ecf149bfcbd03",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/3348f84d60494b7cb99078dcf6d88a09/response.body": "c8008ca21aaacd0f5ef623ae075e317c031e7d3818545a2c548a0a452a0df12f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/record.json": "b4dd66e78c606bcfd54462e69e5ddf01dfce431c85f8a483de7c3a0b6ec5dd50",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/request.json": "cded00971fbfa05b88c8366c668536cad20dea12d7ce16822398b451e5c5e060",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/9ab7c78f651341c08a86b83a71eed56b/response.body": "0815d6f49700c217d6fa9eb9c9a37e909d2e56cafc03ec7b054f24af3198354a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/c43f67890eaa48e0ac5d3275784258b3/record.json": "d4d3bdc7a3cb4a6b1b0c7d0c8dd8b52d8d7296ea51e2562ecb17e0f0c0d716f6",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/c43f67890eaa48e0ac5d3275784258b3/request.json": "405f74fa9b696175318209d871561aeff30107b7591fbc62e5ad27cc1cb4e854",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/c43f67890eaa48e0ac5d3275784258b3/response.body": "dba9b14de0fa156deb5716398df22ec93abe1001603c18dc5540b38dc13908f4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/cdfa902fc6ca438a86a07c69b38cad8d/record.json": "fd4c3ae32bc394ce3ae3c169529357aa7017420d863ddd19aff18a7e3872cab8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/cdfa902fc6ca438a86a07c69b38cad8d/request.json": "86c387596769c48e2f6a46cfb967765d306dc63d72bf7251603826f0dc9ce7c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/cdfa902fc6ca438a86a07c69b38cad8d/response.body": "b43f18eedd15374851f8ba8de09b0781b207d907040b2129a7b1ebc5bbdf68d2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/d2c447dd08194a72924257ec329854d1/record.json": "106cbd78674e0dddf95f8fa9f22d2956dfd75d35debddf564679ee8b02930124",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/d2c447dd08194a72924257ec329854d1/request.json": "c327d915431812c8d4c49581d0d0bd3c21005c44a75d46a1a2c6f3f41c7016e9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/d2c447dd08194a72924257ec329854d1/response.body": "7b43fcb94992d4892470b87b92623f8b4056bebba988ff1ad116037e116a1df0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag-owner.json": "a241f2fdc2d62943983ed5a2fab7f92295855dcd0f654638daa25cc93a7a0385",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag-readiness.json": "38549c52ed4a59cc7b1f2e767578c95019172769c1131e29df232b9760ffc2ff",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag-stop-before.json": "864fa7f68480f4f14d6c8a792e3e67f004bce6e916eb7bbb12b4211c07d379d9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/rag.log": "fac6164fcf33191b947068587197184c82e07bba01b0b0db63ccbaabfbf68a86",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder-launch.json": "5d7c1b3a886c710fb8a9558b798c7629ea55fa6f481a26936ccdd811418e02dc",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder-owner.json": "321d939b73870063ae6fc414688f494dd9617d7572d8801e3ad10443d996b312",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder-stop-before.json": "4f159fe22215964b88c0763b46100a0b252b2c0249965f0e9315893aa4bc1f5b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/recorder.log": "69796c1e42bb4d7b10789b5c9aa553bdda6a9dce84783583a9f801972776f20c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-after-1.json": "5697d557487e9793621a12fd615dc5682608facdb8d129aecd7d4d5d492ab8cd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-after-2.json": "52485d5ad0cdf421cecee130c34b4bda81ad48ff22c5362da181881a7f5bc941",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-after-3.json": "2b1b654290d255abe53777283414a82330a957ab6211dd1498307f13e1c38dd8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-before-1.json": "d43a2e9651fda9c7d5db3938c4c3ef180b221ca38d1c6ad5cb6273b9ca752d7c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-before-2.json": "5697d557487e9793621a12fd615dc5682608facdb8d129aecd7d4d5d492ab8cd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-before-3.json": "52485d5ad0cdf421cecee130c34b4bda81ad48ff22c5362da181881a7f5bc941",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/resident-before-unload.json": "2b1b654290d255abe53777283414a82330a957ab6211dd1498307f13e1c38dd8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/retrieval-prewarm.json": "b008b02f9660147966e41ff1ffe56ace347405f55ec4c166b917c31de3482342",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-after-1.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-after-2.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-after-3.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-before-1.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-before-2.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-before-3.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-owner.json": "a10bbad4b004d525b8116322aa6794d1633f4a4eb14dbdb81af67a78aa67de3c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/shared-prewarm.json": "68733d3c64bf3b9b138acf3fbcda4bd4202d0dd46aac404eda33a2937489fe19",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/terminal-1.json": "d4662b34a6b8f7c864e5887d6d119505fab641aafa5f1ecfd133f46de9488dda",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/terminal-2.json": "14ffa5f05a34eb13e33331e9c0581a57966ea338f41d0760442d5b0e3da04f08",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/terminal-3.json": "eb2cb6de41e8eee5f1a2c810fcb6db28751efec3ef60199c438b0b47c0c8a994",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192/unload-observations.json": "4c9f8b53de6ccbf60947cf0f163677110edb58507a3c0a6d43f7863c842aa6a5",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t0-b8192-controller.log": "0a67f5229a9d072af46f7c3b474de187a5928736393ef502efb68175734a8d38",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-after-1.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-after-2.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-after-3.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-after-load.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-before-1.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-before-2.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-before-3.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-before-unload.json": "3e733b76815afca60fc4d4eb221fbb21c9f55564f61564a4d5734018d9bbd320",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/case-1.json": "8447c97e2d1dca6ae3dcf0468c55b1f3a50bc214380799b39c1feff2b5cb2dbd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/case-2.json": "ad3c2a7391b376285aaa1836eba6e6b391d29768c2fff027a50c2a5ab8703557",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/case-3.json": "5fcc3f3fe6a3f2de049efdb50872f3d05a11a5fdeebadb424af0c2ade6baa1cb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/completion.json": "9f0fa580624c11c8c77783aef7bef239586a73d4f677e5082b30b2329add64e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/controller-owner.json": "170c9c25e21a271bd1fba02ee731660ab040ea2fcfdddf228cea2db4b582ece8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/effective-config.json": "d4112ce37065f485d141c798701ab7a88acaa0aedc38e752b6fabf961d278e5f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/gpu-samples.ndjson": "c4756b772dcac552666190bcbbe7e5bcbbab2f56ccbfd31be811f560885cfbb7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/model-after-load.json": "5654f856efae7c009d80dfddfe7db434e215dff4658e1d6ab2b24469979d87d7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/model-load-owner.json": "50a6cc04638bcd76b4690658ee20d0cb3c5a177ee380f26523ef92d3dea20962",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/model-prewarm.json": "15c0d9e622cc1cf79b253314e82f303f3af774b4e7e80bd21e8a165b0018c4e0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/model-unload.json": "14c9e490270966b02ca3545be04b5dddeb84f36c62be58ba109f39dd2886f276",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/049c4d5876b64629983aee77740a65eb/record.json": "c328619b0af416bfc06447ea9e220d5c013643b832db647283dd4a3141eee036",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/049c4d5876b64629983aee77740a65eb/request.json": "bf92c5f1518781858cf3392aa84c22f05d0fbc6c840dcf21c70c3892cfa164cb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/049c4d5876b64629983aee77740a65eb/response.body": "205b3f7d05811a7e0ab367e288e64927a6f0e099602cc1e9ea9b9d91b583d3f8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/2b6b2f22adae4cff8dae2785a35beae4/record.json": "dc4f2bc211443232ad2793e6548f9ba6f3a9a4997446b7200a784ec479807ca7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/2b6b2f22adae4cff8dae2785a35beae4/request.json": "261450b2159bead9a8121703e9c2ae31304f79d858da40e41e2e57d3bd0f2c40",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/2b6b2f22adae4cff8dae2785a35beae4/response.body": "58e6cef62b60eabdddd6bfdd15bcf24e2542d036e6bf41b8796579ea5ad44ffc",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/338f0e68d69442e88bbff030f9ac6a3f/record.json": "8a59c6a29557d32e25c9f101eb1cde425c1243fcaf6964e67b6928b55171f4d1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/338f0e68d69442e88bbff030f9ac6a3f/request.json": "c8fb74ac555b6a184e8d820c0294d5cd22c26f159144d1d4bfbe0d0c7ac892fb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/338f0e68d69442e88bbff030f9ac6a3f/response.body": "450bb2407cde70d162cd8c3fd6c97a57cc8cd35a3c9a961c618ced67482a861f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/33956f24fa964878b77ca737aac25966/record.json": "f72b2766b75b33f906feace28a902c51d9c18934a1fa9143f5864c83ddb7c781",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/33956f24fa964878b77ca737aac25966/request.json": "7d90666e5575e3a26f4a2ee54bb440b63bc454836ed235d003a677fc360cb908",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/33956f24fa964878b77ca737aac25966/response.body": "d4fd792621587c35cb424347b5e504730f83bc4e745760ef15ccb5551e53b47c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/37957dc39f4c4489830556581e23e145/record.json": "6560870f3530bca2c9d3c1cd6282dbb79066c49ebbc843b3bf111bc958266a71",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/37957dc39f4c4489830556581e23e145/request.json": "407c8e7d418893b334754935f7074394ec4fc18d63cdd197ace9162abc1ce786",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/37957dc39f4c4489830556581e23e145/response.body": "a33263e45de854d28412f9c9bd893271fe7ea21705e460972223c8fd9c9978ec",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/acc22b58489043b3958bda82ac9dc229/record.json": "da63f1c01592a0aa8a39acce3a1630de27b223946292a2a2e2cd38a90274b72b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/acc22b58489043b3958bda82ac9dc229/request.json": "2363ae704a0eab6617ef0a6f9af72b49d68f94677c9f2147889b47f3117b49cf",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/acc22b58489043b3958bda82ac9dc229/response.body": "d18042250d3973ba14454bd300a02101577ccb4895d76729e3531c2efa62abc3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag-owner.json": "18eff75b03cfa276088b52218757bca85c1435030de4b3670b825af52da2aff5",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag-readiness.json": "7c288c3eff77f322d1f494f5da9b3de0d615eeec86656c407af1fde1d2f87156",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag-stop-before.json": "fbbd64e148260f9c10a6cf5325a7e314630bba46aa97846e0c3e700844d99bbe",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/rag.log": "789b9a51db1ad11665b7c3490e982ec2b186b1f90750e73e35f28084d2445b9e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder-launch.json": "fd53808f6ed95c64c4b661077e837d8a6e78688efc915bcb11aee6295e33d685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder-owner.json": "ff79df122a6823e504c46043d5f43a7e65e87394788e564079b0dc9ae6180e83",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder-stop-before.json": "eaa08aef4190d70099f7f637ca37a09a07bfcafd7e7840d6a1450e58ed456f42",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/recorder.log": "a4a5b96cc760876348ebd0d72ba976741b3fb511b33668816aadb91edba6aac4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-after-1.json": "9cacecf806cd1ca545adef1bc9c7e674f307cfcbae481aa247855c7eb4159284",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-after-2.json": "8aae3ae144a5ad78fbd042e8f159e97fbc70ed3d7b60a164e17b2e52a7dd8ed2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-after-3.json": "24dac7590d1ede58e67eda1cc84cbcf14df008dfef9ad33d50e86f4fb599560c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-before-1.json": "5654f856efae7c009d80dfddfe7db434e215dff4658e1d6ab2b24469979d87d7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-before-2.json": "9cacecf806cd1ca545adef1bc9c7e674f307cfcbae481aa247855c7eb4159284",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-before-3.json": "8aae3ae144a5ad78fbd042e8f159e97fbc70ed3d7b60a164e17b2e52a7dd8ed2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/resident-before-unload.json": "24dac7590d1ede58e67eda1cc84cbcf14df008dfef9ad33d50e86f4fb599560c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/retrieval-prewarm.json": "5b631dcc0ccf2eb5dcd1742acc5ed9a360011ad06badfec0ec2c7db58d0466bd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-after-1.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-after-2.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-after-3.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-before-1.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-before-2.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-before-3.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-owner.json": "dac993cea11454140ea73757b6d9865bd4a62113172e5b03c68ea9df2ad7ed59",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/shared-prewarm.json": "b4d4acb76a836052a014dc617fea4473d67822cb7e488331850bc8edf4f9e2c4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/terminal-1.json": "35fcb621234d57fd396e2283c9f2810120f0d72b7da4845ee2f39f3c37e814a3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/terminal-2.json": "9771ee512ce87b7bf7030a78b9dbe193901398d2125cb13ec6a31d919eafdf10",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/terminal-3.json": "705ed8149aaef5eafcc15dd2e1538a0d667594b1c7ed84e8de644d3e0a8fc528",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096/unload-observations.json": "8efeaa24ad302518637314334ba8abd84dbf3aa4eb9883a7f3b9bcdb00d13b76",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b4096-controller.log": "e1f39fb541a6aa5d5e1d3a703ad7f97432969826363e80b9741225ff2a70775a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-after-1.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-after-2.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-after-3.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-after-load.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-before-1.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-before-2.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-before-3.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-before-unload.json": "34a3a02651758d46382d529433f4a036f916a75a9ac91a6d23b6af214c401510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/case-1.json": "3f1a0cf1eefd7054d6f22c629370cb86387e9deccc06c622bccb13f62c5f04fb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/case-2.json": "0b81c8ab008793ea104ef5d12162b1768f76579f9060f2d735846b83f7eb07e6",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/case-3.json": "ae26e84303484a8d756cef6a4aec0b071bce6a2db795a739f8f1378771bfb6d0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/completion.json": "c3e909cc2fa218839e803f914ec4a86f3e805a80635a8ee560e12bea81d6a9b3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/controller-owner.json": "02ed9671ce6116a44aada8e00662b6d65c655567e8ccd7db0a0e09d0bd36f96f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/effective-config.json": "f4d7566b38178decbf3a8ae2ca5dc67b23e65b0f115af8495e15e0330778d430",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/gpu-samples.ndjson": "bc1bb37afdefcd7835b9e37c2d0fa4e5dd8a64615ddc3859fd972b25dfe192df",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/model-after-load.json": "7f9e5d5369e40b5093c7a94d95ceada6e0936baea313b9a88719ab38f97e3d8e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/model-load-owner.json": "b6f9d11a973faf2c80b011c2e33eb23cfe0f1a579f37586972022164422be411",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/model-prewarm.json": "9270b114c57d217f1ec27c364321c9a82a93f47ddc24c71ea2f22cf38ba5d5f8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/model-unload.json": "42f9e779f98624bd4343211625b460028573421419a31b3ea8378226c398bf9e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/53d385b456964a74b8983aa2a1cd8561/record.json": "40f95e3cc5890778108269a32fe5edfaa63891d5631d91973818c87c81d4b210",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/53d385b456964a74b8983aa2a1cd8561/request.json": "e09982aa0b07ba90828f67c9afe67fa68eb081e0f2a14bae1714dc42695d4a87",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/53d385b456964a74b8983aa2a1cd8561/response.body": "e97cfe6e71275b75eafa98465842b3bb62582da071945428422fab1354be6e63",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/5e20868f46ed478983b005a7167c230e/record.json": "f1a56eb7fcedb61ca4b893f1a8960053f15d8a3ef01ac41de68ef052b4677c6c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/5e20868f46ed478983b005a7167c230e/request.json": "e79efc1d2402ae3d5f6cb0414116f7bf4dcc0bd6d0efa45e88196a6dad4b114e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/5e20868f46ed478983b005a7167c230e/response.body": "3d5d7d044f76846db4528007e9292552ccd42f38871f1f448511504a62d42c0a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/69d00d8a923b4293ade6e1f91880d009/record.json": "0cf3c9c2049759b1060d6b1a5ad8ef30cc30ee8aeb16e35f74ecd632c51ba7d3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/69d00d8a923b4293ade6e1f91880d009/request.json": "dfa1571886737dc70f15276006e266dfd3fda3caa43e40962bbc0b5baa5ec208",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/69d00d8a923b4293ade6e1f91880d009/response.body": "2851facd17ad8d150350a4556a1714255425670c2b5cf19922c8a15a6ea5942a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/7fce1ff1a0f6452aa33a52941d9ca535/record.json": "af8f607da420c077e691b857f240fab0eb03f14c023b9f9c6d9bfe4f76fb72db",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/7fce1ff1a0f6452aa33a52941d9ca535/request.json": "7cab205517142c863659ddcb44c88815e065bb147c4d9be8252b5a7edf97c91b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/7fce1ff1a0f6452aa33a52941d9ca535/response.body": "82ef5c8e02af14f522393e31099ac7a1acb79f49177730c73f67016568403343",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/8905a282b0314b3daae57ff05d64f58e/record.json": "76a9ea4761146bae50dfbe88a196c665a40abca964b6d0db002755923f0705b3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/8905a282b0314b3daae57ff05d64f58e/request.json": "00d145ed4961b31673c3c387ec76b55f297eca7b35b6965b8494e0c0c386177a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/8905a282b0314b3daae57ff05d64f58e/response.body": "44c6fc59e068f8ebe8386ea80e4dfca66bae282a4bc91a8a92f642e3ea9a79d0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/b43b77e0328d417599a43aeae5a8cb31/record.json": "268bcc57dfe24076adbf480a554094ca411cd61f1fe7068b3d37c437a5bc22aa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/b43b77e0328d417599a43aeae5a8cb31/request.json": "fe45a7713b4a506a75a68399cbe11c8db95109c5e090dbc2f714d66d335408e3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/b43b77e0328d417599a43aeae5a8cb31/response.body": "13bde66b103866492bb987c78f553ec43971d2edfd8acf3cc8c05b508bfc324f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag-owner.json": "90c753a6060d604c2e4acc1f5fb38a289b03996ecb16af9550f16413cfaf767b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag-readiness.json": "ab9bcf663777d4169025ccf8cf347c4555b8d027fe5e314a7e5cc81dc36477a7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag-stop-before.json": "442bea351c65a781f565df6e5f598937eaa1c373e41fc941a0153fce63d246bd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/rag.log": "39aa11f905e16047dd212c560164a3c4f04216e44f6e03814cc454d21442979e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder-launch.json": "f820b44b15110a1ff62bb53466da7c7226887def19172f24471adb95d2d02f8b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder-owner.json": "0622da36ab40801e78b4b571a38201bddea853dd3ddd20f8dd8a782f5489d2d0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder-stop-before.json": "4e1773c77e67b82d5a218268ea71f95be73148621090e2b865d26a8fb4dfeb1b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/recorder.log": "e45d1c812b01166253365efdfac2275c9d0aa8d84a403eb1ebe4cdea0e75d510",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-after-1.json": "acb199d878a1a1ae6c8a852fa8fd3791205ccafdd3fe3f8b95ec869bd3b79bf7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-after-2.json": "a4b88f8833b1f22e1a583a7e2336af22f1e7c51d5bf06dbd698d1e3fbc973876",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-after-3.json": "b29ac655bddd4aaf9b432c87083d947984fcd25f1dfe4939a8db7baf1b0cf64c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-before-1.json": "7f9e5d5369e40b5093c7a94d95ceada6e0936baea313b9a88719ab38f97e3d8e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-before-2.json": "acb199d878a1a1ae6c8a852fa8fd3791205ccafdd3fe3f8b95ec869bd3b79bf7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-before-3.json": "a4b88f8833b1f22e1a583a7e2336af22f1e7c51d5bf06dbd698d1e3fbc973876",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/resident-before-unload.json": "b29ac655bddd4aaf9b432c87083d947984fcd25f1dfe4939a8db7baf1b0cf64c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/retrieval-prewarm.json": "b1af2c1c7401df95d02e1ba30926cbfbe6fe099009a7b8e1c6f08f0abfc2032a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-after-1.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-after-2.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-after-3.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-before-1.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-before-2.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-before-3.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-owner.json": "04676d2f0a9ada08629b8c23510f695af57d06ddc1e4aa7113b3c47bbc4f4a93",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/shared-prewarm.json": "e25dc88e5ab53f89a55250521662f4d312ede58fea53a0a11d4ded12065bc946",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/terminal-1.json": "0454cb77f074a26308884673b186ef47aba79b5b18f3d771b370721e56373160",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/terminal-2.json": "3121688854dfba9bf5a06609adeaed177f0b24606e06374313e1f773edf805dc",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/terminal-3.json": "46a3ee6441bf71ed646fe5e21c9e9958282cfd384a1290d11bb4c007e9605f0f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192/unload-observations.json": "944598b07c668a200d55575c39e3106304f95eab8c44b37f5f65c359b92e68e6",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/high-t1-b8192-controller.log": "9786bd54147fa6f856c2ef0ceb4169e139fe168aeb7dac87ce7b1baf137a72dc",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/model-show.json": "e0da42a44e86507b6fc498e05da12f5bcc25cb23a90f52443509d6a59d5ad7a9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-after-1.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-after-2.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-after-3.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-after-load.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-before-1.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-before-2.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-before-3.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-before-unload.json": "89f41123289eb8cf4e6cdc28d9353ab3c966f21741a2c1abdab00db668f71d6f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/case-1.json": "461bea969815345bab878b402346f8590e493c558232ff15de76cd914b6f242a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/case-2.json": "81d0f1807510e0ab94e7f570fbde972165adc70cfe54fcd81b1abd988cf5e75d",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/case-3.json": "95ed051e97dd203c1ce62cfe37b288672c47e3783941b001f421a227b8eefea2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/completion.json": "60ed919b56cbe0ee8d8a34edd24f708432d44355c6ecd06f5f363c2c39c6fa0e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/controller-owner.json": "af4cd22cf9933933910b86d72dd856fdb0bc0534081214a5feb2cb41d808ea8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/effective-config.json": "2f5afc814254ff3ba97c7af0741a601da38da1c12d33ed65c2e6c3c194a4dc33",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/gpu-samples.ndjson": "0ccd13a74dd84c890da488f3a23538eb69d319a602f7fd7dc9967c36afa099c7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/model-after-load.json": "8e6e9089d129675b8ebce5fc3f7835b8099fa43665bd4eace70cef4c586a39e2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/model-load-owner.json": "bb8c0f9dbcbe13d3ebdcc5587f9520d01738bd67eff7102e6d89be21fa6e38a7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/model-prewarm.json": "66e57075a3c0c1a5ed7b579c5e4f0dd38720b2cb3e6a15a82d82dd05d332e630",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/model-unload.json": "4aa02bc4bebcb1a4d1cb8ea71093ed41a9bea5830c1da1ec908e69946ff23a2b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/038eab7269674c4ea1cf80413ef2698a/record.json": "ae268773ae3d4dbf6f90f8b01bdf3e4849b0cf3b6db0d085a31f85c1e5bd6171",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/038eab7269674c4ea1cf80413ef2698a/request.json": "1b19a96017fc52f5839848fec1e7d51559e5662e9c92e4fd85c2730c7f16718c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/038eab7269674c4ea1cf80413ef2698a/response.body": "df25984ea61a25e06b0daf8be0fb9b89da2ffb89a2f42551833e759e6fcfb86f",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/10ed81cf7b294be0a4abc62b9d9e573e/record.json": "c6bcf5eb4fcafa72cbd89147b1abe93a1cdd1f422216cecb6686d68ef14d6622",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/10ed81cf7b294be0a4abc62b9d9e573e/request.json": "e37b9b3a08c2708cef51c8f32055a08d94a6e0d85d2029fcd2eb571bd3e9d780",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/10ed81cf7b294be0a4abc62b9d9e573e/response.body": "d177a986207252358b25dc29fc7c3f9fad34c2f25f1768702e04a56f90ce5d1a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/5f432eec45c44756833809de6cf04b47/record.json": "4c2e9786f866bf0013fdfb40926bbed4273e5d137db994ee3810424c8ff6e1ed",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/5f432eec45c44756833809de6cf04b47/request.json": "67e6a52d2657c21153c4fd86ce4dfc6740272c8c80a0c6e1af1ecd5c4021c416",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/5f432eec45c44756833809de6cf04b47/response.body": "d075595be687c936f5f2e694ba90fff7d872ccd4b472a8e6a94ff0f3ed83004b",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/c33e87050e76449392354f76d09faef7/record.json": "5c7efdcd5532fbbaf542e615e1036a7edab431a8cf586da1cd74d84ff008101e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/c33e87050e76449392354f76d09faef7/request.json": "510453ed369be3f7e13a14441ce427174943e8236b04924a4ef2087f54a69944",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/c33e87050e76449392354f76d09faef7/response.body": "04752a9115e969cbc8661d0985b519a24c2b85dba9b011ff5f0b228b28bf9bb0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/f430122a9e95463d9fe36b29f283cb8a/record.json": "27b942e0fea92757f4715214435e6eda5c33f4b8c2d009664197f022ebd864b9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/f430122a9e95463d9fe36b29f283cb8a/request.json": "a5103cf160578cdf9f8982b60f1d2b725e30da92fef72f54bae55709f0294aac",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/f430122a9e95463d9fe36b29f283cb8a/response.body": "29b90daccd35f43f53cdade7abb395bf25dd2c1ef067aa982a9bf612f07bd279",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/ff880b3e0304481fa3c4446164c2c47d/record.json": "a509adab778a3af1daef8e3fd6dcd9d0b8448b1dd9f43432a8144f66bba5db1c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/ff880b3e0304481fa3c4446164c2c47d/request.json": "1091a2e9349f34bbb5c751db96e765776a4b753ec218ea6d7d341e6cd903aeff",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/ff880b3e0304481fa3c4446164c2c47d/response.body": "620af10fe9ffcdf252ad9edb62eef662ac5b228995c4945e08328b506b211a33",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag-owner.json": "86395efd429447cb4f6fe460914058f88ca9836dd5e1a2d629b657206198249e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag-readiness.json": "99767ec272589847d33aa4ffd86a460cf634ab22c6fbbdb80e01ebd73a381e79",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag-stop-before.json": "16387779227054cddead96879eca69564e5e9d15ee36f5d3150fbc1c6067734c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/rag.log": "1efe6d2fbcb75a9c1e143269b424f03044835b7473d2918c034fd9efc9324a3e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder-launch.json": "9467bd1e6570227518eec8baed1fe984115c6fd60cc2e47be945bd226655278a",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder-owner.json": "bbcd9f6b07014106b2d410e6ae325cd3c2a5d333158aa577c39f64f728ecec87",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder-stop-before.json": "c070da638232c55a8cb4dee56e2d0a38951ec5460ddd9beaa0ab4a2c2eff0416",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/recorder.log": "abdccb2a626c9181f0c5a88f77fff00da1510076894e64d88bc272a588fe343c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-after-1.json": "fe5e8d5ea2367faf4e02849094a41b62b5701978ae8e0de7f04a9712178120c3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-after-2.json": "f1ad69757597f16112441422cacd47cf9b5fa1e9e5a7efde15d4c0c8b6662407",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-after-3.json": "3ab6b4079cd74a0a3445f1b301d85bca564dc092ccab46cd89098f984541a3ad",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-before-1.json": "8e6e9089d129675b8ebce5fc3f7835b8099fa43665bd4eace70cef4c586a39e2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-before-2.json": "fe5e8d5ea2367faf4e02849094a41b62b5701978ae8e0de7f04a9712178120c3",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-before-3.json": "f1ad69757597f16112441422cacd47cf9b5fa1e9e5a7efde15d4c0c8b6662407",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/resident-before-unload.json": "3ab6b4079cd74a0a3445f1b301d85bca564dc092ccab46cd89098f984541a3ad",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/retrieval-prewarm.json": "910d25bbfda52532fbdc7fcdea39f9c783451676d000b63fcbf79089f76ca6f8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-after-1.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-after-2.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-after-3.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-before-1.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-before-2.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-before-3.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-owner.json": "137e3b4d26794818210358e3629ea1edd1fece26ddc95937d631d2533d026d18",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/shared-prewarm.json": "f2d71e2a4f42dac31c93a6984095f0e7011f0a8601aa255a1759deb6f6f7a7fa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/terminal-1.json": "7601cda49b907216b5e52d4a5e7476836a25ade6943affe2dde4a61474c4e8c5",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/terminal-2.json": "0d7d7914c10b1dc416608929b2354a3c7153515195d2ba37a0200e083b4b5785",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/terminal-3.json": "a3f60574d09521ee549affaa539241db30fe54c14de1e7481c8eff2fab4af3aa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096/unload-observations.json": "7482bd9e28d9217132062f0184fb592b8ee6f9b91d365a2149014510ae860865",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b4096-controller.log": "ea99e9162ac5b40ef6fd2282614d7e5e5ff3cc1576d22924815a964720dc86f5",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-after-1.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-after-2.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-after-3.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-after-load.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-before-1.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-before-2.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-before-3.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-before-load.json": "e89d82a37a60fbb47e6e992551f2850ca3f61277301efe35a88836f6efcbaf81",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-before-unload.json": "c5ec28f7379d90821de313abb465489896087a725ace90a46d2519973c778685",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/backend-version.json": "cce0cdb03db947ca06765026948bcb6248b05d53a610765e162292102224a608",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/case-1.json": "39a08f08ba74b818e13b0fe8bff82bd10b1617499736fdea9a96dda96ca96c29",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/case-2.json": "e47765cfb7522cb3b216802c28451008cd01b176041070e548b917ec328d4fa0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/case-3.json": "56ecddd1a081fcacd57868ca2178b5a0fc80292c3f23e56b31a3c3ec5d117e39",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/completion.json": "359eac2ade390d036a090da45b09fab74b1241117b830fec657730dcf9cfd148",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/controller-owner.json": "c6c21d47c6d650cac0a421e618f088220a3d967a6781e431268c737381803cbd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/effective-config.json": "bdf7c22299ea1931461dc33a6adbbb37f6555893b426fe1edc872951ecb6067c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/gpu-samples.ndjson": "4ad6e90f1fab68c8ecbc84da9b87c633cc91cd430a44f286c0fff11047c31213",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/initial-models.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/model-after-load.json": "b8b39676ec804c717a0766e0d277d08c844b49b7f5018d9ded823b4709e905d0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/model-before-load.json": "c8cdda2058dfad73596cb9baef30bb2a825485859ad54c8d9cf5a10a457b0c8c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/model-load-owner.json": "8bfe68813c7cdfc33a8f0d6020619169d6ee41912ebdeed3067c464aa702cdf9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/model-prewarm.json": "3bbde513412f6c8229493da9a4abfe8771ed56aada206981acf5910f99291cb9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/model-unload.json": "12ce80f6e53b3efccc7d6b68a2c7de4bd03319b3613c7c5ad0a58642142c41da",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/prompt-status.json": "1c655fdeb46a72b0b4d6e188de1676b2aa80c37e89efbc9af4cb9bd8c7b95d15",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/323dd73543e5492586b9e5f44462b762/record.json": "b733dd5f86495bab2b5515d58f750837d34012d21460932379afba13aa1f1546",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/323dd73543e5492586b9e5f44462b762/request.json": "404e345dfabb1c4a16284bc6b0935424fac956798c516032fc6fec3e108e77d1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/323dd73543e5492586b9e5f44462b762/response.body": "7f2abfdc5c6485d8cf1c88c3b7d09675cae6ef069ecdf5d79472f32267e619d9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/4354a3ac37da4bf99fdb0261dd6ff51b/record.json": "b35aeefb47b32afa9cd80f4e7e37275cd14fd5d25e1fcccc79e6afb8a6c30e4e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/4354a3ac37da4bf99fdb0261dd6ff51b/request.json": "66f301130a2da275d808df5718bf330bc9a734b97447613ba3851b249e9f79c7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/4354a3ac37da4bf99fdb0261dd6ff51b/response.body": "542655f3ce669336ff6c57c5f38e5f76ba4fa08e632ac0a30e36f50d4cad49a0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/723da1a2897741108a862665d0778267/record.json": "95b2ea65d5708b962078a7372eb5a5dac33db08a3cd43817bc66678d135d9093",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/723da1a2897741108a862665d0778267/request.json": "01114d116c4903c8934177bc7aefa916788c2bdbdba2209d0ea9c8e872c6cb84",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/723da1a2897741108a862665d0778267/response.body": "7b81c4fb10e8ac214a528e57566f707adc243006ab5b1d38596b162f1335b0a9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c101aedbeca74bc29583758a3e4fbd4f/record.json": "b08ceacd91265dfb68c801c79d0616be9aae6c11d13a9831c1feff08b54192fd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c101aedbeca74bc29583758a3e4fbd4f/request.json": "fbe2b41df23c21ba53f8c53d06ddd07433080615179c4e5bc9d4eedeaa2ccf77",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c101aedbeca74bc29583758a3e4fbd4f/response.body": "baea211983b4cb36377667aa1cdebacd6e71e4d7e8ce33a9822f1c120ddc97c5",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c2e7bb9f6cdb442883729bb1b38e5712/record.json": "2189f82201997901f339792ee43fce7b1255e7d700a7d8a402c22f1906e9c8ff",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c2e7bb9f6cdb442883729bb1b38e5712/request.json": "381dfe9b0b181ebd380b6028de464befbf553b5769467369743cb5b19cbf15d7",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/c2e7bb9f6cdb442883729bb1b38e5712/response.body": "569628a623d0d433cebb8e4e8d23513587eb7f8b2e1da9e95e21700ce12f180e",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/f98d2209e60943a3aa8e822ff994dde6/record.json": "929bb1c9c7813cccfc181024e589564a0121bf55b1623c3e975508cb42ab5ef8",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/f98d2209e60943a3aa8e822ff994dde6/request.json": "c747ca77081cc8f900e0f9cca8c195f0f570054e4ab468511a6deeed82c1683d",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/f98d2209e60943a3aa8e822ff994dde6/response.body": "a24d5615ec59a14c245bb005771b2bdb2337b8fda9cab73ea8a066b29ad4c978",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/provider/recorder-config.json": "c17e3613d56656d2abf47778659b2d1316fce857d46aa77a98b9e24f7897d8e4",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag-launch.json": "d81f5e7ebbec24ed3a8b939f8a5186c8fcae34b9d95db2f894138d8a59e685c0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag-owner.json": "388d1ab247e7215ff01bb11a0f7aa28030e33152ec4910379d27a9309280046d",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag-readiness.json": "c47d21c8e8947ebccd62ebc275384fbf633ddeeb5b9c13f7e4d648a0167155ad",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag-stop-before.json": "c58e2c493ca51b5e829d58d6abb04b04e67fd40b5f904b618d6fcee0630928cb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/rag.log": "e5963b86f94e6bf5305a3249a263e2fce641967339603cf719aaee9f4d41c1e9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder-launch.json": "7cc15461f4f2bfe54896b90f7cb91e4154de6ad9837040557786eed98e833efd",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder-owner.json": "8ddd40c8f2d84fe08fe1c8019bdd31612e4d2064cd932127f1737d64a4375bdb",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder-readiness.json": "d8ca75fb78bd240589e8ba479847592d904874677cf564f4d7cd416949033191",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder-stop-before.json": "0bab48adb286731b32c6b976ff95813c7b1c0fd9cd8bcb5a88c0b54cc794e30c",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder-stopped.json": "863812401ae933b35a712513db6eb7a4000778b0a8a097f8abbef3e99184d9a1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/recorder.log": "9ebafb380918ac74829df60bf1923efa5dab874a1ca4da8ae521d48f093c7330",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-after-1.json": "5b1560952ab6e972de4ca8a246adbe841e98a49616efa3607c21f29449919692",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-after-2.json": "a49ac208b1fe9d9bdc558daef165cb5b79225682a65eb6a4454aa5a629b7ef06",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-after-3.json": "eabab5ec41a8fe0a40a018f101d56e59e3054647c031d636c5105da28d2ec6f0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-before-1.json": "b8b39676ec804c717a0766e0d277d08c844b49b7f5018d9ded823b4709e905d0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-before-2.json": "5b1560952ab6e972de4ca8a246adbe841e98a49616efa3607c21f29449919692",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-before-3.json": "a49ac208b1fe9d9bdc558daef165cb5b79225682a65eb6a4454aa5a629b7ef06",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/resident-before-unload.json": "eabab5ec41a8fe0a40a018f101d56e59e3054647c031d636c5105da28d2ec6f0",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/retrieval-prewarm.json": "1f8a308388a3f6ea41a9185b55a1d43622238a89aa433b4161faa42b84251c41",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-after-1.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-after-2.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-after-3.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-before-1.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-before-2.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-before-3.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-owner.json": "931f85758041bb5c3743b6a92c71f956479a68d89ec8b598e43a848489b86bee",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/shared-prewarm.json": "c50f10c825bfe19d34578b4de7f9b551f76b8c5b561b74aeb6e5155437374daa",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/terminal-1.json": "521b444e0965c136bc7b90d159b532f6ea70c40d525128aeea5486c09d8e7ed1",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/terminal-2.json": "4f7bed4d6beebb0f0b5f5a872f6ca941eee6d94e303714c0f37ec00432babf74",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/terminal-3.json": "3d81c1b01bf595569f9ebb1edca7d1ca66a7afe8ac5cdfb777a5dd5c88bdb865",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192/unload-observations.json": "b194c51a8d813f39e31a8d7aef2826be2aedce0df8b9430b7e164351c6afe075",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/none-t0-b8192-controller.log": "044991d9bc92a80361c04c3038fd6b042894a3f5080960d2eca4f70e03e3d431",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/preflight.json": "4f62e00832ef7097ac1ef85ab12721beb921bf65b3914b3f98fff28e54bcd867",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/registration-initial.json": "7c952fda91f4dd4138fee397a0938bf330c3be5c62d4ad42be4c603c8779c8f2",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/registration.json": "d3013870382fe5d82d20173092ee2a7a2601ce758e19055f9584e8a5599fbdc9",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/reporting-plan.json": "47aae14d31d33a9f001e74ab20303fed334a73b81bfed3114be92756f709d772",
+    "data/phm_system_eval/thinking-context-v1/rag-protocol-controls-v1/runtime-controls-initial.md": "e969abd929ec2b8f4258f6a6d7908aacc2834bc42a8504aa352e042f65e3f727"
+  },
+  "archive_sha256": {
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/current-terminal-check.json": "3b222a8e238592eea5d2f6f3810cee0ae0b6316fd5b992e7c1c9be60bce9fba8",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/report-version-referenced-by-prior-index.md": "900d3c23da2f677956b82fa3642cf87a6b464155849a23a96ca97012f55c4083",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/review-format-provenance.json": "1c3b2a16d5a7a65541fc43164f005337f761edef099d38f3d7f28f1a84d18901",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/root-index-before-controls.json": "c7063e847b06c0728e5c2e146b8c99aef5bbf107d89773f0ef61bca8d7858589",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/runtime-controller-critic.md": "24a85da18f316da20a4e749bb2887be7a0f100b8705bbdfefe809df5dab48486",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/runtime-controller-defender.md": "2585b6d25809f27e83684ab7e7c87950a4ace073b02ea74fd6e7a172209cd359",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/runtime-controls-critic.md": "b3f30db72983a27f1d0de9d14db62d6725967a85d16dfc193996b3777641efc2",
+    "data/phm_system_eval/thinking-context-v1/protocol-controls-archive/runtime-controls-defender.md": "afd99b29d70b155e383b6fa6ef3e25ed12feb61cfc4fb2dcaacb54725ef27442"
+  }
+}

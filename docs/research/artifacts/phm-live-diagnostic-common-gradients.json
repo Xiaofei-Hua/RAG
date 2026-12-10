@@ -1,0 +1,72 @@
+[
+  {
+    "run": "run-9b",
+    "history_targets": [
+      8192,
+      16384,
+      32768,
+      49152
+    ],
+    "samples": 12,
+    "pass": 5,
+    "fail": 6,
+    "unavailable": 1,
+    "report_correct": 7,
+    "full": 8,
+    "final_fact_hits": 30,
+    "expected_facts": 36
+  },
+  {
+    "run": "run-4b-64k-recovery",
+    "history_targets": [
+      8192,
+      16384,
+      32768,
+      49152
+    ],
+    "samples": 12,
+    "pass": 7,
+    "fail": 5,
+    "unavailable": 0,
+    "report_correct": 9,
+    "full": 8,
+    "final_fact_hits": 27,
+    "expected_facts": 36
+  },
+  {
+    "run": "run-9b",
+    "history_targets": [
+      8192,
+      32768,
+      65536,
+      98304,
+      131072
+    ],
+    "samples": 15,
+    "pass": 9,
+    "fail": 6,
+    "unavailable": 0,
+    "report_correct": 10,
+    "full": 12,
+    "final_fact_hits": 25,
+    "expected_facts": 45
+  },
+  {
+    "run": "run-4b-128k",
+    "history_targets": [
+      8192,
+      32768,
+      65536,
+      98304,
+      131072
+    ],
+    "samples": 15,
+    "pass": 8,
+    "fail": 7,
+    "unavailable": 0,
+    "report_correct": 10,
+    "full": 8,
+    "final_fact_hits": 41,
+    "expected_facts": 45
+  }
+]

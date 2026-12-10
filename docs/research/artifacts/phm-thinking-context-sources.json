@@ -1,0 +1,141 @@
+{
+  "accessed_utc": "2026-09-14T13:02:38.437317+00:00",
+  "root": "data/phm_system_eval/thinking-context-v1/research",
+  "sources": [
+    {
+      "file": "qwen35-card.md",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/README.md",
+      "sha256": "c5f5a8c2dddab69cfbf05279235aa5fddb137939a06539c4c7637aa900fef6d0",
+      "bytes": 77643,
+      "index_file": "sources.json",
+      "verified_bytes": 77643
+    },
+    {
+      "file": "qwen35-template.jinja",
+      "url": "https://huggingface.co/Qwen/Qwen3.5-9B/raw/main/chat_template.jinja",
+      "sha256": "a4aee8afcf2e0711942cf848899be66016f8d14a889ff9ede07bca099c28f715",
+      "bytes": 7756,
+      "index_file": "sources.json",
+      "verified_bytes": 7756
+    },
+    {
+      "file": "ollama-tool-calling.md",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/main/docs/capabilities/tool-calling.mdx",
+      "sha256": "2ff05e726c310ac53f324aa544fb0861d5cca236405d6d04d7929c6b4ee96e9e",
+      "bytes": 22213,
+      "index_file": "sources.json",
+      "verified_bytes": 22213
+    },
+    {
+      "file": "qwen3-function-call.md",
+      "url": "https://raw.githubusercontent.com/QwenLM/Qwen3/main/docs/source/framework/function_call.md",
+      "sha256": "7fb1a8c89e74f793cbf562aa5c077648ede485ecfd317ebc67ce09ad5b670b7f",
+      "bytes": 28979,
+      "index_file": "sources.json",
+      "verified_bytes": 28979
+    },
+    {
+      "file": "v034-runner.go",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/runner/ollamarunner/runner.go",
+      "error": "HTTPError",
+      "index_file": "sources.json"
+    },
+    {
+      "file": "v034-samplers.go",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/sample/samplers.go",
+      "error": "HTTPError",
+      "index_file": "sources.json"
+    },
+    {
+      "file": "v024-qwen35-template.gotmpl",
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/model/models/qwen3/model.go",
+      "sha256": "bb0513c2d9950a360de89ccd15d5f5959f01707167b8a488cc0f097d9c8466bc",
+      "bytes": 8555,
+      "index_file": "sources.json",
+      "verified_bytes": 8555
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/runner/runner.go",
+      "file": "v0.34.0-runner-runner.go",
+      "sha256": "54e1d3831653531258816636f5376627cea414371a01ec5aa8d8211895e2d2c7",
+      "bytes": 336,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 336
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/llm/server.go",
+      "file": "v0.34.0-llm-server.go",
+      "sha256": "ac03bb6c8cc8925aaf8442d8c793cae77435673db0a60db917cf604d9940e49e",
+      "bytes": 8373,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 8373
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/model/renderers/qwen35.go",
+      "file": "v0.34.0-model-renderers-qwen35.go",
+      "sha256": "a37c9ccf217c01e2558dce439198e9446e163e7f7a18e48e4848f6a6e2e35b23",
+      "bytes": 10941,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 10941
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/model/parsers/qwen35.go",
+      "file": "v0.34.0-model-parsers-qwen35.go",
+      "sha256": "2b183d35adb05ef802fa0f8c0cf0fd53b4e73d5f26373eb222ed71e3d30cea05",
+      "bytes": 7497,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 7497
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/model/renderers/qwen35.go",
+      "file": "v0.24.0-model-renderers-qwen35.go",
+      "sha256": "bb929109ee5ba1d8f142dda2098dc226b6c2578e59fea10da9cb9638a4b4f83c",
+      "bytes": 5823,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 5823
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.24.0/model/parsers/qwen35.go",
+      "file": "v0.24.0-model-parsers-qwen35.go",
+      "sha256": "69b4e1f00b106755aa6e8225773d96a5b32b471ed29cf0ed5f2048917a36b1c4",
+      "bytes": 6966,
+      "index_file": "sources-backend.json",
+      "verified_bytes": 6966
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ollama/ollama/v0.34.0/llm/llama_server.go",
+      "sha256": "bae8450e77202e810760ad331004ebe244747f5fb98b4f07f4c6c0d6efcc971c",
+      "file": "v0.34.0-llm-llama_server.go",
+      "index_file": "source-llama-server.json",
+      "verified_bytes": 86070
+    },
+    {
+      "file": "qwen38-model-index.json",
+      "url": "https://huggingface.co/api/models?author=Qwen&search=Qwen3.8&limit=100",
+      "sha256": "0dfc655bcfc77bd5515cfb7070bbdf07f377366e0aecea37c866e0c642b870f9",
+      "index_file": "sources-methods-models.json",
+      "verified_bytes": 2811
+    },
+    {
+      "file": "qwen38-27b-card.md",
+      "url": "https://huggingface.co/Qwen/Qwen3.8-27B/raw/main/README.md",
+      "sha256": "57e4bdb258ee1a7d2635c5174ebd4e56abe392505cdb5f8bbb356b0dc4293641",
+      "index_file": "sources-methods-models.json",
+      "verified_bytes": 65012
+    },
+    {
+      "file": "ruler-readme.md",
+      "url": "https://raw.githubusercontent.com/NVIDIA/RULER/main/README.md",
+      "sha256": "f3aae5bbd58fcd7de32aab099c455dd2bbc1da23a2efee9db3071eb9fbf894a3",
+      "index_file": "sources-methods-models.json",
+      "verified_bytes": 18187
+    },
+    {
+      "file": "bfcl-data-readme.md",
+      "url": "https://raw.githubusercontent.com/ShishirPatil/gorilla/main/berkeley-function-call-leaderboard/bfcl_eval/data/README.md",
+      "sha256": "93119d83df28fee0a9f3ea41b0c6a947aad9f7ba4334ae89fef41c74b67b208d",
+      "index_file": "sources-methods-models.json",
+      "verified_bytes": 20277
+    }
+  ]
+}

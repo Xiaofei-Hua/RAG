@@ -1,0 +1,10 @@
+{
+  "excluded_as_shared": [
+    "data/model_capacity/qwen35-9b-shared-auto-thinking-tools.jsonl"
+  ],
+  "reason": "RAG positive control had empty results due to unit test overwriting collection fingerprint; only embedding loaded, reranker not loaded",
+  "raw_modified": false,
+  "raw_quality_pass_count": 21,
+  "raw_quality_total": 30,
+  "positive_control_requirement": "sentinel must be found in results[].content, never in echoed query"
+}

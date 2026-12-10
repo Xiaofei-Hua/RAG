@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_entity_boolean_id_cannot_match_an_integer_task ______________
+
+bridge_case = ({'aircraft_number': 'PHM-SYN-0001', 'evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0001-20260912', 'full_system_verified': False, ...}, <function bridge_case.<locals>.call at 0x74f055f57ba0>)
+
+    def test_entity_boolean_id_cannot_match_an_integer_task(bridge_case):
+        scenario, call = bridge_case
+        raw = _entity_task_response(scenario)
+        raw["tasks"][0]["task_id"] = True
+>       _unavailable(call("phm_task", raw, task_id=1))
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+response = <Response [200 OK]>
+
+    def _unavailable(response):
+        assert response.status_code == 200
+        row = response.json()
+>       assert row["available"] is False
+E       assert True is False
+
+tests/e2e/test_phm_bridge_defender_boundaries.py:47: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:03:05 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/e2e/test_phm_bridge_defender_boundaries.py::test_entity_boolean_id_cannot_match_an_integer_task
+1 failed in 1.58s

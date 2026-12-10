@@ -844,7 +844,8 @@ class GenerateSkill(BaseSkill):
         """
         from openai import BadRequestError
 
-        from utils.env_utils import LLM_TEMPERATURE, LLM_TIMEOUT
+        from models.llm_models import llm_reasoning_kwargs
+        from utils.env_utils import LLM_REASONING_EFFORT, LLM_TEMPERATURE, LLM_TIMEOUT
 
         llm = self.llm
         model = getattr(llm, "model_name", None)
@@ -860,7 +861,11 @@ class GenerateSkill(BaseSkill):
             if shared:
                 rendered = prompt.invoke(values).to_messages()
                 system_msg, human_msg = rendered[0].content, rendered[-1].content
-            options = {"reasoning_effort": "none"} if shared else {}
+            options = (
+                {"reasoning_effort": "none"}
+                if shared
+                else llm_reasoning_kwargs(LLM_REASONING_EFFORT)
+            )
 
             def complete(human):
                 return work.run(

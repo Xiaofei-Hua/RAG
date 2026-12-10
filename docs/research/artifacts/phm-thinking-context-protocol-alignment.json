@@ -1,0 +1,108 @@
+{
+  "kind": "rag_protocol_implementation_verification",
+  "implementation_commit": "f78feaded62b272d48ec3878198bc66e69e285a9",
+  "verification": {
+    "valid_red": {
+      "failed": 51,
+      "passed": 18,
+      "log": "red-v2.log"
+    },
+    "initial_red_with_fixture_errors": {
+      "failed": 59,
+      "passed": 10,
+      "log": "red.log"
+    },
+    "green": {
+      "passed": 69,
+      "log": "green.log"
+    },
+    "expanded_green": {
+      "passed": 137,
+      "log": "green-v2.log"
+    },
+    "interrupted_matrix": {
+      "exit_code": 143,
+      "log": "full-matrix.log",
+      "status": "interrupted_not_passed"
+    },
+    "offline_matrix": {
+      "passed": 1724,
+      "skipped": 9,
+      "warnings": 3,
+      "pytest_elapsed_s": 104.1,
+      "controller_elapsed_s": 107.03,
+      "exit_code": 0,
+      "log": "full-matrix-offline.log"
+    },
+    "lint": {
+      "tool": "ruff",
+      "version": "0.16.4",
+      "changed_python_files": 10,
+      "exit_code": 0
+    },
+    "format": {
+      "passed_files": 8,
+      "baseline_nonconforming_files": [
+        "api/main.py",
+        "api/routers/chat.py"
+      ],
+      "all_changed_files_pass": false
+    },
+    "diff_check_exit_code": 0,
+    "fresh_real_budget_controls_completed": false,
+    "fresh_native_holdout_completed": false,
+    "fresh_phm_holdout_completed": false
+  },
+  "reviews": {
+    "critical": 0,
+    "high": 0,
+    "critic": "docs/specs/phm-rag-protocol-alignment/review/implementation-critic.md",
+    "defender": "docs/specs/phm-rag-protocol-alignment/review/implementation-defender.md"
+  },
+  "sha256": {
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/baseline-format-chat.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/baseline-format-main.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/.env.example": "4f88624f8d7c0897148dfcd273e392ee9b889277f4a74ac9b8e3809798030e63",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/CHANGELOG.md": "f6c82bc2efd5e3820507e2f1427addee7d117baaa8c489ddba059a3e1f90ccae",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/api/main.py": "0adf381c42ef1673e5e1b480f815b7e28f3220fab210838e99e58be53b6c2d70",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/api/routers/chat.py": "da23c01feb6d71456a10b0f4657ccc7c79cd2fc2f5604f60901e4998f54b0d6b",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/core/prompts/domain_profile.py": "96b77406553ba4302d8283987703148a52568bdaf5730f391f35fb6abc3c22ea",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/docs/deployment/PHM_COMPONENT_DEPLOYMENT.md": "a8199037fae2422fc134b8cfc2a943e1f5d11e70bd32e2f4a11105ff30305602",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/docs/specs/phm-rag-protocol-alignment/prompt-signatures.json": "83030fe58bfed579487f5e482a72c0d8b2d677af5c32089fb66c7d9e8ff64516",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/models/llm_models.py": "3e763dbc470e5f611f6a82ff0975237dbe5e25687b98886f196854d1c317a6cc",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/scripts/configure_phm_component.py": "8b76abd08e6e5380325adba3f72a277394580f358dbfb96614085bd242650423",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/e2e/test_rag_reasoning_config.py": "344b1bc16d49420032b5764dc3d461f3cc9fbd963762b0bf0da6f320354cabe1",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/fixtures/aviation_phm_grade_prompt.json": "3af2362d3640ec803b1e4f2f91f46d396b44fe42991154bd58ca8dc07a1760bf",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/fixtures/general_grade_prompt.json": "e8d94b6394920d4e9ae8820fb1fba65badc142aee597f48938790ed4bc0f8cbf",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/unit/test_grade_prompt_contract.py": "9b693d3a9a7a9d1e71a51596130cdf49b31e9f36dfd8249f8e632307ed0296bb",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/unit/test_llm_transport_contract.py": "693708c666829580a2e84511a8c1bc4045e905e74854ab03891be60ba793b07f",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/tests/unit/test_prompt_signature.py": "b20c03ab683a8b73c14c89b21d00322e6ba7b5967a74c58ae8e25d3055281e5f",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/frozen-source/utils/env_utils.py": "db20d7f7d0ed3d84800782e2ffce0920748d2b3a866a6aede80d6b2e763b8e09",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/full-matrix-offline.log": "cba00b00a506086d480971f63d36702f8e3398f9e2849d44e3daa70fe3bf2457",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/full-matrix.log": "f35a1907c5e070ecb91b22f2173483aea3de0f3c7cb0e5db8795daaf5b1ec38f",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/green-v2.log": "9a319ac59a1aad4637dcea6f46d0dc61bdfa6a86def1be0f737c469f913e7bd7",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/green.log": "11a7eeeeb146c374fce7f16e1bbae66980a0da756e89e76c2528237eb24e99b4",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/matrix-after-terminate.json": "1088f63ccf4f4d932c410dbdc1808923fbf1e3f5fe2962cf03e3e3cca13ff985",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/matrix-interrupt-owner.json": "6bcecb0d590763b2f027f48a03a03c93fa1bfba8f153daf00720c92c58db7d18",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/matrix-terminate-owner.json": "a9fcee3c852d2e7bbfd004b70152e4f0528f14d80ee99906e2920c557c394e30",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/offline-matrix-after.json": "627e52b60c23d54b3e74d324455681f44f02aae9443b95f9a629f8397c7cb152",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/offline-matrix-completion.json": "497a400b117e562de03950a5a6ca56a07f1a6b208c725d398748a6858376d1a7",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/offline-matrix-registration.json": "64d7bb35b715f7c1c9cea4acffe10106029a7040ce59c4c92223c7c01903fdfd",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/red-v2.log": "200f71979139af5f6a13d6a51073df92e42d2c5f6564f0608d18988dc31910f2",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/red.log": "f384c2de636c691d39b401d1706735cc004b67dd80601086df84986b341f6426",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/root-index-before-protocol-implementation.json": "7ed9611ac8571500b949c29ba3b6b40f44cd60a39d0ee64234240bf7ce389985",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/source-snapshot.json": "c91067bc9f5c9f5dc42ebe2f898c670b9af09011f3972dd94651cf0fce4f6cc4",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/verification-before-offline-retry.json": "ab3f92c2ebf7e2ff8d69ab908280cb9e3e5bd7e3a112ed8244879fab2ab4cd4c",
+    "data/phm_system_eval/thinking-context-v1/protocol-alignment-v1/verification-summary.json": "4a295d781ef307356102f19b535a1b041f2a7bea0a84b1c605fca73fb02ca370",
+    "docs/specs/phm-rag-protocol-alignment/design.md": "a3cf9c1353c1d7d72f978c7e9885359caaeb8573df946462fc14a2fa0e5de12d",
+    "docs/specs/phm-rag-protocol-alignment/prompt-signatures.json": "83030fe58bfed579487f5e482a72c0d8b2d677af5c32089fb66c7d9e8ff64516",
+    "docs/specs/phm-rag-protocol-alignment/requirements.md": "fdd18f23dae2c6f34c6a8de7ebfe8fe06066b30f9349d335bd1e78f609686ea1",
+    "docs/specs/phm-rag-protocol-alignment/review/critic.md": "ab0c93adf83f4a1987179a96539b67e531bf10d7968c639edc370ade78034227",
+    "docs/specs/phm-rag-protocol-alignment/review/defender.md": "8d8f39a2099a35c6d221423eeb9aed2ef66f9ce59ce6c8612c1620a350529166",
+    "docs/specs/phm-rag-protocol-alignment/review/implementation-critic.md": "76adbed2de4ddd83026f8857db3db117f6e25ced1e7d24b03283ddec12ce3964",
+    "docs/specs/phm-rag-protocol-alignment/review/implementation-defender.md": "f471ff5be7884e9f1507ad301f5db27c956464a71e30b0024b8807ac2cca96a9",
+    "docs/specs/phm-rag-protocol-alignment/review/tracking.md": "ffde3b877ab43c43987ac5d5de0f1b60d8023d282dc72a289d568eb2ecd0c5e7",
+    "docs/specs/phm-rag-protocol-alignment/tasks.md": "23a65d6727d697d2b86678539f9587c85d05db0dcb84eeb13822849ce719206f",
+    "docs/specs/phm-rag-protocol-alignment/validation.md": "0e9ddc1a767257097428f45c2fd36d3bf1fe850d9fa8377f97ae02de6d7ad877"
+  }
+}

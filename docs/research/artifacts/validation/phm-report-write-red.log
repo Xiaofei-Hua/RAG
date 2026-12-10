@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____________ test_report_write_counts_as_an_authorized_file_update _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-78/test_report_write_counts_as_an0')
+
+    def test_report_write_counts_as_an_authorized_file_update(tmp_path):
+        parts = [{"type": "tool", "tool": name, "state": {"status": "completed", "output": json.dumps(
+            {"transport_available": True, "retrieval_status": "evidence_returned", "results": [{"content": "manual"}]}
+            if name == "rag_search" else {"available": True, "status": "evidence_returned"})}}
+            for name in [*FIELDS, "rag_search", "read", "write"]]
+        report = tmp_path / "report.json"
+        report.write_text('{"synthetic":true}')
+        messages = [{"info": {"id": "a", "role": "assistant", "modelID": "fixture:9b", "providerID": "phm-local"}, "parts": parts}]
+>       assert summarize(messages, {"synthetic": True}, report, [], "fixture:9b", 65536)["required_tools_completed"] is True
+E       assert False is True
+
+tests/unit/test_phm_session_critic_boundaries.py:91: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 20:17:13 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_session_critic_boundaries.py::test_report_write_counts_as_an_authorized_file_update
+1 failed in 1.61s

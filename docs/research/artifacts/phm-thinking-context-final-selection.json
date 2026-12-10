@@ -1,0 +1,68 @@
+{
+  "phase": "selection",
+  "created_utc": "2026-09-15T07:25:24.471839+00:00",
+  "profile": "p12",
+  "exposed_seeds": [
+    101,
+    202,
+    303,
+    1101,
+    2202,
+    3303
+  ],
+  "fresh_seeds": [
+    4101,
+    4202,
+    4303
+  ],
+  "lengths": [
+    4096,
+    8192,
+    16384
+  ],
+  "backend": "0.24.0",
+  "model": "phm-qwen3-5-9b:ctx65536",
+  "weight_sha256": "dec52a44569a2a25341c4e4d3fee25846eed4f6f0b936278e3a3c900bb99d37c",
+  "strict_gate": {
+    "all": 41,
+    "denominator": 45,
+    "tools": 18,
+    "tool_denominator": 18
+  },
+  "selection_reason": "已测P12工具6/6且严格9/15，较P11减少输出耗尽；保持已明确引用与阶段规则。其探索表现低于通用代理门槛，留出用于验证边界而非预设通过。",
+  "native_scope": "原生模拟工具/QA，模型独占场景，不作为真实PHM配置的同构证明。",
+  "phm_candidate": {
+    "opencode_model_reasoning": "high",
+    "opencode_output_budget": 8192,
+    "temperature": 1,
+    "top_p": 0.95,
+    "rag_model_reasoning": "none",
+    "rag_temperature": 0,
+    "rag_output_budget": 4096,
+    "rag_api_dialect": "ollama",
+    "window": 65536,
+    "fresh_seeds": [
+      41,
+      52,
+      63
+    ],
+    "history_lengths": [
+      4096,
+      8192,
+      16384
+    ],
+    "gate": {
+      "report": 8,
+      "real_chains": 9,
+      "final_facts": 25
+    },
+    "scope": "独立服务配置，不增加自动任务路由；P12提示不注入PHM。"
+  },
+  "implementation_commit": "5db3548ae2fade4ecb2daa4a6f43c7068b8c7f71",
+  "source_sha256": {
+    "docs/research/artifacts/phm-thinking-context-phase-b.json": "9d41335a5c987e02995785adbd2bc31ccd9ba12d39818041ff17784877afb64d",
+    "docs/research/artifacts/phm-thinking-context-backend-comparison.json": "035fe5b2268ec485d2f9294a3dc547148f0f0de7bf04ca92934424d2dbbfbceb",
+    "docs/research/artifacts/phm-thinking-context-rag-protocol-controls.json": "a6acb05b72ae1b41b1554495e8efc21f6c9906359424fe271a6181aad4fc84ec",
+    "docs/research/artifacts/phm-thinking-context-live-controls.json": "6b8af1d757067c035966d0b6d3f07eba9ae0ebc9caf41d9cb840538e3b7f23d0"
+  }
+}

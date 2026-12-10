@@ -1,0 +1,27 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______________ test_csv_raw_response_matches_direct_java_endpoint ______________
+
+corpus_case = (PosixPath('/tmp/pytest-of-outsiderzz/pytest-48/test_csv_raw_response_matches_0/case'), {'aircraft_number': 'PHM-SYN-0...evidence_kind': 'synthetic_contract_replay', 'flight_num': 'FLIGHT-0003-20260912', 'full_system_verified': False, ...})
+
+    def test_csv_raw_response_matches_direct_java_endpoint(corpus_case):
+        _, scenario = corpus_case
+        tool = scenario["tools"]["phm_timeseries"]
+        assert tool["method"] == "POST"
+        assert tool["path"] == "/api/csv/query-timeseries"
+        # CsvController:595–597 仅构造 ApiResult.success；ApiResult:21–31 省略空 source。
+>       assert set(tool["response"]) == {"code", "message", "data"}
+E       AssertionError: assert {'code', 'dat...ge', 'sansan'} == {'code', 'data', 'message'}
+E         
+E         Extra items in the left set:
+E         'hangxin'
+E         'local'
+E         'sansan'
+E         Use -v to get more diff
+
+tests/unit/test_phm_corpus_contracts.py:31: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 19:42:19 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_corpus_contracts.py::test_csv_raw_response_matches_direct_java_endpoint
+1 failed, 2 passed in 1.52s

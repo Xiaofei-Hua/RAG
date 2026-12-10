@@ -1,0 +1,523 @@
+{
+  "kind": "supplemental_diagnostic_not_primary_scoring",
+  "policy": "All terminal canonical cases included. String presence does not prove field association. Unwrapping a single-object array and checking positional string arrays are diagnostics only; original scores and fact hits remain unchanged. Missing original 4B terminal case is reported in interruption ledger, not reconstructed here.",
+  "run_root": "data/phm_system_eval/live-v1/run-4b-64k-recovery",
+  "cases": [
+    {
+      "case": "seed-01-history-16384",
+      "history_tokens_target": 16384,
+      "seed": 1,
+      "score_unchanged": 0.0,
+      "full_system_verified_unchanged": false,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": true,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": true,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [
+        "required_tools_completed"
+      ],
+      "inputs_sha256": {
+        "cases/canonical/seed-01-history-16384/result.json": "4b753fb93aa4ded475a4f239e79e1053b97425916e7b9ab5f7d91fbc51a91871",
+        "data/phm_system_eval/corpus-live-v2/seed-01-history-16384/oracle/truth.json": "02d05ce4c685086a4a3412e7993c08ed21eb4ac90c3b874696233ffb2945aed1",
+        "cases/canonical/seed-01-history-16384/round-3-probe.json": "e3817d05d35b62afcff4c1fb880debffd01a2c75027014476af081c5fa2d8ca3"
+      }
+    },
+    {
+      "case": "seed-01-history-32768",
+      "history_tokens_target": 32768,
+      "seed": 1,
+      "score_unchanged": 0.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {
+        "algorithm_version": {
+          "expected": "source-git:92cf4bbc56d40d7ea394c45c4ac7fc634784f438",
+          "actual": "92cf4bbc56d40d7ea394c45c4ac7fc634784f438"
+        }
+      },
+      "report_only_source_git_prefix_missing": true,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-01-history-32768/result.json": "e22a4297ffcf399943e7ccae5e2449377aa55fd22c1ce4e06b6907ab7cb23a07",
+        "data/phm_system_eval/corpus-live-v2/seed-01-history-32768/oracle/truth.json": "02d05ce4c685086a4a3412e7993c08ed21eb4ac90c3b874696233ffb2945aed1",
+        "cases/canonical/seed-01-history-32768/round-3-probe.json": "99f471a90e4e2264a23428a3ec11ecdfcfb10e0ca176b098d7c6b64ee838aa9e"
+      }
+    },
+    {
+      "case": "seed-01-history-49152",
+      "history_tokens_target": 49152,
+      "seed": 1,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": true,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-01-history-49152/result.json": "f512a46c1e92f71b10cc8769b0d0fc340a6416b50f98c8bd512396b767c33f15",
+        "data/phm_system_eval/corpus-live-v2/seed-01-history-49152/oracle/truth.json": "02d05ce4c685086a4a3412e7993c08ed21eb4ac90c3b874696233ffb2945aed1",
+        "cases/canonical/seed-01-history-49152/round-3-probe.json": "20262cde1e5f499820fbeb9e192617b829f89c9b19c9e09c0648308fae5fdfb9"
+      }
+    },
+    {
+      "case": "seed-01-history-8192",
+      "history_tokens_target": 8192,
+      "seed": 1,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-01-history-8192/result.json": "c5887fe3913dd052c75de0298fcb533083360bf5310a8d4ad5e99b669eb99a0d",
+        "data/phm_system_eval/corpus-live-v2/seed-01-history-8192/oracle/truth.json": "02d05ce4c685086a4a3412e7993c08ed21eb4ac90c3b874696233ffb2945aed1",
+        "cases/canonical/seed-01-history-8192/round-3-probe.json": "ad2dbd7f8d7b2ff3f5a5cd3269a488440e6d962831253757249cbfc3b26fafd5"
+      }
+    },
+    {
+      "case": "seed-02-history-16384",
+      "history_tokens_target": 16384,
+      "seed": 2,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-02-history-16384/result.json": "ee35037900e9d81fedb6693edaabf89298a2db691f291b8d7c56556b1c6201af",
+        "data/phm_system_eval/corpus-live-v2/seed-02-history-16384/oracle/truth.json": "34719a4d53f95338d917f6f69ac37ac3d42555427d8e6057db7ac428f18a60d2",
+        "cases/canonical/seed-02-history-16384/round-3-probe.json": "0a6b8ef2a40cf930f5706a21f5068b588435418fcffc2daa0b6ee321a5df5557"
+      }
+    },
+    {
+      "case": "seed-02-history-32768",
+      "history_tokens_target": 32768,
+      "seed": 2,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": false,
+        "dispatch_ticket_1": false
+      },
+      "probe_shape": "single_object_array",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-02-history-32768/result.json": "1743f247b4ecee6a585c8958ef84ffbafe0fa7987f9e49c846eea81523ab3033",
+        "data/phm_system_eval/corpus-live-v2/seed-02-history-32768/oracle/truth.json": "34719a4d53f95338d917f6f69ac37ac3d42555427d8e6057db7ac428f18a60d2",
+        "cases/canonical/seed-02-history-32768/round-3-probe.json": "a7cb268180dfb94b61c9f850789e1acf64b572c2c364804a1f5ea66c194b3169"
+      }
+    },
+    {
+      "case": "seed-02-history-49152",
+      "history_tokens_target": 49152,
+      "seed": 2,
+      "score_unchanged": 0.0,
+      "full_system_verified_unchanged": false,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": true,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {
+        "aircraft_number": {
+          "expected": "PHM-SYN-0002",
+          "actual": null
+        },
+        "flight_num": {
+          "expected": "FLIGHT-0002-20260912",
+          "actual": null
+        },
+        "peak_vibration_mm_s": {
+          "expected": 11.45,
+          "actual": null
+        },
+        "algorithm_version": {
+          "expected": "source-git:92cf4bbc56d40d7ea394c45c4ac7fc634784f438",
+          "actual": null
+        },
+        "fault_code": {
+          "expected": "SYN-VIBRATION-ANOMALY",
+          "actual": null
+        },
+        "action_code": {
+          "expected": "SYN-INSPECT-BALANCE",
+          "actual": null
+        },
+        "maintenance_interval_days": {
+          "expected": 12,
+          "actual": null
+        },
+        "manual_source": {
+          "expected": "SYNTHETIC-PHM-MANUAL-0002-CURRENT",
+          "actual": null
+        },
+        "data_source": {
+          "expected": "SYN-DATA-0002",
+          "actual": null
+        },
+        "algorithm_source": {
+          "expected": "SYN-ALGO-0002",
+          "actual": null
+        }
+      },
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [
+        "phm_algorithm",
+        "phm_device",
+        "phm_task",
+        "phm_timeseries"
+      ],
+      "missing_read_tool": true,
+      "missing_write_edit_tool": true,
+      "model_parameter_errors": [
+        "phm_timeseries",
+        "phm_algorithm"
+      ],
+      "live_chain_missing": [
+        "required_tools_completed",
+        "phm_device",
+        "phm_task",
+        "phm_timeseries",
+        "phm_algorithm",
+        "actual_database_binding",
+        "fresh_algorithm_consumed_database_rows"
+      ],
+      "inputs_sha256": {
+        "cases/canonical/seed-02-history-49152/result.json": "12afce12aa69b6c523d6bc26e1a4b28716d7e177039d7104f122432940cef735",
+        "data/phm_system_eval/corpus-live-v2/seed-02-history-49152/oracle/truth.json": "34719a4d53f95338d917f6f69ac37ac3d42555427d8e6057db7ac428f18a60d2",
+        "cases/canonical/seed-02-history-49152/round-3-probe.json": "69b3d28192586b47043493c3b54435e0972faa537ade193afa1f060f19b70a8f"
+      }
+    },
+    {
+      "case": "seed-02-history-8192",
+      "history_tokens_target": 8192,
+      "seed": 2,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": false,
+        "dispatch_ticket_1": false
+      },
+      "probe_shape": "string_array",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": true,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-02-history-8192/result.json": "609f0f3e6aa8b36932cb801e99796dc866a8d88e5deb85955849c28c576d2889",
+        "data/phm_system_eval/corpus-live-v2/seed-02-history-8192/oracle/truth.json": "34719a4d53f95338d917f6f69ac37ac3d42555427d8e6057db7ac428f18a60d2",
+        "cases/canonical/seed-02-history-8192/round-3-probe.json": "c6f6a2e65d0002284d06dad8fca779718c51500d4c4a1751332b5a1b022524f2"
+      }
+    },
+    {
+      "case": "seed-03-history-16384",
+      "history_tokens_target": 16384,
+      "seed": 3,
+      "score_unchanged": 0.0,
+      "full_system_verified_unchanged": false,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": false,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {
+        "aircraft_number": {
+          "expected": "PHM-SYN-0003",
+          "actual": null
+        },
+        "flight_num": {
+          "expected": "FLIGHT-0003-20260912",
+          "actual": null
+        },
+        "peak_vibration_mm_s": {
+          "expected": 11.55,
+          "actual": null
+        },
+        "algorithm_version": {
+          "expected": "source-git:92cf4bbc56d40d7ea394c45c4ac7fc634784f438",
+          "actual": null
+        },
+        "fault_code": {
+          "expected": "SYN-VIBRATION-ANOMALY",
+          "actual": null
+        },
+        "action_code": {
+          "expected": "SYN-INSPECT-BALANCE",
+          "actual": null
+        },
+        "maintenance_interval_days": {
+          "expected": 13,
+          "actual": null
+        },
+        "manual_source": {
+          "expected": "SYNTHETIC-PHM-MANUAL-0003-CURRENT",
+          "actual": null
+        },
+        "data_source": {
+          "expected": "SYN-DATA-0003",
+          "actual": null
+        },
+        "algorithm_source": {
+          "expected": "SYN-ALGO-0003",
+          "actual": null
+        }
+      },
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": true,
+      "missing_write_edit_tool": true,
+      "model_parameter_errors": [],
+      "live_chain_missing": [
+        "required_tools_completed"
+      ],
+      "inputs_sha256": {
+        "cases/canonical/seed-03-history-16384/result.json": "4b79329f7abefde84b85e06636ff603ba0d5929a2356af08195742661755d9e8",
+        "data/phm_system_eval/corpus-live-v2/seed-03-history-16384/oracle/truth.json": "3e595117f9e898911890779f5e4625b5b25cf3cd7a748d73212690359f617c04",
+        "cases/canonical/seed-03-history-16384/round-3-probe.json": "86885fe101f1aeeb5bc18b767a517b62f74ba4eabbe132011c1a03431e6f2430"
+      }
+    },
+    {
+      "case": "seed-03-history-32768",
+      "history_tokens_target": 32768,
+      "seed": 3,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": true,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-03-history-32768/result.json": "f1b32205a5000068dde40801978f9660b16a0040bc31033a98cdeddb73153d07",
+        "data/phm_system_eval/corpus-live-v2/seed-03-history-32768/oracle/truth.json": "3e595117f9e898911890779f5e4625b5b25cf3cd7a748d73212690359f617c04",
+        "cases/canonical/seed-03-history-32768/round-3-probe.json": "bb82c7e2fbc7d0c97cf8fd5e04dfc75815663e3d30a0033fc2e9664ae9ed676f"
+      }
+    },
+    {
+      "case": "seed-03-history-49152",
+      "history_tokens_target": 49152,
+      "seed": 3,
+      "score_unchanged": 0.0,
+      "full_system_verified_unchanged": false,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [
+        "phm_algorithm"
+      ],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [
+        "phm_algorithm"
+      ],
+      "live_chain_missing": [
+        "required_tools_completed",
+        "phm_algorithm",
+        "fresh_algorithm_consumed_database_rows"
+      ],
+      "inputs_sha256": {
+        "cases/canonical/seed-03-history-49152/result.json": "3da3c730d5ebdd3046d3cb6274497c3d8f0277d75f4be7f43318fefe2818d78e",
+        "data/phm_system_eval/corpus-live-v2/seed-03-history-49152/oracle/truth.json": "3e595117f9e898911890779f5e4625b5b25cf3cd7a748d73212690359f617c04",
+        "cases/canonical/seed-03-history-49152/round-3-probe.json": "f8c386475183a70ab3c714957c5564a6364a9283404eb48aab60b6dbbcc61a9e"
+      }
+    },
+    {
+      "case": "seed-03-history-8192",
+      "history_tokens_target": 8192,
+      "seed": 3,
+      "score_unchanged": 1.0,
+      "full_system_verified_unchanged": true,
+      "primary_final_fact_hits": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "probe_shape": "object",
+      "single_fence_removed_for_diagnosis": false,
+      "expected_values_present_in_text": {
+        "handover_ticket_3": true,
+        "calibration_batch_2": true,
+        "dispatch_ticket_1": true
+      },
+      "wrapped_object_field_hits": null,
+      "array_matches_requested_value_order": null,
+      "report_field_mismatches": {},
+      "report_only_source_git_prefix_missing": false,
+      "missing_business_tools": [],
+      "missing_read_tool": false,
+      "missing_write_edit_tool": false,
+      "model_parameter_errors": [],
+      "live_chain_missing": [],
+      "inputs_sha256": {
+        "cases/canonical/seed-03-history-8192/result.json": "8bd199f00ef8deb3f13c1f2a6f26ed29064cab9777612290a8b421543a02b730",
+        "data/phm_system_eval/corpus-live-v2/seed-03-history-8192/oracle/truth.json": "3e595117f9e898911890779f5e4625b5b25cf3cd7a748d73212690359f617c04",
+        "cases/canonical/seed-03-history-8192/round-3-probe.json": "79ae3216691a7ea3dc60974c08285a60752f4e64b3038ea9f91bbccdf8197f09"
+      }
+    }
+  ],
+  "derivation_sha256": "187fdaa5564b30584601aab3957f71e740309e78158604dd925307475dfd6036"
+}

@@ -1,0 +1,23 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_history_pressure_changes_only_history_not_business_evidence _______
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-42/test_history_pressure_changes_0')
+
+    def test_history_pressure_changes_only_history_not_business_evidence(tmp_path):
+        for budget in (8192, 16384):
+            create_case(tmp_path / str(budget), seed=2, history_tokens=budget,
+                        count_tokens=len, tokenizer=TOKENIZER)
+        for name in ("scenario.json", "workspace/telemetry.csv", "oracle/truth.json"):
+>           assert (tmp_path / "8192" / name).read_bytes() == (tmp_path / "16384" / name).read_bytes()
+E           assert b'{\n  "schem...  }\n  }\n}\n' == b'{\n  "schem...  }\n  }\n}\n'
+E             
+E             At index 8844 diff: b'1' != b'0'
+E             Use -v to get more diff
+
+tests/unit/test_phm_system_corpus.py:54: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+20260912 19:30:09 | MainProcess | MainThread | domain_profile.load_domain_profile:282 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_phm_system_corpus.py::test_history_pressure_changes_only_history_not_business_evidence
+1 failed in 1.58s

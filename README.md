@@ -77,6 +77,8 @@ Fast 模式跳过外层 Agent、Grade 和 Rewrite 节点，但复用同一 `Retr
 
 ## 快速开始（Quick Start）
 
+作为 PHM Web / OpenCode 组件部署时，使用 [PHM 组件指南](docs/deployment/PHM_COMPONENT_DEPLOYMENT.md) 的独立 bundle；16GB 共享显卡的模型选择与实际长会话边界见 [实测比较](docs/research/phm-live-context-results.md)。该入口直接接入上游 Web，运行配置与数据留在 RAG。
+
 ### 1. 环境要求
 
 - Linux、WSL2 或 macOS
@@ -959,6 +961,9 @@ proxy 模板。三者的完整契约见 [API-only Docker deployment](docs/deploy
 - [MCP 工具契约](docs/MCP.md)
 - [系统技术报告](docs/technical_report.md)
 - [部署总览](docs/deployment/README.md)
+- [PHM 组件部署（外置 Web、OpenCode、共享 GPU）](docs/deployment/PHM_COMPONENT_DEPLOYMENT.md)
+- [PHM 长上下文复测](docs/deployment/PHM_SYSTEM_EVALUATION.md) · [16GB 模型选型](docs/research/phm-16gb-model-selection.md) · [系统边界实测](docs/research/phm-system-context-limits.md)
+- [PHM 原版业务链部署与复测](docs/deployment/PHM_LIVE_EVALUATION.md) · [真实 PHM 长上下文比较](docs/research/phm-live-context-results.md)
 - [WSL 完整部署（本地模型、systemd、localhost）](docs/deployment/WSL_DEPLOYMENT.md)
 - [开发部署](docs/deployment/development.md)
 - [裸机生产部署](docs/deployment/bare-metal.md)
