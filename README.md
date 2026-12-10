@@ -69,6 +69,8 @@ Fast 模式跳过外层 Agent、Grade 和 Rewrite 节点，但复用同一 `Retr
 
 `LOCAL_RAG_SINGLE_PASSAGE=true` 默认开启。本地有界生成与个人自适应合成均启用时，模型可以一次判断能否引用高相关短句。Thinking 遇到同一对象、同一单位、限定属性不同的短量值题时，可在[首轮](docs/specs/thinking-attribute-support/validation.md)或[保留原问的补检后](docs/specs/thinking-rewrite-support/validation.md)核对属性是否同义。明确同义才引用原句，无法确认时指出缺项并引用来源。首次补检保留。若只重复命中用户指定的唯一完整原件，仅重排分上升且核验仍明确否定，可省去下一轮改写。没有取全原件或存在同名文件时继续补检。Fast 和 API-only 行为不变。
 
+Thinking 默认最多改写两次。两次都正常完成后，系统使用最后一次检索结果，不再调度多余的相关性核验。[中英文缺证验收](docs/specs/thinking-budget-and-acceptance/validation.md)核对所问属性、正文引文和发布原件，真实预算拒绝仍记为未知。
+
 本地已合格的Qwen3.5:9b/general运行时使用有界RAG：最终作答最多一次模型调用，意图/工具/相关性控制每次256 tokens，最终生成最多2048 tokens，改写后专项属性核对最多256 tokens；两种产品模式都关闭模型隐藏思考，深度模式的区别是检索编排。线上不逐句重复调用模型核验，缺失grounding分数为`None/degraded`，来源、结构、PII检查保留。
 
 `LOCAL_LLM_SCHEDULER=fair`开启单进程共享模型槽：1个运行、最多8个等待、等待上限30秒；短控制调用有界优先并防止长生成饥饿。队列满/超时立即返回可重试忙碌终态，不继续模型重试。16GB部署使用一个应用worker、Ollama parallel=1；这不提供跨进程全局调度。

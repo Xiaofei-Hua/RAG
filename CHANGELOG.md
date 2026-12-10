@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Thinking budget and acceptance
+
+- Thinking 正常用完改写轮次后直接交付末轮证据，保留最后一次补检和既有故障记录。离线验收按所问属性、正文引用和原件判定中英文缺项陈述。真实预算拒绝与未完成请求仍为未知。[对照验证](docs/specs/thinking-budget-and-acceptance/validation.md)
+
 ### Fixed — Thinking attribute support
 
 - Thinking 补检后保留原问限定，避免把租用期限答成最长续租期限或添加无依据的条件。首次补检保留。仅重排分上升时，需确认用户指定的唯一原件已全部取回、相关性核验仍否定，才省去下一轮改写。沿用两个现有开关，无需迁移索引。[实验与回退](docs/specs/thinking-rewrite-support/validation.md)

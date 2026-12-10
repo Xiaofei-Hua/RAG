@@ -30,6 +30,8 @@ Thinking 改写后若每轮都保留原问且只调用一次检索工具，工�
 
 设 `THINKING_RETRIEVAL_EARLY_STOP_ENABLED=false` 并重启可恢复原补检策略，保留生成阶段的属性核对。关闭 `LOCAL_RAG_SINGLE_PASSAGE` 会一并关闭具名完整原件的额外早停条件，原有无进展早停仍独立生效。无需重建索引。该开关不改变 Fast、共享检索内部的一次纠正预算或 API-only 缺分判别。[对照实验](../specs/thinking-retrieval-progress/validation.md)
 
+无论是否开启提前停止，实际改写额度仍由请求预算控制。默认正常完成两次核验和两次有效改写后，第三轮检索结果直接交给原有生成或拒答流程。核验失败、改写为空或重试占额时保留预算保护。无需调高额度。排查 `grade.denied` 时请结合各操作的 `started`、`completed` 和 `timed_out`，真实被拒的请求在离线验收中仍为未知。[验证和回滚](../specs/thinking-budget-and-acceptance/validation.md)
+
 ## Local retrieval cost
 
 `RETRIEVAL_MMR_BATCH_CACHE_ENABLED=true` 默认允许本地 BGE-M3 在 MMR 阶段复用完全相同的有序批次向量。每个模型实例最多 32 批，每批 2 到 16 段，1024 维 float32 的向量净载荷至多 2 MiB。只保存正文摘要、编码身份与向量。索引版本或模型变化后重新计算。始终重新计算当前问题的相关性与多样性。没有重复批次时无法节省前向计算。设为 `false` 可停用，不影响现有 MMR 免算规则。缓存不落盘，不作用于远程 embedding。

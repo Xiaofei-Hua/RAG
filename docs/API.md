@@ -168,6 +168,8 @@ POST /api/chat
 
 Thinking 保留首次改写机会。相同检索范围内，补检仍只得到原来的完整证据，独立支持分没有上升，且对原问的相关性核验明确为否时，停止继续改写。现有生成、引用和输出检查决定最终答复。HTTP 与 SSE 的字段保持原样。可在 `metadata.request_cost.operations` 中分别查看 `rewrite` 与 `retrieval` 调用次数。
 
+默认两次核验和两次改写正常完成后，Thinking 将第三轮证据交给生成或安全拒答流程。`metadata.request_cost.operations.grade` 只记录实际尝试，`denied` 表示预算确实拒绝了操作。正常到达改写上限不会再触发额外核验。[计数示例](specs/thinking-budget-and-acceptance/validation.md)
+
 Fast 装包优先保留支持片段，并依据最终可发布内容复判。比较题只补查缺项，合并同范围内仍可用的证据后重查冲突和覆盖。RRF 只用于排序。API embedding 在缺分时可显式启用 `RETRIEVAL_SUPPORT_GRADE_ENABLED`，默认关闭，每请求最多批量判别三段一次，失败保留未知。
 
 #### 响应体

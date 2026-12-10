@@ -2,6 +2,8 @@
 
 2026-12-10，基线 `d7bfdb06`，实现 `0d6a124f`。WSL2 Ubuntu 24.04，Python 3.13，单张 RTX 5070 Ti 16 GB，Ollama 0.24.0-format-backport，Qwen3.5:9b，BGE-M3 双路检索和 bge-reranker-v2-m3。实库测量每次新建隔离进程与 Milvus Lite，预热后走 HTTP/SSE 到请求结束。分位数按最近秩取整。自动通过数、逐题复核及固定证据的局部成本分开记录。
 
+后续[改写额度与双语验收](../thinking-budget-and-acceptance/validation.md)复查正式集中的两项自动误判。下面保留当时服务与评分器的原始结果。
+
 ## Failure and scope
 
 [原文与重排实测值](../../../tests/fixtures/rewrite_attribute.json)里只有租用期限 6 周，归还手续和办理地点都没有规定续租上限。用户问最长续租期限，应明确缺项。首轮相似度 0.833，补检后升至 0.911，第三次仍是相同原件和 0.911。原逻辑看见分数改善会继续改写。第三次相关性核验没有预算，常规生成仍会尝试作答，既可能把 6 周移作续租上限，也可能在结论正确时补出无依据的条件。
