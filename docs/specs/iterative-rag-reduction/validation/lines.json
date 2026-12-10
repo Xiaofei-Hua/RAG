@@ -1,0 +1,881 @@
+{
+  "owned": {
+    "starting_business_nonblank": 39205,
+    "target": 19602,
+    "base": "4e0f03334054eea581c57116bb2519ad4d5a1570",
+    "revision": "b826dbf6daa192e9aa6002667e220dcbfb7ba8ce",
+    "base_counts": {
+      "total": {
+        "files": 193,
+        "nonblank": 34601,
+        "code": 30577,
+        "comment": 1182,
+        "docstring": 2842
+      },
+      "roots": {
+        "agent": {
+          "files": 77,
+          "nonblank": 11426,
+          "code": 9576,
+          "comment": 518,
+          "docstring": 1332
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3165,
+          "code": 2749,
+          "comment": 156,
+          "docstring": 260
+        },
+        "core": {
+          "files": 60,
+          "nonblank": 10785,
+          "code": 9784,
+          "comment": 231,
+          "docstring": 770
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3807,
+          "code": 3385,
+          "comment": 127,
+          "docstring": 295
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1244,
+          "code": 1034,
+          "comment": 49,
+          "docstring": 161
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 481,
+          "code": 385,
+          "comment": 72,
+          "docstring": 24
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3693,
+          "code": 3664,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "candidate_counts": {
+      "total": {
+        "files": 193,
+        "nonblank": 33557,
+        "code": 30127,
+        "comment": 1031,
+        "docstring": 2399
+      },
+      "roots": {
+        "agent": {
+          "files": 77,
+          "nonblank": 10792,
+          "code": 9372,
+          "comment": 438,
+          "docstring": 982
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3008,
+          "code": 2649,
+          "comment": 124,
+          "docstring": 235
+        },
+        "core": {
+          "files": 60,
+          "nonblank": 10646,
+          "code": 9737,
+          "comment": 202,
+          "docstring": 707
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3794,
+          "code": 3382,
+          "comment": 118,
+          "docstring": 294
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1242,
+          "code": 1032,
+          "comment": 47,
+          "docstring": 163
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 408,
+          "code": 317,
+          "comment": 73,
+          "docstring": 18
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3667,
+          "code": 3638,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "stages": [
+      {
+        "commit": "99bfc9bfd",
+        "title": "perf(memory): batch ranked readback and access counts",
+        "delta": {
+          "files": 0,
+          "nonblank": -15,
+          "code": 3,
+          "comment": -8,
+          "docstring": -10
+        },
+        "after": 34586
+      },
+      {
+        "commit": "f95c8395a",
+        "title": "refactor(storage): share locked SQLite reads and writes across agent stores",
+        "delta": {
+          "files": 0,
+          "nonblank": -77,
+          "code": -76,
+          "comment": 0,
+          "docstring": -1
+        },
+        "after": 34509
+      },
+      {
+        "commit": "283b818d7",
+        "title": "perf(ingest): bind generation parents once per section and transaction",
+        "delta": {
+          "files": 0,
+          "nonblank": 6,
+          "code": 5,
+          "comment": 0,
+          "docstring": 1
+        },
+        "after": 34515
+      },
+      {
+        "commit": "2765a0ca6",
+        "title": "refactor(api): share session operation errors and deletion semantics",
+        "delta": {
+          "files": 0,
+          "nonblank": -37,
+          "code": -28,
+          "comment": -9,
+          "docstring": 0
+        },
+        "after": 34478
+      },
+      {
+        "commit": "c3362ab61",
+        "title": "perf(web): reuse the active message across streamed response events",
+        "delta": {
+          "files": 0,
+          "nonblank": -12,
+          "code": -12,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 34466
+      },
+      {
+        "commit": "5faedc598",
+        "title": "perf(grade): reuse the bound relevance chain within each document batch",
+        "delta": {
+          "files": 0,
+          "nonblank": -30,
+          "code": -8,
+          "comment": -4,
+          "docstring": -18
+        },
+        "after": 34436
+      },
+      {
+        "commit": "5d492e4ea",
+        "title": "perf(retrieval): reuse graph walks and incremental MMR redundancy",
+        "delta": {
+          "files": 0,
+          "nonblank": -78,
+          "code": -32,
+          "comment": -10,
+          "docstring": -36
+        },
+        "after": 34358
+      },
+      {
+        "commit": "3508b4311",
+        "title": "refactor(judge): share verdict schemas and score evidence ranks in one pass",
+        "delta": {
+          "files": 0,
+          "nonblank": -93,
+          "code": -58,
+          "comment": -4,
+          "docstring": -31
+        },
+        "after": 34265
+      },
+      {
+        "commit": "95f168143",
+        "title": "perf(publication): apply validated redaction spans in one pass",
+        "delta": {
+          "files": 0,
+          "nonblank": -132,
+          "code": -44,
+          "comment": -34,
+          "docstring": -54
+        },
+        "after": 34133
+      },
+      {
+        "commit": "dbafc1180",
+        "title": "perf(retrieval): reduce work on weak rerank batches and share message lookup",
+        "delta": {
+          "files": 0,
+          "nonblank": -33,
+          "code": -15,
+          "comment": 0,
+          "docstring": -18
+        },
+        "after": 34100
+      },
+      {
+        "commit": "12d00ae09",
+        "title": "fix(stream): parse reasoning tag boundaries in original text offsets",
+        "delta": {
+          "files": 0,
+          "nonblank": -73,
+          "code": -68,
+          "comment": 1,
+          "docstring": -6
+        },
+        "after": 34027
+      },
+      {
+        "commit": "cdcd03baa",
+        "title": "fix(memory): retain SQLite history with imported message order",
+        "delta": {
+          "files": 0,
+          "nonblank": 1,
+          "code": -1,
+          "comment": 1,
+          "docstring": 1
+        },
+        "after": 34028
+      },
+      {
+        "commit": "1125f305e",
+        "title": "refactor(eval): stream run history and share case construction",
+        "delta": {
+          "files": 0,
+          "nonblank": -112,
+          "code": -81,
+          "comment": -6,
+          "docstring": -25
+        },
+        "after": 33916
+      },
+      {
+        "commit": "a40b50995",
+        "title": "refactor(chat): simplify evidence projections and remove unused graph adapters",
+        "delta": {
+          "files": 0,
+          "nonblank": -66,
+          "code": -35,
+          "comment": -19,
+          "docstring": -12
+        },
+        "after": 33850
+      },
+      {
+        "commit": "b9af29e7a",
+        "title": "fix(metrics): expose native generation counters and tally collections",
+        "delta": {
+          "files": 0,
+          "nonblank": -4,
+          "code": -4,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33846
+      },
+      {
+        "commit": "c3d6441f9",
+        "title": "perf(ingest): reuse duplicate lookups while the upload lease is held",
+        "delta": {
+          "files": 0,
+          "nonblank": -19,
+          "code": -2,
+          "comment": -4,
+          "docstring": -13
+        },
+        "after": 33827
+      },
+      {
+        "commit": "b002c64b1",
+        "title": "refactor(feedback): share the resolved origin across correction writes",
+        "delta": {
+          "files": 0,
+          "nonblank": -2,
+          "code": -2,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33825
+      },
+      {
+        "commit": "88aa16801",
+        "title": "chore(web): retain existing line endings in the chat store",
+        "delta": {
+          "files": 0,
+          "nonblank": 0,
+          "code": 0,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33825
+      },
+      {
+        "commit": "ccfcc31c5",
+        "title": "perf(grounding): finish mapped claims without scheduling empty judge work",
+        "delta": {
+          "files": 0,
+          "nonblank": -9,
+          "code": -9,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33816
+      },
+      {
+        "commit": "032e655f6",
+        "title": "fix(rerank): retain degraded probability handling for the leading score",
+        "delta": {
+          "files": 0,
+          "nonblank": 8,
+          "code": 8,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33824
+      },
+      {
+        "commit": "a8272a67f",
+        "title": "refactor(retrieval): share optional index initialization and release",
+        "delta": {
+          "files": 0,
+          "nonblank": -4,
+          "code": -5,
+          "comment": 0,
+          "docstring": 1
+        },
+        "after": 33820
+      },
+      {
+        "commit": "1a163c3af",
+        "title": "refactor(grounding): retain explicit public entailment calls",
+        "delta": {
+          "files": 0,
+          "nonblank": 10,
+          "code": 10,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33830
+      },
+      {
+        "commit": "0d659c4fe",
+        "title": "refactor(harness): simplify graph planning and request trace summaries",
+        "delta": {
+          "files": 0,
+          "nonblank": -232,
+          "code": -15,
+          "comment": -24,
+          "docstring": -193
+        },
+        "after": 33598
+      },
+      {
+        "commit": "0213384b0",
+        "title": "perf(grounding): render evidence text only for pending judge work",
+        "delta": {
+          "files": 0,
+          "nonblank": 1,
+          "code": 1,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33599
+      },
+      {
+        "commit": "e2979ba6a",
+        "title": "refactor(agent): format shared evaluation and evidence logic for readability",
+        "delta": {
+          "files": 0,
+          "nonblank": 80,
+          "code": 80,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33679
+      },
+      {
+        "commit": "ef65c00f2",
+        "title": "refactor(documents): assemble Markdown sections at their source positions",
+        "delta": {
+          "files": 0,
+          "nonblank": -27,
+          "code": -16,
+          "comment": -9,
+          "docstring": -2
+        },
+        "after": 33652
+      },
+      {
+        "commit": "bd394e612",
+        "title": "refactor(web): share record metadata and panel controls across views",
+        "delta": {
+          "files": 0,
+          "nonblank": -17,
+          "code": -17,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33635
+      },
+      {
+        "commit": "c3bd87326",
+        "title": "refactor(api): share profile-scoped correction and public diagnostic projections",
+        "delta": {
+          "files": 0,
+          "nonblank": -18,
+          "code": -18,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33617
+      },
+      {
+        "commit": "b73812e5d",
+        "title": "perf(citations): format only the public passage on document hits",
+        "delta": {
+          "files": 0,
+          "nonblank": 1,
+          "code": 1,
+          "comment": 0,
+          "docstring": 0
+        },
+        "after": 33618
+      },
+      {
+        "commit": "38a346b6a",
+        "title": "perf(retrieval): reuse lexical weights within each scoped BM25 query",
+        "delta": {
+          "files": 0,
+          "nonblank": -59,
+          "code": -10,
+          "comment": -20,
+          "docstring": -29
+        },
+        "after": 33559
+      },
+      {
+        "commit": "b826dbf6d",
+        "title": "perf(models): execute only the BGE-M3 heads consumed by retrieval",
+        "delta": {
+          "files": 0,
+          "nonblank": -2,
+          "code": -2,
+          "comment": -2,
+          "docstring": 2
+        },
+        "after": 33557
+      }
+    ]
+  },
+  "paired_shared": {
+    "control": {
+      "total": {
+        "files": 195,
+        "nonblank": 34960,
+        "code": 30940,
+        "comment": 1181,
+        "docstring": 2839
+      },
+      "roots": {
+        "agent": {
+          "files": 78,
+          "nonblank": 11518,
+          "code": 9673,
+          "comment": 517,
+          "docstring": 1328
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3165,
+          "code": 2749,
+          "comment": 156,
+          "docstring": 260
+        },
+        "core": {
+          "files": 61,
+          "nonblank": 11049,
+          "code": 10047,
+          "comment": 231,
+          "docstring": 771
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3810,
+          "code": 3388,
+          "comment": 127,
+          "docstring": 295
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1244,
+          "code": 1034,
+          "comment": 49,
+          "docstring": 161
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 481,
+          "code": 385,
+          "comment": 72,
+          "docstring": 24
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3693,
+          "code": 3664,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "candidate": {
+      "total": {
+        "files": 195,
+        "nonblank": 33917,
+        "code": 30491,
+        "comment": 1030,
+        "docstring": 2396
+      },
+      "roots": {
+        "agent": {
+          "files": 78,
+          "nonblank": 10885,
+          "code": 9470,
+          "comment": 437,
+          "docstring": 978
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3008,
+          "code": 2649,
+          "comment": 124,
+          "docstring": 235
+        },
+        "core": {
+          "files": 61,
+          "nonblank": 10910,
+          "code": 10000,
+          "comment": 202,
+          "docstring": 708
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3797,
+          "code": 3385,
+          "comment": 118,
+          "docstring": 294
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1242,
+          "code": 1032,
+          "comment": 47,
+          "docstring": 163
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 408,
+          "code": 317,
+          "comment": 73,
+          "docstring": 18
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3667,
+          "code": 3638,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    }
+  },
+  "delivery": {
+    "total": {
+      "files": 195,
+      "nonblank": 33918,
+      "code": 30495,
+      "comment": 1028,
+      "docstring": 2395
+    },
+    "roots": {
+      "agent": {
+        "files": 78,
+        "nonblank": 10885,
+        "code": 9474,
+        "comment": 435,
+        "docstring": 976
+      },
+      "api": {
+        "files": 14,
+        "nonblank": 3008,
+        "code": 2649,
+        "comment": 124,
+        "docstring": 235
+      },
+      "core": {
+        "files": 61,
+        "nonblank": 10911,
+        "code": 10000,
+        "comment": 202,
+        "docstring": 709
+      },
+      "documents": {
+        "files": 13,
+        "nonblank": 3797,
+        "code": 3385,
+        "comment": 118,
+        "docstring": 294
+      },
+      "models": {
+        "files": 6,
+        "nonblank": 1242,
+        "code": 1032,
+        "comment": 47,
+        "docstring": 163
+      },
+      "utils": {
+        "files": 4,
+        "nonblank": 408,
+        "code": 317,
+        "comment": 73,
+        "docstring": 18
+      },
+      "web/src": {
+        "files": 19,
+        "nonblank": 3667,
+        "code": 3638,
+        "comment": 29,
+        "docstring": 0
+      }
+    }
+  },
+  "aligned_comparison": {
+    "predeclared_order": [
+      "matched-control",
+      "matched-delivery"
+    ],
+    "start_utc": "2026-12-10T08:46:48.856144+00:00",
+    "source_control": "4109adf6c1d28a8fbb55ee6e7bcbe15973f28a3e",
+    "source_delivery": "7f3d4f8aafe39def4eb434f854a2aa2766fa0805",
+    "control_counts": {
+      "total": {
+        "files": 195,
+        "nonblank": 34957,
+        "code": 30940,
+        "comment": 1179,
+        "docstring": 2838
+      },
+      "roots": {
+        "agent": {
+          "files": 78,
+          "nonblank": 11514,
+          "code": 9673,
+          "comment": 515,
+          "docstring": 1326
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3165,
+          "code": 2749,
+          "comment": 156,
+          "docstring": 260
+        },
+        "core": {
+          "files": 61,
+          "nonblank": 11050,
+          "code": 10047,
+          "comment": 231,
+          "docstring": 772
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3810,
+          "code": 3388,
+          "comment": 127,
+          "docstring": 295
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1244,
+          "code": 1034,
+          "comment": 49,
+          "docstring": 161
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 481,
+          "code": 385,
+          "comment": 72,
+          "docstring": 24
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3693,
+          "code": 3664,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "delivery_counts": {
+      "total": {
+        "files": 195,
+        "nonblank": 33918,
+        "code": 30495,
+        "comment": 1028,
+        "docstring": 2395
+      },
+      "roots": {
+        "agent": {
+          "files": 78,
+          "nonblank": 10885,
+          "code": 9474,
+          "comment": 435,
+          "docstring": 976
+        },
+        "api": {
+          "files": 14,
+          "nonblank": 3008,
+          "code": 2649,
+          "comment": 124,
+          "docstring": 235
+        },
+        "core": {
+          "files": 61,
+          "nonblank": 10911,
+          "code": 10000,
+          "comment": 202,
+          "docstring": 709
+        },
+        "documents": {
+          "files": 13,
+          "nonblank": 3797,
+          "code": 3385,
+          "comment": 118,
+          "docstring": 294
+        },
+        "models": {
+          "files": 6,
+          "nonblank": 1242,
+          "code": 1032,
+          "comment": 47,
+          "docstring": 163
+        },
+        "utils": {
+          "files": 4,
+          "nonblank": 408,
+          "code": 317,
+          "comment": 73,
+          "docstring": 18
+        },
+        "web/src": {
+          "files": 19,
+          "nonblank": 3667,
+          "code": 3638,
+          "comment": 29,
+          "docstring": 0
+        }
+      }
+    },
+    "aligned_sources": [
+      "agent/eval/scorer.py",
+      "core/retrieval/authority.py",
+      "core/retrieval/hybrid_retriever.py"
+    ],
+    "cases_per_mode": 30,
+    "concurrency": 4,
+    "repeats": 1
+  },
+  "working_tree": {
+    "total": {
+      "files": 195,
+      "nonblank": 33918,
+      "code": 30495,
+      "comment": 1028,
+      "docstring": 2395
+    },
+    "roots": {
+      "agent": {
+        "files": 78,
+        "nonblank": 10885,
+        "code": 9474,
+        "comment": 435,
+        "docstring": 976
+      },
+      "api": {
+        "files": 14,
+        "nonblank": 3008,
+        "code": 2649,
+        "comment": 124,
+        "docstring": 235
+      },
+      "core": {
+        "files": 61,
+        "nonblank": 10911,
+        "code": 10000,
+        "comment": 202,
+        "docstring": 709
+      },
+      "documents": {
+        "files": 13,
+        "nonblank": 3797,
+        "code": 3385,
+        "comment": 118,
+        "docstring": 294
+      },
+      "models": {
+        "files": 6,
+        "nonblank": 1242,
+        "code": 1032,
+        "comment": 47,
+        "docstring": 163
+      },
+      "utils": {
+        "files": 4,
+        "nonblank": 408,
+        "code": 317,
+        "comment": 73,
+        "docstring": 18
+      },
+      "web/src": {
+        "files": 19,
+        "nonblank": 3667,
+        "code": 3638,
+        "comment": 29,
+        "docstring": 0
+      }
+    }
+  }
+}
