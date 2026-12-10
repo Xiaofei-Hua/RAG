@@ -20,8 +20,8 @@
 - **混合检索**：本地 BGE-M3 默认使用 Dense + 原生 Sparse，API/非 M3 配置回退 BM25，经 RRF、Cross-Encoder 与证据选择收敛
 - **可选前沿通道**：ColBERT、RAPTOR、Graph PPR 和 ColPali 已接入安全降级，真实模型 promotion 前保持默认关闭
 - **知识库管理**：支持上传、查询、删除、去重和重建文档索引
-- **结构化诊断**：输出诊断结论、可能原因、排查步骤、安全风险和依据来源
-- **有界生成**：合格本地9B运行时关闭隐藏思考、单次最终作答；legacy路径保留reasoning捕获
+- **领域结构化回答**：按 profile 组织回答，`aviation_phm` 示例可输出诊断结论、原因、排查步骤和依据。
+- **有界生成**：通过运行时检查的本地 9B 服务可一次生成带出处的回答，关闭隐藏思考。常规生成保留模型支持的 reasoning 捕获，公共接口只返回核验后的答案。
 - **会话与反馈**：保存对话历史，收集点赞、点踩、纠正和标记反馈
 - **可靠性能力**：包含 tracing、指标、熔断、降级和输入输出 guardrails
 - **生产部署**：FastAPI 可直接托管前端静态文件，并支持 `/rag` 等反代前缀
@@ -56,7 +56,7 @@ Thinking 模式的外层 LangGraph 与共享检索工作流如下：
        -> 非 accept 时最多一次改变检索策略的纠正重试
   -> 文档相关性评分
   -> 必要时重写问题并重新检索
-  -> 生成结构化诊断回答
+  -> 按领域 profile 生成带依据的回答
 ```
 
 Fast 模式跳过外层 Agent、Grade 和 Rewrite 节点，但复用同一 `RetrievalWorkflow`。只有
@@ -644,24 +644,25 @@ curl http://localhost:8000/api/admin/config
 
 ## 测试
 
-安装开发依赖并运行 pytest 单元测试（本地推理 profile，含 torch；API-only 测试用
+安装开发依赖并运行默认的单元、进程内 E2E 和 perf 测试（本地推理 profile，含 torch；API-only 测试用
 `--extra api-only` 替代 `--extra local-models`）：
 
 ```bash
-uv sync --frozen --extra dev --extra local-models
-uv run --frozen pytest
+uv sync --frozen --extra dev --extra benchmark --extra local-models
+uv run --frozen --no-sync python -m pytest
 ```
 
-启动后端后，可以运行独立 API 和全链路测试：
+真实模型标记用例默认跳过，显式选择方法见 [测试说明](tests/README.md)。启动后端后，
+可在已同步环境运行独立 API 和全链路测试：
 
 ```bash
-uv run --frozen python tests/api/test_health.py
-uv run --frozen python tests/api/test_chat.py
-uv run --frozen python tests/api/test_documents.py
-uv run --frozen python tests/api/test_sessions.py
-uv run --frozen python tests/api/test_retrieval.py
-uv run --frozen python tests/api/test_feedback.py
-uv run --frozen python tests/integration/test_system.py
+uv run --frozen --no-sync python tests/api/test_health.py
+uv run --frozen --no-sync python tests/api/test_chat.py
+uv run --frozen --no-sync python tests/api/test_documents.py
+uv run --frozen --no-sync python tests/api/test_sessions.py
+uv run --frozen --no-sync python tests/api/test_retrieval.py
+uv run --frozen --no-sync python tests/api/test_feedback.py
+uv run --frozen --no-sync python tests/integration/test_system.py
 ```
 
 验证前端生产构建：

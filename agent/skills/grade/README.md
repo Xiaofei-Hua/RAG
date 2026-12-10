@@ -4,10 +4,15 @@
 
 ## 输入
 - 用户问题（从 HumanMessage 提取）
-- 检索到的文档（从 ToolMessage 提取）
+- `shared_state.retrieval_evidence` 的结构化证据；未提供该列表时兼容从 ToolMessage 提取
+- `shared_state.retrieval_diagnostics` 和改写次数/请求预算，用于终止判定
 
 ## 输出
 - next_action: "generate"（相关）或 "rewrite"（不相关）
+- metadata：包含相关性判定与降级信息；判定不可用时 `is_relevant=None`、`degraded=true`
+
+Grade 是条件边，不写共享状态。检索终态、精确人工纠错以及次数/预算边界可直接路由到
+Generate，由其生成回答或安全终止文案，不能把 `next_action="generate"` 单独理解为证据充分。
 
 ## 配置
 | 参数 | 默认值 | 说明 |

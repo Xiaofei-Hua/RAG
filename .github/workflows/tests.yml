@@ -109,7 +109,7 @@ jobs:
       # pytest step above) and a coverage regression (red here) surface as
       # distinct, locatable failures. fail_under=60 = current real baseline
       # (mock-based e2e cannot cover real-LLM paths; see pyproject.toml note).
-      # Raising to 80 requires closing KNOWN-GAP-1 (track A in backend-nightly).
+      # 提升到 80 需先提高此 PR 套件的实测覆盖率；独立 nightly 不计入该结果。
       - name: Coverage gate
         run: |
           uv run --frozen --no-sync coverage report --fail-under=60
@@ -202,7 +202,7 @@ jobs:
           OPENAI_API_KEY: ollama
           OLLAMA_FULL_TESTS: "1"
         run: |
-          uv run python -m pytest tests/unit/ tests/e2e/ -q -m "requires_ollama or requires_backend"
+          uv run --frozen --no-sync python -m pytest tests/unit/ tests/e2e/ -q -m "requires_ollama or requires_backend"
 
       # Track B (issue-KNOWN-GAP-1 closure): start the real FastAPI backend,
       # wait for /health, then run the script-style HTTP tests that exercise
@@ -214,7 +214,7 @@ jobs:
           OPENAI_BASE_URL: "http://localhost:11434/v1"
           OPENAI_API_KEY: ollama
         run: |
-          uv run python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
+          uv run --frozen --no-sync python -m uvicorn api.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
           echo $! > /tmp/backend.pid
           for i in $(seq 1 60); do
             curl -sf http://127.0.0.1:8000/health >/dev/null && { echo "backend ready"; exit 0; }
@@ -230,7 +230,7 @@ jobs:
           FAIL=0
           for f in tests/api/test_chat.py tests/api/test_retrieval.py tests/api/test_health.py; do
             echo "::group::$f"
-            uv run python "$f" || { echo "::error::$f failed"; FAIL=1; }
+            uv run --frozen --no-sync python "$f" || { echo "::error::$f failed"; FAIL=1; }
             echo "::endgroup::"
           done
           # Stop the backend regardless of test outcome.

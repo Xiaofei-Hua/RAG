@@ -62,6 +62,15 @@
 ### 1.4 编码前多次确认（Plan Mode）
 针对关键决策（数据模型、接口、降级、性能预算）逐一询问，给推荐项与取舍。用户明确确认前停留在需求/设计阶段。
 
+### 1.5 Research When Progress Stalls
+
+当问题长时间受阻，或多轮尝试仍未取得实质进展时，**MUST** 主动调研相关工作，结合外部经验重新审视问题建模与技术路线。
+
+- **调研入口**：从相关研究者、工程师的公开个人主页、简历、论文与技术报告入手，追踪其开源项目、实现代码、设计文档及讨论记录，理解已有方法与实践经验。
+- **学习重点**：围绕当前瓶颈，提炼可借鉴的性能优化方法、算法思路、创新机制与因子策略，明确其有效原因、适用前提和成本。
+- **迁移验证**：评估相关方法与本项目场景、数据及资源预算的匹配程度，选择有依据的方向开展最小实验，以实际效果判断是否采纳。
+- **结果沉淀**：将有价值的来源、关键启发、适用限制与验证结论简要记录到现有设计或实验文档，并明确下一步行动。
+
 ---
 
 ## 2. Git & PR 规范
@@ -77,18 +86,22 @@
 
 ## 3. Commands（绝对路径、可独立执行）
 
+以下示例从仓库根目录执行。先用 `uv sync --frozen --extra dev --extra benchmark`
+准备测试环境；本地模型测试或服务另加 `--extra local-models`。已完成同步的环境使用
+`uv run --frozen --no-sync`，避免执行阶段重复处理依赖。
+
 ```bash
 # 后端
-DEPLOYMENT_ENV=development python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-DEPLOYMENT_ENV=development uv run --frozen uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload    # 开发
+DEPLOYMENT_ENV=development uv run --frozen --no-sync uvicorn api.main:app --host 127.0.0.1 --port 8000
+DEPLOYMENT_ENV=development uv run --frozen --no-sync uvicorn api.main:app --host 127.0.0.1 --port 8000 --reload    # 开发
 
 # WSL2 Ubuntu 24.04 本地生产（无 Docker；完整前置/接口/运维见 docs/deployment/WSL_DEPLOYMENT.md）
 ./deploy_wsl.sh --dry-run
 ./deploy_wsl.sh
 
 # 单元 + 进程内 E2E（CI 可跑，无 Ollama/Milvus）
-python -m pytest tests/unit/ tests/e2e/ -q
-python -m pytest tests/unit/test_x.py::test_y -q                   # 迭代期定向跑
+uv run --frozen --no-sync python -m pytest tests/unit/ tests/e2e/ -q
+uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py::test_registry -q  # 迭代期定向跑
 
 # 评测飞轮
 uv run --frozen python scripts/run_eval.py --no-judge --concurrency 8
@@ -105,7 +118,7 @@ uv run --frozen --extra benchmark python scripts/run_benchmark_matrix.py \
 cd web && npm run build && cd .. && npx playwright test --config=web/playwright.config.ts
 
 # 快速导入检查
-python -c "import api.main; print('OK')"
+uv run --frozen --no-sync python -c "import api.main; print('OK')"
 ```
 
 **迭代期验证策略**：只对「有理由怀疑」的文件/测试跑定向检查，**禁止每次编辑都跑全量**。长任务输出落盘（`2>&1 | tee /tmp/test.log`），后续 grep/tail 分析，不为换过滤重跑。
@@ -142,15 +155,15 @@ data/       # 运行时 SQLite + Milvus Lite + RAPTOR/visual index + benchmark/e
 ## 5. Toolchain & Quality Gates
 
 - **Python 版本矩阵**：`requires-python>=3.10`（dev floor）；CI 用 3.13 提前发现兼容问题；ruff `target-version=py310`。
-- **包管理**：只用 `uv`，**MUST NOT** 用 `pip install`/`uv pip install`。跑工具一律 `uv run --frozen <tool>`（防 `uv.lock` 被副作用改写）。加依赖用 `uv add`。本地重建 venv 用 `uv sync --frozen --extra dev`（dev 是 optional-dependencies，**不带 `--extra dev` 会缺 pytest/langchain-core 等测试依赖**）。
+- **包管理**：只用 `uv`，**MUST NOT** 用 `pip install`/`uv pip install`。跑工具一律 `uv run --frozen <tool>`（防 `uv.lock` 被副作用改写）。加依赖用 `uv add`。本地重建 venv 用 `uv sync --frozen --extra dev`（完整 dev extra 位于 optional-dependencies，包含 pytest/coverage 等测试工具；langchain-core 属于基础依赖）。
 - **embedding 依赖 profile（MUST）**：`api-only-deploy` 后 torch/sentence-transformers/transformers/langchain-huggingface 移入 `local-models` extra。**本地推理部署 MUST** 加 `--extra local-models`（否则 `EMBEDDING_PROVIDER` 自动解析为 `api` 走 DashScope）；**API-only 部署**用 `--extra api-only`（或裸 sync，零 torch）。`EMBEDDING_PROVIDER`（auto/local/api）分派 embedding 单例，`auto` = torch 可导入则 local 否则 api。见 `docs/specs/api-only-deploy/`。
 - **torch GPU 算力架构约束（MUST）**：torch wheel 必须编译进目标 GPU 的 `sm_xx` kernel。部署机为 RTX 5070 Ti（Blackwell，compute capability `sm_120`）；cu12x wheel 的 arch_list 仅到 sm_90，触发 `cudaErrorNoKernelImageForDevice`，因此 torch 走 **cu132** 索引（PyTorch 官方对 RTX 50 系列的推荐路线，arch_list 含 sm_120）。换机型时**先核对** `torch.cuda.get_arch_list()` 是否含本机 `sm_xx`，否则改 `[tool.uv.sources] torch` 指向匹配的 CUDA 索引。
 - **torch/PyPI 镜像（国内加速）**：`pyproject.toml` 已配阿里云镜像——torch 本体走 `pytorch-wheels/cu132`（flat 平铺目录，**必须 `format = "flat"`**，否则 uv 按 PEP503 找 `/torch/` 子目录会 404）；torch 的 nvidia-cu13 依赖（cublas/cudnn/nccl 等 ~2GB）及所有其他包走默认 `pypi/simple/`。换镜像源时改这两个 `[[tool.uv.index]]` 的 `url` 即可。
 - **Lint/Format**：ruff（`select=F,E,W,I,UP`，`line-length=100`）+ ruff-format，pre-commit 自动跑。
-- **pytest**：`testpaths=["tests/unit","tests/e2e","tests/perf"]`；`filterwarnings=["error"]`（warning 直接 fail）。
-- **Coverage**：`[tool.coverage.run] branch=true`，`fail_under=80`（热路径软目标 100%）。禁用注释审计：`git diff origin/main... | grep -E '^\+.*(pragma|type: ignore|noqa)'`。
-- **mypy**：**未启用**（现状）。推荐未来启用，升级路径：先 `exclude` 缩小范围 + CI non-blocking 告警起步，再逐步收紧。
-- **CI workflows**：`tests.yml`（unit+perf+e2e，py3.13）、`e2e-ui.yml`（Playwright，独立 job）、`eval-regression.yml`（规则评分 PR 门禁，judge 仅 nightly/self-hosted）。
+- **pytest**：`testpaths=["tests/unit","tests/e2e","tests/perf"]`；当前 `filterwarnings=["default","error::ResourceWarning"]`，资源泄漏 warning 直接 fail，其余显示；目标是逐步收紧为全量 warning-as-error。
+- **Coverage**：`[tool.coverage.run] branch=true`，当前 `fail_under=60`，与 CI 的 `--fail-under=60` 一致；提升目标为 80%，热路径软目标 100%。禁用注释审计：`git diff origin/main... | grep -E '^\+.*(pragma|type: ignore|noqa)'`。
+- **mypy**：已启用 **non-blocking baseline**，配置见 `pyproject.toml`，CI 的 Type check 使用 `continue-on-error: true`；后续逐步缩小 exclude 并收紧。
+- **CI workflows**：`tests.yml`（unit+perf+e2e，py3.13）和 `e2e-ui.yml`（Playwright）自动覆盖 PR；真实后端 job 需手动选择。`eval-regression.yml` / `benchmark-regression.yml` 当前仅手动在 self-hosted 模型 runner 上执行，schedule 尚未启用，不是 PR 自动门禁；`--no-judge` 仅关闭 judge 评分，生成仍需 LLM。
 
 ---
 
@@ -166,7 +179,7 @@ data/       # 运行时 SQLite + Milvus Lite + RAPTOR/visual index + benchmark/e
 ## 7. Testing Best Practices
 
 分层矩阵 + conftest 密封性 + 热路径纪律见 `tests/AGENTS.md`。补充全局纪律：
-- **确定性**：禁止 `sleep()` 等待异步，改用 Event/`fail_after(5)`/轮询；`filterwarnings=["error"]`。
+- **确定性**：禁止 `sleep()` 等待异步，改用 Event/`fail_after(5)`/轮询；warning 策略与收紧目标见 §5。
 - **Golden/Snapshot**：prompt 渲染/结构化输出/置信度公式输出的改动配 golden test（`tests/fixtures/`），变更时 PR 单列 golden diff。
 - **一次性验证脚本纪律**：**MUST NOT** 为演示/验证某特性创建散落在业务模块（`agent/` `api/` `web/` 根等）的一次性脚本。
   - 前端/浏览器验证（如 Playwright 一次性截图脚本）**MUST** 落 `tests/e2e_ui/`，跑完确认后即删，**不进 git**（见 `web/AGENTS.md` §2.2）。

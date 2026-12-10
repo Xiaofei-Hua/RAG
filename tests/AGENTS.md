@@ -2,7 +2,7 @@
 
 > 本文件补充根 `AGENTS.md` §7，仅当工作目录在 `tests/` 子树下时由 Agent 加载。
 
-## 1. 目录分层（强制，根 AGENTS.md §0 规则 #1）
+## 1. 目录分层（强制，根 AGENTS.md §0 规则 #2）
 
 | 层 | 目录 | 依赖 | CI | 说明 |
 |----|------|------|----|------|
@@ -10,8 +10,8 @@
 | 进程内 E2E | `tests/e2e/` | 无（mock 单例） | ✅ | `TestClient` + conftest fakes，**不依赖 Ollama/Milvus** |
 | 性能 | `tests/perf/` | 无 | ✅ | 性能基准（CI 可跑） |
 | 前端 E2E | `tests/e2e_ui/` | `web/dist` + 后端 | ✅（独立 job） | Playwright 驱动 Vue SPA；关键节点用截图断言验证页面呈现正确 |
-| 真实后端 API | `tests/api/` | Ollama + Milvus | ❌（手跑） | `python tests/api/test_*.py` |
-| 全链路 | `tests/integration/` | Ollama + Milvus | ❌（手跑） | `python tests/integration/test_system.py` |
+| 真实后端 API | `tests/api/` | Ollama + Milvus | 手跑；chat/retrieval/health 另有手动 self-hosted job | `uv run --frozen --no-sync python tests/api/test_health.py` 等独立脚本 |
+| 全链路 | `tests/integration/` | Ollama + Milvus | ❌（手跑） | `uv run --frozen --no-sync python tests/integration/test_system.py` |
 
 - `pytest` 收集路径：`pyproject.toml` 的 `testpaths = ["tests/unit", "tests/e2e", "tests/perf"]`。
 - `tests/api/`、`tests/integration/`、`tests/e2e_ui/` **不在默认 pytest 收集**（需真实后端或 Node），CI 绿不代表它们无回归。
@@ -28,7 +28,7 @@
 - 所有无限等待（SSE 流读取、event.wait、并发屏障）必须包在超时内（如 `fail_after(5)`），防 CI 挂死。
 - 流式/轮询测试用轮询断言（`retry()`），不要 sleep 固定时长。
 
-## 4. 热路径测试纪律（根 AGENTS.md §7.2）
+## 4. 热路径测试纪律（根 AGENTS.md §7）
 
 - 新增/改动热路径（检索/grounding/judge/置信度）必须有「**不可用 ≠ 0 分**」与「降级路径」断言。
 - 涉及单例 harness 并发的改动必须有并发测试。

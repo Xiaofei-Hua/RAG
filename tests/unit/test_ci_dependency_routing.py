@@ -196,6 +196,7 @@ def test_workflow_docker_and_installer_contracts() -> None:
     assert "run_backend_nightly" in trigger["workflow_dispatch"]["inputs"]
     nightly = backend_workflow["jobs"]["backend-nightly"]
     assert "inputs.run_backend_nightly" in str(nightly["if"])
+    _assert_run_commands_do_not_sync(nightly)
 
     ui = _workflow(".github/workflows/e2e-ui.yml")["jobs"]["e2e-ui"]
     assert ui["timeout-minutes"] == 20

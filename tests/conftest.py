@@ -6,8 +6,8 @@ LLM or Milvus, by replacing the module-level singleton getters that the
 routers import internally.
 
 Design notes:
-  - The app has NO create_app() factory and most routers import singletons
-    inline (not via Depends). So we patch the *source* modules'
+  - api.main exposes create_app() and a module-level app; most routers still
+    import singletons inline (not via Depends). We patch the *source* modules'
     ``get_*`` getters via monkeypatch, plus FastAPI's dependency_overrides for
     ``get_session_memory`` (the one true Depends seam).
   - All on-disk artefacts (inference DB, candidates, eval runs, session DB)

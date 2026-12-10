@@ -20,45 +20,57 @@ tests/
 
 ## 运行方式
 
+以下命令从仓库根目录执行。先准备测试依赖，再复用已同步环境：
+
+```bash
+uv sync --frozen --extra dev --extra benchmark
+```
+
+真实本地模型测试还需在同步时加 `--extra local-models`，并准备 Ollama 和模型资产。
+下面的 `--no-sync` 命令以依赖准备完成为前提。
+
 ### 1. 单元 + 进程内端到端测试（无需后端，CI 可跑）
 
 ```bash
 # 全部（实时统计用例数）
-python -m pytest tests/unit/ tests/e2e/ -q
-python -m pytest --collect-only -q tests/unit/ tests/e2e/   # 仅统计不执行
+uv run --frozen --no-sync python -m pytest tests/unit/ tests/e2e/ -q
+uv run --frozen --no-sync python -m pytest --collect-only -q tests/unit/ tests/e2e/
 
 # 含性能基准
-python -m pytest tests/unit/ tests/e2e/ tests/perf/ -q
+uv run --frozen --no-sync python -m pytest tests/unit/ tests/e2e/ tests/perf/ -q
 
 # 仅单元 / 仅端到端
-python -m pytest tests/unit/ -q
-python -m pytest tests/e2e/ -q
+uv run --frozen --no-sync python -m pytest tests/unit/ -q
+uv run --frozen --no-sync python -m pytest tests/e2e/ -q
 
 # 单个文件 / 单个用例
-python -m pytest tests/e2e/test_e2e_flywheel.py -v
-python -m pytest tests/unit/test_skills.py::TestName -v
+uv run --frozen --no-sync python -m pytest tests/e2e/test_e2e_flywheel.py -v
+uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py::test_registry -v
 ```
 
 > 测试用例数量随开发动态变化，不要在文档里写死数字；用 `pytest --collect-only -q` 实时统计。
 
-E2E 测试通过 `conftest.py` 用 TestClient 在进程内启动真实 FastAPI app，并用 fake LLM/retriever/harness/session 替换昂贵单例——**完全不依赖 Ollama 或 Milvus**，可在任何环境（含 CI）运行。
+默认 E2E 测试通过 `conftest.py` 用 TestClient 在进程内启动真实 FastAPI app，并用 fake LLM/retriever/harness/session 替换昂贵单例，无需 Ollama 或 Milvus 服务。标记为 `requires_ollama` / `requires_backend` 的少量真实模型用例默认跳过，须显式设置 `OLLAMA_FULL_TESTS=1`。
+
+PR 自动执行单元、perf、进程内 E2E；真实后端 job 通过 `tests.yml` 的 `run_backend_nightly`
+手动选择。评测和检索 benchmark workflow 也只手动在模型 runner 上执行，当前未启用定时任务。
 
 ### 2. 检索 Workflow 与 Benchmark 定向测试
 
 ```bash
 # planner/corrective/terminal/filter/optional-channel 单元契约
-uv run --frozen pytest \
+uv run --frozen --no-sync python -m pytest \
   tests/unit/test_retrieval_frontier_workflow.py \
   tests/unit/test_retrieval_frontier_planner.py \
   tests/unit/test_retrieval_benchmark_channels.py -q
 
 # Fast/Thinking/MCP 一致性与 benchmark child 隔离
-uv run --frozen pytest \
+uv run --frozen --no-sync python -m pytest \
   tests/e2e/test_retrieval_workflow_e2e.py \
   tests/e2e/test_benchmark_matrix_child_e2e.py -q
 
 # public adapter / ir_measures / matrix runner
-uv run --frozen --extra benchmark pytest \
+uv run --frozen --no-sync python -m pytest \
   tests/unit/test_prepare_ir_benchmark.py \
   tests/unit/test_public_ir_metrics.py \
   tests/unit/test_benchmark_matrix_runner.py -q
@@ -70,15 +82,19 @@ uv run --frozen --extra benchmark pytest \
 ### 3. 真实后端测试（需要 Ollama + Milvus）
 
 ```bash
-DEPLOYMENT_ENV=development python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
+DEPLOYMENT_ENV=development uv run --frozen --no-sync uvicorn api.main:app --host 127.0.0.1 --port 8000
 ```
 
-### 4. 单元测试（不需要后端）
+### 4. Skill Smoke Tests
 
 ```bash
-python tests/unit/test_skills.py           # 运行全部
-python tests/unit/test_skills.py agent     # 运行单个测试
-python tests/unit/test_skills.py --full    # 包含 LLM 调用测试
+# 默认跳过真实模型用例
+uv run --frozen --no-sync python -m pytest tests/unit/test_skills.py -q
+# 兼容脚本入口的单项名称为 registry
+uv run --frozen --no-sync python tests/unit/test_skills.py registry
+# 仅在已准备的真实模型环境执行
+OLLAMA_FULL_TESTS=1 uv run --frozen --no-sync python -m pytest \
+  tests/unit/test_skills.py -m requires_ollama -q
 ```
 
 ### 5. API 接口测试（需要后端运行）
@@ -86,18 +102,18 @@ python tests/unit/test_skills.py --full    # 包含 LLM 调用测试
 每个测试文件独立运行，互不依赖：
 
 ```bash
-python tests/api/test_health.py            # 健康检查
-python tests/api/test_chat.py              # 对话接口
-python tests/api/test_documents.py         # 文档管理
-python tests/api/test_sessions.py          # 会话管理
-python tests/api/test_retrieval.py         # 知识库检索
-python tests/api/test_feedback.py          # 用户反馈
+uv run --frozen --no-sync python tests/api/test_health.py       # 健康检查
+uv run --frozen --no-sync python tests/api/test_chat.py         # 对话接口
+uv run --frozen --no-sync python tests/api/test_documents.py    # 文档管理
+uv run --frozen --no-sync python tests/api/test_sessions.py     # 会话管理
+uv run --frozen --no-sync python tests/api/test_retrieval.py    # 知识库检索
+uv run --frozen --no-sync python tests/api/test_feedback.py     # 用户反馈
 ```
 
 ### 6. 全链路集成测试
 
 ```bash
-python tests/integration/test_system.py    # 完整流程
+uv run --frozen --no-sync python tests/integration/test_system.py
 ```
 
 ### 7. 真实检索 Benchmark（本地模型 + 隔离存储）
@@ -130,11 +146,11 @@ uv run --frozen --extra benchmark python scripts/prepare_ir_benchmark.py \
 部署静态契约、生产配置 fail-closed 与进程内 smoke：
 
 ```bash
-TMPDIR=/tmp TEMP=/tmp TMP=/tmp uv run --frozen pytest \
+TMPDIR=/tmp TEMP=/tmp TMP=/tmp uv run --frozen --no-sync python -m pytest \
   tests/unit/test_deployment_contract.py tests/e2e/test_deployment_smoke.py -q
 
 # WSL local-only、脚本/unit/env、OpenAPI/MCP drift 与日志 canary
-TMPDIR=/tmp TEMP=/tmp TMP=/tmp uv run --frozen pytest \
+TMPDIR=/tmp TEMP=/tmp TMP=/tmp uv run --frozen --no-sync python -m pytest \
   tests/unit/test_wsl_deployment_contract.py \
   tests/unit/test_mcp_log_redaction.py \
   tests/e2e/test_wsl_local_production.py -q

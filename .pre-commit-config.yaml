@@ -1,7 +1,7 @@
 # Pre-commit hooks (F23). Runs ruff (lint + fix) to catch issues like the
 # duplicate-import that slipped through (F04) before they reach review,
 # plus standard hygiene hooks for a multi-language repo (Python + Vue/TS).
-# Install: ``pip install precommit && pre-commit install``
+# 通过 uv 安装 pre-commit 后执行 `pre-commit install`；hook 版本由下方 rev 固定。
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v5.0.0

@@ -23,14 +23,20 @@ Each skill directory may also carry `prompts.py` (re-exporting from
 ## Pipeline Flow
 
 ```
-AgentSkill -> RetrieveSkill -> GradeSkill -> GenerateSkill
-                 |                       \-> RewriteSkill -> AgentSkill (loop)
-                 +-> shared RetrievalWorkflow
-                     plan -> retrieve -> authority/select -> accept|weak|conflict|empty
+AgentSkill -> ToolsSkill
+                | ordinary tools only -> GenerateSkill
+                + retrieval present -> RetrieveSkill -> GradeSkill (conditional edge)
+                                           |                +-> GenerateSkill
+                                           |                +-> RewriteSkill -> AgentSkill
+                                           +-> shared RetrievalWorkflow
+                                               plan -> retrieve -> authority/select
+                                               -> accept|weak|conflict|empty
 ```
 
 `RetrieveSkill`、Fast 模式和 MCP `rag_retrieve` 默认复用同一 `RetrievalWorkflow`。
 外层 LangGraph 拓扑不变，但检索节点内部已经不是固定的单次 Dense+BM25 调用。
+`GradeSkill` 只决定路由，不写共享状态；Rewrite 达到次数/预算边界时可进入 Generate 终止路径。
+生成结果由 harness 必经输出检查后发布，完整边界见 `../AGENTS.md`。
 
 ## Adding a Skill
 
@@ -45,6 +51,7 @@ AgentSkill -> RetrieveSkill -> GradeSkill -> GenerateSkill
 | Skill | File | Description |
 |-------|------|-------------|
 | agent | agent/skills/agent/skill.py | Tool-call decision node |
+| tools | agent/skills/tools/skill.py | Ordinary tool execution and retrieval handoff; wired by build_graph() |
 | retrieve | agent/skills/retrieve/skill.py | Adaptive/corrective retrieval with shared workflow, hybrid channels and safe terminal states |
 | grade | agent/skills/grade/skill.py | Document relevance grading |
 | rewrite | agent/skills/rewrite/skill.py | Query rewriting |

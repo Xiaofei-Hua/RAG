@@ -1,17 +1,31 @@
 # Generate Skill
 
-基于实际kept evidence生成带正文引用的答案。合格本地9B/general使用一次有界生成，不在线反复调用模型核验；legacy继续保留原reasoning/grounding路径。
+生成只读取本轮预算内的最终证据。Fast 和 Thinking 共享本地策略。[部署与回退](../../../docs/deployment/BOUNDED_LOCAL_RAG.md)及[合并验证](../../../docs/specs/main-integration/validation.md)记录适用范围。
+
+## Bounded generation
+
+在合格的本地 Qwen3.5:9b 通用配置中，控制调用最多 256 token，最终作答最多 2,048 token，使用一次结构化生成。每段原文各占一个引用编号，即使文件名相同也保留位置。模型繁忙、截断或核验失败时不追加生成。跨节点以 `generation_outcome` 或 `model_queue_outcome` 传递完成状态，无法核验时保留未知分。
+
+`LOCAL_RAG_SEGMENTED=true` 默认只让未改写、非比较的合格中文流程题进行原文条款分类。分类温度为 0，其他受限生成温度为 0.7。保留所问规则、步骤、记录与适用条件。正常结束后才发布核验过的正文，进度事件不含模型草稿。关闭该开关后仍使用完整的有界生成。
 
 ## Inputs
-用户问题、shared_state.retrieval_evidence、来源/相关性信号和rewrite_count。原ToolMessage兼容路径仍保留。
+- 用户问题（从 HumanMessage 提取）
+- `shared_state.retrieval_evidence` / `tool_evidence`：检索与工具的结构化证据，由 Generate 按 token 预算选择
+- 未提供结构化证据时，兼容从消息提取上下文；历史和记忆按现有策略注入
 
 ## Outputs
-AIMessage为最终用户正文；generation_evidence为实际使用的证据集合；generation_outcome整键描述complete/incomplete/unavailable。失败/拒答清旧状态，缺失核验信号保持None/degraded。
+- AIMessage：包含候选答案和可选的 reasoning；经 harness 必经输出检查后对外发布
+- `shared_state.generation_evidence`：实际用于生成的证据集合；拒答/终止路径清空
+- grounding、来源与置信度元数据；不可用信号不当作 0 分
 
-## Publication
-LOCAL_RAG_SEGMENTED默认true；仅合格中文明确流程、非比较且rewrite_count=0时，同次对完整原文条款直接选择类别，再按规则/范围、步骤、记录/用途及条件/边界组成原文，完整stop并一次检查后发布。内部分类不展示、不作事实证明；英文等其他问题保持原basis→conditions→conclusion及原证据。实际kept来源与上下文同步，原retrieval_evidence保留。非法槽位/字段、length或检查失败为不可用且confidence=None，不追加生成；显式false回滚。
+## Standard generation settings
+| 参数 | 默认值 | 说明 |
+|------|--------|------|
+| max_retries | 2 | 最大重试次数 |
+| retry_delay | 1.0 | 重试间隔(秒) |
+| max_context_length | 2500 | 兼容消息路径的字符截断上限（关闭 token 预算时使用） |
+| max_context_tokens | 2048 | 上下文 token 预算；设为 0 时，兼容消息路径使用字符上限 |
+| max_generation_tokens | 6144 | 生成输出预算，受模型与请求预算约束 |
+| min_relevance_threshold | 0.3 | 最大重排概率的分流阈值；信号可用且低于阈值时，结合意图决定拒答或通用回答 |
 
-SkillContext中的当前输出检查器/receipt不序列化。队列busy直接传播到Harness，不进入生成重试。同步非流式与流式都要求有效JSON、真实来源及正常stop结束。预算2048、top_p=.8、reasoning_effort=none；流程选择temperature=0，其他生成=.7。新留出相关性未合格，默认关闭，见[实验结果](../../../docs/specs/segmented-procedure-coverage/results.md)。
-
-## Validation
-[设计、独立评审与实测](../../../docs/specs/local-scheduling-streaming/)，[配置与回滚](../../../docs/deployment/BOUNDED_LOCAL_RAG.md)。legacy配置定义以config.py为准，不能把legacy重试次数当作bounded调用次数。
+默认值以 `GenerateSkillConfig` 为准；`config.yaml` 只列出部分配置。
