@@ -123,3 +123,96 @@
 | Retrieval and persistence | 沿用已有写入后读取、缓存失效、重启和临时 Milvus 回归。验证空结果、超长裁剪和父块回退，见 F-01。 |
 
 本轮为静态设计评审。实测结果、修复提交和永久回归应由 tracking 依据实际运行记录闭环。
+
+## Incremental review of v3
+
+评审对象为 `design.md:29–35` 及 v2 集成树。静态复核确认两项 High 与一项 Medium，未新增 Critical。未自行复测设计中引用的时延。
+
+**praise (non-blocking)**  以相同证据和真实模型对照两条基线，可以区分检索差异与结构化解码成本。沿用一次调用和既有发布检查，有助于把实验成本限制在当前预算内。
+
+### F-06 — Eligibility after evidence packing
+
+**issue (blocking, must-fix)**
+
+- **id** F-06
+- **severity** High。模板 §2 High(a,d)，裁剪、重试、缺测与旧检索回退会影响生成路由。
+- **location** `design.md:33`，`core/fast_mode.py:188–231,261–293,384–399,443–457`，`core/local_rag_generation.py:112–139`，`agent/skills/generate/skill.py:405–409`。涉及 `core/AGENTS.md` §3 与 `agent/AGENTS.md` §2.1。
+- **symptom** 初始返回多条但仅一条装入预算，或者禁用共享工作流只返回一条。进入共享本地生成链后，二者均可表现为一条完整文本且 rewrite_count 为 0。仅凭此处输入不能确认原始条数、工作流复判或重试，Thinking 也共用此链。
+- **impact** 短答案可能错用残缺依据，并改变非目标请求的质量和时延。
+- **root_cause** 进入生成链前原始检索信息已经丢失，数量和检索相关性均不能单独代表支持。
+- **recommendation** 在 `core/fast_mode.py:384–399` 保留可判断原始与最终片段的上下文，已有可靠直答优先。仅对策略适用、原始及最终单条完整原文、复判通过且实测相关性达到明确阈值的请求启用。沿用 `core/retrieval/coverage.py:19–27` 的有效分值口径。缺分、未复判、重试、工具或纠错、父子替代、历史依赖等走原链。共享生成链默认不启用，若覆盖 Thinking，另用其请求状态确认资格。Fast 默认未注入历史，勿为判定额外调用摘要模型。
+- **verification** 在 `tests/unit/test_bounded_local_rag.py` 和 `tests/e2e/test_bounded_local_rag_api.py` 覆盖两条裁成一条、工作流关闭、重试后接受、缺分与有效零分、同名多片、显式关闭和历史追问。检查实际 schema 和调用数，失效时原路径仍能回答，缺分保持 None。
+- **status** open
+
+### F-07 — Support for a single quoted claim
+
+**issue (blocking, must-fix)**
+
+- **id** F-07
+- **severity** High。模板 §2 High(a,d)，现有输出检查可脱敏和核对出处，未覆盖自由回答与原文的语义关系。设计已包含失败安全策略及不可信输入回退。
+- **location** `design.md:33–35`，`core/fast_mode.py:67–98,404–425,458–477`，`agent/guardrails/output_guardrails.py:79–87,143–151,274–294`，`core/local_rag_generation.py:27–40`。涉及根 §8 提示注入、PII 与 `core/AGENTS.md` §3 Fast 语义核验。
+- **symptom** 仅有“甲项目试用期为三个月”，问甲项目保修期。模型若生成“保修期为三个月”，附上唯一真实来源也可通过形式核对。另一边界是逐字复制带指令的文本或丢失“仅在……时”“不”等限定词。
+- **impact** 正确来源可能附在错误结论后，原文直出也可能把不可信指令变成回答。Fast 没有在线语义判别回合，不能将合规 JSON 视为已验证事实。
+- **root_cause** 高相关、来源有效、属性支持三者语义不同。通用护栏按设计返回 judged=0 与未知分数。
+- **recommendation** 在 `core/local_rag_generation.py:127–140` 的实验分支优先约束为选择完整原句或缺项说明，引用只从已保留证据取得。若允许自由短答，验证其关键属性、数值和限定语受支持，无法判定时回到固定缺项说明。疑似指令、混合或比较问题在调用前沿用原链。严格解析并核对完成状态，错误使用原安全终态，保持一次生成与统一 finalize_output。
+- **verification** 用 golden 和真实模型对照正确属性、近似属性、不同实体、零值与缺失、否定和适用条件。模拟返回与原文矛盾但语法有效的 JSON，以及截断、指令和含个人信息的证据。HTTP、SSE 与历史正文均不得泄漏未核验草稿或未脱敏正文。未执行 judge 时 raw_score 保持 None，解析失败不重试。
+- **status** open
+
+### F-08 — Comparable timing and answer quality
+
+**suggestion (blocking)**
+
+- **id** F-08
+- **severity** Medium。模板 §2 Medium(a)，限实验统计和报告口径，未提出新线上计时机制。
+- **location** `design.md:31–35`，`core/fast_mode.py:61–64,428–431,443–457,496–503,534–539`，`api/routers/chat.py:750–788`。涉及根 §0.1 收益验证。
+- **symptom** 检索计时在装包前停止，生成计时从稍后才开始，二者之和遗漏装包、策略判定等工作。预发布快照也早于实际正文帧。只测一条可复制的陈述，无法判断错属性或拒答造成的表面提速。
+- **impact** 可能高估用户可感知收益，并把分支策略差异全部归于本次实验。
+- **root_cause** 进程内阶段和 HTTP 总时延的计时边界不同，跨分支对比也包含其他改动。
+- **recommendation** 在 `design.md:35` 的双基线之外，使用相同集成版本、同一模型与检索结果做实验开关对照。优先使用独占推理、等量预热、交替顺序。以请求开始至首个非空正文发送和完整响应结束计时，单列服务端就绪，排除 session、intent、status。
+- **verification** 按匹配、缺项及旧路径分组，列样本量、正确回答与引用、实际生成次数、失败数、P50 和描述性 P95。比较短答启停是否保持内容与路由，稀少样本或固定检索不得外推至完整检索负载。若回退或质量收益未证实，按设计保留已有策略。
+- **status** open
+
+### Incremental FMEA and STRIDE
+
+| Component | Failure | Effect | Cause | Existing control | S | O | D | RPN | Action |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Routing | 裁后单条误入 | 条件遗漏 | 上游资格丢失 | 装包复判 | 3 | 3 | 4 | 36 | F-06 |
+| Short answer | 真实来源与错误断言绑定 | 答非所问 | 相关性代替语义支持 | 输出检查、缺项选项 | 3 | 3 | 4 | 36 | F-07 |
+
+共因是把“保留一个来源”同时当作“完整证据”和“问题已有答案”。应分别验证路由资格和正文支持。沿用 v1 STRIDE 六类核验，身份、审计和权限入口无改动。篡改及信息泄露关注注入、错引和 PII，见 F-07。拒绝服务关注无新增模型回合、无失败重试，见 F-06 与 F-08。单例、状态所有权、缓存、熔断与持久化无新改动要求。
+
+## Incremental review of v4
+
+仅复核 REQ-005 与 `design.md:49–55`。一项 High、一项 Medium，无新增 Critical。未运行模型。**praise (non-blocking)**  有序整批复用保留批次和浮点计算边界。32 × 16 × 1024 × 4 字节为 2 MiB 向量净载荷，不含键和 LRU 开销。
+
+### F-09 — MMR-only reuse and fallback
+
+**issue (blocking, must-fix)**
+
+- **id** F-09
+- **severity** High。模板 §2 High(a)，MMR 与缓存热路径共用编码器，需明确失败时的前向次数和退化行为。
+- **location** `design.md:53`，`core/retrieval/mmr.py:32–59`，`models/embedding_models.py:126–128`，`models/bge_m3_embeddings.py:249–286`。涉及 `core/AGENTS.md` §3 MMR 与缓存。
+- **symptom** get_local_embeddings 也可返回 API 提供方，BGE 的 embed_query 会转调 embed_documents。若在通用方法中加缓存，查询和摄入也会进入。写入异常若重跑整个分支，单次 miss 将执行两次前向。
+- **impact** 非目标调用行为变化，失败或拥塞时增加推理开销。
+- **root_cause** 提供方别名和底层方法均非 MMR 专用，计算与缓存异常的边界不同。
+- **recommendation** 在 `core/retrieval/mmr.py:42` 仅对本地 BGE 专用候选接口复用。每次仍按当前查询、分数和文档选择。读失败按原路径计算一次，写失败返回已算矩阵，编码失败保留原排序。保留原模型预算锁，不在其外重复获取同一锁。
+- **verification** 在 `tests/unit/test_mmr_retained_order.py` 用受控编码器验证读写异常各一次前向、模型失败原序、API 与摄入及查询不参与。相同有序原文换查询和分数后对照关闭缓存的选择，保留本次文档元数据，缺分仍未知。覆盖 16 与 17 条边界以及热缓存后索引版本变化。
+- **status** open
+
+### F-10 — Ordered batch reuse and measured benefit
+
+**suggestion (blocking)**
+
+- **id** F-10
+- **severity** Medium。模板 §2 Medium(a)，仅涉及冷路径实验归因。
+- **location** `design.md:51–55`，`core/retrieval/hybrid_retriever.py:797–802,1078–1101`，`core/retrieval/cache.py:84–93`。涉及根 §0.1 收益验证。
+- **symptom** 96 个片段只有 8 种原文，仍可能形成 24 个不同的有序批次。整结果命中或已有免算也能使编码次数下降。
+- **impact** 片段重复度无法预测整批命中率，当前四轮相差 0.81 ms 不足以单独认定回退。
+- **root_cause** 片段、整批与实际执行 MMR 的请求分母不同。
+- **recommendation** 在 `design.md:55` 的同版交错启停中记录真实进入 MMR 的批次、不同有序批次、命中与实际候选前向。控制整结果缓存、免算、预热和候选预算，分列重复与无复用场景。
+- **verification** 配对核对逐题最终顺序、召回与 P50/P95，列每轮样本和实际节省前向数。无重复对照用于估计摘要与拷贝成本。若只有特定重复负载提速，明确适用范围，按设计决定默认值。
+- **status** open
+
+### Incremental risk scope
+
+F-09 的共同失效源是通用编码入口。误用可影响查询、摄入及重排，S=3、O=2、D=3、RPN=18，按热路径规则保留 High。现有 STRIDE 身份、授权、审计不变。缓存不持有问题、正文或候选资格，继续依据本次过滤后的原文重算选择，写入失败不放大计算。无新增跨节点键、生产持久化或部署变更。
