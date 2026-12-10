@@ -9,6 +9,7 @@ starting from 0.1.0.
 
 ### Fixed — Thinking attribute support
 
+- Thinking 补检后保留原问限定，避免把租用期限答成最长续租期限或添加无依据的条件。首次补检保留。仅重排分上升时，需确认用户指定的唯一原件已全部取回、相关性核验仍否定，才省去下一轮改写。沿用两个现有开关，无需迁移索引。[实验与回退](docs/specs/thinking-rewrite-support/validation.md)
 - Thinking 首轮核对容易混用的限定属性，避免把租用期限移作免费试用或退换期限。一次模型选择保留同义回答与真实来源，不新增模型调用。沿用 `LOCAL_RAG_SINGLE_PASSAGE=false` 回滚。[迁移对照和限制](docs/specs/thinking-attribute-support/validation.md)
 
 ### Fixed — Release checks
