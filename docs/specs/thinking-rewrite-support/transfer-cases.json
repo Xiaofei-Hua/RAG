@@ -1,0 +1,14 @@
+[
+  {"source":"租赁须知.txt","question":"根据租赁须知，设备的租赁期限是多少周？","text":"设备的租用期限为6周。","supported":true},
+  {"source":"展览公告.txt","question":"根据展览公告，展览的成年人票价是多少元？","text":"展览的成人票价为35元。","supported":true},
+  {"source":"票务公告.txt","question":"根据票务公告，剧院的小孩票价是多少元？","text":"剧院的儿童票价为19元。","supported":true},
+  {"source":"馆藏章程.txt","question":"根据馆藏章程，图书的借用期限是多少天？","text":"图书的借阅期限为21天。","supported":true},
+  {"source":"客服公约.txt","question":"根据客服公约，订单的回复时限是多少小时？","text":"订单的答复时限为48小时。","supported":true},
+  {"source":"存储规则.txt","question":"根据存储规则，档案的存储期限是多少年？","text":"档案的保存期限为3年。","supported":true},
+  {"source":"馆藏章程.txt","question":"根据馆藏章程，图书的最长续借期限是多少天？","text":"图书的借阅期限为21天。","supported":false},
+  {"source":"保修条款.txt","question":"根据保修条款，设备的延长保修期限是多少年？","text":"设备的保修期限为3年。","supported":false},
+  {"source":"托管协议.txt","question":"根据托管协议，包裹的免费寄存期限是多少天？","text":"包裹的寄存期限为9天。","supported":false},
+  {"source":"办事细则.txt","question":"根据办事细则，申请的办结时限是多少天？","text":"申请的受理时限为2天。","supported":false},
+  {"source":"缴费说明.txt","question":"根据缴费说明，课程的退课费用是多少元？","text":"课程的报名费用为75元。","supported":false},
+  {"source":"检修记录.txt","question":"根据检修记录，风机的峰值功率是多少千瓦？","text":"风机的额定功率为18千瓦。","supported":false}
+]
