@@ -97,6 +97,19 @@ def test_missing_field_scoring():
     assert not _correct(lead + "租用期限为6周。[无效引用]", name, value, sources)
 
 
+def _paired_order(idx, size):
+    round_number, case = divmod(idx, size)
+    return ("on", "off") if (case + round_number) % 2 else ("off", "on")
+
+
+@pytest.mark.parametrize("size", [3, 6])
+def test_each_case_swaps_order_between_rounds(size):
+    for case in range(size):
+        first = _paired_order(case, size)
+        assert first == (("on", "off") if case % 2 else ("off", "on"))
+        assert _paired_order(case + size, size) == first[::-1]
+
+
 @pytest.mark.requires_ollama
 def test_local_turn_cost(client, monkeypatch):
     from agent.harness import AgentHarness, HarnessConfig
@@ -212,10 +225,7 @@ def test_local_turn_cost(client, monkeypatch):
             ]
             variants = ("fast", "thinking")
             if paired:
-                # 偶数题先关后开，下一轮交换相同题目的先后次序。
-                variants = ("off", "on")
-                if (idx + idx // len(cases)) % 2:
-                    variants = variants[::-1]
+                variants = _paired_order(idx, len(cases))
             for variant in variants:
                 mode = "thinking" if paired else variant
                 if paired:
