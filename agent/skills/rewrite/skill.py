@@ -111,9 +111,17 @@ class RewriteSkill(BaseSkill):
         if result.next_action == "agent":
             from core.generation import source_before_rewrite
 
+            if (context.shared_state.get("retrieval_diagnostics") or {}).get("thinking_progress"):
+                result.state_updates["shared_state"] = {
+                    "thinking_rewrite_round": count + 1
+                    if result.status == SkillStatus.SUCCESS and result.metadata["rewritten"].strip()
+                    else None
+                }
             source = source_before_rewrite(context)
             if source:
-                result.state_updates["shared_state"] = {"retrieval_checked_source": source}
+                result.state_updates.setdefault("shared_state", {})["retrieval_checked_source"] = (
+                    source
+                )
         return result
 
     def execute(self, context: SkillContext) -> SkillResult:

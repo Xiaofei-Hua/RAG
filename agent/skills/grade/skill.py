@@ -20,6 +20,7 @@ from langchain_core.prompts import ChatPromptTemplate
 from agent.context.state import Grade, get_last_human_message, latest_question
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.grade.prompts import GRADE_HUMAN_PROMPT, GRADE_SYSTEM_PROMPT
+from agent.skills.retrieve.progress import stalled_question
 from core import request_budget as work
 from core.model_steps import amodel_step, model_attempts, model_step
 from core.rag_architecture import enabled as rag_enabled
@@ -98,15 +99,22 @@ class GradeSkill(BaseSkill):
             from core.retrieval.evidence import render_untrusted_evidence
 
             text = render_untrusted_evidence(context.shared_state["retrieval_evidence"])
-        return (context.shared_state.get("document_action") or {}).get("query", question), text
+        question = (context.shared_state.get("document_action") or {}).get("query", question)
+        return stalled_question(context) or question, text
 
     @staticmethod
-    def _graded(relevant, started):
+    def _graded(relevant, started, context):
         elapsed = (time.perf_counter() - started) * 1000
+        stop = relevant is False and bool(stalled_question(context))
         return SkillResult(
             status=SkillStatus.PARTIAL if relevant is None else SkillStatus.SUCCESS,
-            next_action="generate" if relevant else "rewrite",
-            metadata={"is_relevant": relevant, "degraded": relevant is None, "elapsed_ms": elapsed},
+            next_action="generate" if relevant or stop else "rewrite",
+            metadata={
+                "is_relevant": relevant,
+                "degraded": relevant is None,
+                "elapsed_ms": elapsed,
+                **({"early_stop": True} if stop else {}),
+            },
         )
 
     @staticmethod
@@ -138,7 +146,7 @@ class GradeSkill(BaseSkill):
             inputs = self._prepare_grade(context)
             if isinstance(inputs, SkillResult):
                 return inputs
-            return self._graded(self._grade(*inputs), started)
+            return self._graded(self._grade(*inputs), started, context)
         except ModelBusyError:
             raise
         except Exception as exc:
@@ -157,7 +165,7 @@ class GradeSkill(BaseSkill):
             )
             if isinstance(inputs, SkillResult):
                 return inputs
-            return self._graded(await self._agrade(*inputs), started)
+            return self._graded(await self._agrade(*inputs), started, context)
         except ModelBusyError:
             raise
         except Exception as exc:

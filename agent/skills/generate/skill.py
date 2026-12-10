@@ -26,6 +26,7 @@ from agent.skills.generate.prompts import (
     GENERATE_HUMAN_PROMPT,
     GENERATE_SYSTEM_PROMPT,
 )
+from agent.skills.retrieve.progress import stalled_question
 from core import request_budget as work
 from core.local_rag_generation import (
     UNAVAILABLE_ANSWER,
@@ -285,7 +286,7 @@ class GenerateSkill(BaseSkill):
         shared_state = context.shared_state
         shared_state.update(_cleared_generation_state())
 
-        question = self._extract_question(messages)
+        question = stalled_question(context) or self._extract_question(messages)
         terminal = self._workflow_terminal_result(
             context, token_budget=self._skill_config.max_context_tokens
         )

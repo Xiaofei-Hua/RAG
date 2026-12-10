@@ -28,6 +28,7 @@ from agent.mcp.tool_calls import (
     selected_tool_calls,
 )
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
+from agent.skills.retrieve.progress import record_progress
 from core import request_budget as work
 from core.async_work import await_owned
 from core.retrieval.scoring import stable_sigmoid as _sigmoid
@@ -105,6 +106,8 @@ class RetrieveSkill(BaseSkill):
         return self._workflow
 
     def _batch_steps(self, context, asynchronous):
+        previous_info = context.shared_state.get("retrieval_diagnostics")
+        previous_records = context.shared_state.get("retrieval_evidence")
         calls = list(selected_tool_calls(context.messages, retrieval=True))
         results = []
         for call, position, unique in calls:
@@ -125,7 +128,9 @@ class RetrieveSkill(BaseSkill):
             read = self._aexecute_single if asynchronous else self._execute_single
             result = yield partial(read, context)
             correct = partial(self._with_corrections, context, result)
-        return (yield partial(await_owned, correct) if asynchronous else correct)
+        result = yield partial(await_owned, correct) if asynchronous else correct
+        record_progress(context, previous_info, previous_records, results, result)
+        return result
 
     def execute(self, context: SkillContext) -> SkillResult:
         return drive(self._batch_steps(context, False), lambda read: read())

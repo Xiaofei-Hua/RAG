@@ -106,8 +106,10 @@ def test_local_turn_cost(client, monkeypatch):
 
     model = get_llm(llm_models.LLMConfig())
     model.cache = False
-    cases = HOLDOUT if os.getenv("RAG_PROBE_HOLDOUT") == "1" else CASES
-    calls = []
+    selection = os.getenv("RAG_PROBE_HOLDOUT")
+    cases = {"1": HOLDOUT, "answerable": HOLDOUT[:3]}.get(selection, CASES)
+    paired = os.getenv("RAG_PROBE_PROGRESS") == "1"
+    calls, steps = [], []
     choices = []
     original = httpx.AsyncClient.send
 
@@ -137,6 +139,15 @@ def test_local_turn_cost(client, monkeypatch):
         },
     )
 
+    if paired:
+        result.diagnostics.update(
+            plan=result.plan.to_metadata(),
+            filter_fingerprint="none",
+            filter_kind="none",
+            max_relevance=0.98,
+            primary_channel_status={},
+        )
+
     async def retrieve(*args, **kwargs):
         return result
 
@@ -144,6 +155,8 @@ def test_local_turn_cost(client, monkeypatch):
     monkeypatch.setattr("core.retrieval.workflow.get_retrieval_workflow", lambda: workflow)
     harness = AgentHarness(llm=model, config=HarnessConfig(use_memory=False))
     harness.register_defaults()
+    if paired:
+        harness.lifecycle.on_before_skill(lambda name, _: steps.append(name), name="count")
     harness.registry.get("retrieve")._workflow = workflow
     monkeypatch.setattr("agent.harness.get_agent_harness", lambda *a, **k: harness)
     rows = []
@@ -179,7 +192,19 @@ def test_local_turn_cost(client, monkeypatch):
                     },
                 )
             ]
-            for mode in ("fast", "thinking"):
+            variants = ("fast", "thinking")
+            if paired:
+                # 偶数题先关后开，下一轮交换相同题目的先后次序。
+                variants = ("off", "on")
+                if (idx + idx // len(cases)) % 2:
+                    variants = variants[::-1]
+            for variant in variants:
+                mode = "thinking" if paired else variant
+                if paired:
+                    monkeypatch.setenv(
+                        "THINKING_RETRIEVAL_EARLY_STOP_ENABLED", str(variant == "on")
+                    )
+                steps.clear()
                 first[0], started = None, time.perf_counter()
                 calls.clear()
                 choices.clear()
@@ -187,7 +212,7 @@ def test_local_turn_cost(client, monkeypatch):
                     "/api/chat/stream",
                     json={
                         "message": question,
-                        "session_id": f"perf-{mode}-{idx}",
+                        "session_id": f"perf-{variant}-{idx}",
                         "mode": mode,
                     },
                 )
@@ -207,6 +232,16 @@ def test_local_turn_cost(client, monkeypatch):
                             mode=mode,
                             case=idx % len(cases),
                             calls=len(calls),
+                            **(
+                                dict(
+                                    arm=variant,
+                                    retrievals=steps.count("retrieve"),
+                                    rewrites=steps.count("rewrite"),
+                                    grades=steps.count("grade"),
+                                )
+                                if paired
+                                else {}
+                            ),
                             single_passage=bool(choices),
                             refused=done.get("metadata", {}).get("refused"),
                             correct=_correct(answer, name, value, done["sources"]),
