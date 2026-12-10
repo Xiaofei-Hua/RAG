@@ -33,9 +33,9 @@ class TestGenerationBudget:
         """The generation budget MUST be >= 6144 (was 4096 shared with reasoning,
         truncating six-section answers)."""
         cfg = GenerateSkillConfig()
-        assert cfg.max_generation_tokens >= 6144, (
-            f"max_generation_tokens={cfg.max_generation_tokens} too small for thinking+content"
-        )
+        assert (
+            cfg.max_generation_tokens >= 6144
+        ), f"max_generation_tokens={cfg.max_generation_tokens} too small for thinking+content"
 
 
 # ===========================================================================

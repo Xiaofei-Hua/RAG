@@ -1008,7 +1008,7 @@ def _baseline_payload(dataset: str, metrics: dict[str, Any]) -> dict[str, Any]:
 
 
 def _finite_number(value: Any) -> bool:
-    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+    return not isinstance(value, bool) and isinstance(value, int | float) and math.isfinite(value)
 
 
 def _valid_sha256(value: Any, *, optional: bool = False) -> bool:

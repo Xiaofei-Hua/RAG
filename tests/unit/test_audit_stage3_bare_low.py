@@ -125,9 +125,9 @@ def test_b12_graph_fingerprint_drift_sets_degraded(monkeypatch, tmp_path):
         gr._build_matrix_locked()
 
     assert gr._fingerprint_ok is False, "fingerprint_ok should be False on drift"
-    assert getattr(gr, "_degraded", False) is True, (
-        "degraded must be True on fingerprint drift so admin health surfaces it"
-    )
+    assert (
+        getattr(gr, "_degraded", False) is True
+    ), "degraded must be True on fingerprint drift so admin health surfaces it"
 
 
 # ---------------------------------------------------------------------------
@@ -143,9 +143,9 @@ def test_b12_feedback_collector_singleton_locked():
     from agent.feedback import collector as fc_mod
 
     # The module must expose a dedicated lock for singleton init.
-    assert hasattr(fc_mod, "_collector_lock"), (
-        "feedback collector missing a module-level init lock (_collector_lock)"
-    )
+    assert hasattr(
+        fc_mod, "_collector_lock"
+    ), "feedback collector missing a module-level init lock (_collector_lock)"
     # And get_feedback_collector must reference the lock (defence-in-depth contract).
     src = inspect.getsource(fc_mod.get_feedback_collector)
     assert "_collector_lock" in src, (

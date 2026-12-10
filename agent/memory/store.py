@@ -160,7 +160,10 @@ class MemoryStore(AgentMemoryDatabase):
                 set_clauses.append(f"{key} = ?")
                 values.append(val)
         values.append(id)
-        return self._write(f"UPDATE agent_memory SET {', '.join(set_clauses)} WHERE id = ?", values) > 0
+        return (
+            self._write(f"UPDATE agent_memory SET {', '.join(set_clauses)} WHERE id = ?", values)
+            > 0
+        )
 
     def delete(self, id: str) -> bool:
         return self._write("DELETE FROM agent_memory WHERE id = ?", (id,)) > 0

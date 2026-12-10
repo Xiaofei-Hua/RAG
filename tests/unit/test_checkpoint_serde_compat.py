@@ -474,9 +474,9 @@ class TestNoResidualShim:
             "JsonPlusSerializer.dumps is injected — the import-time serde shim "
             "(_patch_jsonplus_serde_compat) was not removed"
         )
-        assert not hasattr(JsonPlusSerializer, "loads"), (
-            "JsonPlusSerializer.loads is injected — a residual shim remains"
-        )
+        assert not hasattr(
+            JsonPlusSerializer, "loads"
+        ), "JsonPlusSerializer.loads is injected — a residual shim remains"
         assert hasattr(JsonPlusSerializer, "dumps_typed")
         assert hasattr(JsonPlusSerializer, "loads_typed")
 
@@ -509,9 +509,10 @@ class TestNoResidualShim:
 
         v = md.version("langgraph-checkpoint")
         major = int(v.split(".")[0])
-        assert (major, *([int(x) for x in v.split(".")[1:2]])) >= (4, 1), (
-            f"langgraph-checkpoint is {v}, expected >=4.1 (sqlite-saver 3.1.0 + CVE fix)"
-        )
+        assert (major, *([int(x) for x in v.split(".")[1:2]])) >= (
+            4,
+            1,
+        ), f"langgraph-checkpoint is {v}, expected >=4.1 (sqlite-saver 3.1.0 + CVE fix)"
 
 
 if __name__ == "__main__":

@@ -126,9 +126,9 @@ class TestIntentPromptCapabilityRule:
         prompt = _general_defaults()["prompts"]["intent"]
         assert "general_chat" in prompt
         # Must hint at capability/identity/self-referential questions.
-        assert any(kw in prompt for kw in ("能力", "身份", "自身")), (
-            "intent prompt must carry a capability/identity rule"
-        )
+        assert any(
+            kw in prompt for kw in ("能力", "身份", "自身")
+        ), "intent prompt must carry a capability/identity rule"
 
     def test_general_profile_intent_prompt_has_capability_rule(self):
         from core.prompts.domain_profile import DomainProfile
@@ -147,6 +147,6 @@ class TestIntentPromptCapabilityRule:
         profile = load_domain_profile("aviation_phm")
         prompt = profile.prompts.get("intent", "")
         assert "general_chat" in prompt
-        assert any(kw in prompt for kw in ("能力", "身份", "自身")), (
-            "aviation intent prompt must carry capability rule (F-13 anti-drift)"
-        )
+        assert any(
+            kw in prompt for kw in ("能力", "身份", "自身")
+        ), "aviation intent prompt must carry capability rule (F-13 anti-drift)"

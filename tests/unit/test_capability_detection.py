@@ -119,9 +119,9 @@ class TestIdentityCapabilityDetection:
     def test_capability_queries_detected(self, query):
         from api.routers.chat import _is_identity_capability_query
 
-        assert _is_identity_capability_query(query) is True, (
-            f"capability query {query!r} must be detected"
-        )
+        assert (
+            _is_identity_capability_query(query) is True
+        ), f"capability query {query!r} must be detected"
 
     @pytest.mark.parametrize(
         "query",
@@ -136,9 +136,9 @@ class TestIdentityCapabilityDetection:
         """Genuine domain/RAG queries must NOT trip the capability shortcut."""
         from api.routers.chat import _is_identity_capability_query
 
-        assert _is_identity_capability_query(query) is False, (
-            f"non-capability query {query!r} must not be detected as capability"
-        )
+        assert (
+            _is_identity_capability_query(query) is False
+        ), f"non-capability query {query!r} must not be detected as capability"
 
     def test_detection_source_is_profile_not_hardcoded(self):
         """[REQ-RG-002] Detection MUST be driven by the profile — switching the

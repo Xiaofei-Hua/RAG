@@ -336,7 +336,8 @@ def test_chunk_lookup_batches_candidates_and_keeps_first_scoped_chunk(store):
     expected = {}
     for key in keys:
         row = store._conn.execute(
-            "SELECT chunk_text, parent_id FROM entity_chunks WHERE entity_id = ? AND source = ?", key
+            "SELECT chunk_text, parent_id FROM entity_chunks WHERE entity_id = ? AND source = ?",
+            key,
         ).fetchone()
         if row:
             expected[key] = tuple(row)

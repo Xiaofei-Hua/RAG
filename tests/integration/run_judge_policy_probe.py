@@ -106,6 +106,7 @@ async def run(args):
     configure_instruction_for_arm(args.arm)
     if args.arm in {"I1", "I4"}:
         from core.prompts.domain_profile import get_active_profile
+
         key = "baseline_instruction" if args.arm == "I1" else "candidate_instruction"
         assert get_active_profile().prompts["entail_single"] == protocol["request_contract"][key]
     import httpx
@@ -219,7 +220,9 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--arm", choices=["T", "TJ", "S0", "S1", "P0", "P1", "P3", "M0", "M1", "I1", "I4"], required=True
+        "--arm",
+        choices=["T", "TJ", "S0", "S1", "P0", "P1", "P3", "M0", "M1", "I1", "I4"],
+        required=True,
     )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--protocol", type=Path, required=True)

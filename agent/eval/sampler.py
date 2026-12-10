@@ -19,6 +19,8 @@ import os
 import random
 from typing import Any
 
+_NUMERIC_TYPES = (int, float)
+
 __all__ = ["should_sample", "DEFAULT_SAMPLE_RATE"]
 
 
@@ -64,7 +66,7 @@ def should_sample(
         return True
     # Low intent confidence is interesting for the flywheel.
     conf = metadata.get("intent_confidence")
-    if isinstance(conf, (int, float)) and conf < 0.5:
+    if isinstance(conf, _NUMERIC_TYPES) and conf < 0.5:
         return True
     # Guardrail-blocked or flagged responses.
     if metadata.get("blocked") or metadata.get("flagged"):

@@ -61,20 +61,18 @@ def test_flagembedding_verifier_guards_only_local_entry_points() -> None:
     local_guard = (
         'if [[ "$PROFILE" == "local" ]]; then\n'
         '  (cd "$PROJECT_DIR" && uv run --frozen --no-sync python '
-        f'{verifier})\nfi'
+        f"{verifier})\nfi"
     )
     assert local_guard in run
     assert run.index(local_guard) < run.index('info "starting backend')
 
     sync = deploy.index('(cd "$PROJECT_DIR" && uv sync --frozen "${extras[@]}")')
-    smoke = deploy.index(
-        f'uv run --frozen --no-sync python {verifier} --runtime-import'
-    )
+    smoke = deploy.index(f"uv run --frozen --no-sync python {verifier} --runtime-import")
     first_model_operation = min(
-        deploy.index('python scripts/download_bge_m3.py'),
-        deploy.index('python scripts/download_reranker.py'),
+        deploy.index("python scripts/download_bge_m3.py"),
+        deploy.index("python scripts/download_reranker.py"),
         deploy.index('"$PROJECT_DIR/deploy_ollama.sh"'),
-        deploy.index('npm ci && npm run build'),
+        deploy.index("npm ci && npm run build"),
     )
     assert sync < smoke < first_model_operation
 

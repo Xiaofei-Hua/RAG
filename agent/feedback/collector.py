@@ -94,10 +94,16 @@ class FeedbackCollector(AgentMemoryDatabase):
         return [self._row_to_entry(row) for row in rows]
 
     def get_stats(self) -> dict:
-        by_type = dict(self._rows("SELECT feedback_type, COUNT(*) FROM feedback GROUP BY feedback_type"))
+        by_type = dict(
+            self._rows("SELECT feedback_type, COUNT(*) FROM feedback GROUP BY feedback_type")
+        )
         total = sum(by_type.values())
         positive = by_type.get(FeedbackType.THUMBS_UP.value, 0)
-        return {"total": total, "by_type": by_type, "positive_rate": positive / total if total else 0.0}
+        return {
+            "total": total,
+            "by_type": by_type,
+            "positive_rate": positive / total if total else 0.0,
+        }
 
     def _row_to_entry(self, row) -> FeedbackEntry:
         return FeedbackEntry(

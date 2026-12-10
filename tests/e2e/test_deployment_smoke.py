@@ -24,9 +24,7 @@ def test_development_smoke_exposes_liveness_and_readiness(client) -> None:
     assert detailed.json()["status"] in {"healthy", "degraded"}
 
 
-def test_api_only_health_and_fake_retrieval_never_import_flagembedding(
-    client, monkeypatch
-) -> None:
+def test_api_only_health_and_fake_retrieval_never_import_flagembedding(client, monkeypatch) -> None:
     from langchain_core.documents import Document
 
     import core.retrieval.hybrid_retriever as hybrid_module

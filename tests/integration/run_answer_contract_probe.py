@@ -88,15 +88,21 @@ async def run(args):
 
         numeric_module.numeric_comparison = frozen_numeric
         get_active_profile().prompts["fast_numeric_comparison_rules"] = (
-            ROOT / "docs/specs/grounded-numeric-comparison/validation/numeric-rules-v1.txt"
-        ).read_text().rstrip("\n")
+            (ROOT / "docs/specs/grounded-numeric-comparison/validation/numeric-rules-v1.txt")
+            .read_text()
+            .rstrip("\n")
+        )
     install_response_capture(root / "model-responses.jsonl")
     install_response_capture(root / "warmup-observations.jsonl", native_warmup=True)
     attempts = []
 
     async def capture(request):
         if request.url.path == "/v1/chat/completions":
-            row = {"case_id": case_id, "payload": json.loads(request.content), "endpoint": str(request.url)}
+            row = {
+                "case_id": case_id,
+                "payload": json.loads(request.content),
+                "endpoint": str(request.url),
+            }
             attempts.append(row)
             with (root / "model-inputs.jsonl").open("a") as f:
                 f.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -208,7 +214,9 @@ async def run(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--arm", choices=["F", "C", "R", "CR", "E", "E1", "E2", "E3", "E3T", "E4", "E5"], required=True
+        "--arm",
+        choices=["F", "C", "R", "CR", "E", "E1", "E2", "E3", "E3T", "E4", "E5"],
+        required=True,
     )
     parser.add_argument("--protocol", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)

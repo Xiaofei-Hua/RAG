@@ -40,18 +40,18 @@ class TestNoLegacySkillShims:
     def test_legacy_shim_files_absent(self):
         skills_dir = Path("agent/skills")
         for shim in _LEGACY_SHIMS:
-            assert not (skills_dir / shim).exists(), (
-                f"legacy shim {shim} should be deleted; use the directory form"
-            )
+            assert not (
+                skills_dir / shim
+            ).exists(), f"legacy shim {shim} should be deleted; use the directory form"
 
     def test_directory_skill_modules_exist(self):
         # IntentSkill is intentionally absent: intent classification lives in
         # the chat router (api/routers/chat.py via core/intent/classifier.py),
         # so it is not a graph skill. The remaining five are real graph skills.
         for name in ("agent", "retrieve", "grade", "rewrite", "generate"):
-            assert (Path("agent/skills") / name / "skill.py").exists(), (
-                f"directory skill agent/skills/{name}/skill.py missing"
-            )
+            assert (
+                Path("agent/skills") / name / "skill.py"
+            ).exists(), f"directory skill agent/skills/{name}/skill.py missing"
 
     def test_harness_builds_from_directory_layout(self):
         from agent.harness import get_agent_harness
@@ -78,9 +78,9 @@ class TestJudgePublicEntailmentContract:
     def test_grounding_guardrail_uses_public_contract(self):
         """The guardrail source must NOT call the underscore-private methods."""
         src = Path("agent/guardrails/grounding_guardrail.py").read_text(encoding="utf-8")
-        assert "judge._entail(" not in src and "judge._aentail(" not in src, (
-            "grounding guardrail must use judge.entail/aentail (public), not _entail/_aentail"
-        )
+        assert (
+            "judge._entail(" not in src and "judge._aentail(" not in src
+        ), "grounding guardrail must use judge.entail/aentail (public), not _entail/_aentail"
         assert "judge.entail(" in src or "judge.aentail(" in src
 
 

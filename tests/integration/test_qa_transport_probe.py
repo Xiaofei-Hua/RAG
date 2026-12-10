@@ -639,9 +639,16 @@ def test_intro_probe_freezes_same_mapping_and_correct_instruction(monkeypatch, a
 
     from core.prompts.domain_profile import get_active_profile
 
-    expected = json.loads(Path("docs/specs/judge-intro-rationale/validation/nli-protocol-v1.json").read_text())
+    expected = json.loads(
+        Path("docs/specs/judge-intro-rationale/validation/nli-protocol-v1.json").read_text()
+    )
     policy = policy_for_arm(arm)
-    for env in ["GROUNDING_SOURCE_MAPPING_ENABLED", "JUDGE_SINGLE_CONTRACT_ENABLED", "JUDGE_LLM_NO_THINK_ENABLED", "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED"]:
+    for env in [
+        "GROUNDING_SOURCE_MAPPING_ENABLED",
+        "JUDGE_SINGLE_CONTRACT_ENABLED",
+        "JUDGE_LLM_NO_THINK_ENABLED",
+        "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED",
+    ]:
         assert policy[env] == "true"
     profile = get_active_profile()
     monkeypatch.setattr(profile, "prompts", dict(profile.prompts))
@@ -682,45 +689,88 @@ def test_frozen_e5_original_actual_payloads_and_weak_cases(monkeypatch, frozen_e
 
     protocol_path = Path("docs/specs/fast-record-answer/validation/pilot-protocol-v1.json")
     protocol = json.loads(protocol_path.read_text())
-    opts = options_for_entry(SimpleNamespace(protocol=protocol_path, output=Path("/tmp")), protocol, dict(protocol["schedule"]["sequence"][0], arm=frozen_e5))
+    opts = options_for_entry(
+        SimpleNamespace(protocol=protocol_path, output=Path("/tmp")),
+        protocol,
+        dict(protocol["schedule"]["sequence"][0], arm=frozen_e5),
+    )
     for env, value in policy_environment(opts).items():
         monkeypatch.setenv(env, value)
     archive = json.loads(Path("tests/fixtures/record_answer_pilot_wires.json").read_text())
     recorded = archive["arms"][frozen_e5]
     wires = recorded["requests"]
     seen = []
+
     def response(request):
         seen.append(json.loads(request.content))
-        return httpx.Response(200, headers={"content-type":"text/event-stream"}, text='data: {"id":"test","model":"qwen3.5:9b","created":0,"choices":[{"index":0,"delta":{"role":"assistant","content":"fixture"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n')
+        return httpx.Response(
+            200,
+            headers={"content-type": "text/event-stream"},
+            text='data: {"id":"test","model":"qwen3.5:9b","created":0,"choices":[{"index":0,"delta":{"role":"assistant","content":"fixture"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+        )
+
     client = httpx.AsyncClient(transport=httpx.MockTransport(response))
-    llm = ChatOpenAI(model="qwen3.5:9b", base_url="http://127.0.0.1:11434/v1",api_key="test-only",http_async_client=client,max_tokens=4096,temperature=0,max_retries=0)
+    llm = ChatOpenAI(
+        model="qwen3.5:9b",
+        base_url="http://127.0.0.1:11434/v1",
+        api_key="test-only",
+        http_async_client=client,
+        max_tokens=4096,
+        temperature=0,
+        max_retries=0,
+    )
+
     async def run():
         try:
             for case in protocol["cases"]:
                 sources = recorded["sources_by_case"][case["id"]]
-                matching = [wire for wire in wires if case["query"] in wire["messages"][1]["content"]]
-                if frozen_e5 == "E5" and case["id"] in {"fresh_v1_firmware_versions","fresh_v1_comparison_missing_attribute"}:
+                matching = [
+                    wire for wire in wires if case["query"] in wire["messages"][1]["content"]
+                ]
+                if frozen_e5 == "E5" and case["id"] in {
+                    "fresh_v1_firmware_versions",
+                    "fresh_v1_comparison_missing_attribute",
+                }:
                     assert not matching
-                    docs = [Document(page_content=protocol["corpus"][name],metadata={"source":name,"rerank_probability":.9}) for name in case["sources"]]
+                    docs = [
+                        Document(
+                            page_content=protocol["corpus"][name],
+                            metadata={"source": name, "rerank_probability": 0.9},
+                        )
+                        for name in case["sources"]
+                    ]
+
                     class Retriever:
                         async def aretrieve(self, *args, **kwargs):
                             return docs
-                    result = await RetrievalWorkflow(retriever=Retriever()).aretrieve(case["query"], final_k=3, include_corrections=False)
-                    assert not result.should_generate and result.diagnostics["facet_coverage"]["unknown"]
+
+                    result = await RetrievalWorkflow(retriever=Retriever()).aretrieve(
+                        case["query"], final_k=3, include_corrections=False
+                    )
+                    assert (
+                        not result.should_generate
+                        and result.diagnostics["facet_coverage"]["unknown"]
+                    )
                     continue
                 assert len(matching) == 1
                 old = matching[0]
                 text = old["messages"][1]["content"]
-                context = text.split("上下文:\n",1)[1].split("\n\n问题:",1)[0]
-                values={"question":case["query"],"context":context,"fast_kept_evidence":sources}
+                context = text.split("上下文:\n", 1)[1].split("\n\n问题:", 1)[0]
+                values = {
+                    "question": case["query"],
+                    "context": context,
+                    "fast_kept_evidence": sources,
+                }
                 prompt, _ = fast._get_prompt(llm)
                 from models.llm_models import bind_task_policy
-                selected = bind_task_policy(llm,"fast",source=llm)
+
+                selected = bind_task_policy(llm, "fast", source=llm)
                 async for _ in (prompt | selected).astream(values):
                     pass
                 assert seen[-1] == old
         finally:
             await client.aclose()
+
     asyncio.run(run())
     assert len(seen) == (4 if frozen_e5 == "E5" else 6)
 
@@ -735,5 +785,7 @@ def test_qa_frozen_p1_has_exact_original_instruction(monkeypatch):
     profile = get_active_profile()
     monkeypatch.setattr(profile, "prompts", dict(profile.prompts))
     configure_frozen_arm("I1")
-    expected = json.loads(Path("docs/specs/judge-intro-rationale/validation/nli-protocol-v1.json").read_text())
+    expected = json.loads(
+        Path("docs/specs/judge-intro-rationale/validation/nli-protocol-v1.json").read_text()
+    )
     assert profile.prompts["entail_single"] == expected["request_contract"]["baseline_instruction"]

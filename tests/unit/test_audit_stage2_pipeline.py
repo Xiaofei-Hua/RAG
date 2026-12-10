@@ -77,16 +77,16 @@ def test_b6_time_decay_influences_ranking_with_reranker(monkeypatch):
     retriever.retrieve("git 合并冲突", top_k=2)
 
     docs_in = captured["docs"]
-    assert docs_in and len(docs_in) == 2, (
-        f"expected 2 docs at rerank, got {len(docs_in) if docs_in else 0}"
-    )
+    assert (
+        docs_in and len(docs_in) == 2
+    ), f"expected 2 docs at rerank, got {len(docs_in) if docs_in else 0}"
     factors = {d.metadata["source"]: d.metadata.get("time_decay_factor") for d in docs_in}
-    assert factors.get("fresh") is not None and factors.get("old") is not None, (
-        f"docs fed to rerank lack time_decay_factor — decay did not run before rerank; {factors}"
-    )
-    assert factors["fresh"] > factors["old"], (
-        f"fresh factor {factors['fresh']} should exceed old factor {factors['old']}"
-    )
+    assert (
+        factors.get("fresh") is not None and factors.get("old") is not None
+    ), f"docs fed to rerank lack time_decay_factor — decay did not run before rerank; {factors}"
+    assert (
+        factors["fresh"] > factors["old"]
+    ), f"fresh factor {factors['fresh']} should exceed old factor {factors['old']}"
 
 
 def test_b6_pipeline_calls_decay_before_rerank(monkeypatch):

@@ -110,9 +110,9 @@ class TestRRFFusionSemantics:
         sparse = [RetrievalResult(document=doc, score=1.0, source="sparse", rank=1)]
         fused = hr._rrf_fusion(dense, sparse, [])
 
-        assert abs(fused[0].score - expected_double) < 1e-9, (
-            f"Double-hit score {fused[0].score:.10f} != expected {expected_double:.10f}"
-        )
+        assert (
+            abs(fused[0].score - expected_double) < 1e-9
+        ), f"Double-hit score {fused[0].score:.10f} != expected {expected_double:.10f}"
 
     def test_graph_weight_unchanged_with_native_sparse(self):
         """F-02: graph_weight normalisation is identical whether sparse is BM25
@@ -320,9 +320,9 @@ class TestEmbeddingDispatch:
             from models.embedding_models import get_embeddings
 
             emb = get_embeddings()
-            assert isinstance(emb, BGEM3Embeddings), (
-                f"Expected BGEM3Embeddings for bge-m3, got {type(emb).__name__}"
-            )
+            assert isinstance(
+                emb, BGEM3Embeddings
+            ), f"Expected BGEM3Embeddings for bge-m3, got {type(emb).__name__}"
             assert checks == [{"runtime_import": False}]
             reset_embeddings()
 
@@ -363,9 +363,9 @@ class TestEmbeddingDispatch:
 
             emb = get_embeddings()
             # Must NOT be a BGEM3Embeddings instance.
-            assert not isinstance(emb, BGEM3Embeddings), (
-                "bge-small should return HuggingFaceEmbeddings, not BGEM3Embeddings"
-            )
+            assert not isinstance(
+                emb, BGEM3Embeddings
+            ), "bge-small should return HuggingFaceEmbeddings, not BGEM3Embeddings"
             reset_embeddings()
 
     def test_direct_bge_singleton_checks_dependency_before_publishing(self, monkeypatch):

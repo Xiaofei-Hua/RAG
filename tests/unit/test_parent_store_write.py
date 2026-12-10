@@ -130,9 +130,9 @@ class TestExpandReturnsParent:
         expanded = expand_to_parents([child])
         assert len(expanded) == 1
         e0 = expanded[0]
-        assert len(e0.page_content) > len(child.page_content), (
-            "expand returned child-sized text, not the parent — small-to-big broken"
-        )
+        assert len(e0.page_content) > len(
+            child.page_content
+        ), "expand returned child-sized text, not the parent — small-to-big broken"
         assert "父段文本" in e0.page_content
 
     def test_expand_fallback_when_parent_missing(self):
@@ -244,9 +244,9 @@ class TestMCPParentIdPassthrough:
 
         raw = [{"content": "x", "source": "s", "title": "t", "score": 1.0, "parent_id": "p_def"}]
         docs = RetrieveSkill._raw_to_documents(raw)
-        assert docs[0].metadata.get("parent_id") == "p_def", (
-            "MCP client dropped parent_id — expand would no-op"
-        )
+        assert (
+            docs[0].metadata.get("parent_id") == "p_def"
+        ), "MCP client dropped parent_id — expand would no-op"
 
 
 if __name__ == "__main__":

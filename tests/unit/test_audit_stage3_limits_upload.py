@@ -41,9 +41,9 @@ def test_b9_limit_rejects_huge_value(client, path):
     """An absurdly large limit MUST be rejected with 422 (Pydantic validation)
     rather than accepted and materialized into memory."""
     resp = client.get(path)
-    assert resp.status_code == 422, (
-        f"{path} -> {resp.status_code}, expected 422 (limit cap missing)"
-    )
+    assert (
+        resp.status_code == 422
+    ), f"{path} -> {resp.status_code}, expected 422 (limit cap missing)"
 
 
 def test_b9_limit_accepts_in_range(client):
@@ -79,9 +79,9 @@ def test_b10_upload_rejects_oversize(client, monkeypatch):
         "/api/documents/upload",
         files={"file": ("big.txt", b"x" * 10_000, "text/plain")},
     )
-    assert resp.status_code == 413, (
-        f"oversize upload -> {resp.status_code}, expected 413; body={resp.text[:200]}"
-    )
+    assert (
+        resp.status_code == 413
+    ), f"oversize upload -> {resp.status_code}, expected 413; body={resp.text[:200]}"
 
 
 def test_b10_upload_accepts_small(client):

@@ -487,7 +487,7 @@ def _unavailable_code(exc: Exception) -> str:
         return exc.code
     if isinstance(exc, FileNotFoundError):
         return "dataset_not_cached"
-    if isinstance(exc, (OfflineDatasetError, ConnectionError, TimeoutError)):
+    if isinstance(exc, OfflineDatasetError | ConnectionError | TimeoutError):
         return "network_unavailable"
     if isinstance(exc, OSError):
         return "dataset_unavailable"

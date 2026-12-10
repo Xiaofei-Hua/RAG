@@ -62,9 +62,9 @@ class TestCalculatorInjectionRejected:
         from agent.mcp.tools_registry import UtilityToolsServer
 
         result = UtilityToolsServer.calculate(expr)
-        assert "错误" in result or "不允许" in result or "不支持" in result, (
-            f"injection {expr!r} should be rejected, got {result!r}"
-        )
+        assert (
+            "错误" in result or "不允许" in result or "不支持" in result
+        ), f"injection {expr!r} should be rejected, got {result!r}"
 
     def test_syntax_error_rejected(self):
         from agent.mcp.tools_registry import UtilityToolsServer

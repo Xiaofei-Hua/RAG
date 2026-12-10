@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 
-
 PAYLOADS = (
     "FlagEmbedding/__init__.py",
     "FlagEmbedding/inference/embedder/encoder_only/m3.py",
@@ -243,8 +242,12 @@ def test_runtime_smoke_validates_adapter_signature_without_instantiating(monkeyp
                 (),
                 {
                     "__init__": lambda self, model_path, device=None: None,
-                    "encode": lambda self, sentences, max_length=1, return_dense=True,
-                    return_sparse=False, return_colbert_vecs=False: None,
+                    "encode": lambda self,
+                    sentences,
+                    max_length=1,
+                    return_dense=True,
+                    return_sparse=False,
+                    return_colbert_vecs=False: None,
                 },
             ),
             "runtime_constructor_incompatible",
@@ -255,7 +258,10 @@ def test_runtime_smoke_validates_adapter_signature_without_instantiating(monkeyp
                 (),
                 {
                     "__init__": lambda self, model_path, devices=None: None,
-                    "encode": lambda self, sentences, max_length=1, return_dense=True,
+                    "encode": lambda self,
+                    sentences,
+                    max_length=1,
+                    return_dense=True,
                     return_sparse=False: None,
                 },
             ),

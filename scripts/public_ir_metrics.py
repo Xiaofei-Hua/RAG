@@ -111,7 +111,7 @@ def _run_records(ranked_run: list[dict[str, Any]]) -> tuple[list[Any], set[str]]
             raw_score = scores[index] if index < len(scores) else None
             score = (
                 float(raw_score)
-                if isinstance(raw_score, (int, float)) and not isinstance(raw_score, bool)
+                if isinstance(raw_score, int | float) and not isinstance(raw_score, bool)
                 else float(len(doc_ids) - index)
             )
             records.append(ScoredDoc(query_id, doc_id, score))

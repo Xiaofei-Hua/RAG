@@ -662,7 +662,7 @@ def pareto_variants(rows: list[dict[str, Any]]) -> dict[str, Any]:
         missing = [
             key
             for key in ("store_bytes", "warm_p95_ms")
-            if not isinstance(row.get(key), (int, float))
+            if not isinstance(row.get(key), int | float)
         ]
         if missing:
             excluded[str(row["variant"])] = sorted(missing)
@@ -671,8 +671,8 @@ def pareto_variants(rows: list[dict[str, Any]]) -> dict[str, Any]:
         eligible = [
             row
             for row in rows
-            if isinstance(row.get("quality"), (int, float))
-            and isinstance(row.get(cost_key), (int, float))
+            if isinstance(row.get("quality"), int | float)
+            and isinstance(row.get(cost_key), int | float)
         ]
         return sorted(
             str(row["variant"])
@@ -946,7 +946,7 @@ def _position_report(
         available = [
             row
             for row in ordered
-            if isinstance(row.get("warm_p95_ms"), (int, float))
+            if isinstance(row.get("warm_p95_ms"), int | float)
             and not isinstance(row.get("warm_p95_ms"), bool)
         ]
         values = [float(row["warm_p95_ms"]) for row in available]
@@ -988,8 +988,8 @@ def _reference_delta_report(rows: list[dict[str, Any]], reference_variant: str) 
             for key in REFERENCE_METRIC_KEYS:
                 value = row.get(key)
                 reference_value = reference.get(key) if reference is not None else None
-                numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
-                reference_numeric = isinstance(reference_value, (int, float)) and not isinstance(
+                numeric = isinstance(value, int | float) and not isinstance(value, bool)
+                reference_numeric = isinstance(reference_value, int | float) and not isinstance(
                     reference_value, bool
                 )
                 delta = (
@@ -1028,7 +1028,7 @@ def _aggregate_rows(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
             observed = [
                 float(metrics[key])
                 for metrics in metrics_list
-                if isinstance(metrics.get(key), (int, float))
+                if isinstance(metrics.get(key), int | float)
                 and not isinstance(metrics.get(key), bool)
             ]
             row[key] = statistics.median(observed) if observed else None
@@ -1043,7 +1043,7 @@ def _aggregate_rows(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 report = metrics.get("public_ir_metrics")
                 values = report.get("metrics") if isinstance(report, dict) else None
                 value = values.get(metric_name) if isinstance(values, dict) else None
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if isinstance(value, int | float) and not isinstance(value, bool):
                     observed.append(float(value))
             row[output_key] = statistics.median(observed) if observed else None
         row["quality"] = (

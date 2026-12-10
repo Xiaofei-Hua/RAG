@@ -30,6 +30,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+_NUMERIC_TYPES = (int, float)
+
 __all__ = [
     "FormattedDoc",
     "format_documents",
@@ -62,7 +64,7 @@ class FormattedDoc:
 
 def format_score(score: Any) -> str:
     """Render a retrieval score the way the evidence line expects."""
-    if isinstance(score, (int, float)):
+    if isinstance(score, _NUMERIC_TYPES):
         return f"{float(score):.4f}"
     return "N/A"
 
@@ -75,7 +77,7 @@ def _doc_fields(doc: Any, idx: int, defaults: dict[str, str]) -> FormattedDoc:
         index=idx,
         source=meta.get("source", defaults.get("source", "unknown")),
         title=meta.get("title", defaults.get("title", "unknown")),
-        score=meta.get("score") if isinstance(meta.get("score"), (int, float)) else None,
+        score=meta.get("score") if isinstance(meta.get("score"), _NUMERIC_TYPES) else None,
         content=text,
         metadata=dict(meta) if isinstance(meta, dict) else {},
     )

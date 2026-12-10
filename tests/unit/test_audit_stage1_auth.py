@@ -144,9 +144,9 @@ def test_b2_admin_endpoints_reject_wrong_key(client_strict_admin, path, method):
     return 200 regardless of the key).
     """
     resp = client_strict_admin.request(method, path)
-    assert resp.status_code == 401, (
-        f"{method} {path} returned {resp.status_code}, expected 401 (admin gate missing)"
-    )
+    assert (
+        resp.status_code == 401
+    ), f"{method} {path} returned {resp.status_code}, expected 401 (admin gate missing)"
 
 
 def test_b2_feedback_resolve_rejects_wrong_key(client_strict_admin):
@@ -155,9 +155,9 @@ def test_b2_feedback_resolve_rejects_wrong_key(client_strict_admin):
         "/api/feedback/escalations/nonexistent-id/resolve",
         json={"resolution": "fixed"},
     )
-    assert resp.status_code == 401, (
-        f"resolve_escalation returned {resp.status_code}, expected 401 (admin gate missing)"
-    )
+    assert (
+        resp.status_code == 401
+    ), f"resolve_escalation returned {resp.status_code}, expected 401 (admin gate missing)"
 
 
 # ---------------------------------------------------------------------------

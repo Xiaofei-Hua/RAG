@@ -82,9 +82,9 @@ def test_b4_two_half_open_successes_close():
     time.sleep(cb.config.recovery_timeout + 0.02)
     cb.call_sync(lambda: "ok")
     cb.call_sync(lambda: "ok")
-    assert cb.state.name == "CLOSED", (
-        f"after TWO half-open successes state={cb.state.name}, expected CLOSED"
-    )
+    assert (
+        cb.state.name == "CLOSED"
+    ), f"after TWO half-open successes state={cb.state.name}, expected CLOSED"
 
 
 def test_b4_half_open_successes_reset_on_reentry():
@@ -102,9 +102,9 @@ def test_b4_half_open_successes_reset_on_reentry():
     # Re-enter HALF_OPEN; one success must again NOT close (counter reset).
     time.sleep(cb.config.recovery_timeout + 0.02)
     cb.call_sync(lambda: "ok")
-    assert cb.state.name == "HALF_OPEN", (
-        "success counter not reset across HALF_OPEN re-entry; one success closed the breaker"
-    )
+    assert (
+        cb.state.name == "HALF_OPEN"
+    ), "success counter not reset across HALF_OPEN re-entry; one success closed the breaker"
 
 
 # ---------------------------------------------------------------------------

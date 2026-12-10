@@ -76,9 +76,9 @@ class TestTraceIsolation:
             await asyncio.gather(_run("a"), _run("b"))
 
         asyncio.run(_main())
-        assert seen["a"] != seen["b"], (
-            "concurrent runs shared a trace collector — contextvar isolation broken"
-        )
+        assert (
+            seen["a"] != seen["b"]
+        ), "concurrent runs shared a trace collector — contextvar isolation broken"
         h.close()
 
 

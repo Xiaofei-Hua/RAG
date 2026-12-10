@@ -116,12 +116,12 @@ def test_reranker_transient_states_top_level_status_is_healthy(
     assert resp.status_code == 200
     body = resp.json()
 
-    assert body["status"] == "healthy", (
-        f"reranker={state}: top-level status must be 'healthy', got {body['status']!r}"
-    )
-    assert body["services"]["reranker"]["status"] == state, (
-        f"reranker service status must be {state!r}, got {body['services']['reranker']['status']!r}"
-    )
+    assert (
+        body["status"] == "healthy"
+    ), f"reranker={state}: top-level status must be 'healthy', got {body['status']!r}"
+    assert (
+        body["services"]["reranker"]["status"] == state
+    ), f"reranker service status must be {state!r}, got {body['services']['reranker']['status']!r}"
 
 
 def test_reranker_degraded_does_not_lower_top_level_status(health_client, monkeypatch):

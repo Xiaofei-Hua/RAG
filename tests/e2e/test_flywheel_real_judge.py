@@ -51,9 +51,9 @@ def test_real_judge_faithfulness_on_supported_answer():
     )
     # A well-supported single-claim answer should be faithful.
     assert metrics.faithfulness is not None
-    assert metrics.faithfulness >= 0.5, (
-        f"faithfulness {metrics.faithfulness} unexpectedly low for a grounded answer"
-    )
+    assert (
+        metrics.faithfulness >= 0.5
+    ), f"faithfulness {metrics.faithfulness} unexpectedly low for a grounded answer"
     assert metrics.judge_used is True
 
 

@@ -179,9 +179,9 @@ class TestRetrievalMiss:
 
         misses = client.get("/api/admin/retrieval-misses?limit=20").json()
         miss_queries = [m.get("query", "") for m in misses.get("misses", [])]
-        assert any("缓存穿透" in q for q in miss_queries), (
-            "low-faithfulness feedback should record a retrieval miss"
-        )
+        assert any(
+            "缓存穿透" in q for q in miss_queries
+        ), "low-faithfulness feedback should record a retrieval miss"
 
 
 class TestCandidatePromotionToGolden:

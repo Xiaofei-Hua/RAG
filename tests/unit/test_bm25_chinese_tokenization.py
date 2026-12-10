@@ -60,9 +60,9 @@ class TestJiebaTokenization:
     def test_jieba_is_actually_installed(self):
         """The dependency MUST be declared so the jieba path runs (not the
         regex fallback). This pins the install against accidental removal."""
-        assert importlib.util.find_spec("jieba") is not None, (
-            "jieba not installed — bm25 Chinese tokenization is broken"
-        )
+        assert (
+            importlib.util.find_spec("jieba") is not None
+        ), "jieba not installed — bm25 Chinese tokenization is broken"
 
 
 # ===========================================================================
@@ -134,9 +134,9 @@ class TestFallbackVisibility:
             logger.remove(sink_id)
 
         joined = " ".join(messages).lower()
-        assert "jieba not installed" in joined or "falling back to regex" in joined, (
-            f"expected jieba-degradation warning, got: {messages!r}"
-        )
+        assert (
+            "jieba not installed" in joined or "falling back to regex" in joined
+        ), f"expected jieba-degradation warning, got: {messages!r}"
 
 
 # ===========================================================================
@@ -180,9 +180,9 @@ class TestChineseBM25Recall:
         self._index(r)
         results = r.retrieve("数据库查询", top_k=3)
         assert results, "no results for a matching Chinese query"
-        assert all(x.score > 0 for x in results), (
-            f"non-positive scores: {[(x.document.metadata['id'], x.score) for x in results]}"
-        )
+        assert all(
+            x.score > 0 for x in results
+        ), f"non-positive scores: {[(x.document.metadata['id'], x.score) for x in results]}"
 
 
 # ===========================================================================

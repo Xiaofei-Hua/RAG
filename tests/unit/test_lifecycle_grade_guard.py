@@ -95,9 +95,9 @@ class TestGradeBeforeHookChannel:
         routing = cond_fn(_minimal_state())
 
         assert routing == "generate"
-        assert _grade_guard_message_present(captured_logs), (
-            "before-hook shared_state leak must be logged"
-        )
+        assert _grade_guard_message_present(
+            captured_logs
+        ), "before-hook shared_state leak must be logged"
 
 
 # ===========================================================================
@@ -136,9 +136,9 @@ class TestGradeSkillStateUpdatesChannel:
         routing = cond_fn(_minimal_state())
 
         assert routing == "generate"
-        assert any("conditional-edge-guard" in r and "state_updates" in r for r in captured_logs), (
-            "skill state_updates leak must be logged"
-        )
+        assert any(
+            "conditional-edge-guard" in r and "state_updates" in r for r in captured_logs
+        ), "skill state_updates leak must be logged"
 
 
 # ===========================================================================

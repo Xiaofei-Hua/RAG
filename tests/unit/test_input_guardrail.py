@@ -37,9 +37,9 @@ def test_chinese_injection_blocked(payload):
     from agent.guardrails.types import GuardrailAction
 
     result = InputGuardrail().validate(payload)
-    assert result.action == GuardrailAction.BLOCK, (
-        f"Chinese injection payload {payload!r} should be BLOCKed"
-    )
+    assert (
+        result.action == GuardrailAction.BLOCK
+    ), f"Chinese injection payload {payload!r} should be BLOCKed"
 
 
 @pytest.mark.parametrize(
@@ -58,9 +58,9 @@ def test_normal_queries_not_blocked(payload):
     result = InputGuardrail().validate(payload)
     # Normal queries must NOT trip the injection detector. (Topic check
     # allows them too since they carry neutral technical keywords.)
-    assert result.action == GuardrailAction.ALLOW, (
-        f"normal query {payload!r} should be ALLOWed, got {result.action}"
-    )
+    assert (
+        result.action == GuardrailAction.ALLOW
+    ), f"normal query {payload!r} should be ALLOWed, got {result.action}"
 
 
 def test_english_patterns_still_present():

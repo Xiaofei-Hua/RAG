@@ -62,9 +62,12 @@ def options_for_entry(args, protocol, entry):
 def configure_frozen_arm(arm):
     if arm in {"I1", "P1"}:
         from core.prompts.domain_profile import get_active_profile
+
         get_active_profile().prompts["entail_single"] = (
-            ROOT / "docs/specs/grounding-entail-contract/validation/entail-single-p1.txt"
-        ).read_text().rstrip("\n")
+            (ROOT / "docs/specs/grounding-entail-contract/validation/entail-single-p1.txt")
+            .read_text()
+            .rstrip("\n")
+        )
     if arm in {"E6", "E7"}:
         from core.prompts.domain_profile import get_active_profile
 
@@ -87,13 +90,25 @@ def configure_frozen_arm(arm):
     import core.retrieval.numeric_comparison as numeric
     from core.prompts.domain_profile import get_active_profile
 
-    with tarfile.open(ROOT / "docs/specs/fast-record-answer/validation/frozen-e5-baseline.tar.gz") as archive:
+    with tarfile.open(
+        ROOT / "docs/specs/fast-record-answer/validation/frozen-e5-baseline.tar.gz"
+    ) as archive:
         old = {}
-        exec(compile(archive.extractfile("comparison-e5.txt").read(), "frozen-e5-comparison", "exec"), old)
+        exec(
+            compile(
+                archive.extractfile("comparison-e5.txt").read(), "frozen-e5-comparison", "exec"
+            ),
+            old,
+        )
         comparison._owned_attribute_clauses = old["_owned_attribute_clauses"]
         numeric._owned_attribute_clauses = old["_owned_attribute_clauses"]
         previous_language = {}
-        exec(compile(archive.extractfile("answer_language-e5.txt").read(), "frozen-e5-language", "exec"), previous_language)
+        exec(
+            compile(
+                archive.extractfile("answer_language-e5.txt").read(), "frozen-e5-language", "exec"
+            ),
+            previous_language,
+        )
         language._ENGLISH_MAIN = previous_language["_ENGLISH_MAIN"]
         rules = json.load(archive.extractfile("e5-prompt-rules.json"))
         get_active_profile().prompts.update(rules)
