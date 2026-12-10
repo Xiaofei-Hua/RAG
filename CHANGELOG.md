@@ -7,6 +7,12 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Retained retrieval evidence
+
+- Fast 根据最终装入的原文决定生成和引用，预算紧张时优先保留有依据的片段。比较题补查缺项并保留同范围内仍可发布的首轮证据。Milvus 读回版本适用范围，普通检索在最终顺序已确定时省去重复的 MMR 编码。
+- API-only 部署可设置 `RETRIEVAL_SUPPORT_GRADE_ENABLED=true`，在已有候选且缺独立信号时使用一次最多三段的模型判别。默认关闭。
+- [breaking] 规则评测采用第 3 版评分口径。空正文记失败，只有结构信号时 `overall_score` 为 `null`，汇总单列 `unevaluated`。历史结果保留原口径。升级后用带 `answer_assertions` 的题集重新建立可比较的基线。
+
 ### Changed — Fixed personal RAG architecture
 
 - [breaking] 兼容的本地 Qwen3.5:9b、BGE-M3 和原装通用领域默认采用在本机实测的个人架构，减少重复检索、生成和核验。既有安装省略 `RAG_ARCHITECTURE` 时仍可逐项覆盖。新部署用 `RAG_ARCHITECTURE=personal` 固定整套策略，迁回原单项行为可设 `RAG_ARCHITECTURE=configured` 并重启。沿用原语料、索引及会话。[架构与完整验收](docs/specs/fixed-personal-rag/validation.md)
