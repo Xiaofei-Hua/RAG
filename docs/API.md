@@ -166,6 +166,8 @@ POST /api/chat
 会直接返回安全的信息缺口、版本冲突或无证据提示。设置
 `RETRIEVAL_WORKFLOW_ENABLED=false` 可回滚旧检索路径。
 
+Thinking 保留首次改写机会。相同检索范围内，补检仍只得到原来的完整证据，独立支持分没有上升，且对原问的相关性核验明确为否时，停止继续改写。现有生成、引用和输出检查决定最终答复。HTTP 与 SSE 的字段保持原样。可在 `metadata.request_cost.operations` 中分别查看 `rewrite` 与 `retrieval` 调用次数。
+
 Fast 装包优先保留支持片段，并依据最终可发布内容复判。比较题只补查缺项，合并同范围内仍可用的证据后重查冲突和覆盖。RRF 只用于排序。API embedding 在缺分时可显式启用 `RETRIEVAL_SUPPORT_GRADE_ENABLED`，默认关闭，每请求最多批量判别三段一次，失败保留未知。
 
 #### 响应体
@@ -1677,6 +1679,7 @@ curl -X POST http://localhost:8000/api/feedback \
 | `DASHSCOPE_BASE_URL` | — | `https://dashscope.aliyuncs.com` | 可覆盖为内网网关 |
 | `OPENAI_BASE_URL` | `http://localhost:11434/v1` | `https://dashscope.aliyuncs.com/compatible-mode/v1` | LLM 端点 |
 | `EMBEDDING_DIMENSION` | 1024（BGE-M3） | 512（v3 合法集合之一） | 必须 = Milvus collection 维度 |
+| `THINKING_RETRIEVAL_EARLY_STOP_ENABLED` | `true` | `true` | Thinking 同范围补检无进展时可提前结束改写。关闭后恢复原有次数与预算上限 |
 | `RETRIEVAL_WORKFLOW_ENABLED` | `true` | `true` | Fast/Thinking/MCP 的共享 plan、纠正与终态；`false` 回滚 legacy |
 | `RETRIEVAL_CANDIDATE_FUNNEL_ENABLED` | `false` | `false` | 控制实验未通过稳定收益门禁 |
 | `CONTEXTUAL_INDEX_ENABLED` | `false` | `false` | 只能在新 collection 上实验 |

@@ -665,6 +665,8 @@ uv run --frozen python scripts/run_eval.py \
 
 当前本机验证组合为RTX5070Ti 16GB、qwen3.5:9b/Q4_K_M、Ollama0.24.0-format-backport、context4096、parallel1、BGE-M3与reranker；不是用14B旧测量替代9B结果。模型真实版本由服务端API检查。Fast直接检索后最多一次最终作答，Thinking通常3个短控制调用再一次作答；两者均关闭隐藏思考，不线上逐句模型核验，保留None/degraded与本地输出检查。
 
+Thinking 的首次补检仍按原计划执行。相邻两轮的检索范围、证据完整性、独立评分与原问核验共同决定是否继续改写。模型调用、外层检索轮数和底层检索次数分开报告。[适用范围和实测](specs/thinking-retrieval-progress/validation.md)
+
 Step3在实际SDK边界共享同步/异步单槽，有界等待与取消；Step4最终采用按题分流，比较/改写保留完整输出，其余仅输出conditions→answer，结论与所有条件一起检查再发布。避免无收益的事实复述，条件缺失/比较结论遗漏由真实全篇评审和独立留出决定，不能以JSON有效替代质量。
 
 历次消融失败、全部请求分母、两轮API/混合对照、留出结果及默认决策集中见[Local Scheduling and Streaming Results](specs/local-scheduling-streaming/results.md)。配置/回滚与单worker限制见[部署入口](deployment/BOUNDED_LOCAL_RAG.md)。本文旧延迟表继续明确标历史，不与新测量跨数据集计算加速比。

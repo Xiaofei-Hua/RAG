@@ -1,6 +1,6 @@
 # Findings Tracker
 
-2026-12-02。工作树诊断的六项发现已经修复。修复提交在本地分支 `fix/retrieval-retained-evidence`，新增设计评审发现也已闭环。[Critic](critic.md) · [Defender](defender.md) · [修复追踪及回归入口](../../retained-evidence/review/tracking.md) · [实测条件与结果](../../retained-evidence/validation.md)
+2026-12-02。工作树诊断的六项发现已经修复。修复分支 `fix/retrieval-retained-evidence` 已整合到 main，新增设计评审发现也已闭环。后续的 [Thinking 补检实验](../../thinking-retrieval-progress/validation.md) 单列保守早停的收益与未触发范围。[Critic](critic.md) · [Defender](defender.md) · [修复追踪及回归入口](../../retained-evidence/review/tracking.md) · [实测条件与结果](../../retained-evidence/validation.md)
 
 | ID | Severity | Decision | Original evidence | Fix commit | Post-fix verification | Permanent regression | Status |
 |---|---|---|---|---|---|---|---|

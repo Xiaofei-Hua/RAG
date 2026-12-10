@@ -16,6 +16,8 @@ Cross-Encoder、authority 排序与证据选择。
 - `shared_state.retrieval_evidence` / `retrieval_relevance` / `sources`
 - `shared_state.retrieval_diagnostics`：plan、`accept|weak|conflict|empty`、纠正动作、降级和通道计数
 
+Thinking 单路检索符合[可比条件](../../../docs/deployment/BOUNDED_LOCAL_RAG.md#thinking-retries)时，在诊断中写入内部 `thinking_progress`。整批工具、工作流原始数量和首次封装的降级位在合并前后分别检查。只比较同请求相邻两轮，保留新的支持信息与独立分改善带来的补检机会。
+
 只有 `accept` 进入正常生成。`weak`、`conflict`、`empty` 由 Generate Skill 输出安全终止文案；
 不可用评分保留为 `None`，不会伪造为 0。
 

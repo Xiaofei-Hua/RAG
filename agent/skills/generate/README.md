@@ -11,7 +11,7 @@
 `LOCAL_RAG_SINGLE_PASSAGE=true` 时，只允许同时满足个人自适应合成与本地有界条件的短量值问题进入原句选择。要求原文完整、单一、无改写或降级，且有至少 0.9 的独立重排概率。模型只能确认或否定。否定时保留缺项原因和未知置信度，布尔值与草稿不直接发布。关闭本项不改变流程分类。
 
 ## Inputs
-- 用户问题（从 HumanMessage 提取）
+- 通常从 HumanMessage 提取问题。Thinking 确认可比补检无进展时使用脱敏原问，保留用户限定的主体和条件。
 - `shared_state.retrieval_evidence` / `tool_evidence`：检索与工具的结构化证据，由 Generate 按 token 预算选择
 - 未提供结构化证据时，兼容从消息提取上下文；历史和记忆按现有策略注入
 

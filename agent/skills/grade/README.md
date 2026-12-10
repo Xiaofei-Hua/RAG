@@ -8,7 +8,7 @@
 - `shared_state.retrieval_diagnostics` 和改写次数/请求预算，用于终止判定
 
 ## 输出
-- next_action: "generate"（相关）或 "rewrite"（不相关）
+- `next_action` 通常在相关时为 `generate`，不相关时为 `rewrite`。同范围补检无进展且按原问核验明确为否时，返回 `generate` 和 `early_stop=true`，保留 `is_relevant=false`。未知判词不会触发早停。
 - metadata：包含相关性判定与降级信息；判定不可用时 `is_relevant=None`、`degraded=true`
 
 Grade 是条件边，不写共享状态。检索终态、精确人工纠错以及次数/预算边界可直接路由到

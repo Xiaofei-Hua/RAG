@@ -45,6 +45,7 @@ agent/
 | `sources` | `retrieve` / `generate` | output guardrail（来源核对） | 来源名列表 |
 | `generation_outcome` | `generate` | chat API / history / capture | 整键status/generation_complete/reason/retryable；所有生成终态覆盖，请求入口清None；after-hook只可降级当前generate结果 |
 | `model_queue_outcome` | Harness请求边界 | chat API | busy终态，队列full/timeout终止Graph；请求入口清None |
+| `thinking_rewrite_round` | `rewrite` / harness 请求边界 | `retrieve` / `grade` / `generate` | 可比检索之后成功完成的非空改写轮号。入口重置为 None，按相邻轮号关联，补检无进展时按原问核验和回答 |
 | `retrieval_checked_source` | `rewrite` / harness 请求边界 | `generate` | 单轮无过滤器的检索改写前核对过的具名原件。只在终止拒答中重新验证并引用，每次请求清空。 |
 | `retrieval_evidence` | `retrieve` | `grade` / `generate` / eval | sanitizer 后的原始结构化证据；strict-msgpack 基础类型，失败/空召回时写 `[]` 清旧值 |
 | `tool_evidence` | `tools` | `generate` | 本轮普通工具成功结果；primitive、score=None、工具名/调用 ID；请求和每轮 tools 整键清空 |
@@ -62,7 +63,7 @@ agent/
 | `filter_expr` | 调用方（如 chat router） | `retrieve` | Milvus 过滤表达式 |
 | `query_transform` | 调用方 | `retrieve` | `hyde` / `multi_query` |
 | `expand_parents` | 调用方 | `retrieve` | 是否展开到父文档 |
-| `retrieval_diagnostics` | `retrieve`（整键唯一生产者） | `generate` | 脱敏后的 plan/state/retry/degradation/counts；请求开始以及 legacy/失败路径显式清为 `None`；Fast/MCP 仅以返回 metadata 暴露，不写 graph state |
+| `retrieval_diagnostics` | `retrieve`（整键唯一生产者） | `rewrite` / `grade` / `generate` | 可比轮附加内部 `thinking_progress`，包含 round、stalled，禁止透传外部标记。脱敏后的 plan/state/retry/degradation/counts；请求开始以及 legacy/失败路径显式清为 `None`；Fast/MCP 仅以返回 metadata 暴露，不写 graph state |
 
 > `merge_shared_state` 是**浅合并**。同一键被两个生产者写入时**后者整键覆盖**（不会拼接列表）。
 > **违规修复**：新增生产者时，要么用新键，要么确保语义是「整键覆盖」；若出现覆盖冲突，改用带命名空间的独立键。

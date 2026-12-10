@@ -13,6 +13,12 @@
 
 单独设 `LOCAL_RAG_SINGLE_PASSAGE=false` 并重启可恢复完整结构化回答。流程选择由 `LOCAL_RAG_SEGMENTED` 控制。API 缺评分判别另由 `RETRIEVAL_SUPPORT_GRADE_ENABLED` 控制，默认关闭。[实测与复现](../specs/main-integration/validation.md)
 
+## Thinking retries
+
+`THINKING_RETRIEVAL_EARLY_STOP_ENABLED=true` 默认保留首次补检。只有两轮都执行单次普通混合检索、范围和计划相同、结果完整且未满额时，才逐段比较正文、来源、版本和独立评分。材料相同且支持未改善时，按原问核验。明确否定会结束改写，仍用当前证据进入原有生成或拒答流程。无评分、降级、分面、混合工具、历史上下文或新增材料均保留原流程。
+
+设置为 `false` 并重启服务可恢复原策略。无需重建索引。该开关不改变 Fast、共享检索内部的一次纠正预算或 API-only 缺分判别。[对照实验](../specs/thinking-retrieval-progress/validation.md)
+
 ## Local retrieval cost
 
 `RETRIEVAL_MMR_BATCH_CACHE_ENABLED=true` 默认允许本地 BGE-M3 在 MMR 阶段复用完全相同的有序批次向量。每个模型实例最多 32 批，每批 2 到 16 段，1024 维 float32 的向量净载荷至多 2 MiB。只保存正文摘要、编码身份与向量。索引版本或模型变化后重新计算。始终重新计算当前问题的相关性与多样性。没有重复批次时无法节省前向计算。设为 `false` 可停用，不影响现有 MMR 免算规则。缓存不落盘，不作用于远程 embedding。

@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Changed — Thinking retrieval
+
+- [breaking] 默认启用 `THINKING_RETRIEVAL_EARLY_STOP_ENABLED`。保留首次补检，同范围证据无改善且核验仍否定时减少重复改写。内部 `shared_state.thinking_rewrite_round` 和检索诊断 `thinking_progress` 按请求重置，旧检查点无需迁移。依赖原改写次数的部署可设为 `false` 并重启。[验证与适用范围](docs/specs/thinking-retrieval-progress/validation.md)
+
 ### Changed — Main integration
 
 - 本地 BGE-M3 在 MMR 中复用相同有序批次的向量，设 `RETRIEVAL_MMR_BATCH_CACHE_ENABLED=false` 可关闭。缓存限定在单个模型实例和索引版本内，每次重新排序。judge 收到空判词时保留未知。

@@ -7,7 +7,7 @@
 
 ## 输出
 - HumanMessage：改写后的查询
-- state_updates: rewrite_count +1
+- `rewrite_count` 增加一次。可比轮的非空改写成功时另写 `shared_state.thinking_rewrite_round`，失败回用原文时清空该标记。Grade 早停时不执行本技能。
 
 ## 配置
 | 参数 | 默认值 | 说明 |

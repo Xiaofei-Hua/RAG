@@ -55,7 +55,7 @@ Thinking 模式的外层 LangGraph 与共享检索工作流如下：
        -> accept | weak | conflict | empty
        -> 非 accept 时最多一次改变检索策略的纠正重试
   -> 文档相关性评分
-  -> 必要时重写问题并重新检索
+  -> 必要时改写并补检，同范围证据未改善且核验仍否定时停止重复改写
   -> 按领域 profile 生成带依据的回答
 ```
 
@@ -391,6 +391,7 @@ location /rag/ {
 | `LLM_MODEL` | `qwen3.5:9b` | 问答模型名称 |
 | `LOCAL_RAG_POLICY` | `auto` | 仅合格本地运行时启用有界生成，`legacy` 回退 |
 | `LOCAL_RAG_SINGLE_PASSAGE` | `true` | 高相关单段量值问答可选原句，关闭后恢复完整生成 |
+| `THINKING_RETRIEVAL_EARLY_STOP_ENABLED` | `true` | 保留首次补检，后续仅在证据可比、支持未改善且核验明确否定时停止改写。[实测与边界](docs/specs/thinking-retrieval-progress/validation.md) |
 | `RETRIEVAL_SUPPORT_GRADE_ENABLED` | `false` | API embedding 缺分时每请求至多一次三段判别 |
 | `LLM_API_DIALECT` | `openai` | 可选 `ollama`，按提供方映射生成上限 |
 | `LLM_REASONING_EFFORT` | 未设 | 提供方支持时传入，受限本地任务使用 `none` |

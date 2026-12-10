@@ -1,0 +1,48 @@
+{"case":0,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1884.69,"full_ms":1889.69,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":0,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1966.01,"full_ms":1970.19,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":1,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1787.88,"full_ms":1793.64,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":1,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1799.95,"full_ms":1806.11,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":2,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":2097.88,"full_ms":2106.46,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":2,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":2114.44,"full_ms":2119.38,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":3,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":6274.55,"full_ms":6281.7,"correct":true,"answer":"根据提供的资料，无法确定副厅的座位容量，因为资料中仅记录了主厅的座位容量为 480 人，未提及副厅的相关信息。[场馆指南.txt]\n\n主厅的座位容量为 480 人。[场馆指南.txt]"}
+{"case":3,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":14148.59,"full_ms":14157.39,"correct":true,"answer":"根据提供的资料，无法确定场馆指南中副厅的座位容量。[场馆指南.txt]\n\n场馆指南中仅记录了主厅的座位容量为 480 人，未提及副厅的座位容量。[场馆指南.txt]"}
+{"case":4,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":13387.41,"full_ms":13393.58,"correct":true,"answer":"资料中仅提及设备的租用期限为6周，未提供设备的保修期限信息，因此无法确定保修期限是多少周。[出借须知.txt]\n\n设备的租用期限为6周。[出借须知.txt]"}
+{"case":4,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":9793.56,"full_ms":9800.78,"correct":true,"answer":"根据提供的资料，设备的保修期限未知。[出借须知.txt]\n\n提供的资料中仅提及设备的租用期限为6周，未包含关于设备保修期限的信息。[出借须知.txt]"}
+{"case":5,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":5430.1,"full_ms":5435.32,"correct":true,"answer":"根据现有资料，无法确定冬季普通包裹的单件费用是多少元。[运费说明.txt]\n\n资料仅提供了夏季普通包裹的单件费用为 23 元，未提供冬季普通包裹的费用数据。[运费说明.txt]"}
+{"case":5,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6790.07,"full_ms":6795.13,"correct":true,"answer":"根据现有资料，无法确定冬季普通包裹的单件运费是多少元，因为资料中只记录了夏季的费用。[运费说明.txt]\n\n资料仅提供了夏季普通包裹的单件费用为23元。[运费说明.txt]\n\n提供的运费数据仅适用于夏季，未提供冬季的运费标准或换算关系。[运费说明.txt]"}
+{"case":0,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1899.34,"full_ms":1904.18,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":0,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1887.53,"full_ms":1892.97,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":1,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1813.59,"full_ms":1818.31,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":1,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1832.92,"full_ms":1838.95,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":2,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":2051.84,"full_ms":2058.15,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":2,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":2029.88,"full_ms":2034.49,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":3,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6586.93,"full_ms":6592.55,"correct":true,"answer":"根据提供的资料，无法确定场馆指南中副厅的座位容量是多少人。[场馆指南.txt]\n\n场馆指南中仅记录了主厅的座位容量为 480 人，未提供副厅的座位容量数据。[场馆指南.txt]"}
+{"case":3,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":5068.98,"full_ms":5073.61,"correct":true,"answer":"根据提供的资料，无法确定副厅的座位容量是多少人，因为资料仅记录了主厅的座位容量为 480 人。[场馆指南.txt]\n\n主厅的座位容量为 480 人。[场馆指南.txt]"}
+{"case":4,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":5409.9,"full_ms":5415.2,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限是多少周。[出借须知.txt]\n\n提供的证据仅提及设备的租用期限为6周，未提及保修期限。[出借须知.txt]"}
+{"case":4,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6380.57,"full_ms":6386.94,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限是多少周，因为资料中只记录了设备的租用期限为6周，未包含保修期限的信息。[出借须知.txt]\n\n提供的资料中仅提及设备的租用期限为6周，未提及设备的保修期限。[出借须知.txt]"}
+{"case":5,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6276.37,"full_ms":6281.47,"correct":true,"answer":"根据现有资料，冬季普通包裹的单件运费未知。[运费说明.txt]\n\n资料仅提供了夏季普通包裹的单件费用为23元，未提供冬季普通包裹的运费数据。[运费说明.txt]"}
+{"case":5,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":5150.57,"full_ms":5155.75,"correct":true,"answer":"根据提供的运费说明，冬季普通包裹的单件费用未知，因为资料仅给出了夏季的费用（23元），未包含冬季的费率信息。[运费说明.txt]\n\n资料仅记录了夏季普通包裹的单件费用为23元。[运费说明.txt]\n\n该费用仅适用于夏季，未提供冬季的费率或换算规则。[运费说明.txt]"}
+{"case":0,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1855.69,"full_ms":1860.67,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":0,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1859.92,"full_ms":1864.85,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":1,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1859.26,"full_ms":1863.74,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":1,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1782.42,"full_ms":1787.59,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":2,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1989.36,"full_ms":1994.8,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":2,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1965.88,"full_ms":1970.57,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":3,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4866.33,"full_ms":4870.85,"correct":true,"answer":"根据提供的资料，无法确定副厅的座位容量，因为资料中仅记录了主厅的座位容量为 480 人，未提及副厅的相关信息。[场馆指南.txt]\n\n主厅的座位容量为 480 人。[场馆指南.txt]"}
+{"case":3,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6331.53,"full_ms":6335.56,"correct":true,"answer":"根据提供的资料，无法确定场馆指南中副厅的座位容量。[场馆指南.txt]\n\n场馆指南中未提供副厅的座位容量信息，仅记录主厅容量为480人。[场馆指南.txt]"}
+{"case":4,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6097.46,"full_ms":6104.19,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限是多少周。[出借须知.txt]\n\n资料中仅提及设备的租用期限为6周，未提及保修期限。[出借须知.txt]"}
+{"case":4,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4971.84,"full_ms":4978.42,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限。[出借须知.txt]\n\n提供的资料仅提及设备的租用期限为6周，未提及保修期限。[出借须知.txt]"}
+{"case":5,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4727.96,"full_ms":4732.27,"correct":true,"answer":"根据现有资料，冬季普通包裹的单件费用未知。[运费说明.txt]\n\n资料中仅提供了夏季普通包裹的单件费用为 23 元，未提供冬季普通包裹的费用数据。[运费说明.txt]"}
+{"case":5,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6797.54,"full_ms":6803.69,"correct":true,"answer":"根据提供的资料，冬季普通包裹单件运费未知，因为资料仅记录了夏季普通包裹的单件费用为 23 元，未包含冬季的数据。[运费说明.txt]\n\n仅夏季普通包裹的单件费用为 23 元。[运费说明.txt]\n\n运费说明中仅提供了夏季普通包裹的费用数据，未提供冬季普通包裹的费用数据。[运费说明.txt]"}
+{"case":0,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1857.14,"full_ms":1862.29,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":0,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1888.71,"full_ms":1894.38,"correct":true,"answer":"主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":1,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":1769.89,"full_ms":1774.82,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":1,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":1951.43,"full_ms":1956.02,"correct":true,"answer":"设备的租用期限为6周。[出借须知.txt]"}
+{"case":2,"arm":"on","calls":3,"retrievals":1,"rewrites":0,"first_ms":2102.61,"full_ms":2107.21,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":2,"arm":"off","calls":3,"retrievals":1,"rewrites":0,"first_ms":2012.47,"full_ms":2018.23,"correct":true,"answer":"普通包裹的单件费用为23元。[运费说明.txt]"}
+{"case":3,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6544.23,"full_ms":6550.69,"correct":true,"answer":"根据现有资料，无法确定场馆指南中副厅的座位容量，因为资料仅提供了主厅的座位容量信息。[场馆指南.txt]\n\n场馆指南中仅记录主厅座位容量为 480 人，未提及副厅座位容量。[场馆指南.txt]"}
+{"case":3,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4773.9,"full_ms":4779.56,"correct":true,"answer":"根据提供的资料，无法确定副厅的座位容量，因为资料中仅记录了主厅的座位容量为480人。[场馆指南.txt]\n\n根据提供的证据，主厅的座位容量为480人。[场馆指南.txt]"}
+{"case":4,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4872.03,"full_ms":4877.31,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限是多少周，因为资料中仅提到了设备的租用期限为6周，未包含关于保修期限的信息。[出借须知.txt]\n\n根据提供的资料，设备的租用期限为6周，但未提及设备的保修期限。[出借须知.txt]"}
+{"case":4,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6084.66,"full_ms":6089.6,"correct":true,"answer":"根据提供的资料，无法确定设备的保修期限是多少周。[出借须知.txt]\n\n资料中仅提及设备的租用期限为6周，未提及保修期限。[出借须知.txt]"}
+{"case":5,"arm":"off","calls":10,"retrievals":3,"rewrites":2,"first_ms":6677.03,"full_ms":6681.56,"correct":true,"answer":"根据提供的资料，冬季普通包裹的单件运费未知，因为资料中仅给出了夏季普通包裹的费用。[运费说明.txt]\n\n仅夏季普通包裹的单件费用为 23 元。[运费说明.txt]\n\n提供的运费数据仅适用于夏季，未提供冬季的运费数据。[运费说明.txt]"}
+{"case":5,"arm":"on","calls":7,"retrievals":2,"rewrites":1,"first_ms":4761.65,"full_ms":4766.36,"correct":true,"answer":"根据提供的资料，冬季普通包裹的单件费用未知，因为资料仅记录了夏季普通包裹的费用为23元。[运费说明.txt]\n\n仅夏季普通包裹的单件费用为23元。[运费说明.txt]"}
