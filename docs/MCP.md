@@ -187,3 +187,7 @@ active 人工示例，metadata 允许 `correction_id/correction_revision/correct
 Thinking 内部调用固定关闭逐工具注入，在最终合并后使用 harness 保存的原始问题选择一次；
 即使模型选择 dense/sparse 工具，也会在回答前执行同一范围与证据门禁。外部低层 dense/sparse
 检索仍返回原始文档列表；`RETRIEVAL_WORKFLOW_ENABLED=false` 的 legacy 回滚路径不注入示例。
+
+## Retrieval evidence
+
+`rag_retrieve` 与两种问答模式共用检索工作流。RRF 只决定排序，`rerank_output_space` 可标识 `logit` 或 `probability`。显式概率不得再次做 sigmoid。缺测保持未知，结果没有生成许可时保留终止状态。跨轮补检仅合并相同过滤范围内仍可发布的证据。详见[证据契约和测量](specs/retained-evidence/validation.md)。

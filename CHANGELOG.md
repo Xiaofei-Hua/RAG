@@ -7,6 +7,13 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Changed — Main integration
+
+- 本地 BGE-M3 在 MMR 中复用相同有序批次的向量，设 `RETRIEVAL_MMR_BATCH_CACHE_ENABLED=false` 可关闭。缓存限定在单个模型实例和索引版本内，每次重新排序。judge 收到空判词时保留未知。
+
+- [breaking] 合格本地配置新增 `LOCAL_RAG_SINGLE_PASSAGE=true`。单段中文量值问题经模型确认后直接引用原句，避免在依据和结论中重复生成同一事实。未获支持时返回 `refused=true`、`reason=unsupported_passage` 和未知置信度。需要原格式时设为 `false` 并重启。[适用条件](docs/deployment/BOUNDED_LOCAL_RAG.md#single-passage-answers)
+- 整合共享检索、模型队列、中文流程生成、PHM 组件与提供方配置。显式重排概率只解码一次。保留来源编号、检查后发布和历史完成状态。`RETRIEVAL_SUPPORT_GRADE_ENABLED` 默认关闭。[验收与成本](docs/specs/main-integration/validation.md)
+
 ### Fixed — Procedure relevance and opening rules
 
 - 中文流程改为同次完整原文条款分类，排除同文无关信息并保留所问步骤、记录用途和未知；仅回连句首指代，避免独立许可被并入准备步骤。仍一次最终生成，完整检查后发布。

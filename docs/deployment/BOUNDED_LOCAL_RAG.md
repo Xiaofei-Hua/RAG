@@ -5,6 +5,18 @@
 
 `LOCAL_RAG_POLICY=auto`只对本地loopback:11434/v1、精确9B/general profile及实际`/api/version=0.24.0-format-backport`启用有界策略。其他版本/模型/profile维持legacy。服务身份按端点在进程内缓存，版本读取失败保持legacy直到应用重启；不会以模型请求探测。`legacy`明确回滚；`bounded`用于已验证运行时的显式试验，不能据此声称其他版本通过。
 
+## Single-passage answers
+
+`LOCAL_RAG_SINGLE_PASSAGE=true` 默认启用。必须同时满足上面的本地策略，以及未修改的通用配置中启用个人自适应合成。个人策略的自动选择还要求本地 Ollama、指定 9B 与 BGE-M3。`RAG_ARCHITECTURE=configured` 按单项设置生效，`personal` 在匹配环境中采用个人组合。不设置架构时尊重已有单项。普通远程模型不进入本路径。
+
+该分支只处理单个中文量值问题。原始和最终证据都只有一段，短句完整、重排概率至少 0.9，所问字段及原单位可定位。检索重试、已注入的对话历史、工具、纠错、降级或截断均不进入。Fast 不额外读取会话。模型在原生成预算内返回一次严格布尔选择。允许时引用原句并保留其条件，否定时记录 `refused=true`、`reason=unsupported_passage` 和未知置信度。格式错误或未正常结束使用不可用终态。两种模式都先完成输出检查再发送正文。
+
+单独设 `LOCAL_RAG_SINGLE_PASSAGE=false` 并重启可恢复完整结构化回答。流程选择由 `LOCAL_RAG_SEGMENTED` 控制。API 缺评分判别另由 `RETRIEVAL_SUPPORT_GRADE_ENABLED` 控制，默认关闭。[实测与复现](../specs/main-integration/validation.md)
+
+## Local retrieval cost
+
+`RETRIEVAL_MMR_BATCH_CACHE_ENABLED=true` 默认允许本地 BGE-M3 在 MMR 阶段复用完全相同的有序批次向量。每个模型实例最多 32 批，每批 2 到 16 段，1024 维 float32 的向量净载荷至多 2 MiB。只保存正文摘要、编码身份与向量。索引版本或模型变化后重新计算。始终重新计算当前问题的相关性与多样性。没有重复批次时无法节省前向计算。设为 `false` 可停用，不影响现有 MMR 免算规则。缓存不落盘，不作用于远程 embedding。
+
 ## Runtime Fix
 官方0.24.0对Qwen3.5的think=false会清空format；修复来自[上游#15901](https://github.com/ollama/ollama/pull/15901)。本仓库的[补丁](../../deploy/patches/ollama-0.24.0-thinking-format.patch)仅回移该条件，不切换到新版推理后端。上游项目采用MIT许可。完整构建/红绿日志见性能规格中的归档。
 
@@ -50,6 +62,6 @@ ExecStart=/usr/local/bin/ollama-rag-format-backport serve
 
 `LOCAL_RAG_SEGMENTED`默认true，仅作用于合格本地9B/general的中文明确流程、非比较且未改写的问题：一次为完整原文条款分类，程序把主要规则和范围置前，并保留相关步骤、记录用途和所问未知的原文引用。完整输出通过既有引用/PII检查后整体发布，不增加模型核验调用。英文、比较、非流程、跨语或资料资格不足仍使用原完整生成。第3步调度默认fair；设置off/false并重启可独立回滚，已有显式false继续生效。
 
-本轮三道新题、两模式各三轮共18答的关键事实、步骤、记录用途与引用均完整；首节顺序12/18满足要求，余下6答的许可仍在第二节，作为已接受的展示限制保留。快速/深度正文等待中位数分别由10.71/13.78秒降至9.75/10.07秒；有限样本与完整结果见[实验报告](../specs/procedure-relevance-order/results.md)。
+历史流程实验的三道题、两模式各三轮共18答的关键事实、步骤、记录用途与引用均完整；首节顺序12/18满足要求，余下6答的许可仍在第二节，作为已接受的展示限制保留。快速/深度正文等待中位数分别由10.71/13.78秒降至9.75/10.07秒；有限样本与完整结果见[实验报告](../specs/procedure-relevance-order/results.md)。
 
 中文相关性与首节修复的[实验结果](../specs/procedure-relevance-order/results.md)保留全部失败、英文未合格边界和样本限制；原调度/取消实验见[第3、4步记录](../specs/local-scheduling-streaming/results.md)。流程选择temperature=0，其他完整生成=.7；共同保持top_p=.8、none、2048预算。仅在同语种有已测概率≥.9且全部异语均≤.01时排除低相关异语候选，来源同步到实际保留集合；未知分数不会当0。

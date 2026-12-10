@@ -25,7 +25,8 @@ core/
   head 不可用时，sparse 腿回退到 `core/retrieval/bm25_retriever.py`。BM25 单例仍是兼容与降级路径。
 - 可选 **Cross-encoder reranker**、**MMR**、**time-decay**、**query_transform**（HyDE/multi_query）和
   默认关闭的 **ColBERT / RAPTOR / Graph PPR / ColPali**。
-- Cross-Encoder 的 `rerank_score` 是有限 raw logit，模型显式使用 Identity，概率消费者只转换一次。
+- MMR 仅在本地 BGE-M3 上复用完全相同的有序候选批次。版本、模型或输入变化时重新编码，每次重算相关度与多样性。缓存故障不重复模型调用。
+- 内置 Cross-Encoder 使用 Identity，`rerank_score` 是有限 raw logit，概率消费者只转换一次。显式标记 `rerank_output_space=probability` 的值直接使用，缺测保持未知。
   `RERANKER_SCORE_CACHE_SIZE=0` 默认关闭精确评分复用与批内去重；上界 16384，仅缓存 query/实际输入文本/模型代际的摘要与 scalar。
   原地更新模型权重、tokenizer、激活或 adapter 后必须调用 `clear_score_cache()` 或重建实例；完整结果缓存同时随代际失效。
 - Thinking `RetrieveSkill`、Fast 和 MCP `rag_retrieve` 使用共享 workflow；低层 HTTP
@@ -99,6 +100,7 @@ core/
 |---|---|---|---|
 | Local model queue | 满8等待/等待30秒 | ModelBusyError仅为内部终止信号，控制/改写/生成retry必须透传；API/Harness/Fast转busy可重试，confidence=None | models/local_model_queue.py |
 | Checked paragraph | 半JSON/无效来源/检查失败/非stop结束 | 未发布部分绝不泄露；保留已检查前缀+固定未完成提示，generation_complete=false，不二次生成 | core/segmented_generation.py |
+| Single passage | 本地有界、个人自适应合成、单段量值且原句完整 | 资格不符沿用原路径，否定时标记拒答，未知置信度，解析失败不重试 | `core/local_rag_generation.py` |
 | Comparison/rewrite | 中英文比较启发式匹配或rewrite_count>0 | 保留已合格完整bounded生成，同样2048 tokens/单调用/原输出检查 | core/local_rag_generation.py |
 
 LOCAL_RAG_SEGMENTED默认true。仅合格中文明确流程使用完整原文条款/角色分类，main_rule/scope先展示，已选step的明确规范及完成条件前置，omit不恢复；完整stop后组合原文并检查一次。英文、比较、改写、非流程及资料资格不足保持原完整生成；共同语言边界保护select与prepare，英文原上下文不得预删。实际生成来源/上下文与kept证据一致，原retrieval_evidence不由generate改写。单槽仍为进程内约束；参数与回滚见`docs/deployment/BOUNDED_LOCAL_RAG.md`。

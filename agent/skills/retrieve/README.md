@@ -47,6 +47,14 @@ Graph PPR 与 ColPali 均默认关闭；不可用或 OOM 时保留更弱但安�
 运行时 feature flags 与回滚说明见项目根 `README.md`；MCP 返回契约见
 `../../../docs/MCP.md`。
 
+## Evidence and scores
+
+同一范围的比较问题只补检缺项，首轮仍可发布的证据与第二轮候选一起检查版本冲突和分面覆盖。仅在候选数等于槽位数、父段各异、分数不并列且后续顺序已确定的路径跳过 MMR 编码。
+
+`RETRIEVAL_MMR_BATCH_CACHE_ENABLED=true` 允许本地 BGE-M3 的 MMR 入口复用相同顺序和原文的文档向量。每个模型实例最多保留 32 批，每批最多 16 段。索引版本、模型或编码配置变化会使旧键失效。查询、过滤和多样性选择照常执行，摄入与远程 embedding 不进入缓存。无重复批次时没有编码节省，设为 `false` 可单独关闭。
+
+`rerank_output_space=probability` 直接保留合法概率。内置交叉编码器的原始 logit 只做一次 sigmoid。RRF 负责排名，缺少独立分不自动转换为低分。API embedding 可选 `RETRIEVAL_SUPPORT_GRADE_ENABLED=true`，默认关闭，最多一次批量判别三段，超时或无有效判词仍是未知。[范围、实测和回退](../../../docs/specs/retained-evidence/validation.md)
+
 ## Generation Boundary
 
 检索结果和kept evidence的来源边界不因本地调度/分段发布而改变；weak/conflict/empty继续安全终止。生成完成性由generate拥有的generation_outcome提供，不能把未调用生成当成成功答案。详见[生成策略](../generate/README.md)。

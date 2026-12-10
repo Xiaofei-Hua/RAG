@@ -3,6 +3,11 @@
 本目录存放每个功能/重构的**需求文档**与**设计文档**，以及对抗式评审（批评者/辩护者）的报告。
 这是 `AGENTS.md` / `CLAUDE.md` 工作流纪律 #3、#5 的落地点。
 
+## Main integration
+
+- [主线整合与双基线验证](main-integration/validation.md) · [设计](main-integration/design.md) · [风险追踪](main-integration/review/tracking.md)
+- [生成前证据与评测修复](retained-evidence/validation.md) · [历史检索实验](shared-rag-workflows/validation.md)
+
 ## 目录约定（三段式 Spec-Gate）
 
 ```

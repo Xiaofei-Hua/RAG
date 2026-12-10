@@ -1,5 +1,7 @@
 # PHM Component Deployment
 
+本地复验时，在 `PATH` 中提供固定版 OpenCode 1.18.30 与 ripgrep。临时隔离目录首次执行时需要准备工具依赖，本机冷启动约 83 秒。测试仅对首次 grep 正对照允许 180 秒，随后的权限检查仍限 30 秒，服务运行时未改变。可运行 `uv run --frozen --no-sync python -m pytest tests/e2e/test_component_dotenv_isolation.py -q` 复验。
+
 本指南对应 2026-09-12 的隔离集成工作区，单用户本机开发模式。模型选择与实测边界见 [evaluation report](../research/phm-16gb-model-selection.md)。所有路径均可按实际 clone 位置替换；不要覆盖已有工作区或模型服务配置。
 
 2026-09-13 的 Thinking、输入长度和工具回包对照见 [optimization report](../research/phm-model-optimization.md)。容量通过、严格问答通过与真实工具链通过是三项不同结论。

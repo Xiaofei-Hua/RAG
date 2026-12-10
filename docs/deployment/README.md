@@ -3,6 +3,8 @@
 本文档集是部署与运维的事实入口。功能规格和历史设计位于 `docs/specs/*`，不作为操作手册；
 实际命令、端口、健康状态和安全边界以本目录、锁文件与部署资产为准。
 
+[本地策略](BOUNDED_LOCAL_RAG.md)说明单槽调度、单段量值问答与流程分类的适用条件。[API-only](api-only-docker.md#optional-evidence-grading)说明默认关闭的缺分判别和外发范围。两者均可独立回退。[主线实测](../specs/main-integration/validation.md)
+
 ## Deployment Matrix
 
 | 场景 | LLM | Embedding / Reranker | 入口 | 适用文档 |

@@ -1,14 +1,14 @@
 # 领域自适应 RAG 智能问答平台技术报告
 
 > 测试环境：WSL2 Ubuntu / NVIDIA RTX 5070 Ti 16GB / Ollama 0.24.0
-> 文档同步日期：2026-11-11；下文14B模型规格/延迟表保留为历史基线（2026-05-27），检索benchmark为2026-07-16/17数据。当前9B结果与运行时以前置Current Local Policy为准。
+> 文档同步日期：2026-12-10；下文14B模型规格/延迟表保留为历史基线（2026-05-27），检索benchmark为2026-07-16/17数据。当前 9B 的运行条件与实测见文末 Current Local Policy。
 > 领域 profile：本报告的实测数据在可选示例 aviation_phm profile（`DOMAIN_PROFILE=aviation_phm`）下采集；平台本身领域无关，默认 `general`，可按 `DOMAIN_PROFILE` + `data/profiles/*.yaml` 切换/新增领域。
 
-> 当前默认模型已于2026-10-25切换为 `qwen3.5:9b`。下文Qwen3-14B规格、配置及延迟仍描述历史基线，不代表新模型结果。新部署使用 `LLM_MODEL=qwen3.5:9b`；新模型不保证支持旧 `/no_think` 文本开关，无思考实验使用API控制并保持默认关闭。当前验证见 [fast-answer-completeness](specs/fast-answer-completeness/design.md)。
+> 当前默认模型已于2026-10-25切换为 `qwen3.5:9b`。下文Qwen3-14B规格、配置及延迟仍描述历史基线，不代表新模型结果。新部署使用 `LLM_MODEL=qwen3.5:9b`；合格本地生成直接用 API 关闭隐藏思考。当前验证见 [fast-answer-completeness](specs/fast-answer-completeness/design.md)。
 
 ---
 
-当前默认策略与实测见本文末尾[Current Local Policy](#current-local-policy--2026-11-11)及[本轮结果](specs/local-scheduling-streaming/results.md)。
+当前默认策略与实测见[Current Local Policy](#current-local-policy--2026-12-10)及[整合验证](specs/main-integration/validation.md)。
 
 ## 1. 系统概述
 
@@ -626,7 +626,7 @@ uv run --frozen python scripts/run_eval.py \
 
 - 在封闭单卡部署中优先优化并发、上下文预算、TTFT 和请求排队，不把检索收益与 LLM 吞吐混为一谈。
 - Temperature=0.0 保持评测确定性；若调整 Thinking/非 Thinking 采样参数，必须单独跑生成 golden 与 judge 回归。
-- Fast 已通过 `/no_think` 降低生成开销；需要更高吞吐时应比较更小本地模型或受控 API endpoint。
+- Fast 的历史实验使用 `/no_think`。当前合格配置在模型 API 层关闭隐藏思考。
 
 ### 14.2 检索质量优化
 
@@ -655,7 +655,13 @@ uv run --frozen python scripts/run_eval.py \
 - [Milvus Lite Documentation](https://milvus.io/docs/milvus_lite.md)
 - [LangGraph Documentation](https://langchain-ai.github.io/langgraph/)
 
-## Current Local Policy — 2026-11-11
+## Current Local Policy — 2026-12-10
+
+主线整合了共享检索、最终证据复判、本地排队和受限生成。跨轮补检保留同范围仍可发布的证据，只查缺项并重新检查冲突。重排概率保留原尺度。无交叉编码器时仍可显式开启每请求一次的 API 证据判别。默认关闭，RRF 只负责排序。离线规则评分 v3 区分失败和未评估，见[六项修复及校准](specs/retained-evidence/validation.md)。
+
+`LOCAL_RAG_SINGLE_PASSAGE=true` 时，两种模式均可对合格的单段量值问题采用一次布尔选择，回答只来自完整原句或固定缺项说明。中文流程题按条款角色组织，其他问题沿用原有合成方式。策略资格、预算与独立回退见[本地部署](deployment/BOUNDED_LOCAL_RAG.md)。[双基线对照](specs/main-integration/validation.md)将真实检索、固定检索下的真实生成及缺项题分列。
+
+### Historical local policy — 2026-11-11
 
 当前本机验证组合为RTX5070Ti 16GB、qwen3.5:9b/Q4_K_M、Ollama0.24.0-format-backport、context4096、parallel1、BGE-M3与reranker；不是用14B旧测量替代9B结果。模型真实版本由服务端API检查。Fast直接检索后最多一次最终作答，Thinking通常3个短控制调用再一次作答；两者均关闭隐藏思考，不线上逐句模型核验，保留None/degraded与本地输出检查。
 

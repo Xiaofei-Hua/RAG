@@ -22,6 +22,10 @@ chmod 444 deploy/secrets/*
 不能重映射 UID，请保持 `deploy/secrets/` 目录为 0700，并把其中只读文件设为 0444；宿主其他
 用户无法穿越父目录，容器内 UID 10001 则可读取只读挂载。
 
+### Optional evidence grading
+
+API embedding 默认关闭本地交叉编码器。两路检索同排第一只说明排名靠前。普通非分面问题有可发布候选且缺少独立评分时，可在 `deploy/env/api-only.env` 设置 `RETRIEVAL_SUPPORT_GRADE_ENABLED=true` 并重建容器。默认关闭，每个请求至多一次批量判别，最多三段，每段前 1,600 字符，问题上限 2,000 字符。计入现有请求预算，超时取剩余时间与 15 秒的较小值。调用会向配置的模型传递问题和原文，增加网络延迟及费用。传输失败、无有效判词或预算耗尽时保留未知。设回 `false` 可关闭。[验证与边界](../specs/retained-evidence/validation.md)
+
 ## 2. Build and Start
 
 ```bash
@@ -68,4 +72,4 @@ docker run --rm --entrypoint /app/venv/bin/python rag-platform:api-only \
 
 ## Local-only Policy Boundary
 
-`LOCAL_LLM_SCHEDULER`与`LOCAL_RAG_SEGMENTED`只作用于已合格本地9B/general bounded运行时；普通远程API部署不套用16GB单槽策略。API新增的忙碌/未完成字段及历史状态见[HTTP API](../API.md)，本地前提与回滚见[Bounded Local RAG](BOUNDED_LOCAL_RAG.md)。
+`LOCAL_LLM_SCHEDULER`、`LOCAL_RAG_SINGLE_PASSAGE` 与 `LOCAL_RAG_SEGMENTED`只作用于已合格本地9B/general bounded运行时；普通远程API部署不套用16GB单槽策略。API新增的忙碌/未完成字段及历史状态见[HTTP API](../API.md)，本地前提与回滚见[Bounded Local RAG](BOUNDED_LOCAL_RAG.md)。

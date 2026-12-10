@@ -65,13 +65,17 @@ Fast 模式跳过外层 Agent、Grade 和 Rewrite 节点，但复用同一 `Retr
 
 ## Local Generation Policy
 
+[主线整合验证](docs/specs/main-integration/validation.md)分别列出真实检索、固定证据下的本地生成和缺证样本。[六项修复记录](docs/specs/retained-evidence/validation.md)覆盖装包复判、缺分、补检、规则评测、版本范围和 MMR。
+
+`LOCAL_RAG_SINGLE_PASSAGE=true` 默认开启。仅在本地有界生成与个人自适应合成都适用，且一个高相关短句完整保留时，模型才一次判断能否原句回答中文量值问题。确认后展示整句和来源，无法确认则明确说明缺项。没有独立评分、发生补检或改写、比较与多问时沿用原路径。设为 `false` 并重启即可单独回退。
+
 本地已合格的Qwen3.5:9b/general运行时使用有界RAG：最终作答最多一次模型调用，意图/工具/相关性控制每次256 tokens，最终生成2048 tokens；两种产品模式都关闭模型隐藏思考，深度模式的区别是检索编排。线上不逐句重复调用模型核验，缺失grounding分数为`None/degraded`，来源、结构、PII检查保留。
 
 `LOCAL_LLM_SCHEDULER=fair`开启单进程共享模型槽：1个运行、最多8个等待、等待上限30秒；短控制调用有界优先并防止长生成饥饿。队列满/超时立即返回可重试忙碌终态，不继续模型重试。16GB部署使用一个应用worker、Ollama parallel=1；这不提供跨进程全局调度。
 
 `LOCAL_RAG_SEGMENTED`默认true，仅作用于合格本地9B/general的中文明确流程、非比较且未改写的问题：一次为完整原文条款分类，程序把主要规则和范围置前，并保留相关步骤、记录用途和所问未知的原文引用。完整输出通过既有引用/PII检查后整体发布，不增加模型核验调用。英文、比较、非流程、跨语或资料资格不足仍使用原完整生成。第3步调度默认fair；设置off/false并重启可独立回滚，已有显式false继续生效。
 
-本轮三道新题、两模式各三轮共18答的关键事实、步骤、记录用途与引用均完整；首节顺序12/18满足要求，余下6答的许可仍在第二节，作为已接受的展示限制保留。快速/深度正文等待中位数分别由10.71/13.78秒降至9.75/10.07秒；有限样本与完整结果见[实验报告](docs/specs/procedure-relevance-order/results.md)。
+历史流程实验的三道题、两模式各三轮共18答的关键事实、步骤、记录用途与引用均完整；首节顺序12/18满足要求，余下6答的许可仍在第二节，作为已接受的展示限制保留。快速/深度正文等待中位数分别由10.71/13.78秒降至9.75/10.07秒；有限样本与完整结果见[实验报告](docs/specs/procedure-relevance-order/results.md)。
 
 运行时资格、参数与回滚见[本地生成部署说明](docs/deployment/BOUNDED_LOCAL_RAG.md)，步骤修复、逐题质量和耗时见[流程实验结果](docs/specs/segmented-procedure-coverage/results.md)。
 
@@ -385,7 +389,11 @@ location /rag/ {
 | `OPENAI_BASE_URL` | `http://localhost:11434/v1` | LLM OpenAI 兼容接口 |
 | `OPENAI_API_KEY` | `ollama` | LLM API Key |
 | `LLM_MODEL` | `qwen3.5:9b` | 问答模型名称 |
-| `LOCAL_RAG_POLICY` | `auto` | 仅合格本地运行时启用bounded；legacy回滚 |
+| `LOCAL_RAG_POLICY` | `auto` | 仅合格本地运行时启用有界生成，`legacy` 回退 |
+| `LOCAL_RAG_SINGLE_PASSAGE` | `true` | 高相关单段量值问答可选原句，关闭后恢复完整生成 |
+| `RETRIEVAL_SUPPORT_GRADE_ENABLED` | `false` | API embedding 缺分时每请求至多一次三段判别 |
+| `LLM_API_DIALECT` | `openai` | 可选 `ollama`，按提供方映射生成上限 |
+| `LLM_REASONING_EFFORT` | 未设 | 提供方支持时传入，受限本地任务使用 `none` |
 | `LOCAL_LLM_SCHEDULER` | `fair` | fair启用单进程有界模型调度 |
 | `LOCAL_RAG_SEGMENTED` | `true` | 中文明确流程的逐条分类与完整检查发布；英文等保留完整生成 |
 | `LLM_TEMPERATURE` | `0.0` | LLM 采样温度 |
@@ -409,6 +417,7 @@ location /rag/ {
 | `RERANKER_DEVICE` | `auto` | Reranker 运行设备；`auto` 自动探测，也可显式设 `cpu`/`cuda` |
 | `RERANKER_WARMUP` | `false` | 是否在服务启动时加载 Reranker |
 | `RERANKER_CANDIDATE_TOP_K` | `10` | Dense 与当前 sparse backend 各自送入 RRF 的候选数 |
+| `RETRIEVAL_MMR_BATCH_CACHE_ENABLED` | `true` | 本地 BGE-M3 为 MMR 缓存最多 32 个有序批次，每批至多 16 段，向量净载荷至多 2 MiB |
 | `RERANKER_TOP_K` | `5` | 调用方未指定 `top_k` 时的最终默认结果数 |
 | `RERANKER_BATCH_SIZE` | `4`（`.env.example`） | 重排序批大小；未设置环境变量时代码回退值为 `8` |
 | `RERANKER_SCORE_CACHE_SIZE` | `0` | 精确问题/模型输入评分复用容量，最大 16384；0 同时关闭缓存和批内去重，2048 供本地评测后按需启用 |
@@ -522,7 +531,9 @@ uv run --frozen python scripts/migrate_embedding_collection.py \
 `text-embedding-v3`，reranker 关闭（检索回退 RRF 顺序）。torch/
 sentence-transformers/transformers/langchain-huggingface 不进入镜像。
 
-配置和镜像启动统一使用无 secret 示例、文件型 secret 与 Compose：
+RRF 用于排名。若普通问题检索到了候选但没有独立评分，默认保留未知并可能拒答。可在 `deploy/env/api-only.env` 显式设置 `RETRIEVAL_SUPPORT_GRADE_ENABLED=true`，最多增加一次模型请求，批量判别前三段。超时、预算不足或判词无效时仍为未知。启用前确认服务端允许传输问题和相关原文。
+
+配置和镜像启动使用示例环境、文件型 secret 与 Compose。
 
 ```bash
 cp deploy/env/api-only.env.example deploy/env/api-only.env
@@ -585,7 +596,7 @@ Cross-Encoder 会增加检索延迟和内存占用，如需关闭设 `RERANKER_E
 启用后（默认），检索 API 会返回：
 
 - `retrieval_score`：RRF 融合后的召回分数
-- `rerank_score`：Cross-Encoder 原始 logit，可为负数；转换为概率尺度时只应用一次 sigmoid，不能直接当成 0..1 概率
+- `rerank_score` 为内置 Cross-Encoder 的原始 logit，可为负数。转换为概率时只应用一次 sigmoid。已显式标注 `rerank_output_space=probability` 的重排分直接按概率使用。
 - `rerank_applied`：本次是否成功应用重排
 
 模型加载或预测失败、评分批次不完整或含非有限数时，系统保留 RRF 顺序并标记
@@ -810,6 +821,8 @@ ColBERT、RAPTOR、Graph PPR 与 ColPali 的 deterministic microbenchmark 已通
 | **Context Precision/Recall** | 检索片段排序质量 / 参考答案被检索覆盖的比例 |
 
 ### 运行离线评测
+
+`--no-judge` 只关闭模型评分，重新生成仍需 LLM。规则评分 v3 将空正文判为失败，按事实或引文断言检查正文。只有意图和来源数标注的非空题记为 `unevaluated`，`overall_score=null`，单列且不计通过。意图准确率和来源数达标率单独报告。新旧版本基线分开比较。
 
 评测支持**两种离线模式**，均可在内网/断网环境运行：
 

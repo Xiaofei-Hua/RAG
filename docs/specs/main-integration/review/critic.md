@@ -1,5 +1,7 @@
 # Critic report for main integration
 
+> 以下保留评审时的判断。最终修复提交、验证与状态见[追踪矩阵](tracking.md)和[实测记录](../validation.md)。
+
 ## Scope and decision
 
 评审对象为 `docs/specs/main-integration/design.md` v1，日期为 2026-12-10。按完整评审、FMEA、STRIDE 检查。行号以各自冻结提交为准。以下为两套实现接合时可触发的冲突和验证缺口，未在尚未构建的合并树上声称实测。

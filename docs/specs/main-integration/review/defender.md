@@ -1,5 +1,7 @@
 # Defender review — main integration
 
+> 以下保留评审时的判断。最终修复提交、验证与状态见[追踪矩阵](tracking.md)和[实测记录](../validation.md)。
+
 评审日期为 2026-12-10。独立核验对象为 `docs/specs/main-integration/design.md` 及 `ad07591`、`14c6011`、`98526e9` 的实际代码。下方源码行号均按相应提交计算。
 
 ## Independent assessment

@@ -2,6 +2,8 @@
 
 个人架构使用 `deploy/env/wsl-local.env.example` 中的 `RAG_ARCHITECTURE=personal`。当前验收机使用 Ollama 0.24.0-format-backport、Qwen3.5:9b Q4_K_M 和本地 BGE-M3。保留已有模型可重复验证相同权重。算法选择、兼容模式与实测口径见[架构设计](../specs/fixed-personal-rag/design.md)。
 
+`LOCAL_RAG_POLICY=auto` 按运行时选择有界生成，`LOCAL_RAG_SINGLE_PASSAGE=true` 允许合格的单段量值问答直接引用完整原句。设为 `false` 并重启应用可独立关闭原句选择，无需重建索引。[适用条件与回退](BOUNDED_LOCAL_RAG.md) · [同机验证](../specs/main-integration/validation.md)
+
 本文给出 Windows 11 + WSL2 + Ubuntu 24.04 上的完整部署路径。应用、Ollama、向量库、
 BGE-M3 和 reranker 全部运行在 WSL 内；Windows 浏览器通过 `http://localhost:8000` 使用系统。
 部署默认只监听本机 loopback，不包含局域网或公网开放方案。

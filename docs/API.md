@@ -158,13 +158,15 @@ POST /api/chat
 
 | 值 | 说明 | LLM 调用次数 | 适用场景 |
 |----|------|--------------|----------|
-| `thinking` | 深度思考模式，经过意图分析 → Agent → 共享检索工作流 → 文档评估 → 生成 | 4+ | 需要深度分析、改写和评估的场景 |
-| `fast` | 跳过 Agent/Grade/Rewrite，但复用共享检索工作流后生成 | 1 | 需要快速响应的场景 |
+| `thinking` | 深度思考模式，经过意图分析 → Agent → 共享检索工作流 → 文档评估 → 生成 | 随控制、改写与证据变化 | 需要深度分析、改写和评估的场景 |
+| `fast` | 跳过 Agent/Grade/Rewrite，但复用共享检索工作流后生成 | 最多一次最终生成，缺评分判别可选 | 需要快速响应的场景 |
 
 共享检索工作流会进行问题类型规划、查询表示复用、混合召回、authority/证据选择和最多一次
 改变检索策略的纠正重试。只有 `accept` 状态进入 LLM 生成；`weak`、`conflict`、`empty`
 会直接返回安全的信息缺口、版本冲突或无证据提示。设置
 `RETRIEVAL_WORKFLOW_ENABLED=false` 可回滚旧检索路径。
+
+Fast 装包优先保留支持片段，并依据最终可发布内容复判。比较题只补查缺项，合并同范围内仍可用的证据后重查冲突和覆盖。RRF 只用于排序。API embedding 在缺分时可显式启用 `RETRIEVAL_SUPPORT_GRADE_ENABLED`，默认关闭，每请求最多批量判别三段一次，失败保留未知。
 
 #### 响应体
 
@@ -223,13 +225,11 @@ POST /api/chat
 | `metadata.prompt_profile` | string | Prompt 配置标识 |
 | `metadata.structured_answer` | StructuredAnswer \| null | 结构化回答数据（仅当 active profile 定义了 `section_template` 时返回；字段为通用位置槽位，展示标签见 `section_labels`） |
 | `metadata.section_labels` | string[] | active profile 的 section_template 标签，按位置对应 `structured_answer` 字段（用于 UI 渲染领域相关标题） |
-| `metadata.reasoning` | string | legacy路径可捕获的模型reasoning；合格本地bounded两种模式都为空，不启用隐藏思考 |
 | `metadata.confidence` | float \| null | 可用时的复合置信度；不可用保持 `null`，不会伪造为 0 |
 | `metadata.confidence_level` | string | `high` / `medium` / `low` / `unknown` |
 | `metadata.refused` | boolean | 是否因证据不足、冲突或安全边界拒绝正常生成 |
 | `metadata.message_id` | string | 消息标识，用于反馈关联 |
 | `metadata.trace_id` | string | 推理 trace 标识，用于评测飞轮和排障 |
-| `metadata.retrieval_time_ms` | float | 仅 Fast 路径附带的检索耗时 |
 | `metadata.generation_complete` | boolean | 是否完整生成；false时保留部分正文/安全终态，不作为完整成功回答 |
 | `metadata.status` | string | complete / incomplete / unavailable / busy；可选，非生成路径未必提供 |
 | `metadata.reason` | string或null | 队列full/timeout、检索终止或生成/检查失败原因 |
@@ -237,12 +237,13 @@ POST /api/chat
 | `metadata.model_queue_time_ms` | float | 当前请求已获槽调用的累计应用等待时间；不含未获槽超时 |
 | `metadata.model_service_time_ms` | float | 当前请求已获槽调用累计耗时，含网络/实际SDK流读取；不是纯GPU计算 |
 | `metadata.scheduled_model_calls` | integer | 当前请求调度准入次数；实际HTTP数应由wire测量，不把SDK重试误当一次 |
-| `metadata.generation_time_ms` | float | 仅 Fast 路径附带的生成耗时；安全终止时为 0 |
 | `metadata.history_persisted` | boolean \| null | 本次完整 exchange 的保存结果：成功、失败或未决 |
 | `metadata.request_cost` | object \| null | 应用调用预算及预发布成本快照，含仍在途/未知完成状态 |
 | `metadata.degradation_code` | string | 仅降级路径可用的稳定机器码，不包含原始异常文本 |
 | `metadata.retrieval_time_ms` | float | 仅非流式 Fast 路径附带的检索耗时 |
 | `metadata.generation_time_ms` | float | 仅非流式 Fast 路径附带的生成耗时；未调用生成时为 0 |
+
+本地单段问答若判断原文无法支持所问量值，会返回有来源的缺项说明。`metadata.refused=true`、`metadata.reason=unsupported_passage`、`metadata.confidence=null`。此时 `generation_complete=true` 表示缺项说明已完整交付。未正常生成、忙碌或检查失败沿用各自的终态。完成状态在响应和 SSE 的 `done.metadata` 展开，历史记录通过消息的 `metadata` 返回。模型思考内容不对外发布。
 
 `include_sources=false` 时公开 `sources` 始终为空，但 `metadata.source_count` 仍表示内部实际证据数。
 正常 `rag` / `general_chat` / `fast` 与 `degraded` 路径均使用同一公开 allowlist；降级路径不返回
@@ -843,7 +844,7 @@ Fusion (RRF) 融合，并在启用时经过 Cross-Encoder/MMR。该端点保持�
 }
 ```
 
-`rerank_score` 是有限原始 logit，可为负数；需要概率尺度时只应用一次 sigmoid。
+内置交叉编码器以 Identity 输出，`rerank_score` 是有限原始 logit，可为负数，转换为概率时只应用一次 sigmoid。若内部接入的评分器显式标记 `rerank_output_space=probability`，检索与评分直接使用该概率。
 `rerank_applied=false` 时该字段为 `null`，表示本次评分不可用。`score` 与
 `retrieval_score` 保留召回/RRF 语义，不与 logit 混用。
 
