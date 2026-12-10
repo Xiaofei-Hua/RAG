@@ -195,7 +195,8 @@ def test_harness_uses_native_async_graph_methods():
     asyncio.run(exercise())
 
 
-def test_generate_skill_publishes_progress_and_keeps_draft_internal():
+def test_generate_skill_publishes_progress_and_keeps_draft_internal(monkeypatch):
+    monkeypatch.setenv("GROUNDING_CHECK_ENABLED", "false")
     from langgraph.constants import END, START
     from langgraph.graph import StateGraph
 

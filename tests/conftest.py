@@ -33,13 +33,15 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # so the F05 production-unsafe-config startup guard in api/main.py skips
 # (tests intentionally use the local-dev default config).
 os.environ.setdefault("PYTEST_RUN", "1")
-# 通用夹具不探测宿主机的 Ollama。自动选路与本地受限路径由专用夹具显式启用。
-os.environ.setdefault("LOCAL_RAG_POLICY", "legacy")
-os.environ.setdefault("RAG_ARCHITECTURE", "configured")
+# 仅离线夹具隔离宿主机。实机验收保留部署自身的模型策略与自动选路。
+_LIVE_MODELS = os.getenv("OLLAMA_FULL_TESTS", "").strip().lower() in {"1", "true", "yes", "on"}
+if not _LIVE_MODELS:
+    os.environ.setdefault("LOCAL_RAG_POLICY", "legacy")
+    os.environ.setdefault("RAG_ARCHITECTURE", "configured")
 
 
 def pytest_collection_modifyitems(config, items):
-    if os.getenv("OLLAMA_FULL_TESTS", "").strip().lower() in {"1", "true", "yes", "on"}:
+    if _LIVE_MODELS:
         return
     skip_backend = pytest.mark.skip(reason="requires explicit OLLAMA_FULL_TESTS=1 opt-in")
     for item in items:
@@ -85,12 +87,6 @@ def _isolated_publication(tmp_path, monkeypatch):
 @pytest.fixture(autouse=True)
 def _close_sqlite_singletons_after_test():
     yield
-    import agent.eval.inference_store as inference
-
-    with inference._store_lock:
-        if inference._store is not None:
-            inference._store.close()
-            inference._store = None
     # Close any singleton SQLite connections left open by tests that did not
     # request the tmp_data_dir redirect (e.g. tests that build a store/judge
     # directly). Without this the connections survive until interpreter exit

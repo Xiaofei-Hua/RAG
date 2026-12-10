@@ -8,7 +8,7 @@ from documents.milvus_db import MilvusManager
 
 
 def test_equal_score_search_hits_use_stable_chunk_id_order():
-    manager = MilvusManager.__new__(MilvusManager)
+    manager = MilvusManager()
     manager.config = SimpleNamespace(extra_output_fields=("chunk_id",))
     hits = [
         {
@@ -37,7 +37,7 @@ def test_equal_score_search_hits_use_stable_chunk_id_order():
 def test_legacy_search_retries_same_vector_and_filter_with_base_fields(field):
     from unittest.mock import MagicMock
 
-    manager = MilvusManager.__new__(MilvusManager)
+    manager = MilvusManager()
     manager.config = SimpleNamespace(
         collection_name="legacy",
         extra_output_fields=("chunk_id",),

@@ -75,7 +75,12 @@ def test_http_fast_route_sends_effort_and_returns_grounded_answer(
     finally:
         asyncio.run(async_client.aclose())
     assert response.status_code == 200
-    assert response.json()["response"] == "维护周期为 17 天，来源 DOC-17。"
+    from agent.guardrails.prompts import SAFETY_DISCLAIMER
+
+    assert response.json()["response"] == (
+        "维护周期为 17 天，来源 DOC-17。\n\n> 提示：声明尚未完成依据核验，请核对原始资料。"
+        + SAFETY_DISCLAIMER
+    )
     assert response.json()["sources"][0]["source"] == "DOC-17"
     assert len(requests) == 1
     if effort is None:

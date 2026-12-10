@@ -130,19 +130,23 @@ def test_pinned_opencode_cannot_grep_a_read_denied_dotenv(tmp_path):
     component.render_bundle(bundle, opencode_bin=opencode)
     launch = component.build_launch(bundle, "opencode", dict(os.environ))
 
-    def execute_tool(tool, params, environment):
+    def execute_tool(tool, params, environment, *, timeout=30):
         return subprocess.run(
             [opencode, "debug", "agent", "build", "--tool", tool, "--params", json.dumps(params)],
             cwd=workspace,
             env=environment,
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=timeout,
         )
 
     params = {"pattern": "SYNTHETIC_VALUE", "include": ".env", "path": str(workspace)}
     control = execute_tool(
-        "grep", params, launch["env"] | {"OPENCODE_PERMISSION": '{"grep":"allow"}'}
+        "grep",
+        params,
+        launch["env"] | {"OPENCODE_PERMISSION": '{"grep":"allow"}'},
+        # 临时 HOME 首次执行会为两处工具目录准备依赖。后续权限检查沿用 30 秒。
+        timeout=180,
     )
     assert control.returncode == 0
     assert sentinel in json.loads(control.stdout)["result"]["output"]

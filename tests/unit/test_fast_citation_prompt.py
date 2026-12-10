@@ -113,7 +113,7 @@ def test_fast_citation_rules_reach_all_generation_entries(
     monkeypatch.setattr(fast, "_retrieve_sync", lambda *args, **kwargs: (documents, None))
     monkeypatch.setattr(fast, "_retrieve_async", AsyncMock(return_value=(documents, None)))
     monkeypatch.setattr(
-        fast, "_prepare_documents", lambda docs: (fast._format_context(docs), docs, None)
+        fast, "_prepare_documents", lambda docs, query: (fast._format_context(docs), docs, None)
     )
     query = "比较青岚模块和白沙模块的额定电压。" if comparison else "本设备采购价格是多少？"
     assert work.current_budget() is None

@@ -148,8 +148,10 @@ class TestB5FastStreamEmptyDoc:
         # Force the retriever to return no documents. fast_generate_stream
         # imports get_hybrid_retriever lazily inside the function, so patch the
         # source module's getter.
+        monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "false")
+
         class _Empty:
-            async def aretrieve(self, query, top_k=None):
+            async def aretrieve(self, query, top_k=None, **kwargs):
                 return []
 
         monkeypatch.setattr(hr_mod, "get_hybrid_retriever", lambda *a, **k: _Empty())

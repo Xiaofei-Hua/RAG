@@ -278,7 +278,8 @@ class TestStructuredEvidence:
         assert prepared["scores"] == [pytest.approx(0.9)]
         assert "legacy should not win" not in prepared["context"]
 
-    def test_retrieve_empty_result_overwrites_stale_evidence(self):
+    def test_retrieve_empty_result_overwrites_stale_evidence(self, monkeypatch):
+        monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "false")
         from agent.skills.base import SkillContext
         from agent.skills.retrieve.skill import RetrieveSkill
 
