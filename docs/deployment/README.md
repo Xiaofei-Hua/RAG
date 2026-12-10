@@ -13,6 +13,10 @@
 | API-only 容器 | DashScope/OpenAI 兼容服务 | DashScope embedding，无 torch/reranker | Docker + Nginx | [API-only Docker](api-only-docker.md) |
 | 气隙部署 | 目标机已有 Python/Ollama/系统库 | 在线机预打包 uv cache 与模型 | 离线安装器 | [Offline](offline.md) |
 
+Python 依赖的唯一事实源是 `pyproject.toml` + `uv.lock`。本地 profile 的 frozen sync 自动包含
+FlagEmbedding，部署入口会在发布前检查 lock 版本、payload 和 runtime API；模型权重由独立资产步骤
+准备。API-only profile 不包含或导入 FlagEmbedding/torch。仓库不提供 `requirements.txt`/pip 部署路径。
+
 所有生产方案都必须满足：
 
 - `DEPLOYMENT_ENV=production`；

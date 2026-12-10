@@ -1,0 +1,21 @@
+{
+  "command": [
+    "git",
+    "-c",
+    "core.whitespace=cr-at-eol",
+    "diff",
+    "--check"
+  ],
+  "exit_code": 0,
+  "reason": "Preserve existing mixed CRLF/LF in ChatView.vue; default diff check treats added CRLF as trailing whitespace. No space/tab suffix exists in this file.",
+  "current": {
+    "crlf": 1351,
+    "lf_total": 1400,
+    "lines_with_trailing_space_or_tab": 0
+  },
+  "baseline": {
+    "crlf": 1286,
+    "lf_total": 1336,
+    "lines_with_trailing_space_or_tab": 0
+  }
+}

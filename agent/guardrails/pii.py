@@ -1,17 +1,4 @@
-"""
-PII detection and output redaction (P3.1).
-
-Detects personally-identifiable information in user input and agent output,
-then either blocks the input or redacts the output. Detection is regex-based
-(Chinese phone numbers, ID cards, emails, bank cards, IP addresses) with no
-external dependency, plus an opt-in LLM-based pass for paraphrased PII.
-
-Configured via GuardrailConfig:
-  - ``enable_pii_check`` (default True)
-  - ``pii_redact_output`` (default True) — redact in output; False => block.
-
-Integrates with OutputGuardrail.validate() and InputGuardrail.
-"""
+"""Locate and redact human PII and enabled domain identifiers."""
 
 from __future__ import annotations
 
@@ -76,21 +63,7 @@ PII_PATTERNS: list[tuple[str, re.Pattern]] = [
 
 
 def _operational_patterns_from_profile() -> list[tuple[str, re.Pattern]]:
-    """Operational-id patterns sourced SOLELY from the active domain profile.
-
-    Operational identifiers (e.g. asset serial numbers, tail numbers, or MSNs
-    in a domain that registers them) are NOT human PII — they are
-    domain-specific operational content. A domain that wants them redacted
-    declares them in its profile's
-    ``pii_operational_patterns``; detection is then gated behind
-    ``PII_DETECT_OPERATIONAL_IDS`` (default off).
-
-    There is NO built-in domain regex fallback: a profile that omits the key
-    (or declares it empty) yields no operational patterns, so the default
-    platform never couples to any specific domain. A third-party profile that
-    relied on the legacy implicit fallback must now declare its patterns
-    explicitly (see CHANGELOG breaking note).
-    """
+    """Compile the active profile’s optional operational-ID rules."""
     try:
         from core.prompts.domain_profile import get_active_profile
 
@@ -124,14 +97,7 @@ def detect_pii(text: str) -> list[PIIMatch]:
             # Sanity: skip IPs that look like version numbers (e.g. 1.2.3).
             if kind == "ip" and len(m.group().split(".")) != 4:
                 continue
-            matches.append(
-                PIIMatch(
-                    kind=kind,
-                    value=m.group(),
-                    start=m.start(),
-                    end=m.end(),
-                )
-            )
+            matches.append(PIIMatch(kind, m.group(), m.start(), m.end()))
     # Sort by position; de-overlap (keep first occurrence).
     matches.sort(key=lambda x: x.start)
     deduped: list[PIIMatch] = []
@@ -144,15 +110,21 @@ def detect_pii(text: str) -> list[PIIMatch]:
 
 
 def redact_pii(text: str) -> str:
-    """Return text with all PII replaced by [REDACTED:<kind>]."""
-    matches = detect_pii(text)
+    """Replace detected spans while retaining all intervening text."""
+    return redact_matches(text, detect_pii(text))
+
+
+def redact_matches(text: str, matches: list[PIIMatch]) -> str:
+    """Redact ordered, non-overlapping spans returned by detect_pii."""
     if not matches:
         return text
-    # Replace from the end to keep indices stable.
-    out = text
-    for m in reversed(matches):
-        out = out[: m.start] + f"[已脱敏:{m.kind}]" + out[m.end :]
-    return out
+    parts = []
+    start = 0
+    for match in matches:
+        parts.extend((text[start : match.start], f"[已脱敏:{match.kind}]"))
+        start = match.end
+    parts.append(text[start:])
+    return "".join(parts)
 
 
 def has_pii(text: str) -> bool:

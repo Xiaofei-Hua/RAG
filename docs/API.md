@@ -73,6 +73,65 @@
 
 HTTP 状态码：`4xx` 客户端错误，`5xx` 服务端错误。
 
+### Public chat contract v2
+
+聊天成功响应与 SSE `done.metadata` 通过 `contract_version: 2` 标识公开契约。模型原始
+`reasoning`、`intent_reasoning` 和内部异常不属于公开接口；所有公开回答在发送、持久化和评测
+采集前经过同一过滤边界。过滤后没有可展示正文时，非流式接口返回 HTTP 502，流式接口发送
+`error` 且不再发送 `done`。
+
+Thinking/Fast RAG 的生成正文在完成本模式要求的检查后才发送 `token`；生成期间继续发送
+`status` 进度。因此首段正文出现会更晚，客户端须展示进度并等待，不能依赖未核验草稿。
+单次请求的 SSE `token` 拼接、`done.full_response` 与已保存历史使用相同的处理正文；JSON
+入口应用相同检查边界。不同请求的模型生成内容仍可能不同。生成中断不会把已有内部草稿
+当作成功 `done`。
+
+生成回答附加可选的 `metadata.answer_validation`，包含 `action`、`degraded`、`grounding`。
+部分或全部未核验时有效分数为 `null`，`raw_score` 仅表示已判断子集，须同时检查
+`judged/unknown/coverage`。`escalate` 回答会带人工复核提示。Fast 只运行本地输出检查，不增加
+语义 judge 调用；其 `grounding` 标记 `reason: "fast_mode"`、`judged: 0`、`degraded: true`，
+`raw_score/total/unknown/coverage` 均为 `null`。固定检索终态、非生成路由可省略该字段；
+字段缺失不表示已完成检查。general-chat 同样在完整生成并完成本地 PII/安全检查后发布，
+不增加语义 judge；流中失败不会发布此前的部分草稿。
+
+`metadata.request_cost` 是请求内应用工作量快照，包含 `phase`、`closed`、`stopped`、
+`elapsed_ms`、`model_operations` 和 `operations`。各类操作记录 started/completed/failed/
+timed_out/cancelled/denied/in_flight/completion_unknown/cache_hits/elapsed_ms；这些是应用逻辑
+调用，不包含 SDK 内部重试、embedding/GPU 队列或远端物理完成证明。`first_checked_body_ms`
+为服务端受检正文就绪时间（`body_measurement: server_ready`），不是客户端 TTFT；客户端需从
+请求发出量到第一个非空正文 token，不能用 status/heartbeat 代替。预发布快照与关闭日志的
+phase 不同；仍在途操作不能伪称已完成。
+
+检索路由附加可选 `metadata.retrieval_diagnostics`，只公开状态、覆盖身份、计数和降级原因，
+不返回原始方面文本。最终证据准备后的诊断优先于初次召回；`should_generate=false` 对应
+`refused=true`。注册表不可核验时 `publication.available=false`、
+`publication.reason=publication_unavailable`、`confidence=null`、`confidence_level=unknown`，
+不得当作相关性为 0 或正常空库。
+
+### Versioned citations and original downloads
+
+`sources` 增加可选 `document_id`、`ingestion_generation`、`file_hash`、`chunk_id`、`page`、
+`section`、`original_available`；`content` 最多 4000 字符。相同快照存入 AI 历史消息的 `sources`。
+旧消息没有引用时返回空数组；请求 `include_sources=false` 也不在历史中暴露引用。
+`original_available` 仅代表生成快照时可访问，下载仍重新验证。
+
+`GET /api/documents/{document_id}/original?file_hash={sha256}` 使用 `X-Admin-Key` 管理鉴权，
+成功返回 `application/octet-stream` 附件并设置 `nosniff`、`no-store`。版本不符 409，原件或
+文档不存在 404，存储完整性失败拒绝下载。客户端须带引用里的 hash，不能省略版本后替换旧引用。
+`DELETE /api/documents/{document_id}` 同样要求管理鉴权；部分清理失败返回 503，允许以相同 ID
+重试。开发环境未配置密钥时仅 loopback/testclient 例外，生产无该例外。
+
+摄入或恢复只有完整验证后才标记 `indexed`；失败状态保留原件且不参与检索。重建保持当前 ID，
+不会用目录扫描复活已删除的旧身份。UTF-8 编码文件名超过 500 字节在进入后台处理前返回 400。
+
+意图判定预算不足时 `intent_confidence=null` 且保守进入检索，不能按 0 或 1 展示。请求调度
+期限默认 180 秒（`REQUEST_WORK_TIMEOUT_SECONDS`）。同步状态回调已经启动后不能强杀，
+取消或超时会停止后续工作并等待当前回调退出再释放会话锁，因此取消完成可能晚于期限；
+其他会话仍能继续执行。
+
+`history_persisted` 是三态字段：`true` 表示本次问答已明确保存，`false` 表示明确未保存，`null`
+表示存储 deadline 后结果仍未决。客户端不得把 `false`、`null` 或缺失字段显示为已保存。
+
 ---
 
 ## 2. 智能问答
@@ -124,8 +183,8 @@ POST /api/chat
   ],
   "processing_time_ms": 3520.5,
   "metadata": {
+    "contract_version": 2,
     "intent_confidence": 0.95,
-    "intent_reasoning": "知识库检索类问题",
     "source_count": 3,
     "structured_answer": {
       "summary": "git 合并冲突需手动编辑...",
@@ -139,12 +198,12 @@ POST /api/chat
     "route": "rag",
     "prompt_profile": "general_v1",
     "force_rag": false,
-    "reasoning": "...",
     "confidence": 0.86,
     "confidence_level": "high",
     "refused": false,
     "message_id": "msg_abc123",
-    "trace_id": "trace_abc123"
+    "trace_id": "trace_abc123",
+    "history_persisted": true
   }
 }
 ```
@@ -158,6 +217,8 @@ POST /api/chat
 | `intent` | string | 检测到的意图：`rag_query` / `general_chat` / `degraded` |
 | `sources` | SourceDocument[] | 参考来源文档列表 |
 | `processing_time_ms` | float | 总处理耗时（毫秒） |
+| `metadata.contract_version` | integer | 公开契约版本；当前为 `2` |
+| `metadata.intent_confidence` | float \| null | 意图置信度；不可用时为 `null`，不得按 0 解读 |
 | `metadata.route` | string | 路由类型：`rag` / `general_chat` / `fast` |
 | `metadata.prompt_profile` | string | Prompt 配置标识 |
 | `metadata.structured_answer` | StructuredAnswer \| null | 结构化回答数据（仅当 active profile 定义了 `section_template` 时返回；字段为通用位置槽位，展示标签见 `section_labels`） |
@@ -177,9 +238,15 @@ POST /api/chat
 | `metadata.model_service_time_ms` | float | 当前请求已获槽调用累计耗时，含网络/实际SDK流读取；不是纯GPU计算 |
 | `metadata.scheduled_model_calls` | integer | 当前请求调度准入次数；实际HTTP数应由wire测量，不把SDK重试误当一次 |
 | `metadata.generation_time_ms` | float | 仅 Fast 路径附带的生成耗时；安全终止时为 0 |
+| `metadata.history_persisted` | boolean \| null | 本次完整 exchange 的保存结果：成功、失败或未决 |
+| `metadata.request_cost` | object \| null | 应用调用预算及预发布成本快照，含仍在途/未知完成状态 |
+| `metadata.degradation_code` | string | 仅降级路径可用的稳定机器码，不包含原始异常文本 |
+| `metadata.retrieval_time_ms` | float | 仅非流式 Fast 路径附带的检索耗时 |
+| `metadata.generation_time_ms` | float | 仅非流式 Fast 路径附带的生成耗时；未调用生成时为 0 |
 
-正常 `rag` / `general_chat` / `fast` 路径返回上述统一字段集合；极端异常进入 `degraded`
-路径时，`metadata` 只保证 `route`，并尽量提供 `error`、`message_id`、`trace_id`。
+`include_sources=false` 时公开 `sources` 始终为空，但 `metadata.source_count` 仍表示内部实际证据数。
+正常 `rag` / `general_chat` / `fast` 与 `degraded` 路径均使用同一公开 allowlist；降级路径不返回
+原始异常或内部推理。
 
 **`metadata.route` 取值说明：**
 
@@ -303,19 +370,21 @@ data: {JSON}\n\n
   ],
   "processing_time_ms": 3520.5,
   "metadata": {
+    "contract_version": 2,
     "intent_confidence": 0.95,
-    "intent_reasoning": "...",
     "source_count": 3,
     "structured_answer": null,
     "section_labels": [],
     "route": "rag",
     "prompt_profile": "general_v1",
-    "force_rag": false
+    "force_rag": false,
+    "history_persisted": true
   }
 }
 ```
 
-> 收到 `done` 事件后流结束。`full_response` 为完整回答，可用其替换之前累积的 token。
+> 收到 `done` 事件后流结束。`full_response` 是过滤后的完整公开回答。若收到 `error`，客户端必须
+> 保留已收到的片段并标记为未完成，不得自行合成成功态。
 
 ##### error — 错误
 
@@ -415,14 +484,21 @@ GET /api/chat/history/{session_id}
 
 ```json
 {
+  "contract_version": 2,
   "session_id": "session_abc123",
   "messages": [
-    { "role": "user", "content": "git 合并冲突如何解决？" },
-    { "role": "assistant", "content": "根据知识库检索结果..." }
+    { "role": "user", "content": "git 合并冲突如何解决？", "timestamp": 1788530400.0 },
+    { "role": "assistant", "content": "根据知识库检索结果...", "timestamp": 1788530400.0 }
   ],
-  "total_messages": 4
+  "total_messages": 2,
+  "complete": true,
+  "degraded": false,
+  "backend": "combined"
 }
 ```
+
+`complete=false` 表示至少一个已配置存储源不可读，响应仅是可用子集；`degraded=true` 时客户端
+应提示历史可能不完整。所有配置源均不可读时接口返回 HTTP 503，真实空会话仍返回 200 和空数组。
 
 ---
 
@@ -758,7 +834,7 @@ Fusion (RRF) 融合，并在启用时经过 Cross-Encoder/MMR。该端点保持�
       "title": "合并冲突排查",
       "score": 0.87,
       "retrieval_score": 0.032,
-      "rerank_score": 0.87,
+      "rerank_score": 1.9,
       "rerank_applied": true
     }
   ],
@@ -766,6 +842,10 @@ Fusion (RRF) 融合，并在启用时经过 Cross-Encoder/MMR。该端点保持�
   "retrieval_time_ms": 245.8
 }
 ```
+
+`rerank_score` 是有限原始 logit，可为负数；需要概率尺度时只应用一次 sigmoid。
+`rerank_applied=false` 时该字段为 `null`，表示本次评分不可用。`score` 与
+`retrieval_score` 保留召回/RRF 语义，不与 logit 混用。
 
 #### cURL 示例
 
@@ -838,6 +918,7 @@ POST /api/feedback
 |------|------|------|------|
 | `session_id` | string | 是 | 关联的会话 ID |
 | `message_id` | string | 否 | 被反馈的消息 ID |
+| `trace_id` | string | 否 | 关联推理采集记录的 trace ID |
 | `feedback_type` | string | 是 | 反馈类型，见下表 |
 | `content` | string | 否 | 反馈文字内容 |
 | `original_answer` | string | 否 | 原始回答（纠正时使用） |
@@ -860,6 +941,9 @@ POST /api/feedback
   "id": "fb_abc123"
 }
 ```
+
+当 `session_id` 与 `message_id` 均非空时，重复或并发提交返回首条记录的同一 `id`，不会重复触发
+纠正记忆或负反馈评测副作用。缺少 `message_id` 的遗留调用继续采用追加语义。
 
 #### cURL 示例
 
@@ -1304,23 +1388,42 @@ interface ChatResponse {
   sources: SourceDocument[]
   processing_time_ms: number
   metadata: {
-    intent_confidence?: number
-    intent_reasoning?: string
+    contract_version: 2
+    intent_confidence: number | null
     source_count?: number
     structured_answer?: StructuredAnswer | null
     section_labels?: string[]
     route: "rag" | "general_chat" | "fast" | "degraded"
     prompt_profile?: string
     force_rag?: boolean
-    reasoning?: string
     confidence?: number | null
     confidence_level?: "high" | "medium" | "low" | "unknown"
     refused?: boolean
     message_id?: string
     trace_id?: string
-    retrieval_time_ms?: number
-    generation_time_ms?: number
+    history_persisted: boolean | null
+    degradation_code?: string
+    retrieval_time_ms?: number       // 仅非流式 Fast
+    generation_time_ms?: number      // 仅非流式 Fast
   }
+}
+```
+
+### ChatHistoryResponse
+
+```typescript
+interface ChatHistoryResponse {
+  contract_version: 2
+  session_id: string
+  messages: Array<{
+    role: "user" | "assistant"
+    content: string
+    timestamp: number | null
+  }>
+  total_messages: number
+  complete: boolean
+  degraded: boolean
+  backend: "primary" | "fallback" | "combined" | "legacy" | string
 }
 ```
 
@@ -1333,7 +1436,7 @@ interface SourceDocument {
   title?: string
   score?: number
   retrieval_score?: number      // RRF 融合分数
-  rerank_score?: number         // Cross-Encoder 重排分数
+  rerank_score?: number | null  // Cross-Encoder 原始 logit；不可用为 null
   rerank_applied?: boolean      // 本次是否成功应用重排
 }
 ```
@@ -1387,6 +1490,7 @@ interface SessionInfo {
 interface FeedbackRequest {
   session_id: string                          // 必填，关联会话 ID
   message_id?: string                         // 可选，被反馈的消息 ID
+  trace_id?: string                           // 可选，关联推理 trace
   feedback_type: "THUMBS_UP" | "THUMBS_DOWN" | "CORRECTION" | "FLAG"  // 必填
   content?: string                            // 可选，反馈文字
   original_answer?: string                    // 可选，原始回答（纠正时）
@@ -1435,7 +1539,7 @@ interface RetrievedDocument {
   title: string                 // 文档标题
   score: number                 // 最终相关性分数（越高越相关）
   retrieval_score?: number      // RRF 融合分数
-  rerank_score?: number         // Cross-Encoder 重排分数
+  rerank_score?: number | null  // Cross-Encoder 原始 logit；不可用为 null
   rerank_applied?: boolean      // 本次是否成功应用重排
 }
 ```
@@ -1600,3 +1704,39 @@ curl -X POST http://localhost:8000/api/feedback \
 `LOCAL_LLM_SCHEDULER=fair`仅在合格本地bounded范围内共享1个运行槽、8个等待项、30秒等待上限。intent/Graph/Fast任一准入被拒绝即终止，不继续模型重试，JSON或SSE done返回安全忙碌正文、status=busy、generation_complete=false、retryable=true、confidence=null和confidence_degraded=true；HTTP保持200，客户端应按metadata识别，非拥塞协议错误仍走既有HTTP/error分支。队列不是跨worker全局锁，16GB部署只启一个应用worker。
 
 开关、默认资格和独立回滚见[部署说明](deployment/BOUNDED_LOCAL_RAG.md)，质量与分位数见[本轮结果](specs/local-scheduling-streaming/results.md)。
+
+## Human Correction Examples
+
+人工纠错包含完整问题和正确答案，在当前领域与相同知识过滤范围跨会话使用。
+
+| Method | Path | Access | Behavior |
+|---|---|---|---|
+| POST | `/api/feedback/corrections` | Public | 保存 pending 提案 |
+| POST | `/api/feedback/corrections/publish` | Admin | 保存 active 示例 |
+| GET | `/api/feedback/corrections` | Admin | `search/status/limit/offset` 分页查询当前领域 |
+| PATCH | `/api/feedback/corrections/{id}` | Admin | `expected_revision` 必填；审核、编辑、停用 |
+| GET | `/api/feedback/corrections/{id}/history` | Admin | 完整修订历史，含 superseded 动作 |
+
+创建请求必填 `question`（1–2000 字符）、`corrected_answer`（1–6000 字符）。可选
+`match_question`（独立适用问题，省略则使用 question）、`original_answer`、`reason`、
+`reference`、`version`、`session_id`、`message_id`、`trace_id`、`filter_expr`。版本填写后必须
+以完整标识出现在后续提问中；复杂 filter 不支持纠错，绝不回退无过滤范围。`profile/status`
+不能由公开提交指定。管理员以 `X-Admin-Key` 鉴权；凭据不进入记录或日志。
+
+响应是记录对象，含 `id/status/revision/profile/scope` 与经 PII 脱敏的内容。相同内容/消息/范围/
+操作的重试返回同一 ID；公开 pending 和管理员 publish 使用不同幂等命名空间。编辑/审核/停用
+必须提交读取时的 revision，过期返回 409。空白/超长/非法字段返回 422，存储不可用返回 503；
+不将反馈已收到误报为示例已生效。
+
+`PATCH` 可修改 `question/match_question/original_answer/corrected_answer/reason/reference/version`
+及 `status=pending|active|disabled`；发布同问题、同领域、同范围、同版本的新示例，会原子停用旧
+active 记录并保留历史。不修改原聊天答案。
+
+旧 `/api/feedback` 的 CORRECTION 仍保存反馈并进入评测候选，但不直接写有效记忆。有完整原问题
+时返回 `correction_status=pending`；缺问题且无法从采样推理关联时为 `needs_question`。现有旧纠错
+不会自动发布，需通过新表单补全并审核。
+
+`correction:<id>@<revision>` 是人工来源，`score=null`；返回的是本次真正进入生成上下文的内容，
+人工来源内容最多 4000 字符。只有精确且适用条件明确的已审核示例可在空库中独立使用，近似匹配
+不能绕过拒答或冲突终态。人工与文档同时使用时固定提示可能差异。设置
+`FEEDBACK_CORRECTIONS_ENABLED=false` 可回滚检索参与，不删除数据。

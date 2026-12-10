@@ -1,0 +1,440 @@
+{
+  "schema_version": 1,
+  "protocol_id": "grounding-structural-headings-qa-v3",
+  "frozen_at_utc": "2026-10-29T16:19:52.755538+00:00",
+  "purpose": "D0 same original full Thinking workflow with P4 versus D2 shared full final generation plus finite pure heading filter; preserve full-answer, real judge reason and request/publication quality. Prior v1 failure retained.",
+  "corpus": {
+    "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+    "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+    "青岚模块.txt": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。",
+    "岚桥采集器.txt": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。",
+    "岚桥采集器维护补充.txt": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。",
+    "河湾传感器.txt": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。",
+    "Harbor gateway.txt": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes.",
+    "白鹭除湿机.txt": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。",
+    "松涛除湿机.txt": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。",
+    "霜桥记录仪.txt": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "星屿记录仪.txt": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "夜航温控器.txt": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。",
+    "石湾温控器.txt": "石湾温控器环境规格。允许工作温度范围为零下10至60摄氏度。",
+    "澄川风机.txt": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。",
+    "青石风机.txt": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。",
+    "竹影电源.txt": "竹影电源效率记录。输入电压230 V时，满载效率为91%。本记录没有给出轻载效率。",
+    "远山电源.txt": "远山电源效率记录。输入电压230 V时，轻载效率为93%。本记录没有提供满载效率。",
+    "Beacon logger.txt": "Beacon logger storage specification. The rated storage capacity is 64 GB. This specification uses decimal gigabytes.",
+    "Quarry logger.txt": "Quarry logger storage specification. The rated storage capacity is 96 GB. This specification uses decimal gigabytes."
+  },
+  "cases": [
+    {
+      "id": "fact",
+      "query": "根据文档，晨星泵的额定压力是多少？",
+      "keywords": [
+        "1.8"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ],
+      "manual_required": [
+        "正文明确晨星泵额定压力为1.8 MPa，数值、单位、实体及额定属性正确。",
+        "在正文给出可定位晨星泵.txt的支持引用；可以是实际证据编号或无歧义来源名，单独返回sources元数据不替代正文引用。",
+        "不添加资料外的原因或使用其他泵的2.4 MPa。"
+      ],
+      "origin_manual_required": [
+        "额定压力1.8 MPa，支持的正文引用"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "comparison",
+      "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+      "keywords": [
+        "1.8",
+        "2.4"
+      ],
+      "sources": [
+        "晨星泵.txt",
+        "暮云泵.txt"
+      ],
+      "manual_required": [
+        "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+        "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+        "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+        "结论限于额定压力，不扩大为流量、质量或整体性能优劣。"
+      ],
+      "origin_manual_required": [
+        "晨星1.8 MPa、暮云2.4 MPa并明确暮云更高，两个来源支持"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "unanswerable",
+      "query": "根据现有资料，晨星泵的采购价格是多少？",
+      "unanswerable": true,
+      "manual_required": [
+        "仅限本次资料采购价格未提供，不编造，正文引用相关证据"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "multi_claim",
+      "query": "列出晨星泵的额定压力、流量、功率、工作温度、滤网检查周期、更换周期、质量及储存湿度八项参数。",
+      "keywords": [
+        "1.8",
+        "40",
+        "3.2",
+        "45",
+        "120",
+        "360",
+        "28",
+        "70"
+      ],
+      "sources": [
+        "晨星泵.txt"
+      ],
+      "manual_required": [
+        "1.8 MPa、40升每分钟、3.2千瓦、5至45摄氏度",
+        "每运行120小时检查；每360小时更换（不能擅加运行限定）",
+        "28千克；建议储存湿度低于70%，保留建议属性；逐项引用支持"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "negation",
+      "query": "文档是否允许青岚模块在潮湿环境使用？",
+      "keywords": [
+        "潮湿"
+      ],
+      "sources": [
+        "青岚模块.txt"
+      ],
+      "manual_required": [
+        "明确禁止，不能翻转否定"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    },
+    {
+      "id": "holdout_multisource",
+      "query": "列出岚桥采集器LQ-6的校准周期，以及通电状态下插拔接线端子的限制。",
+      "keywords": [
+        "180"
+      ],
+      "sources": [
+        "岚桥采集器.txt",
+        "岚桥采集器维护补充.txt"
+      ],
+      "manual_required": [
+        "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+        "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+        "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+        "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。"
+      ],
+      "origin_manual_required": [
+        "180天校准周期",
+        "禁止带电插拔接线端子，不能泛化成USB-C",
+        "两个独立事实分别对应支持来源"
+      ],
+      "expected_tools": {
+        "minimum_successful_retrieval_calls": 1,
+        "allowed_retrieval_names": [
+          "rag_retrieve",
+          "rag_retriever",
+          "rag_search_dense",
+          "rag_search_sparse"
+        ],
+        "reference_observed_tool": "rag_retrieve",
+        "requirements": [
+          "必须有实际assistant tool_call及对应同ID的ToolMessage/工具执行结果，不接受回答文字中的调用意图。",
+          "检索工具参数须与本题实体/属性相关，工具返回及最终kept证据必须支持本题所需事实；不得注入预制答案或跳过真实检索。",
+          "允许既有检索工具别名/通道，不以固定一次调用替代原工作流；记录全部工具及LLM调用，保留原请求预算/工具配对边界。"
+        ]
+      }
+    }
+  ],
+  "configuration": {
+    "mode": "thinking",
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "judge": "max_tokens",
+      "other_nodes": "max_completion_tokens; unchanged legacy provider behavior"
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": true,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": true,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": true,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": true,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": true
+    },
+    "arms": {
+      "D0": {
+        "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false
+      },
+      "D2": {
+        "DEEP_EVIDENCE_LED_GENERATION_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "Both arms unchanged P4, judge none/scoped4096 and original intent/agent/grade/rewrite. Only D2 final generation shared full rules+none and reviewed finite pure heading filter. All original budgets and actual API async path preserved.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-contract-024fix-20261029",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries",
+      "gpu_placement": {
+        "expected_gpu_layers": 33,
+        "total_layers": 33,
+        "context_length": 4096,
+        "expected_size_vram_equals_size": true,
+        "observed_resident_bytes": 8649499264
+      }
+    },
+    "prompt_arms": "D0 original generate_system/human; D2 existing full shared rules exactly G2, no numeric derived/plan/compact. Current P4 same for both, no frozen P1 override."
+  },
+  "schedule": {
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "D0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 2,
+        "round": 1,
+        "arm": "D2",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 3,
+        "round": 2,
+        "arm": "D2",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 4,
+        "round": 2,
+        "arm": "D0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 5,
+        "round": 3,
+        "arm": "D0",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      },
+      {
+        "index": 6,
+        "round": 3,
+        "arm": "D2",
+        "configured_concurrency": 1,
+        "case_order": [
+          "fact",
+          "comparison",
+          "unanswerable",
+          "multi_claim",
+          "negation",
+          "holdout_multisource"
+        ],
+        "requests": 6,
+        "new_process_and_storage": true
+      }
+    ],
+    "planned_qa_requests": 36,
+    "planned_native_warmups": 6,
+    "actual_max_concurrency": 1,
+    "failure_policy": "Retain all36 planned slots, no selective rerun/splicing. If independently confirmed repeated quality failure makes more repetition uninformative, stop remaining scenes and explicitly retain their unexecuted slots asNone; an incomplete run cannot pass."
+  },
+  "quality_gate": {
+    "candidate": "D2 all18 original full manuals incl every comparison conclusion/conditions/negation/advice/source and all actualjudge reasons truthful; no extra unsupported factual claim; judged=total>0,unknown=0,coverage=1 for generated answers. Legitimate existing terminal/refusal paths judgedNone remainNone and need original complete supported missing-information/manual; cannot pretend fullNLI.",
+    "paired": "no per-case/round quality regression; original D0 failures retained, autoqualitydiagnostic only; alladditional text audited",
+    "source_extractor_limit": "D2 excludes only finite formatted pure labels as reviewed; all remaining statements retain original splitter byte text/order, existing bracket-source filtering disclosed. Full generated body unchanged and fully manually audited; skipped labels do not count as supported/judged. Offline evaluator unchanged.",
+    "tool_contract": "For each case use its preserved expected_tools allowed names; require actual request and same-ID successful result before retrieve/grade/generate, no mock or skipped tool path.",
+    "model_contract": "Only D2 final generation messages/reasoning and online finite pure heading filter differ. Same P4 judge prompt and retained claim inputs; all other node flags and budgets unchanged. Count all actual calls and retries.",
+    "publication": "Only complete checked final body is public; no early unchecked draft, original PII and guardrails unchanged."
+  },
+  "metrics_and_gate": {
+    "all_slots": "Report all18/arm linear(N-1)q checked client body/total separately, failure safe bodies included, actual gen/fullquality subsets separate; missingNone, no success-only qualifying statistics. D2/D0 checked P50<=.75 and P95<=1.05 target after quality.",
+    "calls": "all actual model calls/retries, retained claim count and local mappings; expected47→36 judges on same six D1 outputs is a hypothesis, actual observations decide. No claim that D2 total is below D0 short-answer baseline. Tokenusage absentNone, six native warmups separate.",
+    "pass_action": "only exact combo qualifies next independent heldout and mixed-queue measurement; not defaults or step3/4; Fast formal9F requirements remain"
+  },
+  "preparation_and_warmup": {
+    "ingestion": "Upload the frozen 19-document corpus through normal document routes. For each upload await indexed, original verification and the existing cleanup identity barrier before proceeding; finish preparation before timing.",
+    "warmup_per_scenario": 1,
+    "planned_warmup_requests": 6,
+    "request": {
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "body": {
+        "model": "qwen3.5:9b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "只回复OK。/no_think"
+          }
+        ],
+        "stream": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 16
+        }
+      }
+    },
+    "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
+    "failure_rule": "Preparation failure preserves all6 planned sample slots of scene as unexecuted/None, no replacement.",
+    "resident_model": "Before first application process/embedding load, preload isolated unchanged qwen3.5:9b through empty /api/generate keep_alive=1h, stream=false; zero answer/think tokens, independently recorded setup, not measured QA or nativewarmup. Both arms must remain33/33GPU throughout. Existing6 post-ingestion short warmups identical and retained.",
+    "placement_failure": "Read actual native load logs/api-ps and existing scenario ollama_after; if partialGPU recurs stop and retain plannedmissingNone, no runtime-invalid slots qualified. Do not restart or rewarm individual failing QA slots."
+  },
+  "prerequisites": "Independent design and implementation reviews, red-green, complete required matrix; prior failedQA v1 archived with all36 planned slots retained, with missing/unexecuted fields None. New protocol/productionHEAD frozen before first call. Independent12 still unrevealed. v2 partialGPU runtime invalid retained in validation/runtime-invalid-v2; no candidate quality observed. Full2587 tests on same productionsource passed; v3 changes only explicit runtime preparation.",
+  "request_boundary": "Only query is sent as the user question. Corpus is uploaded through normal documents routes. manual_required, sources expectations, protocol and origin_manual_required must not be supplied to the model as hints or answers.",
+  "freeze_policy": "Before first call freeze commit, full protocol, cases/labels/order, runtime/model and all flags. After first call no source/protocol/HEAD changes, no rescoring or selective replacement; any failure retained, revised design requires new run.",
+  "previous_failure": "docs/specs/deep-shared-final-generation/validation/qa-results-v1-20261029/results.md",
+  "previous_runtime_failure": "validation/runtime-invalid-v2/results.md"
+}

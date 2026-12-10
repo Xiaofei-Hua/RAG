@@ -88,6 +88,7 @@ def test_milvus_contextual_ingest_embeds_index_but_stores_display(monkeypatch, t
 
         def insert(self, collection_name, data):
             self.rows = data
+            return {"insert_count": len(data), "ids": list(range(len(data)))}
 
     manager = MilvusManager(
         MilvusConfig(

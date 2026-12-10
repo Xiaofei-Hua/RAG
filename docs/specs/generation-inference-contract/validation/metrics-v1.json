@@ -1,0 +1,74 @@
+[
+  {
+    "id": "r1_original_ih2_02",
+    "elapsed_ms": 2890.2575299980526,
+    "first_body_ms": 384.4115600004443,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 828,
+    "completion_tokens": 257
+  },
+  {
+    "id": "r1_original_ih2_05",
+    "elapsed_ms": 4390.6250030013325,
+    "first_body_ms": 320.6401839997852,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 757,
+    "completion_tokens": 421
+  },
+  {
+    "id": "r1_clarified_ih2_02",
+    "elapsed_ms": 2893.540684999607,
+    "first_body_ms": 364.258413999778,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 929,
+    "completion_tokens": 262
+  },
+  {
+    "id": "r1_clarified_ih2_05",
+    "elapsed_ms": 3636.610389999987,
+    "first_body_ms": 345.24013600093895,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 858,
+    "completion_tokens": 341
+  },
+  {
+    "id": "r2_clarified_ih2_02",
+    "elapsed_ms": 2889.98321300096,
+    "first_body_ms": 357.1170710019942,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 929,
+    "completion_tokens": 262
+  },
+  {
+    "id": "r2_clarified_ih2_05",
+    "elapsed_ms": 3653.30088400151,
+    "first_body_ms": 354.11839200241957,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 858,
+    "completion_tokens": 341
+  },
+  {
+    "id": "r2_original_ih2_02",
+    "elapsed_ms": 2821.366869000485,
+    "first_body_ms": 328.55927100172266,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 828,
+    "completion_tokens": 257
+  },
+  {
+    "id": "r2_original_ih2_05",
+    "elapsed_ms": 4394.778338002652,
+    "first_body_ms": 321.74772000144003,
+    "complete": true,
+    "done_reason": "stop",
+    "prompt_tokens": 757,
+    "completion_tokens": 421
+  }
+]

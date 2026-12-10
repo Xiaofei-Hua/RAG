@@ -1,8 +1,8 @@
 /**
  * Documents UI E2E — document upload, search filter, and delete.
  *
- * Backend has RAG_E2E_FAKES=1; uploads run against real Milvus Lite + the
- * cached local embedding model, but every on-disk path is redirected to a
+ * Backend has RAG_E2E_FAKES=1; uploads use deterministic model/store fakes,
+ * and every on-disk path is redirected to a
  * process-level temp dir (see tests/e2e_ui/_fakes.py), so the real
  * ./milvus_data.db / ./data/ is never touched.
  *
@@ -64,10 +64,18 @@ test.describe("Documents UI", () => {
     // single delete. Assert against the registry total (reflects the real
     // delete) instead of the capped card count.
     const beforeTotal = (await (await page.request.get("/api/documents")).json()).total;
+    await expect.poll(async () => {
+      const data = await (await page.request.get("/api/documents")).json();
+      return data.documents.every((document: { status: string }) => document.status === "indexed");
+    }, { timeout: 30_000 }).toBe(true);
 
     const stop = autoConfirmDialog(page, true);
+    const deletion = page.waitForResponse((response) =>
+      response.request().method() === "DELETE" && response.url().includes("/api/documents/")
+    );
     await page.getByTestId("doc-delete").first().click();
     stop();
+    expect((await deletion).status()).toBe(200);
 
     await expect.poll(
       async () => (await (await page.request.get("/api/documents")).json()).total,

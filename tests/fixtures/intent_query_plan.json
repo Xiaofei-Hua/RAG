@@ -1,0 +1,35 @@
+{
+  "instruction": "\n\n同时完成首次知识库检索规划，返回 retrieval_only（JSON布尔值）和 retrieval_query（字符串或null）。仅在 intent=rag_query 且只需检索资料时 retrieval_only=true，并把原问题改写成适合检索的一条查询。保留所有实体、关系、数值、日期、比较双方、否定与必要限定；不得编造答案、事实或未知的中间实体。计算、换算、检索后计算等混合任务或不确定需求，返回 retrieval_only=false、retrieval_query=null。只输出规划，不执行任务。最终JSON必须包含intent、confidence、reasoning、retrieval_only、retrieval_query五个字段，不得遗漏后两个字段。完整格式替代前面的三字段示例：{{\"intent\": \"...\", \"confidence\": 0.9, \"reasoning\": \"...\", \"retrieval_only\": true, \"retrieval_query\": \"检索查询\"}}；非纯检索时后两个字段分别为false和null。",
+  "outputs": [
+    {
+      "value": "  甲设备 保养周期  ",
+      "expected": "甲设备 保养周期"
+    },
+    {
+      "value": "",
+      "expected": null
+    },
+    {
+      "value": "  ",
+      "expected": null
+    },
+    {
+      "value": null,
+      "expected": null
+    },
+    {
+      "value": false,
+      "expected": null
+    },
+    {
+      "value": {
+        "query": "x"
+      },
+      "expected": null
+    },
+    {
+      "value": 12,
+      "expected": null
+    }
+  ]
+}

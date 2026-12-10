@@ -8,8 +8,8 @@ from enum import Enum
 from langchain_core.documents import Document
 
 from core.retrieval.authority import structured_version_conflict
+from core.retrieval.coverage import MIN_RELEVANCE, coverage, evidence_relevance, facet_id
 from core.retrieval.planner import QueryType, RetrievalPlan
-from core.retrieval.scoring import probability, raw_logit_probability
 
 __all__ = ["CorrectiveDecision", "EvidenceState", "evaluate_evidence"]
 
@@ -37,7 +37,7 @@ def evaluate_evidence(
     plan: RetrievalPlan,
     *,
     retry_index: int,
-    relevance_threshold: float = 0.35,
+    relevance_threshold: float = MIN_RELEVANCE,
 ) -> CorrectiveDecision:
     if not documents:
         return _decision(EvidenceState.EMPTY, plan, retry_index, None, reasons=("no_evidence",))
@@ -50,7 +50,11 @@ def evaluate_evidence(
             reasons=("structured_version_conflict",),
         )
 
-    uncovered = _uncovered_facets(documents, plan.facets)
+    required = [facet_id(facet, plan.scope_fingerprint) for facet in plan.facets]
+    support = coverage(documents, required, relevance_threshold)
+    uncovered = tuple(
+        facet for facet, identity in zip(plan.facets, required) if identity in support["missing"]
+    )
     relevance = _max_relevance(documents)
     if relevance is None:
         return _decision(
@@ -70,6 +74,7 @@ def evaluate_evidence(
             retry_index,
             relevance,
             uncovered,
+            degraded=bool(support["unknown"]),
             reasons=reasons,
         )
     return CorrectiveDecision(EvidenceState.ACCEPT, False, None, True, relevance, (), ())
@@ -112,29 +117,7 @@ def _retry_action(plan: RetrievalPlan) -> str:
 
 
 def _max_relevance(documents: list[Document]) -> float | None:
-    values = []
-    for document in documents:
-        metadata = document.metadata
-        direct = probability(metadata.get("rerank_probability"))
-        if direct is not None:
-            values.append(direct)
-            continue
-        grade = probability(metadata.get("grade_score"))
-        if grade is not None:
-            values.append(grade)
-            continue
-        if metadata.get("rerank_applied") is True:
-            rerank = raw_logit_probability(metadata.get("rerank_score"))
-            if rerank is not None:
-                values.append(rerank)
+    values = [
+        value for document in documents if (value := evidence_relevance(document)) is not None
+    ]
     return max(values) if values else None
-
-
-def _uncovered_facets(documents: list[Document], facets: tuple[str, ...]) -> tuple[str, ...]:
-    covered = set()
-    for document in documents:
-        matched = document.metadata.get("matched_facets", ())
-        if isinstance(matched, str):
-            matched = (matched,)
-        covered.update(str(value) for value in matched)
-    return tuple(facet for facet in facets if facet not in covered)

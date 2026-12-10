@@ -4,12 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 from dataclasses import asdict, dataclass, replace
 from enum import Enum
 from typing import Any
 
+from core.rag_architecture import enabled as rag_enabled
+from core.retrieval.comparison import (
+    fast_comparison_plan_enabled,
+    typed_comparison,
+    value_presentation_clause,
+)
+from core.retrieval.settings import env_enabled as _flag
 from utils.log_utils import log
 
 __all__ = [
@@ -56,6 +62,10 @@ class RetrievalPlan:
     use_ppr: bool = False
     use_visual: bool = False
     degraded: bool = False
+    scope_fingerprint: str = ""
+    facet_anchors: tuple[str, ...] = ()
+    facet_attribute: str = ""
+    final_authority_order: bool = False
 
     @property
     def fingerprint(self) -> str:
@@ -63,6 +73,8 @@ class RetrievalPlan:
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
     def to_metadata(self) -> dict[str, Any]:
+        from core.retrieval.coverage import facet_id
+
         return {
             "query_type": self.query_type.value,
             "weights": {
@@ -83,6 +95,7 @@ class RetrievalPlan:
             "expand_parents": self.expand_parents,
             "query_transform": self.query_transform,
             "facet_count": len(self.facets),
+            "facet_ids": [facet_id(facet, self.scope_fingerprint) for facet in self.facets],
             "optional_channels": {
                 "colbert": self.use_colbert,
                 "raptor": self.use_raptor,
@@ -103,8 +116,9 @@ class RetrievalPlan:
             updates["use_ppr"] = True
             updates["graph_weight"] = max(self.graph_weight, 0.3)
         elif action == "enable_raptor":
-            updates["use_raptor"] = True
-            updates["summary_weight"] = max(self.summary_weight, 0.35)
+            enabled = _flag("RAPTOR_ENABLED")
+            updates["use_raptor"] = enabled
+            updates["summary_weight"] = max(self.summary_weight, 0.35) if enabled else 0.0
         elif action == "enable_visual_or_ocr":
             updates["use_visual"] = self.use_visual
             updates["visual_weight"] = max(self.visual_weight, 0.4 if self.use_visual else 0.0)
@@ -126,12 +140,48 @@ class RetrievalPlanner:
         try:
             query_type = self._classify(query)
             facets = self._facets(query, query_type)
+            if query_type is QueryType.SEMANTIC and _flag("RETRIEVAL_COMPARISON_FACETS_ENABLED"):
+                from core.retrieval.comparison import comparison_facets
+
+                facets = comparison_facets(query)
+                if facets:
+                    query_type = QueryType.COMPARISON
+            typed = None
+            numeric_tail = (
+                query_type is QueryType.COMPARISON
+                and len(facets) >= 3
+                and value_presentation_clause(facets[-1])
+            )
+            use_typed = numeric_tail or rag_enabled(
+                "RETRIEVAL_TYPED_COMPARISON_ENABLED", flexible=True
+            )
+            if not use_typed and fast_comparison_plan_enabled():
+                from core.retrieval.comparison_plan import calculation_retrieval_applies
+
+                use_typed = calculation_retrieval_applies(query)
+            if use_typed and query_type in {
+                QueryType.SEMANTIC,
+                QueryType.COMPARISON,
+                QueryType.EXACT,
+                QueryType.MULTI_CONSTRAINT,
+            }:
+                from core.retrieval.comparison_selection import comparison_request_is_closed
+
+                typed = typed_comparison(query)
+                if typed and not comparison_request_is_closed(query, *typed):
+                    typed = None
+                if typed:
+                    anchors, attribute = typed
+                    facets = tuple(f"{anchor} {attribute}" for anchor in anchors)
+                    query_type = QueryType.COMPARISON
             plan = self._build(
                 query_type,
                 facets,
                 max(1, min(int(final_k), 200)),
                 channel_health,
             )
+            if typed:
+                plan = replace(plan, facet_anchors=typed[0], facet_attribute=typed[1])
             return apply_channel_health(plan, channel_health)
         except Exception as exc:
             log.warning(f"Retrieval planner degraded to safe default: {type(exc).__name__}")
@@ -172,7 +222,17 @@ class RetrievalPlanner:
         )
         if len(parts) == 1:
             parts = re.split(r"(?:和|与|及|、|，|,)", text, maxsplit=3)
-        return tuple(dict.fromkeys(part.strip(" ：:") for part in parts if part.strip()))[:4]
+        facets = tuple(dict.fromkeys(part.strip(" ：:") for part in parts if part.strip()))[:4]
+        if (
+            query_type is QueryType.COMPARISON
+            and len(facets) >= 3
+            and re.fullmatch(
+                r"(?:并(?:且)?|请)?(?:分别)?(?:给出|列出|提供)(?:具体)?(?:数值|数据|结果)[。.!！?？]?",
+                facets[-1],
+            )
+        ):
+            return facets[:-1]
+        return facets
 
     def _build(
         self,
@@ -182,130 +242,82 @@ class RetrievalPlanner:
         channel_health: dict[str, bool] | None,
     ) -> RetrievalPlan:
         health = channel_health or {}
-        candidate = max(10, final_k * 2)
-        common = dict(
-            query_type=query_type,
-            candidate_k=candidate,
-            rerank_k=final_k,
-            selection_k=final_k,
-            final_k=final_k,
-            expand_parents=True,
-            use_time_decay=False,
-            retry_budget=1,
+        parameters = _plan_parameters(query_type, final_k)
+        parameters.update(
             facets=facets,
             use_colbert=_flag("COLBERT_RERANK_ENABLED") and health.get("colbert", True),
         )
-        expanded = {
-            **common,
-            "candidate_k": max(12, final_k * 3),
-            "rerank_k": max(final_k * 2, 8),
-        }
+        if query_type in {
+            QueryType.COMPARISON,
+            QueryType.MULTI_CONSTRAINT,
+            QueryType.MULTI_HOP,
+            QueryType.GLOBAL_SUMMARY,
+        }:
+            parameters.update(candidate_k=max(12, final_k * 3), rerank_k=max(final_k * 2, 8))
+
         if query_type is QueryType.EXACT:
-            return RetrievalPlan(
-                dense_weight=0.3,
-                sparse_weight=0.7,
-                graph_weight=0.0,
-                summary_weight=0.0,
-                visual_weight=0.0,
-                use_mmr=False,
-                query_transform=None,
-                **common,
+            parameters.update(dense_weight=0.3, sparse_weight=0.7, use_mmr=False)
+        elif query_type is QueryType.PROCEDURE:
+            if _flag("QUERY_TRANSFORM_ENABLED"):
+                parameters["query_transform"] = "hyde"
+        elif query_type in {QueryType.COMPARISON, QueryType.MULTI_CONSTRAINT}:
+            enabled = _flag("GRAPH_RAG_ENABLED") and health.get("graph", True)
+            parameters.update(
+                dense_weight=0.45, sparse_weight=0.4, graph_weight=0.15 if enabled else 0.0
             )
-        if query_type is QueryType.PROCEDURE:
-            return RetrievalPlan(
-                dense_weight=0.5,
-                sparse_weight=0.5,
-                graph_weight=0.0,
-                summary_weight=0.0,
-                visual_weight=0.0,
-                use_mmr=True,
-                query_transform="hyde" if _flag("QUERY_TRANSFORM_ENABLED") else None,
-                **common,
-            )
-        if query_type in {QueryType.COMPARISON, QueryType.MULTI_CONSTRAINT}:
-            graph_enabled = _flag("GRAPH_RAG_ENABLED") and health.get("graph", True)
-            return RetrievalPlan(
-                dense_weight=0.45,
-                sparse_weight=0.4,
-                graph_weight=0.15 if graph_enabled else 0.0,
-                summary_weight=0.0,
-                visual_weight=0.0,
-                use_mmr=True,
-                query_transform=None,
-                **expanded,
-            )
-        if query_type is QueryType.MULTI_HOP:
+        elif query_type is QueryType.MULTI_HOP:
             enabled = _flag("GRAPH_PPR_ENABLED") and health.get("ppr", True)
-            return RetrievalPlan(
+            parameters.update(
                 dense_weight=0.4,
                 sparse_weight=0.3,
                 graph_weight=0.3 if enabled else 0.0,
-                summary_weight=0.0,
-                visual_weight=0.0,
-                use_mmr=True,
-                query_transform=None,
                 use_ppr=enabled,
-                **expanded,
             )
-        if query_type is QueryType.GLOBAL_SUMMARY:
+        elif query_type is QueryType.GLOBAL_SUMMARY:
             enabled = _flag("RAPTOR_ENABLED") and health.get("raptor", True)
-            return RetrievalPlan(
+            parameters.update(
                 dense_weight=0.4,
                 sparse_weight=0.25,
-                graph_weight=0.0,
                 summary_weight=0.35 if enabled else 0.0,
-                visual_weight=0.0,
-                use_mmr=True,
-                query_transform=None,
                 use_raptor=enabled,
-                **expanded,
             )
-        if query_type is QueryType.VISUAL:
+        elif query_type is QueryType.VISUAL:
             enabled = _flag("COLPALI_ENABLED") and health.get("visual", True)
-            return RetrievalPlan(
+            parameters.update(
                 dense_weight=0.4,
                 sparse_weight=0.3,
-                graph_weight=0.0,
-                summary_weight=0.0,
                 visual_weight=0.3 if enabled else 0.0,
-                use_mmr=False,
-                query_transform=None,
                 use_visual=enabled,
-                **common,
+                use_mmr=False,
             )
-        return RetrievalPlan(
-            dense_weight=0.5,
-            sparse_weight=0.5,
-            graph_weight=0.0,
-            summary_weight=0.0,
-            visual_weight=0.0,
-            use_mmr=True,
-            query_transform=None,
-            degraded=query_type is QueryType.AMBIGUOUS,
-            **common,
-        )
+        elif query_type is QueryType.AMBIGUOUS:
+            parameters["degraded"] = True
+        return RetrievalPlan(**parameters)
 
 
-def safe_default_plan(final_k: int = 5, degraded: bool = False) -> RetrievalPlan:
-    final = max(1, min(int(final_k), 200))
-    return RetrievalPlan(
-        query_type=QueryType.SEMANTIC,
+def _plan_parameters(query_type: QueryType, final_k: int) -> dict[str, Any]:
+    return dict(
+        query_type=query_type,
         dense_weight=0.5,
         sparse_weight=0.5,
         graph_weight=0.0,
         summary_weight=0.0,
         visual_weight=0.0,
-        candidate_k=max(10, final * 2),
-        rerank_k=final,
-        selection_k=final,
-        final_k=final,
+        candidate_k=max(10, final_k * 2),
+        rerank_k=final_k,
+        selection_k=final_k,
+        final_k=final_k,
         use_mmr=True,
         expand_parents=True,
         use_time_decay=False,
         query_transform=None,
         retry_budget=1,
-        degraded=degraded,
     )
+
+
+def safe_default_plan(final_k: int = 5, degraded: bool = False) -> RetrievalPlan:
+    final = max(1, min(int(final_k), 200))
+    return RetrievalPlan(**_plan_parameters(QueryType.SEMANTIC, final), degraded=degraded)
 
 
 def apply_channel_health(
@@ -350,10 +362,6 @@ def _looks_exact(query: str) -> bool:
         re.search(r"[A-Z]{2,}[A-Z0-9]*(?:[-_.:/][A-Z0-9]+)+", query)
         or re.search(r"\b(?:0x)?[0-9A-F]{6,}\b", query, re.IGNORECASE)
     )
-
-
-def _flag(name: str) -> bool:
-    return os.getenv(name, "false").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _serializable_plan(plan: RetrievalPlan) -> dict[str, Any]:

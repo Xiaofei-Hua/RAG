@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import builtins
 import os
 import subprocess
 import sys
@@ -21,6 +22,55 @@ def test_development_smoke_exposes_liveness_and_readiness(client) -> None:
     detailed = client.get("/api/admin/health")
     assert detailed.status_code == 200
     assert detailed.json()["status"] in {"healthy", "degraded"}
+
+
+def test_api_only_health_and_fake_retrieval_never_import_flagembedding(
+    client, monkeypatch
+) -> None:
+    from langchain_core.documents import Document
+
+    import core.retrieval.hybrid_retriever as hybrid_module
+    import documents.milvus_db as milvus_module
+
+    class FakeRetriever:
+        async def aretrieve(self, query, top_k=None, **_kwargs):
+            return [
+                Document(
+                    page_content=f"api-only fixture: {query}",
+                    metadata={"source": "fixture.md", "score": 0.75},
+                )
+            ]
+
+        def close(self):
+            return None
+
+    class FakeMilvusManager:
+        def health_check(self):
+            return {"connected": False, "embedding_compatible": None}
+
+        def close(self):
+            return None
+
+    monkeypatch.setenv("EMBEDDING_PROVIDER", "api")
+    monkeypatch.setenv("MILVUS_SPARSE_INDEX", "false")
+    monkeypatch.setattr(hybrid_module, "get_hybrid_retriever", lambda: FakeRetriever())
+    monkeypatch.setattr(milvus_module, "get_milvus_manager", lambda: FakeMilvusManager())
+    original_import = builtins.__import__
+
+    def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "FlagEmbedding" or name.startswith("FlagEmbedding."):
+            raise AssertionError("API-only request imported FlagEmbedding")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.setattr(builtins, "__import__", guarded_import)
+
+    assert client.get("/live").status_code == 200
+    assert client.get("/health").status_code == 200
+    response = client.post("/api/retrieval", json={"query": "fixture", "top_k": 1})
+
+    assert response.status_code == 200
+    assert response.json()["total"] == 1
+    assert response.json()["results"][0]["score"] == 0.75
 
 
 def test_prefixed_static_asset_survives_a_stripping_proxy(tmp_path, monkeypatch) -> None:

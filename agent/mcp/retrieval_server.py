@@ -13,23 +13,99 @@ documents plus redacted workflow diagnostics; see docs/MCP.md.
 from __future__ import annotations
 
 import time
+from functools import partial, wraps
 from typing import Any
 
 from langchain_core.documents import Document
 
 from agent.mcp.server import InProcessMCPServer, MCPServerConfig
+from core import request_budget as work
+from core.request_scope import request_scope
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = ["MCPRetrievalServer"]
 
 
-class MCPRetrievalServer(InProcessMCPServer):
-    """
-    MCP server that exposes RAG retrieval as MCP tools.
+def _legacy_requests(query, retriever, transform, options, *, asynchronous, fallback):
+    """Plan a legacy transformed lookup, retaining the caller's error contract."""
+    run = work.await_run if asynchronous else work.run
 
-    Delegates to the shared RetrievalWorkflow for rag_retrieve and keeps
-    explicit dense/BM25 low-level tools for diagnostics and baselines.
-    """
+    def search(text):
+        lookup = retriever.aretrieve if asynchronous else retriever.retrieve
+        return partial(run, "retrieval", lookup, text, **options)
+
+    try:
+        if transform == "multi_query":
+            from core.retrieval.query_transform import amulti_query_retrieve, multi_query_retrieve
+
+            expand = amulti_query_retrieve if asynchronous else multi_query_retrieve
+            return (yield partial(expand, query, retriever, **options))
+        if transform == "hyde":
+            from core.retrieval.query_transform import ahyde, hyde
+
+            expanded = yield partial(ahyde if asynchronous else hyde, query)
+            return (yield search(expanded))
+    except Exception as exc:
+        if not fallback:
+            raise
+        log.debug("Query transform failed, retrying original query: {}", type(exc).__name__)
+    return (yield search(query))
+
+
+def legacy_retrieve(query, retriever, transform, *, fallback=True, **options):
+    requests = _legacy_requests(
+        query, retriever, transform, options, asynchronous=False, fallback=fallback
+    )
+    return drive(requests, lambda lookup: lookup())
+
+
+async def alegacy_retrieve(query, retriever, transform, **options):
+    requests = _legacy_requests(
+        query, retriever, transform, options, asynchronous=True, fallback=True
+    )
+    return await adrive(requests, lambda lookup: lookup())
+
+
+def _retrieval_tool(name):
+    """Apply the same deadline, timing and result contract to each retrieval endpoint."""
+
+    def decorate(handler):
+        @request_scope
+        @wraps(handler)
+        def call(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                response = handler(*args, **kwargs)
+            except work.BudgetExceeded:
+                return []
+            except Exception as exc:
+                log.error(
+                    "MCP {} failed after {:.0f}ms: {}",
+                    name,
+                    (time.perf_counter() - started) * 1000,
+                    type(exc).__name__,
+                )
+                raise
+            docs = response["documents"] if isinstance(response, dict) else response
+            diagnostics = response.get("diagnostics") if isinstance(response, dict) else None
+            state = diagnostics.get("state") if isinstance(diagnostics, dict) else None
+            log.info(
+                "MCP {}: {} docs, {:.0f}ms, state={}",
+                name,
+                len(docs),
+                (time.perf_counter() - started) * 1000,
+                state,
+            )
+            return response
+
+        return call
+
+    return decorate
+
+
+class MCPRetrievalServer(InProcessMCPServer):
+    """Expose the shared workflow plus explicit dense and sparse retrieval tools."""
 
     def __init__(
         self,
@@ -54,35 +130,38 @@ class MCPRetrievalServer(InProcessMCPServer):
         # --- rag_retrieve: hybrid retrieval ---
         from core.prompts.domain_profile import get_active_profile
 
-        self.register_tool(
-            name="rag_retrieve",
-            description=get_active_profile().retriever_tool_description,
-            input_schema={
+        def search_schema(**extra):
+            return {
                 "type": "object",
                 "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
+                    "query": {"type": "string", "description": "Search query string"},
                     "top_k": {
                         "type": "integer",
                         "description": "Number of results to return",
                         "default": self._default_top_k,
                     },
-                    "filter_expr": {
-                        "type": "string",
-                        "description": (
-                            "Optional Milvus boolean expression to pre-filter "
-                            'dense candidates, e.g. source == "engine_manual"'
-                        ),
-                    },
-                    "transform": {
-                        "type": "string",
-                        "description": ("Optional query transform: 'hyde' or 'multi_query'"),
-                    },
+                    **extra,
                 },
                 "required": ["query"],
-            },
+            }
+
+        self.register_tool(
+            name="rag_retrieve",
+            description=get_active_profile().retriever_tool_description,
+            input_schema=search_schema(
+                filter_expr={
+                    "type": "string",
+                    "description": (
+                        "Optional Milvus boolean expression to pre-filter "
+                        'dense candidates, e.g. source == "engine_manual"'
+                    ),
+                },
+                transform={
+                    "type": "string",
+                    "description": "Optional query transform: 'hyde' or 'multi_query'",
+                },
+                include_corrections={"type": "boolean", "default": True},
+            ),
             handler=self._hybrid_retrieve,
         )
 
@@ -93,21 +172,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                 "Dense vector search in the knowledge base. "
                 "Returns documents ranked by semantic similarity."
             ),
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
-                    "top_k": {
-                        "type": "integer",
-                        "description": "Number of results to return",
-                        "default": self._default_top_k,
-                    },
-                },
-                "required": ["query"],
-            },
+            input_schema=search_schema(),
             handler=self._dense_search,
         )
 
@@ -118,21 +183,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                 "Sparse (BM25) keyword search in the knowledge base. "
                 "Returns documents ranked by keyword matching."
             ),
-            input_schema={
-                "type": "object",
-                "properties": {
-                    "query": {
-                        "type": "string",
-                        "description": "Search query string",
-                    },
-                    "top_k": {
-                        "type": "integer",
-                        "description": "Number of results to return",
-                        "default": self._default_top_k,
-                    },
-                },
-                "required": ["query"],
-            },
+            input_schema=search_schema(),
             handler=self._sparse_search,
         )
 
@@ -142,131 +193,66 @@ class MCPRetrievalServer(InProcessMCPServer):
     # Handler implementations (delegate to existing code)
     # ------------------------------------------------------------------
 
+    @request_scope
+    async def _invoke_handler(self, tool, arguments):
+        import asyncio
+
+        if asyncio.iscoroutinefunction(tool.handler):
+            return await work.await_remaining(tool.handler, **arguments)
+        return await work.await_remaining(asyncio.to_thread, tool.handler, **arguments)
+
+    @_retrieval_tool("rag_retrieve")
     def _hybrid_retrieve(
         self,
         query: str,
         top_k: int | None = None,
         filter_expr: str | None = None,
         transform: str | None = None,
+        include_corrections: bool = True,
     ) -> Any:
-        """
-        Shared adaptive/corrective retrieval, with a legacy hybrid fallback.
+        """Return an adaptive workflow response or the configured legacy hit list."""
+        from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
 
-        ``filter_expr`` is enforced by the workflow's typed capability routing.
-        ``transform`` is a legacy-path compatibility input; the default planner
-        selects its own bounded transform. See docs/MCP.md for both result shapes.
-        """
-        top_k = top_k or self._default_top_k
-
-        start = time.perf_counter()
-        try:
-            from core.retrieval.workflow import (
-                get_retrieval_workflow,
-                retrieval_workflow_enabled,
+        limit = top_k or self._default_top_k
+        if retrieval_workflow_enabled():
+            result = get_retrieval_workflow().retrieve(
+                query,
+                filter_expr=filter_expr,
+                final_k=limit,
+                include_corrections=include_corrections,
             )
+            return {
+                "documents": self._format_documents(result.documents),
+                "diagnostics": result.diagnostics,
+            }
+        from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-            if retrieval_workflow_enabled():
-                workflow_result = get_retrieval_workflow().retrieve(
-                    query,
-                    filter_expr=filter_expr,
-                    final_k=top_k,
-                )
-                elapsed_ms = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"MCP workflow retrieval: {len(workflow_result.documents)} docs, "
-                    f"{elapsed_ms:.0f}ms, state={workflow_result.state.value}"
-                )
-                return {
-                    "documents": self._format_documents(workflow_result.documents),
-                    "diagnostics": workflow_result.diagnostics,
-                }
+        documents = legacy_retrieve(
+            query,
+            get_hybrid_retriever(),
+            transform,
+            fallback=False,
+            top_k=limit,
+            filter_expr=filter_expr,
+        )
+        return self._format_documents(documents)
 
-            from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-            retriever = get_hybrid_retriever()
-            if transform == "multi_query":
-                from core.retrieval.query_transform import multi_query_retrieve
-
-                documents = multi_query_retrieve(
-                    query, retriever, top_k=top_k, filter_expr=filter_expr
-                )
-            elif transform == "hyde":
-                from core.retrieval.query_transform import hyde
-
-                hyde_query = hyde(query)
-                documents = retriever.retrieve(hyde_query, top_k=top_k, filter_expr=filter_expr)
-            else:
-                documents = retriever.retrieve(query, top_k=top_k, filter_expr=filter_expr)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            log.info(
-                f"MCP rag_retrieve: {len(documents)} docs, "
-                f"{elapsed_ms:.0f}ms"
-                f"{', filtered=true' if filter_expr else ''}"
-                f"{f', transform={transform}' if transform else ''}"
-            )
-            return self._format_documents(documents)
-
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_retrieve failed ({elapsed_ms:.0f}ms), " f"error_type={type(exc).__name__}"
-            )
-            raise
-
+    @_retrieval_tool("rag_search_dense")
     def _dense_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
-        """Dense-only retrieval via MilvusManager."""
-        top_k = top_k or self._default_top_k
+        from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
 
-        start = time.perf_counter()
-        try:
-            from agent.mcp.retriever_tools import RetrieverConfig, RetrieverManager
+        limit = top_k or self._default_top_k
+        with RetrieverManager(RetrieverConfig(top_k=limit, use_hybrid=False)) as manager:
+            documents = work.run("retrieval", manager.search, query, top_k=limit)
+        return self._format_documents(documents)
 
-            config = RetrieverConfig(top_k=top_k, use_hybrid=False)
-            with RetrieverManager(config) as manager:
-                documents = manager.search(query, top_k=top_k)
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            log.info(f"MCP rag_search_dense: {len(documents)} docs, " f"{elapsed_ms:.0f}ms")
-            return self._format_documents(documents)
-
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_search_dense failed ({elapsed_ms:.0f}ms), "
-                f"error_type={type(exc).__name__}"
-            )
-            raise
-
+    @_retrieval_tool("rag_search_sparse")
     def _sparse_search(self, query: str, top_k: int | None = None) -> list[dict[str, Any]]:
-        """Sparse-only BM25 retrieval.
+        from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
-        Uses the hybrid retriever's shared BM25 index (which is auto-synced
-        from Milvus on first access). Previously this constructed a brand-new
-        empty ``BM25Retriever()`` per call, which always returned zero results
-        because the index was never populated.
-        """
-        top_k = top_k or self._default_top_k
-
-        start = time.perf_counter()
-        try:
-            from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-            retriever = get_hybrid_retriever()
-            results = retriever.sparse_retriever.retrieve(query, top_k=top_k)
-            documents = [r.document for r in results]
-            elapsed_ms = (time.perf_counter() - start) * 1000
-
-            log.info(f"MCP rag_search_sparse: {len(documents)} docs, " f"{elapsed_ms:.0f}ms")
-            return self._format_documents(documents)
-
-        except Exception as exc:
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            log.error(
-                f"MCP rag_search_sparse failed ({elapsed_ms:.0f}ms), "
-                f"error_type={type(exc).__name__}"
-            )
-            raise
+        sparse = get_hybrid_retriever().sparse_retriever
+        hits = work.run("retrieval", sparse.retrieve, query, top_k=top_k or self._default_top_k)
+        return self._format_documents([hit.document for hit in hits])
 
     # ------------------------------------------------------------------
     # Formatting helpers
@@ -275,12 +261,15 @@ class MCPRetrievalServer(InProcessMCPServer):
     @staticmethod
     def _format_documents(documents: list[Document]) -> list[dict[str, Any]]:
         """Convert LangChain Documents to MCP-friendly dicts."""
+        from core.retrieval.evidence import mcp_evidence_metadata
+
         results = []
         for idx, doc in enumerate(documents, 1):
-            meta = getattr(doc, "metadata", None) or {}
+            meta = mcp_evidence_metadata(getattr(doc, "metadata", None))
             content = doc.page_content if hasattr(doc, "page_content") else str(doc)
             results.append(
                 {
+                    "schema_version": 2,
                     "index": idx,
                     "content": content,
                     "source": meta.get("source", "unknown"),
@@ -290,6 +279,7 @@ class MCPRetrievalServer(InProcessMCPServer):
                     # expand small chunks to parent sections (small-to-big). Without
                     # this, MCP deployments silently no-op the expand (critic F-RB-01).
                     "parent_id": meta.get("parent_id"),
+                    "metadata": meta,
                 }
             )
         return results

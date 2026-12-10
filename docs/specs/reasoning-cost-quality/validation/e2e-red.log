@@ -1,0 +1,28 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_______ test_direct_route_keeps_grade_grounding_and_output_receipt[True] _______
+tests/e2e/test_direct_retrieval_e2e.py:56: in test_direct_route_keeps_grade_grounding_and_output_receipt
+    assert [e[1] for e in events if e[0] == "before"] == ["agent", "tools", "retrieve", "grade", "generate"]
+E   AssertionError: assert ['agent'] == ['agent', 'to...', 'generate']
+E
+E     Right contains 4 more items, first extra item: 'tools'
+E     Use -v to get more diff
+---------------------------- Captured stdout setup -----------------------------
+20261024 21:07:29 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+20261024 21:07:30 | MainProcess | MainThread | opentelemetry.setup_opentelemetry:58 | INFO: OpenTelemetry tracing disabled
+... full log: data/performance-runs/reasoning-cost-e2e-red.log
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | skill.aexecute:265 | ERROR: AgentSkill async failed (0ms): redundant model decision
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | observability.log_summary:163 | INFO: Trace summary: 1 skills, 7ms total, success=False
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | observability.log_summary:169 | DEBUG:   agent: 0ms, status=failure
+20261024 21:07:30 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=616458c2-8f7... route=rag
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | tracing.dispatch:63 | INFO: [616458c2-8f79-48] POST /api/chat - 200 (94.2ms)
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 94.53358900100284, 'model_operations': 0, 'first_checked_body_ms': 8.126087999698939, 'body_measurement': 'server_ready', 'operations': {}}
+--------------------------- Captured stdout teardown ---------------------------
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | main.lifespan:229 | INFO: Shutting down...
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 21:07:30 | MainProcess | asyncio-portal-7b5f386cfb10 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[True]
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[None]
+2 failed in 2.26s

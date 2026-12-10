@@ -535,3 +535,24 @@ def test_sentence_internal_reference_keeps_permission_separate(
     assert len(calls) == 1
     schema = calls[0]["response_format"]["json_schema"]["schema"]
     assert schema["properties"]["clauses"]["required"] == list(case["response"]["clauses"])
+
+
+def test_procedure_filter_uses_explicit_raw_logits_only():
+    from core.procedure_generation import select_procedure_evidence
+
+    def record(text, score):
+        return {
+            "content": text,
+            "metadata": {
+                "rerank_score": score,
+                "rerank_applied": True,
+                "rerank_output_space": "logit",
+            },
+        }
+
+    wanted = record("在办理之前先核准日期。", 5.0)
+    noise = record("This is the inventory record for another machine.", -6.0)
+    question = "如何办理？"
+    assert select_procedure_evidence([wanted, noise], question) == [wanted]
+    noise["metadata"]["rerank_score"] = None
+    assert select_procedure_evidence([wanted, noise], question) == [wanted, noise]

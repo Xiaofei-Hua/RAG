@@ -1,0 +1,21 @@
+{
+  "decision": "stop_remaining_thinking_baseline_after_repeated_candidate_target_failure",
+  "criterion": "Prospective v2 Scope and Schedule allows stopping corresponding direction when repeated material target failure precludes qualification",
+  "head": "da198914e4d0b9f1e15f79d8d5d05fabcfeb85d1",
+  "completed_scenes": [
+    "fast/r1-P0-c1",
+    "fast/r1-U5-c1",
+    "fast/r2-U5-c1",
+    "fast/r2-P0-c1",
+    "thinking/r1-P0-c1",
+    "thinking/r1-U5-c1",
+    "thinking/r2-U5-c1"
+  ],
+  "completed_planned_qa": 56,
+  "remaining_planned_qa": 8,
+  "repeated_failure": "thinking ih2_05 both U5 rounds explicitly say measured 0 ms and 0 s are not equal; actual full evidence available",
+  "remaining_scene": "thinking/r2-P0-c1",
+  "remaining_semantics": "Any started partial request retained in raw logs; no completed result is imputed. Unexecuted/missing remain None.",
+  "controller_pid": 605940,
+  "stopped_at_utc_epoch": 1793958231.1720827
+}

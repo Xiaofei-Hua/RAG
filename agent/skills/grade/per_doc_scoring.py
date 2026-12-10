@@ -1,40 +1,22 @@
-"""Per-document relevance scoring with multi-signal fusion (F3).
-
-The original GradeSkill grades the whole context blob as a binary yes/no — coarse
-and can't rank individual documents. This module adds per-document continuous
-scoring that fuses:
-
-- **LLM relevance grade** (per-document binary → 1.0/0.0, via structured output).
-- **Reranker score** (continuous, from the cross-encoder's metadata when present).
-- **Embedding similarity** (cosine, fallback when reranker is unavailable).
-
-The fused score ∈ [0, 1] drives filtering (drop below threshold) + re-ranking
-(more relevant docs first). The binary routing gate (generate vs rewrite) stays
-in GradeSkill — this is a complementary precision layer.
-
-Degrades gracefully: if LLM grading fails, falls back to rerank-score-only; if
-that's absent, returns docs unchanged (never blocks the pipeline).
-"""
+"""Grade documents independently and blend available relevance signals before ranking."""
 
 from __future__ import annotations
 
 import asyncio
+from functools import cache
 
 from langchain_core.documents import Document
 from langchain_core.prompts import ChatPromptTemplate
 
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["score_documents", "ascore_documents"]
 
-# Weight allocation for multi-signal fusion (sum = 1.0).
-# Reranker is the strongest signal (cross-encoder); LLM grade catches semantic
-# relevance the reranker misses; embedding sim is a weak fallback.
 W_RERANK = 0.5
 W_LLM_GRADE = 0.4
 W_EMBED_SIM = 0.1
 
-# Default filter threshold: documents below this fused score are dropped.
 DEFAULT_MIN_SCORE = 0.3
 
 
@@ -61,33 +43,36 @@ def _parse_llm_grade(result) -> float | None:
     return None
 
 
-def _llm_grade_document(llm, question: str, doc_text: str) -> float | None:
-    """Grade a single document via LLM → 1.0 (relevant) or 0.0 (not). Best-effort."""
-    try:
+def _grade_chain(llm):
+    @cache
+    def get_chain():
         structured = llm.with_structured_output(dict, method="json_mode")
-        chain = _per_doc_prompt() | structured
-        from core.retrieval.evidence import render_untrusted_text
+        return _per_doc_prompt() | structured
 
-        result = chain.invoke(
-            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])}
-        )
+    return get_chain
+
+
+def _grade_inputs(question, text):
+    from core.retrieval.evidence import render_untrusted_text
+
+    return {"question": question[:300], "doc_text": render_untrusted_text(text[:500])}
+
+
+def _llm_grade_document(get_chain, question: str, doc_text: str) -> float | None:
+    try:
+        result = work.run("per_doc_grade", get_chain().invoke, _grade_inputs(question, doc_text))
         return _parse_llm_grade(result)
-    except Exception:  # noqa: BLE001 — best-effort
+    except Exception:
         return None
 
 
-async def _allm_grade_document(llm, question: str, doc_text: str) -> float | None:
-    """Async single-document LLM grade."""
+async def _allm_grade_document(get_chain, question: str, doc_text: str) -> float | None:
     try:
-        structured = llm.with_structured_output(dict, method="json_mode")
-        chain = _per_doc_prompt() | structured
-        from core.retrieval.evidence import render_untrusted_text
-
-        result = await chain.ainvoke(
-            {"question": question[:300], "doc_text": render_untrusted_text(doc_text[:500])}
+        result = await work.await_run(
+            "per_doc_grade", get_chain().ainvoke, _grade_inputs(question, doc_text)
         )
         return _parse_llm_grade(result)
-    except Exception:  # noqa: BLE001
+    except Exception:
         return None
 
 
@@ -107,13 +92,8 @@ def _fused_score(
     embed_sim: float | None,
 ) -> float | None:
     """Fuse signals into a single [0, 1] score. Missing signals redistribute weight."""
-    signals: list[tuple[float, float]] = []
-    if llm_grade is not None:
-        signals.append((llm_grade, W_LLM_GRADE))
-    if rerank_score is not None:
-        signals.append((rerank_score, W_RERANK))
-    if embed_sim is not None:
-        signals.append((embed_sim, W_EMBED_SIM))
+    factors = ((llm_grade, W_LLM_GRADE), (rerank_score, W_RERANK), (embed_sim, W_EMBED_SIM))
+    signals = [(value, weight) for value, weight in factors if value is not None]
     total_w = sum(w for _, w in signals)
     return sum(s * w for s, w in signals) / total_w if total_w > 0 else None
 
@@ -150,23 +130,18 @@ def score_documents(
     llm,
     min_score: float = DEFAULT_MIN_SCORE,
 ) -> list[Document]:
-    """Score + filter documents by fused relevance (sync).
-
-    Each document gets a continuous fused score (LLM grade + rerank + embed sim).
-    Documents below ``min_score`` are dropped; survivors are re-ranked by score.
-    Degrades to rerank-only (if LLM fails) or unchanged (if all signals absent).
-    """
+    """Apply per-document grading in input order."""
     if not documents:
         return documents
+    get_chain = _grade_chain(llm)
     scored: list[tuple[float | None, Document]] = []
     for doc in documents:
         rerank = _get_rerank_score(doc)
-        embed_sim = None
         try:
-            llm_grade = _llm_grade_document(llm, question, doc.page_content)
+            llm_grade = _llm_grade_document(get_chain, question, doc.page_content)
         except Exception:  # noqa: BLE001
             llm_grade = None
-        fused = _fused_score(llm_grade, rerank, embed_sim)
+        fused = _fused_score(llm_grade, rerank, None)
         scored.append((fused, doc))
     selected = _select_scored_documents(scored, min_score)
     log.debug(f"per-doc scoring: {len(selected)}/{len(documents)} docs retained")
@@ -183,11 +158,12 @@ async def ascore_documents(
     if not documents:
         return documents
 
+    get_chain = _grade_chain(llm)
+
     async def _score_one(doc: Document) -> tuple[float | None, Document]:
         rerank = _get_rerank_score(doc)
-        embed_sim = None
-        llm_grade = await _allm_grade_document(llm, question, doc.page_content)
-        fused = _fused_score(llm_grade, rerank, embed_sim)
+        llm_grade = await _allm_grade_document(get_chain, question, doc.page_content)
+        fused = _fused_score(llm_grade, rerank, None)
         return fused, doc
 
     results = await asyncio.gather(*[_score_one(d) for d in documents], return_exceptions=True)

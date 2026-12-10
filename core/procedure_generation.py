@@ -97,15 +97,17 @@ def _eligible_evidence(evidence, question):
         language = "zh"
     if not evidence or language != "zh":
         return None
-    from core.retrieval.scoring import probability
+    from core.retrieval.scoring import probability, raw_logit_probability
 
     def measured_probability(item):
         metadata = item.get("metadata") or {}
-        if (
-            metadata.get("rerank_applied") is True
-            and metadata.get("rerank_output_space") == "probability"
-        ):
+        if metadata.get("rerank_applied") is not True:
+            return None
+        space = metadata.get("rerank_output_space")
+        if space == "probability":
             return probability(metadata.get("rerank_score"))
+        if space == "logit":
+            return raw_logit_probability(metadata.get("rerank_score"))
         return None
 
     languages = [_language(item["content"]) for item in evidence]

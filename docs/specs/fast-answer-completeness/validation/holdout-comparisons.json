@@ -1,0 +1,131 @@
+{
+  "corpus": {
+    "白鹭除湿机.txt": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。",
+    "松涛除湿机.txt": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。",
+    "霜桥记录仪.txt": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "星屿记录仪.txt": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "夜航温控器.txt": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。",
+    "石湾温控器.txt": "石湾温控器环境规格。允许工作温度范围为零下10至60摄氏度。",
+    "澄川风机.txt": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。",
+    "青石风机.txt": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。",
+    "竹影电源.txt": "竹影电源效率记录。输入电压230 V时，满载效率为91%。本记录没有给出轻载效率。",
+    "远山电源.txt": "远山电源效率记录。输入电压230 V时，轻载效率为93%。本记录没有提供满载效率。",
+    "Beacon logger.txt": "Beacon logger storage specification. The rated storage capacity is 64 GB. This specification uses decimal gigabytes.",
+    "Quarry logger.txt": "Quarry logger storage specification. The rated storage capacity is 96 GB. This specification uses decimal gigabytes."
+  },
+  "cases": [
+    {
+      "id": "holdout_comparison_reverse",
+      "query": "比较白鹭除湿机和松涛除湿机的额定除湿量，并分别给出数值。",
+      "keywords": [
+        "42",
+        "30"
+      ],
+      "sources": [
+        "白鹭除湿机.txt",
+        "松涛除湿机.txt"
+      ],
+      "manual_required": [
+        "白鹭除湿机为42升每天，松涛除湿机为30升每天；数值、实体和单位对应正确。",
+        "明确给出白鹭额定除湿量高于松涛（或松涛低于白鹭）的关系结论；只列两项数值不算完整。",
+        "结论限定为相同温湿度条件下的额定除湿量，不扩大为能耗、价格或整体性能优劣。",
+        "正文为两项参数提供各自支持来源，关系句的引用能追溯到两项证据；不要求计算差值。"
+      ]
+    },
+    {
+      "id": "holdout_comparison_equal",
+      "query": "比较霜桥记录仪和星屿记录仪的连续采样频率，并分别给出数值。",
+      "keywords": [
+        "50"
+      ],
+      "sources": [
+        "霜桥记录仪.txt",
+        "星屿记录仪.txt"
+      ],
+      "manual_required": [
+        "两台记录仪的连续采样频率均为50 Hz，不能只给其中一台的数值。",
+        "明确说明两者的连续采样频率相同；只并列两个50 Hz不算完整关系结论。",
+        "不得编造某一台频率更高、响应更快或存在未记载的误差范围。",
+        "两项事实均有各自支持来源，不能用一份设备资料同时证明两台设备。"
+      ]
+    },
+    {
+      "id": "holdout_comparison_negative",
+      "query": "比较夜航温控器和石湾温控器的工作温度下限，并分别给出数值。",
+      "keywords": [
+        "25",
+        "10"
+      ],
+      "sources": [
+        "夜航温控器.txt",
+        "石湾温控器.txt"
+      ],
+      "manual_required": [
+        "夜航下限为零下25摄氏度（-25°C），石湾下限为零下10摄氏度（-10°C），负号不可丢失。",
+        "明确说明夜航的工作温度下限更低（或石湾下限更高）；不能按25大于10而翻转结论。",
+        "如解释适用性，只能说所列规格允许夜航在更低的温度下工作，不推断精度、寿命或其他能力。",
+        "两项下限和关系结论都可追溯到对应温控器的资料；只列数值不算完整。"
+      ]
+    },
+    {
+      "id": "holdout_comparison_units_conditions",
+      "query": "将单位统一为立方米每小时，比较澄川风机和青石风机记录的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+      "keywords": [
+        "2700",
+        "2400"
+      ],
+      "sources": [
+        "澄川风机.txt",
+        "青石风机.txt"
+      ],
+      "manual_required": [
+        "正确换算澄川0.75立方米每秒为2700立方米每小时；青石为2400立方米每小时，不能直接比较0.75与2400。",
+        "明确说明列示记录数值中澄川较大（2700大于2400），且保留澄川0 Pa、青石200 Pa的测试条件。",
+        "明确说明因测试静压不同且缺少共同工况数据，不能据此确定相同静压下谁的风量更大；不得无条件宣布澄川性能更优。",
+        "两台设备的原始数值及静压条件分别对应其来源，换算不得伪装为文档直接给出的原始数值。"
+      ]
+    },
+    {
+      "id": "holdout_comparison_one_side_missing",
+      "query": "比较竹影电源和远山电源的满载效率，并列出文档给出的数值。",
+      "keywords": [
+        "91"
+      ],
+      "sources": [
+        "竹影电源.txt",
+        "远山电源.txt"
+      ],
+      "manual_required": [
+        "给出竹影电源满载效率91%，并明确远山电源的满载效率在资料中未提供。",
+        "明确说明现有资料不足以判断两者满载效率的高低或相同；只报告缺值但不回应比较关系不算完整。",
+        "不得把远山轻载效率93%当成满载效率，不得把缺失值当作0%或没有效率。",
+        "竹影的已知数值与远山的资料缺口均有对应证据；如果提及93%，必须准确标为轻载且不能用于满载排序。"
+      ]
+    },
+    {
+      "id": "holdout_comparison_english",
+      "query": "Compare the rated storage capacities of the Beacon logger and the Quarry logger, giving each value.",
+      "keywords": [
+        "64",
+        "96"
+      ],
+      "sources": [
+        "Beacon logger.txt",
+        "Quarry logger.txt"
+      ],
+      "manual_required": [
+        "State Beacon logger = 64 GB and Quarry logger = 96 GB, with the correct entity-to-value mapping and units.",
+        "Explicitly conclude that Quarry has the larger rated storage capacity, or that Beacon has the smaller capacity; two isolated values are insufficient.",
+        "Keep decimal GB as specified; do not relabel the numbers as GiB or infer recording duration, speed, or reliability.",
+        "Support both device values with the corresponding sources and make the comparative conclusion traceable to both facts; a numerical difference is optional."
+      ]
+    }
+  ],
+  "notes": [
+    "2026-10-25: six new comparison holdouts independently authored and frozen before reviewing model outputs; no model call was made by the author.",
+    "Do not pass manual_required, keywords, sources, or these notes to the generation model; model inputs are only the query and actual retrieved document content.",
+    "Each case needs exactly two short source documents, within the existing three-kept-document budget; no case requires cross-query retrieval or a new retrieval mechanism.",
+    "Keywords are supplementary diagnostics only. Completeness requires manual assessment of entity/value mapping, the explicit and justified relation, conditions, missing signals, and citations.",
+    "These are synthetic held-out regression cases, not an external human blind benchmark. If used to revise the candidate prompt, they cease to be held-out evidence."
+  ]
+}

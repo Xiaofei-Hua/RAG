@@ -1,17 +1,9 @@
-"""
-Externalised dataset loader for evaluation cases.
-
-Supports YAML and JSON. The default golden dataset lives at
-``data/eval/golden.yaml``. Cases can also be promoted from production
-feedback (see ``agent/eval/candidates.py``) and merged into the dataset.
-
-The legacy in-code cases (``agent/eval/cases.py``) are retained as a
-fallback for backward compatibility.
-"""
+"""Load JSON or YAML evaluation cases and append reviewed candidates to golden datasets."""
 
 from __future__ import annotations
 
 import json
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
@@ -22,32 +14,23 @@ DEFAULT_DATASET_PATH = "data/eval/golden.yaml"
 
 
 def _case_from_dict(raw: dict[str, Any]) -> EvalCase:
-    """Build an EvalCase from a raw dict, tolerating missing fields."""
-    return EvalCase(
-        id=raw.get("id", ""),
-        query=raw.get("query", ""),
-        expected_sections=list(raw.get("expected_sections", []) or []),
-        expected_keywords=list(raw.get("expected_keywords", []) or []),
-        expected_intent=raw.get("expected_intent", "rag_query"),
-        expected_min_sources=int(raw.get("expected_min_sources", 0) or 0),
-        difficulty=raw.get("difficulty", "medium"),
-        reference_answer=raw.get("reference_answer", "") or "",
-        expected_context_ids=list(raw.get("expected_context_ids", []) or []),
-        tags=list(raw.get("tags", []) or []),
-        source=raw.get("source", "seed"),
-    )
+    """Apply EvalCase defaults to absent fields and normalize legacy collection values."""
+    values = {f.name: raw[f.name] for f in fields(EvalCase) if f.name in raw}
+    for key in (
+        "expected_sections",
+        "expected_keywords",
+        "expected_context_ids",
+        "answer_assertions",
+        "tags",
+    ):
+        values[key] = list(values.get(key) or [])
+    values["expected_min_sources"] = int(values.get("expected_min_sources") or 0)
+    values["reference_answer"] = values.get("reference_answer") or ""
+    return EvalCase(**values)
 
 
 def load_dataset(path: str | None = None) -> list[EvalCase]:
-    """
-    Load evaluation cases from a YAML or JSON file.
-
-    Args:
-        path: Dataset path. Defaults to ``DEFAULT_DATASET_PATH``.
-
-    Returns:
-        List of EvalCase. Returns an empty list if the file is missing.
-    """
+    """Load YAML/JSON cases by ID, using the last row for a duplicate ID."""
     path = path or DEFAULT_DATASET_PATH
     p = Path(path)
     if not p.exists():
@@ -74,31 +57,18 @@ def load_dataset(path: str | None = None) -> list[EvalCase]:
     if not isinstance(cases_raw, list):
         raise ValueError(f"Dataset {path} must contain a top-level 'cases' list")
 
-    cases = [_case_from_dict(c) for c in cases_raw if isinstance(c, dict)]
-    # De-duplicate by id, keeping the last occurrence.
-    seen: dict[str, EvalCase] = {}
-    for c in cases:
-        key = c.id or c.query
-        seen[key] = c
+    seen = {}
+    for raw in cases_raw:
+        if isinstance(raw, dict):
+            case = _case_from_dict(raw)
+            seen[case.id or case.query] = case
     cases = list(seen.values())
-
     log.info(f"Loaded {len(cases)} eval cases from {path}")
     return cases
 
 
 def append_cases(path: str, new_cases: list[EvalCase]) -> int:
-    """
-    Append new cases to a YAML dataset file (used when promoting candidates).
-
-    Existing ids are skipped to avoid duplicates. Returns the number of cases
-    actually appended.
-
-    The whole file is rewritten with a single top-level ``cases:`` key: the
-    previous implementation appended a fresh ``cases:`` mapping on every call
-    (append mode), and PyYAML ``safe_load`` keeps only the LAST duplicate
-    top-level key — so every previously-promoted case was silently lost on the
-    next promotion (B5).
-    """
+    """Rewrite the single cases mapping, preserving existing order and appending new IDs."""
     existing = load_dataset(path)
     seen = {c.id for c in existing if c.id}
     to_add = [c for c in new_cases if c.id and c.id not in seen]
@@ -108,20 +78,9 @@ def append_cases(path: str, new_cases: list[EvalCase]) -> int:
     import yaml
 
     def _to_dict(c: EvalCase) -> dict[str, Any]:
-        d: dict[str, Any] = {
-            "id": c.id,
-            "query": c.query,
-            "expected_sections": c.expected_sections,
-            "expected_keywords": c.expected_keywords,
-            "expected_intent": c.expected_intent,
-            "expected_min_sources": c.expected_min_sources,
-            "difficulty": c.difficulty,
-            "reference_answer": c.reference_answer,
-            "tags": c.tags,
-            "source": c.source,
-        }
-        if c.expected_context_ids:
-            d["expected_context_ids"] = c.expected_context_ids
+        d = {f.name: getattr(c, f.name) for f in fields(EvalCase)}
+        if context_ids := d.pop("expected_context_ids"):
+            d["expected_context_ids"] = context_ids
         return d
 
     # Preserve existing order, then append new cases.

@@ -6,6 +6,8 @@ Handles session management endpoints.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
@@ -14,16 +16,11 @@ from utils.log_utils import log
 router = APIRouter()
 
 
-# =============================================================================
-# Models
-# =============================================================================
-
-
 class SessionInfo(BaseModel):
     """Session information model."""
 
     session_id: str
-    message_count: int
+    message_count: int | None
     title: str = ""
     created_at: float | None = None
     last_active: float | None = None
@@ -34,6 +31,9 @@ class SessionListResponse(BaseModel):
 
     sessions: list[SessionInfo]
     total: int
+    complete: bool = True
+    degraded: bool = False
+    backend: str = "legacy"
 
 
 class SessionCreateResponse(BaseModel):
@@ -43,11 +43,6 @@ class SessionCreateResponse(BaseModel):
     message: str
 
 
-# =============================================================================
-# Dependencies
-# =============================================================================
-
-
 async def get_session_memory():
     """Get session memory instance."""
     from core.memory.redis_memory import get_session_memory
@@ -55,9 +50,23 @@ async def get_session_memory():
     return get_session_memory()
 
 
-# =============================================================================
-# Endpoints
-# =============================================================================
+@contextmanager
+def session_operation(action):
+    try:
+        yield
+    except HTTPException:
+        raise
+    except Exception as exc:
+        log.error("Failed to {}: {}", action, type(exc).__name__)
+        raise HTTPException(500, "服务暂时不可用，请稍后重试")
+
+
+async def clear_session_record(memory, session_id, *, deleted):
+    with session_operation("delete session" if deleted else "clear session"):
+        if not await memory.clear_session(session_id):
+            raise HTTPException(503, "会话删除未完成，请稍后重试")
+        state = "deleted" if deleted else "cleared"
+        return {"status": "success", "message": f"Session {session_id} {state}"}
 
 
 @router.post("", response_model=SessionCreateResponse)
@@ -75,29 +84,30 @@ async def create_session():
 
 @router.get("", response_model=SessionListResponse)
 async def list_sessions(
-    skip: int = 0,
+    skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=200),
     session_memory=Depends(get_session_memory),
 ):
     """List all active sessions."""
-    try:
-        sessions, total = await session_memory.list_sessions(skip, limit)
+    with session_operation("list sessions"):
+        if callable(getattr(session_memory, "read_session_list", None)):
+            result = await session_memory.read_session_list(skip, limit)
+            if not result.available:
+                raise HTTPException(status_code=503, detail="会话列表暂时不可用，请稍后重试")
+            sessions, total = result.sessions, result.total
+            coverage = {
+                "complete": result.complete,
+                "degraded": result.degraded,
+                "backend": result.backend,
+            }
+        else:
+            sessions, total = await session_memory.list_sessions(skip, limit)
+            coverage = {}
         return SessionListResponse(
-            sessions=[
-                SessionInfo(
-                    session_id=s["session_id"],
-                    message_count=s.get("message_count", 0),
-                    title=s.get("title", ""),
-                    created_at=s.get("created_at"),
-                    last_active=s.get("last_active"),
-                )
-                for s in sessions
-            ],
+            sessions=[SessionInfo.model_validate({"message_count": 0, **row}) for row in sessions],
             total=total,
+            **coverage,
         )
-    except Exception as e:
-        log.error(f"Failed to list sessions: {e}")
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
 
 
 @router.get("/{session_id}", response_model=SessionInfo)
@@ -106,7 +116,7 @@ async def get_session(
     session_memory=Depends(get_session_memory),
 ):
     """Get session details."""
-    try:
+    with session_operation("get session"):
         info = await session_memory.get_session_info(session_id)
 
         if not info.get("exists", False):
@@ -117,12 +127,6 @@ async def get_session(
             message_count=info.get("message_count", 0),
         )
 
-    except HTTPException:
-        raise
-    except Exception as e:
-        log.error(f"Failed to get session: {e}")
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
-
 
 @router.post("/{session_id}/extend")
 async def extend_session(
@@ -130,16 +134,11 @@ async def extend_session(
     session_memory=Depends(get_session_memory),
 ):
     """Refresh a session's last-active timestamp."""
-    try:
+    with session_operation("extend session"):
         if not await session_memory.session_exists(session_id):
             raise HTTPException(status_code=404, detail="Session not found")
         await session_memory.register_session(session_id)
         return {"status": "success", "message": f"Session {session_id} extended"}
-    except HTTPException:
-        raise
-    except Exception as e:
-        log.error(f"Failed to extend session: {e}")
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
 
 
 @router.delete("/{session_id}")
@@ -148,10 +147,4 @@ async def delete_session(
     session_memory=Depends(get_session_memory),
 ):
     """Delete a session and its history."""
-    try:
-        await session_memory.clear_session(session_id)
-        return {"status": "success", "message": f"Session {session_id} deleted"}
-
-    except Exception as e:
-        log.error(f"Failed to delete session: {e}")
-        raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
+    return await clear_session_record(session_memory, session_id, deleted=True)

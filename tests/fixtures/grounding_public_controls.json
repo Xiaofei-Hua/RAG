@@ -1,0 +1,229 @@
+{
+  "provenance": "Agent-curated control claims from the frozen public development split; truth is relative to quoted context. Not human business labels. Source attribution and CC BY-SA 4.0: data/benchmark/public_qa/README.md.",
+  "cases": [
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "title": "萤火虫工作室",
+      "dataset": "cmrc2018",
+      "context": "萤火虫工作室是一家总部设在英国伦敦和康涅狄格州坎顿，并在苏格兰阿伯丁设有质量部门的电子游戏开发商。1999年8月，西蒙·布雷德伯里，埃里克·乌列特和大卫·莱斯特成立萤火虫工作室，一起开发了很多游戏，包括非常成功的“凯撒” 和“王国霸主”系列。公司成立后，萤火虫工作室发布了一个未来前景规划：\"“萤火虫工作室要创造一个人们游戏其中的引人瞩目的新世界。我们要提供一个丰富多彩的游戏环境，令玩家在我们的图像和编码技术不断提升的游戏世界中感到愉快。我们的专长是在游戏中开发战略，而我们今后要继续发展，与我们精彩的视觉效果，引人瞩目的人物和易于上手的特点相结合。如果我们能这样完成工作，玩家将会发现一个自己创造的，加进自己个性的世界”\"。该公司将市场定位于PC(Windows)和苹果电脑上的即时战略游戏领域，特别是公司成功的“要塞”系列。目前，他们正在开发PC和Xbox360上的次时代游戏。",
+      "claims": [
+        {
+          "text": "萤火虫工作室成立于1999年8月。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "萤火虫工作室成立于2009年8月。",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "萤火虫工作室在苏格兰阿伯丁设有质量部门。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "萤火虫工作室拥有五百名员工。",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "title": "廖立",
+      "dataset": "cmrc2018",
+      "context": "廖立，字公渊，武陵临沅人。东汉末及三国时蜀汉官员。赤壁之战后，刘备得荆州，刘琦死后刘备自领荆州牧，并辟廖立为从事，廖立当时还未满三十，已被刘备擢升为长沙太守。建安二十年（215年），吕蒙袭取荆州，廖立弃城逃走，奔向益州跟随刘备，刘备因为赏识他，并没有责怪廖立弃城奔蜀，反而任命他为巴郡太守。建安二十四年（219年），刘备称汉中王，任命廖立为侍中。后主刘禅继位后迁任长水校尉。廖立一直认为自己的才能和名气都应该是诸葛亮第二，但实际上他却在李严等人之下，为此他经常耿耿于怀。有一次他向丞相掾李邵和蒋琬批评先帝刘备用兵失当，每每劳动兵众而无收获，甚至令自己身犯险地；又指关羽只有勇名而无军纪，致令荆州被夺；又称当朝大臣向朗、文恭、郭攸之都是平凡的人，根本不能担任重任；又指王连聚歛钱财，令百姓受害。李邵及蒋琬听后将廖立的话告诉诸葛亮，诸葛亮于是上表廖立「诽谤先帝，疪毁群臣」，废他为庶民，流放汶山郡，与妻子和子女在汶山耕种，自给自足。廖立听到诸葛亮逝世的消息后，曾垂泪叹道：「吾终为左衽矣！」表示不能回归仕途的绝望。最终在汶山逝世。诸葛亮：「庞统、廖立，楚之良才，当赞兴世业者也。」姜维：「廖立意气不衰，言论自若。」陈寿：「廖立以才拔进。览其举措，迹其规矩，招祸取咎，无不自己也。」《三国志·蜀书·廖立传》",
+      "claims": [
+        {
+          "text": "建安二十四年，刘备任命廖立为侍中。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "廖立最终在长沙逝世。",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "廖立被流放汶山郡。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "廖立喜欢在夜间读诗。",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "title": "台北市万华区龙山国民小学",
+      "dataset": "cmrc2018",
+      "context": "台北市万华区龙山国民小学，简称龙山国小，是台湾台北市万华区的市立小学。前身为「艋舺第二公学校」，于1919年4月1日假艋舺祖师庙创校，同日奉令指定为「台湾公立女子高等普通学校」（今中山女高）代用附属公学校。1921年随女子高等普通学校改制，再指定艋舺第二公学校为「台北州立女子高等普通学校」代用附属公学校。1922年，改「龙山公学校」，并同时再为改制的「台北第三高等女学校」附属公学校。1928年，终止三高女附属公学校，仍为龙山公学校。1941年，依「国民学校令」改「龙山国民学校」，校名于战后沿用。1968年台湾实施九年国民教育后，改为「台北市龙山区龙山国民小学」；1990年因台北市行政区重划，改「台北市万华区龙山国民小学」。认真学习<br>认真游戏诚：诚真实在<br>正：正大光明<br>勤：勤奋节俭<br>朴：朴实无华<br>龙山龙山你看龙山，<br>一龙叫起万龙动，<br>卷著瑞气满天红，<br>登龙门前香月桂，<br>龙山冠绝四海风，<br>你看啊你看啊，堂堂的团结阵，<br>哈哈哈哈，你听啊你听啊 ，<br>愉快的和乐颂，<br>龙山龙山龙山龙山，我们的龙山",
+      "claims": [
+        {
+          "text": "龙山国小于1919年4月1日创校。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "龙山国小于1929年4月1日创校。",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "龙山国小位于台北市万华区。",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "龙山国小有一千二百名学生。",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "title": "Ludwig Friedrich Leopold von Gerlach",
+      "dataset": "hotpotqa",
+      "context": "(Ludwig Friedrich) Leopold von Gerlach (17 September 1790 – 10 January 1861) was a Prussian army general, adjutant to Frederick William IV of Prussia and a Protestant conservative associate of Otto von Bismarck.",
+      "claims": [
+        {
+          "text": "Leopold von Gerlach was a Prussian army general.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "Leopold von Gerlach died in 1871.",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "Leopold von Gerlach was an adjutant to Frederick William IV of Prussia.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "Leopold von Gerlach wrote three novels.",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "title": "International Imitation Hemingway Competition",
+      "dataset": "hotpotqa",
+      "context": "Also known as \"The Bad Hemingway Contest,\" The International Imitation Hemingway Competition is an annual writing competition begun in Century City, California.  Started in 1977 as a \"promotional gag\", and held for nearly thirty years, the contest pays mock homage to Ernest Hemingway by encouraging authors to submit a 'really good page of really bad Hemingway' in a Hemingway-esque style.",
+      "claims": [
+        {
+          "text": "The International Imitation Hemingway Competition started in 1977.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "The contest paid homage to William Shakespeare.",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "The competition began in Century City, California.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "The winner of the contest received ten thousand dollars.",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "title": "Huguenot",
+      "dataset": "squad2",
+      "context": "Barred by the government from settling in New France, Huguenots led by Jessé de Forest, sailed to North America in 1624 and settled instead in the Dutch colony of New Netherland (later incorporated into New York and New Jersey); as well as Great Britain's colonies, including Nova Scotia. A number of New Amsterdam's families were of Huguenot origin, often having emigrated as refugees to the Netherlands in the previous century. In 1628 the Huguenots established a congregation as L'Église française à la Nouvelle-Amsterdam (the French church in New Amsterdam). This parish continues today as L'Eglise du Saint-Esprit, part of the Episcopal (Anglican) communion, and welcomes Francophone New Yorkers from all over the world. Upon their arrival in New Amsterdam, Huguenots were offered land directly across from Manhattan on Long Island for a permanent settlement and chose the harbor at the end of Newtown Creek, becoming the first Europeans to live in Brooklyn, then known as Boschwick, in the neighborhood now known as Bushwick.",
+      "claims": [
+        {
+          "text": "Huguenots led by Jesse de Forest sailed to North America in 1624.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "The Huguenots established the French church in New Amsterdam in 1728.",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "The parish continues as L’Eglise du Saint-Esprit in the Episcopal communion.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "The original congregation had exactly two hundred members.",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "title": "Prime_number",
+      "dataset": "squad2",
+      "context": "Most early Greeks did not even consider 1 to be a number, so they could not consider it to be a prime. By the Middle Ages and Renaissance many mathematicians included 1 as the first prime number. In the mid-18th century Christian Goldbach listed 1 as the first prime in his famous correspondence with Leonhard Euler -- who did not agree. In the 19th century many mathematicians still considered the number 1 to be a prime. For example, Derrick Norman Lehmer's list of primes up to 10,006,721, reprinted as late as 1956, started with 1 as its first prime. Henri Lebesgue is said to be the last professional mathematician to call 1 prime. By the early 20th century, mathematicians began to accept that 1 is not a prime number, but rather forms its own special category as a \"unit\".",
+      "claims": [
+        {
+          "text": "Christian Goldbach listed 1 as the first prime in his correspondence with Euler.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "Leonhard Euler agreed with Goldbach that 1 was prime.",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "Lehmer’s list included primes up to 10,006,721.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "Lehmer’s list was printed in exactly five thousand copies.",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "title": "European_Union_law",
+      "dataset": "squad2",
+      "context": "The second main legislative body is the Council, which is composed of different ministers of the member states. The heads of government of member states also convene a \"European Council\" (a distinct body) that the TEU article 15 defines as providing the 'necessary impetus for its development and shall define the general political directions and priorities'. It meets each six months and its President (currently former Poland Prime Minister Donald Tusk) is meant to 'drive forward its work', but it does not itself 'legislative functions'. The Council does this: in effect this is the governments of the member states, but there will be a different minister at each meeting, depending on the topic discussed (e.g. for environmental issues, the member states' environment ministers attend and vote; for foreign affairs, the foreign ministers, etc.). The minister must have the authority to represent and bin the member states in decisions. When voting takes place it is weighted inversely to member state size, so smaller member states are not dominated by larger member states. In total there are 352 votes, but for most acts there must be a qualified majority vote, if not consensus. TEU article 16(4) and TFEU article 238(3) define this to mean at least 55 per cent of the Council members (not votes) representing 65 per cent of the population of the EU: currently this means around 74 per cent, or 260 of the 352 votes. This is critical during the legislative process.",
+      "claims": [
+        {
+          "text": "The passage describes a total of 352 votes in the Council.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "The passage describes a total of 452 votes in the Council.",
+          "label": "contradicted",
+          "supported": false
+        },
+        {
+          "text": "The European Council meets each six months according to the passage.",
+          "label": "supported",
+          "supported": true
+        },
+        {
+          "text": "Every Council meeting lasts exactly four hours.",
+          "label": "not_mentioned",
+          "supported": false
+        }
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { apiUrl } from '@/utils/api'
 
 export interface ChatMessage {
+  id?: string
   role: 'user' | 'assistant' | 'system'
   content: string
   timestamp?: number
@@ -13,6 +14,7 @@ export interface ChatMessage {
   metadata?: Record<string, any>
   structuredAnswer?: StructuredAnswer | null
   feedbackSubmitted?: boolean
+  correctionStatus?: string
 }
 
 export interface SourceDocument {
@@ -20,6 +22,13 @@ export interface SourceDocument {
   source?: string
   title?: string
   score: number | null
+  document_id?: string | null
+  ingestion_generation?: string | null
+  file_hash?: string | null
+  chunk_id?: string | null
+  page?: number | null
+  section?: string | null
+  original_available?: boolean
 }
 
 export interface ChatResponse {
@@ -66,7 +75,23 @@ export const useChatStore = defineStore('chat', () => {
   const currentIntent = ref<string>('')
   const currentNode = ref<string>('')
   const mode = ref<'thinking' | 'fast'>('thinking')
-  let streamAbort: AbortController | null = null
+  let activeController: AbortController | null = null
+
+  function cancelPending() {
+    activeController?.abort()
+    activeController = null
+    isLoading.value = false
+    isStreaming.value = false
+    currentIntent.value = ''
+    currentNode.value = ''
+    for (const message of messages.value) message.isStreaming = false
+  }
+
+  function beginRequest() {
+    cancelPending()
+    activeController = new AbortController()
+    return activeController.signal
+  }
 
   // Getters
   const messageCount = computed(() => messages.value.length)
@@ -79,42 +104,41 @@ export const useChatStore = defineStore('chat', () => {
     }
   }
 
-  async function sendMessage(content: string): Promise<ChatResponse | null> {
-    if (!content.trim()) return null
+  function startChat(content: string) {
+    const signal = beginRequest()
+    messages.value.push({ role: 'user', content, timestamp: Date.now() })
+    error.value = null
+    return signal
+  }
 
-    // Add user message
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: content.trim(),
-      timestamp: Date.now(),
-    }
-    messages.value.push(userMessage)
+  function postChat(message: string, stream: boolean, signal: AbortSignal) {
+    return fetch(apiUrl(stream ? 'api/chat/stream' : 'api/chat'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal,
+      body: JSON.stringify({ message, session_id: sessionId.value, stream, mode: mode.value }),
+    })
+  }
+
+  async function sendMessage(content: string): Promise<ChatResponse | null> {
+    const text = content.trim()
+    if (!text) return null
+    const signal = startChat(text)
 
     isLoading.value = true
-    error.value = null
 
     try {
-      const response = await fetch(apiUrl('api/chat'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: content.trim(),
-          session_id: sessionId.value,
-          stream: false,
-          mode: mode.value,
-        }),
-      })
+      const response = await postChat(text, false, signal)
+      if (signal.aborted) return null
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
       const data: ChatResponse = await response.json()
+      if (signal.aborted) return null
 
-      // Add assistant message
-      const assistantMessage: ChatMessage = {
+      messages.value.push({
         role: 'assistant',
         content: data.response,
         timestamp: Date.now(),
@@ -123,20 +147,16 @@ export const useChatStore = defineStore('chat', () => {
         processingTime: data.processing_time_ms,
         metadata: data.metadata,
         structuredAnswer: data.metadata?.structured_answer || null,
-      }
-      messages.value.push(assistantMessage)
+      })
 
-      // Update session ID if new
-      if (data.session_id !== sessionId.value) {
-        sessionId.value = data.session_id
-      }
+      sessionId.value = data.session_id
 
       return data
     } catch (e: any) {
+      if (signal.aborted) return null
       error.value = e.message || '发送消息失败'
       console.error('Send message error:', e)
 
-      // Add error message
       messages.value.push({
         role: 'assistant',
         content: '抱歉，发生了错误。请稍后重试。',
@@ -145,56 +165,40 @@ export const useChatStore = defineStore('chat', () => {
 
       throw e
     } finally {
-      isLoading.value = false
+      if (!signal.aborted) {
+        isLoading.value = false
+        activeController = null
+      }
     }
   }
 
   async function sendMessageStream(content: string): Promise<void> {
-    if (!content.trim()) return
+    const text = content.trim()
+    if (!text) return
+    const signal = startChat(text)
 
-    // Add user message
-    const userMessage: ChatMessage = {
-      role: 'user',
-      content: content.trim(),
-      timestamp: Date.now(),
-    }
-    messages.value.push(userMessage)
-
-    // Add placeholder for assistant message
-    const assistantIndex = messages.value.length
+    const assistantId = generateSessionId()
     messages.value.push({
+      id: assistantId,
       role: 'assistant',
       content: '',
       timestamp: Date.now(),
       isStreaming: true,
     })
 
+    const assistant = computed(() => messages.value.find(message => message.id === assistantId))
     isStreaming.value = true
-    streamAbort = new AbortController()
-    error.value = null
-    currentIntent.value = ''
-    currentNode.value = ''
 
+    let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
     try {
-      const response = await fetch(apiUrl('api/chat/stream'), {
-        signal: streamAbort.signal,
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: content.trim(),
-          session_id: sessionId.value,
-          stream: true,
-          mode: mode.value,
-        }),
-      })
+      const response = await postChat(text, true, signal)
+      if (signal.aborted) return
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
-      const reader = response.body?.getReader()
+      reader = response.body?.getReader()
       if (!reader) {
         throw new Error('No reader available')
       }
@@ -204,6 +208,10 @@ export const useChatStore = defineStore('chat', () => {
 
       while (true) {
         const { done, value } = await reader.read()
+        if (signal.aborted) {
+          await reader.cancel()
+          return
+        }
         if (done) break
 
         buffer += decoder.decode(value, { stream: true })
@@ -211,33 +219,34 @@ export const useChatStore = defineStore('chat', () => {
         buffer = lines.pop() || ''
 
         for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const event: StreamEvent = JSON.parse(line.slice(6))
-              handleStreamEvent(event, assistantIndex)
-            } catch (e) {
-              console.error('Failed to parse event:', line, e)
-            }
+          if (!line.startsWith('data: ') || signal.aborted || !assistant.value) continue
+          try {
+            handleStreamEvent(JSON.parse(line.slice(6)), assistant.value)
+          } catch (e) {
+            console.error('Failed to parse event:', line, e)
           }
         }
       }
 
-      if (messages.value[assistantIndex]?.isStreaming) {
-        markIncomplete(assistantIndex, 'stream_ended')
-      }
+      if (assistant.value?.isStreaming) markIncomplete(assistant.value, 'stream_ended')
     } catch (e: any) {
-      const cancelled = e.name === 'AbortError'
-      if (!cancelled) error.value = e.message || '流式输出失败'
-      markIncomplete(assistantIndex, cancelled ? 'cancelled' : 'stream_error')
+      if (signal.aborted) return
+      error.value = e.message || '流式输出失败'
+      console.error('Stream error:', e)
+
+      if (assistant.value) markIncomplete(assistant.value, 'stream_error')
     } finally {
-      streamAbort = null
-      isStreaming.value = false
-      currentIntent.value = ''
-      currentNode.value = ''
+      reader?.releaseLock()
+      if (!signal.aborted) {
+        isStreaming.value = false
+        currentIntent.value = ''
+        currentNode.value = ''
+        activeController = null
+      }
     }
   }
 
-  function handleStreamEvent(event: StreamEvent, messageIndex: number) {
+  function handleStreamEvent(event: StreamEvent, message: ChatMessage) {
     switch (event.type) {
       case 'session':
         if (event.session_id && event.session_id !== sessionId.value) {
@@ -252,13 +261,11 @@ export const useChatStore = defineStore('chat', () => {
 
       case 'intent':
         currentIntent.value = event.intent || ''
-        if (messages.value[messageIndex]) {
-          messages.value[messageIndex].intent = event.intent || ''
-          messages.value[messageIndex].metadata = {
-            ...(messages.value[messageIndex].metadata || {}),
-            route: event.route || '',
-            force_rag: event.force_rag || false,
-          }
+        message.intent = event.intent || ''
+        message.metadata = {
+          ...(message.metadata || {}),
+          route: event.route || '',
+          force_rag: event.force_rag || false,
         }
         break
 
@@ -267,99 +274,107 @@ export const useChatStore = defineStore('chat', () => {
         break
 
       case 'token':
-        if (event.content && messages.value[messageIndex]) {
-          messages.value[messageIndex].content += event.content
+        if (event.content) {
+          message.content += event.content
         }
         break
 
       case 'done':
-        if (messages.value[messageIndex]) {
-          messages.value[messageIndex].isStreaming = false
-          if (event.full_response) {
-            messages.value[messageIndex].content = event.full_response
-          }
-          if (event.sources) {
-            messages.value[messageIndex].sources = event.sources
-          }
-          if (event.processing_time_ms !== undefined) {
-            messages.value[messageIndex].processingTime = event.processing_time_ms
-          }
-          if (event.metadata) {
-            messages.value[messageIndex].metadata = event.metadata
-            messages.value[messageIndex].structuredAnswer = event.metadata?.structured_answer || null
-          }
+        message.isStreaming = false
+        if (event.full_response) {
+          message.content = event.full_response
+        }
+        if (event.sources) {
+          message.sources = event.sources
+        }
+        if (event.processing_time_ms !== undefined) {
+          message.processingTime = event.processing_time_ms
+        }
+        if (event.metadata) {
+          message.metadata = event.metadata
+          message.structuredAnswer = event.metadata?.structured_answer || null
         }
         break
 
       case 'error':
         error.value = event.message || '未知错误'
-        markIncomplete(messageIndex, 'stream_error')
+        markIncomplete(message, 'stream_error')
         break
     }
   }
 
-  function markIncomplete(index: number, reason: string) {
-    const message = messages.value[index]
-    if (!message) return
+  function markIncomplete(message: ChatMessage, reason: string) {
     if (!message.content) message.content = reason === 'cancelled' ? '已停止生成。' : '回答未能生成，请重试。'
     message.isStreaming = false
     message.metadata = { ...message.metadata, generation_complete: false, status: 'incomplete', reason }
   }
 
   function stopStreaming() {
-    streamAbort?.abort()
+    if (!isStreaming.value) return
+    const message = messages.value.find(item => item.role === 'assistant' && item.isStreaming)
+    if (message) markIncomplete(message, 'cancelled')
+    cancelPending()
   }
 
   async function loadHistory(sid: string) {
+    const signal = beginRequest()
+    isLoading.value = true
+    error.value = null
     try {
-      const response = await fetch(apiUrl(`api/chat/history/${sid}?limit=50`))
+      const response = await fetch(apiUrl(`api/chat/history/${sid}?limit=50`), {
+        signal,
+      })
+      if (signal.aborted) return false
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`)
       }
 
       const data = await response.json()
-      const rawMessages: Array<{ role: string; content: string; timestamp?: number; metadata?: Record<string, any> }> = data.messages || []
+      if (signal.aborted) return false
+      const rawMessages: Array<{ role: string; content: string; timestamp?: number; sources?: SourceDocument[]; metadata?: ChatMessage['metadata'] }> = data.messages || []
       messages.value = rawMessages.map((m) => ({
         role: m.role as 'user' | 'assistant',
         content: m.content,
-        metadata: m.metadata,
         timestamp: m.timestamp ? m.timestamp * 1000 : Date.now(),
+        metadata: m.metadata,
+        sources: Array.isArray(m.sources) ? m.sources : [],
       }))
       sessionId.value = sid
+      return true
     } catch (e) {
+      if (signal.aborted) return false
+      error.value = '会话记录暂时无法加载，请稍后重试。'
       console.error('Load history error:', e)
+      return false
+    } finally {
+      if (!signal.aborted) {
+        isLoading.value = false
+        activeController = null
+      }
     }
   }
 
   function clearMessages() {
+    cancelPending()
     messages.value = []
   }
 
   function newSession() {
-    messages.value = []
+    clearMessages()
     sessionId.value = generateSessionId()
     error.value = null
-    currentIntent.value = ''
-    currentNode.value = ''
   }
 
-  /**
-   * Submit user feedback on an assistant message. Posts to /api/feedback with
-   * the trace_id/message_id carried in the message metadata (needed by the eval
-   * flywheel's on_negative_feedback arm). Marks the message as feedbackSubmitted
-   * on success so the UI can disable the buttons. Returns true on success.
-   */
+  // 反馈沿用消息的 trace_id / message_id，使负反馈能定位到推理记录。
   async function submitFeedback(
     msg: ChatMessage,
     feedbackType: 'THUMBS_UP' | 'THUMBS_DOWN' | 'CORRECTION' | 'FLAG',
     correctedAnswer?: string,
   ): Promise<boolean> {
-    const messageId = msg.metadata?.message_id || ''
-    const traceId = msg.metadata?.trace_id || ''
     const body: Record<string, string> = {
       session_id: sessionId.value,
-      message_id: messageId,
-      trace_id: traceId,
+      message_id: msg.metadata?.message_id || '',
+      trace_id: msg.metadata?.trace_id || '',
       feedback_type: feedbackType,
       content: '',
       original_answer: msg.content,

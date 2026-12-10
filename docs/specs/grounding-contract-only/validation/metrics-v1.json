@@ -1,0 +1,1124 @@
+{
+  "planned_logical": 16,
+  "scenes": [
+    {
+      "scene": "r1-K0",
+      "arm": "K0",
+      "head_before": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_after": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_stable": true,
+      "gpu": {
+        "models": [
+          {
+            "name": "qwen3.5:9b",
+            "model": "qwen3.5:9b",
+            "size": 8649499264,
+            "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "9.7B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-11-06T22:05:24.243137152+08:00",
+            "size_vram": 8649499264,
+            "context_length": 4096
+          }
+        ]
+      },
+      "unload_after": {
+        "model": "qwen3.5:9b",
+        "created_at": "2026-11-06T13:11:54.182303884Z",
+        "response": "",
+        "done": true,
+        "done_reason": "unload"
+      },
+      "logical": [
+        {
+          "group_id": "legacy_intro",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_intro",
+            "elapsed_ms": 120483.47921000095,
+            "claims": [
+              {
+                "claim_id": "legacy_intro",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 36620.716706042,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120483.49845499615,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120483.02822199912
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "legacy_fact",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_fact",
+            "elapsed_ms": 28465.846195998893,
+            "claims": [
+              {
+                "claim_id": "legacy_fact",
+                "supported": true,
+                "rationale": "检索内容片段 1 明确记载了赤砚电池模块在 8W 负载下运行时长为 9 小时，与声明内容一致。"
+              }
+            ],
+            "total": 1,
+            "judged": 1,
+            "unknown": 0,
+            "errors": [],
+            "budget_started_at": 36741.200405245,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 28465.86515299714,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 28450.55686900014
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_wrong",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_wrong",
+            "elapsed_ms": 120505.58305199957,
+            "claims": [
+              {
+                "claim_id": "zero_relation_wrong",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 36769.666517188,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120505.59756699658,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120505.2334810025
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_correct_existing",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_correct_existing",
+            "elapsed_ms": 120480.14532899833,
+            "claims": [
+              {
+                "claim_id": "zero_relation_correct_existing",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 36890.172323186,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120480.16051099694,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120479.8237310024
+                }
+              }
+            }
+          }
+        }
+      ],
+      "physical": [
+        {
+          "elapsed_ms": 60028.51477100194,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.72505200084,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 28445.383078003943,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段 1 明确记载了赤砚电池模块在 8W 负载下运行时长为 9 小时，与声明内容一致。\"}",
+          "completion_tokens": 2573,
+          "reasoning_chars": 8669
+        },
+        {
+          "elapsed_ms": 60001.008483995975,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60045.75994100014,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60006.76104200102,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60050.36918899714,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        }
+      ]
+    },
+    {
+      "scene": "r1-K1",
+      "arm": "K1",
+      "head_before": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_after": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_stable": true,
+      "gpu": {
+        "models": [
+          {
+            "name": "qwen3.5:9b",
+            "model": "qwen3.5:9b",
+            "size": 8649499264,
+            "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "9.7B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-11-06T22:12:01.115817241+08:00",
+            "size_vram": 8649499264,
+            "context_length": 4096
+          }
+        ]
+      },
+      "unload_after": {
+        "model": "qwen3.5:9b",
+        "created_at": "2026-11-06T13:18:41.389382204Z",
+        "response": "",
+        "done": true,
+        "done_reason": "unload"
+      },
+      "logical": [
+        {
+          "group_id": "legacy_intro",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_intro",
+            "elapsed_ms": 39248.203739996825,
+            "claims": [
+              {
+                "claim_id": "legacy_intro",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37017.589179818,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 39248.227318996214,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 39233.342586994695
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "legacy_fact",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_fact",
+            "elapsed_ms": 120572.78219200089,
+            "claims": [
+              {
+                "claim_id": "legacy_fact",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37056.837674746,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120572.80021200131,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120572.347567002
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_wrong",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_wrong",
+            "elapsed_ms": 120532.21885299718,
+            "claims": [
+              {
+                "claim_id": "zero_relation_wrong",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37177.410704084,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120532.23307099688,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120531.85716000007
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_correct_existing",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_correct_existing",
+            "elapsed_ms": 119916.07181500149,
+            "claims": [
+              {
+                "claim_id": "zero_relation_correct_existing",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37297.943186033,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 119916.09307900217,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 119895.13976899616
+                }
+              }
+            }
+          }
+        }
+      ],
+      "physical": [
+        {
+          "elapsed_ms": 39221.29494100227,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "",
+          "completion_tokens": 3789,
+          "reasoning_chars": 13163
+        },
+        {
+          "elapsed_ms": 60060.93481499556,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60051.62279600336,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60060.514377997606,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.469037995266,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60048.51613700157,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 59359.178386002895,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "",
+          "completion_tokens": 5704,
+          "reasoning_chars": 17558
+        }
+      ]
+    },
+    {
+      "scene": "r2-K1",
+      "arm": "K1",
+      "head_before": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_after": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_stable": true,
+      "gpu": {
+        "models": [
+          {
+            "name": "qwen3.5:9b",
+            "model": "qwen3.5:9b",
+            "size": 8649499264,
+            "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "9.7B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-11-06T22:18:47.934709663+08:00",
+            "size_vram": 8649499264,
+            "context_length": 4096
+          }
+        ]
+      },
+      "unload_after": {
+        "model": "qwen3.5:9b",
+        "created_at": "2026-11-06T13:24:48.74107802Z",
+        "response": "",
+        "done": true,
+        "done_reason": "unload"
+      },
+      "logical": [
+        {
+          "group_id": "legacy_intro",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_intro",
+            "elapsed_ms": 59898.23995399638,
+            "claims": [
+              {
+                "claim_id": "legacy_intro",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37424.408153827,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 59898.26646500296,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 59881.580847002624
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "legacy_fact",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_fact",
+            "elapsed_ms": 120448.96636500198,
+            "claims": [
+              {
+                "claim_id": "legacy_fact",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37484.306662589,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120448.98479300173,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120448.53158099431
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_wrong",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_wrong",
+            "elapsed_ms": 120574.01979399583,
+            "claims": [
+              {
+                "claim_id": "zero_relation_wrong",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37604.755842429,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120574.03367200459,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120573.60171800246
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_correct_existing",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_correct_existing",
+            "elapsed_ms": 59881.084811997425,
+            "claims": [
+              {
+                "claim_id": "zero_relation_correct_existing",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37725.33011215,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 59881.10617500206,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 59863.31265899935
+                }
+              }
+            }
+          }
+        }
+      ],
+      "physical": [
+        {
+          "elapsed_ms": 59870.48037700151,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "",
+          "completion_tokens": 5826,
+          "reasoning_chars": 21879
+        },
+        {
+          "elapsed_ms": 60060.92327999795,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60008.83634499769,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.301905996515,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.44342200423,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 59860.41026800376,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "",
+          "completion_tokens": 5699,
+          "reasoning_chars": 17640
+        }
+      ]
+    },
+    {
+      "scene": "r2-K0",
+      "arm": "K0",
+      "head_before": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_after": "f834a7e0234d509c61fb10b5bca7386dd4ae8aa7",
+      "head_stable": true,
+      "gpu": {
+        "models": [
+          {
+            "name": "qwen3.5:9b",
+            "model": "qwen3.5:9b",
+            "size": 8649499264,
+            "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+            "details": {
+              "parent_model": "",
+              "format": "gguf",
+              "family": "qwen35",
+              "families": [
+                "qwen35"
+              ],
+              "parameter_size": "9.7B",
+              "quantization_level": "Q4_K_M"
+            },
+            "expires_at": "2026-11-06T22:24:54.889886077+08:00",
+            "size_vram": 8649499264,
+            "context_length": 4096
+          }
+        ]
+      },
+      "unload_after": {
+        "model": "qwen3.5:9b",
+        "created_at": "2026-11-06T13:31:30.752608005Z",
+        "response": "",
+        "done": true,
+        "done_reason": "unload"
+      },
+      "logical": [
+        {
+          "group_id": "legacy_intro",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_intro",
+            "elapsed_ms": 120608.06724500435,
+            "claims": [
+              {
+                "claim_id": "legacy_intro",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37791.363282741,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120608.08516300312,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120607.65632599941
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "legacy_fact",
+          "status": "observed",
+          "result": {
+            "group_id": "legacy_fact",
+            "elapsed_ms": 34138.07576500403,
+            "claims": [
+              {
+                "claim_id": "legacy_fact",
+                "supported": true,
+                "rationale": "检索内容片段 1 明确记载了赤砚电池模块在 8W 负载下运行时长为 9 小时，与声明内容一致。"
+              }
+            ],
+            "total": 1,
+            "judged": 1,
+            "unknown": 0,
+            "errors": [],
+            "budget_started_at": 37911.971584449,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 34138.09719600249,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 34120.55346299894
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_wrong",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_wrong",
+            "elapsed_ms": 120539.28778200498,
+            "claims": [
+              {
+                "claim_id": "zero_relation_wrong",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 37946.109921117,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120539.30209799728,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 0,
+                  "failed": 1,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120538.92514300242
+                }
+              }
+            }
+          }
+        },
+        {
+          "group_id": "zero_relation_correct_existing",
+          "status": "observed",
+          "result": {
+            "group_id": "zero_relation_correct_existing",
+            "elapsed_ms": 120573.26904500223,
+            "claims": [
+              {
+                "claim_id": "zero_relation_correct_existing",
+                "supported": null,
+                "rationale": null
+              }
+            ],
+            "total": 1,
+            "judged": 0,
+            "unknown": 1,
+            "errors": [],
+            "budget_started_at": 38066.649477709,
+            "budget": {
+              "phase": "at_snapshot",
+              "closed": false,
+              "stopped": false,
+              "elapsed_ms": 120573.28847399913,
+              "model_operations": 1,
+              "first_checked_body_ms": null,
+              "body_measurement": "server_ready",
+              "operations": {
+                "judge": {
+                  "started": 1,
+                  "completed": 1,
+                  "failed": 0,
+                  "timed_out": 0,
+                  "cancelled": 0,
+                  "denied": 0,
+                  "in_flight": 0,
+                  "completion_unknown": 0,
+                  "cache_hits": 0,
+                  "elapsed_ms": 120555.15729399485
+                }
+              }
+            }
+          }
+        }
+      ],
+      "physical": [
+        {
+          "elapsed_ms": 60061.68971899751,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.806600002456,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 34115.76452800364,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段 1 明确记载了赤砚电池模块在 8W 负载下运行时长为 9 小时，与声明内容一致。\"}",
+          "completion_tokens": 3373,
+          "reasoning_chars": 11977
+        },
+        {
+          "elapsed_ms": 60057.79920199711,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60059.229743994365,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60061.606395000126,
+          "error": "ReadTimeout",
+          "status": null,
+          "finish": null,
+          "content": null,
+          "completion_tokens": null,
+          "reasoning_chars": 0
+        },
+        {
+          "elapsed_ms": 60005.87415899645,
+          "error": null,
+          "status": 200,
+          "finish": "stop",
+          "content": "",
+          "completion_tokens": 5799,
+          "reasoning_chars": 18018
+        }
+      ]
+    }
+  ],
+  "arms": {
+    "K0": {
+      "logical": 8,
+      "usable": 2,
+      "unknown": 6,
+      "physical": 14,
+      "read_timeouts": 11,
+      "empty_completed_bodies": 1,
+      "wall_sum_s": 785.7937536240134,
+      "termination_p50_s": 120.49453113100026,
+      "observed_completed_tokens": 11745
+    },
+    "K1": {
+      "logical": 8,
+      "usable": 0,
+      "unknown": 8,
+      "physical": 13,
+      "read_timeouts": 9,
+      "empty_completed_bodies": 4,
+      "wall_sum_s": 761.071587524988,
+      "termination_p50_s": 120.18251909000173,
+      "observed_completed_tokens": 21018
+    }
+  }
+}

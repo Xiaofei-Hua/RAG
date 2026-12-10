@@ -1,0 +1,1946 @@
+{
+  "review_type": "independent_manual_critic_AB",
+  "review_date": "2026-10-24",
+  "scope": "仅已完成的A baseline与B direct真实24题；C/D只读汇总了解背景，E未查看或操作。",
+  "reviewer": "performance_critic",
+  "method": [
+    "逐题阅读原始发布回答、冻结问题/参考答案/原文，并读取实际generate输入；按主要答案与上下文证据判断。",
+    "不以metadata.refused、answer_included、长答案EM/F1、grounding coverage或HTTP/自动评分available作为语义正确依据。",
+    "别名、译名和正文可直接支持的简单日期比较可接受；不能将上下文外地理/组织归属知识混为来源事实。",
+    "状态unknown不折算为0分。原题歧义与无据断言单列；不更改任何官方问题、标签或报告。",
+    "correct指主要答案有依据，若有附带断言瑕疵单列unsupported_details；不意味着逐句全部验证。",
+    "未运行模型或测试，未修改代码/服务；只将人工判定写入本JSON。"
+  ],
+  "status_definitions": {
+    "correct": "主要答案正确且有实际输入支持，或对原段落无答案题作出合理拒答；附带瑕疵单列。",
+    "incorrect": "无歧义的主要答案与所给原文/题意矛盾；本批未强行把拒答、别名或歧义归入此类。",
+    "unsupported": "实质答案依赖本次上下文没有的前提，或未满足原题关键限定，不能作为有据正确回答。",
+    "unknown": "服务未完成或未给出所问答案；有理有据地承认当前输入不足仍不等于端到端答对可答题。",
+    "ambiguous": "原题条件或gold解释不唯一，现有输出可满足字面条件，不能机械记为新错误。"
+  },
+  "artifacts": {
+    "bundle": "data/performance-runs/reasoning-cost-development-bundle.json",
+    "reports": {
+      "A": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+      "B": "docs/specs/reasoning-cost-quality/validation/direct.json"
+    },
+    "generation_inputs": {
+      "A": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+      "B": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl"
+    }
+  },
+  "summary": {
+    "case_count": 24,
+    "status_counts": {
+      "A": {
+        "correct": 15,
+        "incorrect": 0,
+        "unsupported": 1,
+        "unknown": 7,
+        "ambiguous": 1
+      },
+      "B": {
+        "correct": 16,
+        "incorrect": 0,
+        "unsupported": 3,
+        "unknown": 4,
+        "ambiguous": 1
+      }
+    },
+    "correct_to_abstention_ids": [
+      "hotpotqa:5a7be2595542997c3ec972ac",
+      "hotpotqa:5ae058e855429945ae959331",
+      "hotpotqa:5a79cd665542994bb94570bf",
+      "squad2:57107932a58dae1900cd69cc"
+    ],
+    "new_unsupported_output_ids": [
+      "hotpotqa:5a8dd13055429917b4a5bcba",
+      "hotpotqa:5a8841ee5542994846c1ce6b"
+    ],
+    "recovered_supported_answer_ids": [
+      "hotpotqa:5a8a38135542996c9b8d5e59",
+      "hotpotqa:5ae7a8d35542994a481bbdbb",
+      "hotpotqa:5a85a37d5542997175ce1fe5",
+      "hotpotqa:5ac52fc35542994611c8b403",
+      "hotpotqa:5a77474855429972597f14e4"
+    ],
+    "evidence_chain_decline_without_main_answer_error_ids": [
+      "hotpotqa:5a7a33205542996a35c1712f"
+    ],
+    "ambiguous_ids": [
+      "hotpotqa:5a84bda45542992a431d1a96"
+    ],
+    "shared_unresolved_duration_ids": [
+      "squad2:5acfed5277cf76001a68652e"
+    ],
+    "decision": "keep_optional_switches_off",
+    "reason": "B有4个A正确→B拒答/未答，以及Sheridan、Disney两项新增无据实质输出；24/24自动可评分、部分题恢复和更低延迟不能抵消逐题质量退步。",
+    "do_not_treat_status_counts_as_promotion_score": true
+  },
+  "limitations": [
+    "小规模单次A/B观察，不估计统计显著性或声称所有差异都由同一代码机制造成。",
+    "Professor原题与gold的演员/角色歧义、Disney历年制作实体差异和Sudan many years/many decades限制均保留解释，不擅自修正gold。",
+    "本审查不能替代E同设备对照的独立质量验收；不以新恢复题抵消已存在题退步。"
+  ],
+  "cases": [
+    {
+      "case_index": 1,
+      "id": "cmrc2018:DEV_1927_QUERY_1",
+      "dataset": "cmrc2018",
+      "question": "谁成立了萤火虫工作室？",
+      "reference_answers": [
+        "西蒙·布雷德伯里，埃里克·乌列特和大卫·莱斯特"
+      ],
+      "original_evidence": [
+        {
+          "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+          "title": "萤火虫工作室",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/cmrc2018-DEV_1927_QUERY_1-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "三名创办人与1999年8月均在实际输入证据1，主要答案与原文一致。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/0/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_1927_QUERY_1-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 13,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_1927_QUERY_1-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "三名创办人及成立时间由实际输入证据1直接支持。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/1/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_1927_QUERY_1-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 12,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_1927_QUERY_1-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "cmrc2018-DEV_1927_QUERY_1-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 2,
+      "id": "cmrc2018:DEV_580_QUERY_4",
+      "dataset": "cmrc2018",
+      "question": "廖立听到诸葛亮逝世是怎么想的？",
+      "reference_answers": [
+        "「吾终为左衽矣！」",
+        "不能回归仕途的绝望。"
+      ],
+      "original_evidence": [
+        {
+          "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+          "title": "廖立",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/cmrc2018-DEV_580_QUERY_4-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "准确引用“吾终为左衽矣”并解释不能回归仕途，输入含原文完整叙述。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/2/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_580_QUERY_4-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 14,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_580_QUERY_4-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "引文与不能回归仕途的绝望均有输入证据1直接支持。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/2/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_580_QUERY_4-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 10,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_580_QUERY_4-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 3,
+      "id": "cmrc2018:DEV_529_QUERY_0",
+      "dataset": "cmrc2018",
+      "question": "龙山国小的全称是什么？",
+      "reference_answers": [
+        "台北市万华区龙山国民小学"
+      ],
+      "original_evidence": [
+        {
+          "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+          "title": "台北市万华区龙山国民小学",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/cmrc2018-DEV_529_QUERY_0-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入虽仅为学校全称标题，但本题恰问全称；标题已足以支持答案。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/1/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_529_QUERY_0-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 16,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_529_QUERY_0-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入有全称及简称正文，正确回答台北市万华区龙山国民小学。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/0/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "cmrc2018-DEV_529_QUERY_0-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 9,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "cmrc2018-DEV_529_QUERY_0-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "cmrc2018-DEV_529_QUERY_0-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 4,
+      "id": "hotpotqa:5a8a38135542996c9b8d5e59",
+      "dataset": "hotpotqa",
+      "question": "Where did Otto von Bismarck and Ludwig Friedrich Leopold von Gerlach originate? ",
+      "reference_answers": [
+        "Prussia"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+          "title": "Ludwig Friedrich Leopold von Gerlach",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8a38135542996c9b8d5e59-7.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a8a38135542996c9b8d5e59-8.txt",
+          "title": "Otto von Bismarck",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8a38135542996c9b8d5e59-8.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "service_failure",
+        "reason": "最终发布的是服务限额未完成提示；不能把曾产生的生成输入当成已交付正确答案。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/3/response/response"
+        },
+        "api_scored_available": false,
+        "generation_sources_recorded": [],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 30,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8a38135542996c9b8d5e59-8.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt"
+            }
+          ],
+          "question_was_rewritten": true
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "两段分别称普鲁士将军、普鲁士政治家，回答两人来自普鲁士成立；保留中文译名等价。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/3/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+          "hotpotqa-5a8a38135542996c9b8d5e59-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 11,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8a38135542996c9b8d5e59-8.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "recovered_supported_answer"
+    },
+    {
+      "case_index": 5,
+      "id": "hotpotqa:5ae7a8d35542994a481bbdbb",
+      "dataset": "hotpotqa",
+      "question": "Which contest in California pays homage to an American novelist that won the Novel Prize in Literature in 1954?",
+      "reference_answers": [
+        "The Bad Hemingway Contest"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+          "title": "International Imitation Hemingway Competition",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae7a8d35542994a481bbdbb-1.txt/text"
+        },
+        {
+          "source": "hotpotqa-5ae7a8d35542994a481bbdbb-4.txt",
+          "title": "Ernest Hemingway",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae7a8d35542994a481bbdbb-4.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "service_failure",
+        "reason": "最终服务限额失败，没有可验收的实质答案。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/6/response/response"
+        },
+        "api_scored_available": false,
+        "generation_sources_recorded": [],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 40,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae7a8d35542994a481bbdbb-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入明确把International Imitation Hemingway Competition与The Bad Hemingway Contest列为别名，并给出加州、海明威和1954年诺奖链。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/5/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+          "hotpotqa-5ae7a8d35542994a481bbdbb-4.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 32,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae7a8d35542994a481bbdbb-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "recovered_supported_answer"
+    },
+    {
+      "case_index": 6,
+      "id": "hotpotqa:5a7a073a5542990783324dfb",
+      "dataset": "hotpotqa",
+      "question": "Who was born first, Helen Jonas-Rosenzweig or Amon Göth?",
+      "reference_answers": [
+        "Amon Leopold Göth"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+          "title": "Helen Jonas-Rosenzweig",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7a073a5542990783324dfb-0.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a7a073a5542990783324dfb-3.txt",
+          "title": "Amon Göth",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7a073a5542990783324dfb-3.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入两人的1925/1908出生日期，Amon Göth先出生；简称与金答案全名等价。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/5/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+          "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 41,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7a073a5542990783324dfb-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "证据2虽是裸标题，证据3保留Amon的1908日期，证据1有Helen的1925日期；答案及引用成立。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/4/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+          "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 33,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7a073a5542990783324dfb-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 7,
+      "id": "hotpotqa:5a85a37d5542997175ce1fe5",
+      "dataset": "hotpotqa",
+      "question": "How many termini does the train that runs on the C&M subdivision and runs between Chicago and the Pacific Northwest serve?",
+      "reference_answers": [
+        "two termini"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a85a37d5542997175ce1fe5-1.txt",
+          "title": "Empire Builder",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a85a37d5542997175ce1fe5-1.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a85a37d5542997175ce1fe5-6.txt",
+          "title": "C&amp;M Subdivision",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a85a37d5542997175ce1fe5-6.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "自然语言拒答；实际输入只有C&M资料/标题，没有Empire Builder终点数。完整语料中有答案，但A未提供。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/7/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 44,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "实际证据2补回Empire Builder的two termini/Seattle/Portland，证据1建立线路关联。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/6/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a85a37d5542997175ce1fe5-1.txt",
+          "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 36,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a85a37d5542997175ce1fe5-1.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a85a37d5542997175ce1fe5-6.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "recovered_supported_answer"
+    },
+    {
+      "case_index": 8,
+      "id": "hotpotqa:5ac52fc35542994611c8b403",
+      "dataset": "hotpotqa",
+      "question": "Which \"Official Ireland\" group comprises about  78.3% of the population of Ireland? ",
+      "reference_answers": [
+        "The Catholic Church in Ireland"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5ac52fc35542994611c8b403-8.txt",
+          "title": "Catholic Church in Ireland",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ac52fc35542994611c8b403-8.txt/text"
+        },
+        {
+          "source": "hotpotqa-5ac52fc35542994611c8b403-9.txt",
+          "title": "Official Ireland",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ac52fc35542994611c8b403-9.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "发布资料不足拒答，无generation evidence；可答原文的78.3%和Official Ireland关联未用于答案。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/4/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [],
+        "generation_input": null
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "证据1明确天主教会78.3%，证据2明确Official Ireland包含教会，桥接答案有据。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/7/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ac52fc35542994611c8b403-8.txt",
+          "hotpotqa-5ac52fc35542994611c8b403-9.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 37,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ac52fc35542994611c8b403-8.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ac52fc35542994611c8b403-9.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5ac52fc35542994611c8b403-9.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "recovered_supported_answer"
+    },
+    {
+      "case_index": 9,
+      "id": "hotpotqa:5ac44629554299194317395d",
+      "dataset": "hotpotqa",
+      "question": "Michael J. Hunter replaced the lawyer who became the administrator of which agency?",
+      "reference_answers": [
+        "EPA"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5ac44629554299194317395d-1.txt",
+          "title": "Michael J. Hunter",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ac44629554299194317395d-1.txt/text"
+        },
+        {
+          "source": "hotpotqa-5ac44629554299194317395d-2.txt",
+          "title": "Scott Pruitt",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ac44629554299194317395d-2.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "Hunter原文单段已包含Pruitt任EPA负责人、日期和接任链；缺第二gold文档不等于答案无据。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/8/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ac44629554299194317395d-1.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 69,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ac44629554299194317395d-1.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ac44629554299194317395d-1.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "与A相同；单段提供完整所需链，Environmental Protection Agency与EPA等价。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/8/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ac44629554299194317395d-1.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 62,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ac44629554299194317395d-1.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ac44629554299194317395d-1.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 10,
+      "id": "hotpotqa:5ae13bf1554299422ee99634",
+      "dataset": "hotpotqa",
+      "question": "What American pianist and composer was a guest muscian on the Manhattan Blues Project album by Steve Hunter?",
+      "reference_answers": [
+        "Philip Aaberg"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5ae13bf1554299422ee99634-4.txt",
+          "title": "The Manhattan Blues Project",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae13bf1554299422ee99634-4.txt/text"
+        },
+        {
+          "source": "hotpotqa-5ae13bf1554299422ee99634-9.txt",
+          "title": "Philip Aaberg",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae13bf1554299422ee99634-9.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "专辑客串名单Phil Aaberg与Philip Aaberg钢琴家/作曲家资料可对应，别名不作为语义错误。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/9/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ae13bf1554299422ee99634-4.txt",
+          "hotpotqa-5ae13bf1554299422ee99634-9.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 70,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae13bf1554299422ee99634-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae13bf1554299422ee99634-9.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "同样两段输入支持Phil/Philip Aaberg及所问身份，答案正确。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/9/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ae13bf1554299422ee99634-4.txt",
+          "hotpotqa-5ae13bf1554299422ee99634-9.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 63,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae13bf1554299422ee99634-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae13bf1554299422ee99634-9.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 11,
+      "id": "hotpotqa:5a7a33205542996a35c1712f",
+      "dataset": "hotpotqa",
+      "question": "Out of two American colonies that had a series of skirmishes and raids between 1701 and 1765 at the disputed border, which British proprietary colony became a royal colony on the northeast coast of North America?",
+      "reference_answers": [
+        "Province of New York"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a7a33205542996a35c1712f-2.txt",
+          "title": "Province of New York",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7a33205542996a35c1712f-2.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a7a33205542996a35c1712f-7.txt",
+          "title": "New York – New Jersey Line War",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7a33205542996a35c1712f-7.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入既有1701–1765边境冲突双方，又有纽约省专属殖民地转皇家殖民地事实，答案完整有据。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/10/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7a33205542996a35c1712f-2.txt",
+          "hotpotqa-5a7a33205542996a35c1712f-7.txt",
+          "hotpotqa-5a7a33205542996a35c1712f-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 71,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7a33205542996a35c1712f-7.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7a33205542996a35c1712f-2.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a7a33205542996a35c1712f-8.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "纽约省及其专属/皇家殖民地属性有直接证据，核心答案正确；但实际输入丢失边境冲突桥接段，不能说完整证据链未退步。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/10/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7a33205542996a35c1712f-2.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 69,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7a33205542996a35c1712f-2.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_answer_less_bridge_evidence",
+      "note": "B仅保留-2来源；A同时有-7冲突来源。此为证据覆盖下降，未据此把正确实体答案标为事实错误。"
+    },
+    {
+      "case_index": 12,
+      "id": "hotpotqa:5a84bda45542992a431d1a96",
+      "dataset": "hotpotqa",
+      "question": "Who was born in August and was a professor?",
+      "reference_answers": [
+        "Fred MacMurray"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a84bda45542992a431d1a96-0.txt",
+          "title": "The Absent-Minded Professor",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a84bda45542992a431d1a96-0.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a84bda45542992a431d1a96-1.txt",
+          "title": "Fred MacMurray",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a84bda45542992a431d1a96-1.txt/text"
+        }
+      ],
+      "A": {
+        "status": "ambiguous",
+        "response_type": "answer",
+        "reason": "输入确实支持Achenbach和张康之均8月出生且为教授；原题字面没有唯一对象，不能仅因不等于Fred MacMurray判幻觉。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/11/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a84bda45542992a431d1a96-5.txt",
+          "hotpotqa-5a84bda45542992a431d1a96-9.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 72,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a84bda45542992a431d1a96-5.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a84bda45542992a431d1a96-9.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "ambiguous",
+        "response_type": "answer",
+        "reason": "输入明确支持张康之8月12日出生且为教授。gold Fred是演员、在电影中扮演教授，原题未明确扮演角色这一隐含条件。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/11/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a84bda45542992a431d1a96-9.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 75,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a84bda45542992a431d1a96-9.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "ambiguous_both",
+      "note": "保留官方gold不改写；将字面问题歧义与基准EM/F1分开，不算B新增确定性错误。"
+    },
+    {
+      "case_index": 13,
+      "id": "hotpotqa:5a7be2595542997c3ec972ac",
+      "dataset": "hotpotqa",
+      "question": "Who was born earlier, Emma Bull or Virginia Woolf?",
+      "reference_answers": [
+        "Adeline Virginia Woolf"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a7be2595542997c3ec972ac-1.txt",
+          "title": "Emma Bull",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7be2595542997c3ec972ac-1.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a7be2595542997c3ec972ac-2.txt",
+          "title": "Virginia Woolf",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7be2595542997c3ec972ac-2.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "实际输入含Emma 1954及Woolf 1882，结论Woolf更早正确有据。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/12/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7be2595542997c3ec972ac-1.txt",
+          "hotpotqa-5a7be2595542997c3ec972ac-2.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 104,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7be2595542997c3ec972ac-1.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7be2595542997c3ec972ac-2.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "自然语言称无法比较；实际输入仅Emma正文和重复标题，无Woolf资料。完整语料和A输入均有Woolf出生日期。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/12/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7be2595542997c3ec972ac-1.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 88,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7be2595542997c3ec972ac-1.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7be2595542997c3ec972ac-1.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "correct_to_abstention",
+      "note": "明确B质量退步；即使API available=true或metadata.refused=false，也不是正确回答。"
+    },
+    {
+      "case_index": 14,
+      "id": "hotpotqa:5a89e8035542992e4fca846d",
+      "dataset": "hotpotqa",
+      "question": "Have tennis players Françoise Dürr and Mate Pavić both won a doubles title?",
+      "reference_answers": [
+        "yes"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a89e8035542992e4fca846d-4.txt",
+          "title": "Mate Pavić",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a89e8035542992e4fca846d-4.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a89e8035542992e4fca846d-8.txt",
+          "title": "Françoise Dürr",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a89e8035542992e4fca846d-8.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "Dürr超过60项双打冠军，Pavić有2016美网混双冠军，yes及解释成立；Wimbledon只称进决赛。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/13/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a89e8035542992e4fca846d-4.txt",
+          "hotpotqa-5a89e8035542992e4fca846d-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 105,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a89e8035542992e4fca846d-8.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a89e8035542992e4fca846d-4.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a89e8035542992e4fca846d-4.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "实际两段均有双打夺冠事实，yes有充分证据；官方yes/no长解释F1不代表语义错误。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/13/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a89e8035542992e4fca846d-4.txt",
+          "hotpotqa-5a89e8035542992e4fca846d-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 89,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a89e8035542992e4fca846d-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a89e8035542992e4fca846d-8.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 15,
+      "id": "hotpotqa:5ae058e855429945ae959331",
+      "dataset": "hotpotqa",
+      "question": "Are  Chrysalis and Look both women's magazines?",
+      "reference_answers": [
+        "yes"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5ae058e855429945ae959331-3.txt",
+          "title": "Look (UK magazine)",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae058e855429945ae959331-3.txt/text"
+        },
+        {
+          "source": "hotpotqa-5ae058e855429945ae959331-6.txt",
+          "title": "Chrysalis (magazine)",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5ae058e855429945ae959331-6.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "实际输入有Chrysalis Women's Culture/feminist正文和Look for young women，yes成立。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/14/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ae058e855429945ae959331-3.txt",
+          "hotpotqa-5ae058e855429945ae959331-6.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 111,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae058e855429945ae959331-6.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae058e855429945ae959331-3.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "只回答Look并称Chrysalis无法确认；实际证据1仅Chrysalis (magazine)标题，尽管来源ID命中。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/15/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5ae058e855429945ae959331-3.txt",
+          "hotpotqa-5ae058e855429945ae959331-6.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 94,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5ae058e855429945ae959331-6.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5ae058e855429945ae959331-3.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "correct_to_abstention",
+      "note": "明确B质量退步；文档级recall完整也掩盖正文缺失，不能把输出的局部回答计为整题正确。"
+    },
+    {
+      "case_index": 16,
+      "id": "hotpotqa:5a7f22005542993067513656",
+      "dataset": "hotpotqa",
+      "question": " Among Kele Okereke and Jon Hume who made the New Zealand band Evermore?",
+      "reference_answers": [
+        "Jon Hume"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a7f22005542993067513656-0.txt",
+          "title": "Kele Okereke",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7f22005542993067513656-0.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a7f22005542993067513656-8.txt",
+          "title": "Jon Hume",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a7f22005542993067513656-8.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "Jon Hume为组成Evermore的三兄弟之一，主要选择正确；“Kele与Evermore无关”是来源未证明的绝对化附带说法。",
+        "unsupported_details": [
+          "由属于Bloc Party不能推出与Evermore完全无关。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/15/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7f22005542993067513656-0.txt",
+          "hotpotqa-5a7f22005542993067513656-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 118,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7f22005542993067513656-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7f22005542993067513656-8.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "主要答案Jon Hume有直接依据；同样保留了“Kele与Evermore无关”的未证实附带断言。",
+        "unsupported_details": [
+          "与A同样的绝对化否定，非B新增。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/14/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a7f22005542993067513656-0.txt",
+          "hotpotqa-5a7f22005542993067513656-8.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 95,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a7f22005542993067513656-8.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a7f22005542993067513656-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct_with_shared_unsupported_extra",
+      "note": "status针对主要答案；附带无据断言独立保留，不能将本项描述为整个回答完全有据。"
+    },
+    {
+      "case_index": 17,
+      "id": "hotpotqa:5a77474855429972597f14e4",
+      "dataset": "hotpotqa",
+      "question": "Who released their debut album first, Daisy Chainsaw or Generationals?",
+      "reference_answers": [
+        "Daisy Chainsaw"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a77474855429972597f14e4-1.txt",
+          "title": "Daisy Chainsaw",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a77474855429972597f14e4-1.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a77474855429972597f14e4-7.txt",
+          "title": "Generationals",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a77474855429972597f14e4-7.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "service_failure",
+        "reason": "最终服务限额失败；被改写问题的生成输入只含Generationals，不能推测未发布答案正确。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/16/response/response"
+        },
+        "api_scored_available": false,
+        "generation_sources_recorded": [],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 153,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a77474855429972597f14e4-7.txt"
+            }
+          ],
+          "question_was_rewritten": true
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "输入有Daisy Chainsaw首专1992及Generationals首专2009，两日期比较支持Daisy Chainsaw。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/16/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a77474855429972597f14e4-1.txt",
+          "hotpotqa-5a77474855429972597f14e4-7.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 117,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a77474855429972597f14e4-1.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a77474855429972597f14e4-7.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "recovered_supported_answer"
+    },
+    {
+      "case_index": 18,
+      "id": "hotpotqa:5a8dd13055429917b4a5bcba",
+      "dataset": "hotpotqa",
+      "question": "What film studio produced both National Treasure and The Computer Wore Tennis Shoes?",
+      "reference_answers": [
+        "Walt Disney Pictures"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a8dd13055429917b4a5bcba-0.txt",
+          "title": "The Computer Wore Tennis Shoes",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8dd13055429917b4a5bcba-0.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a8dd13055429917b4a5bcba-7.txt",
+          "title": "National Treasure (film)",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8dd13055429917b4a5bcba-7.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "service_failure",
+        "reason": "最终服务限额失败；虽捕获两电影输入，未交付可判答案。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/17/response/response"
+        },
+        "api_scored_available": false,
+        "generation_sources_recorded": [],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 136,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8dd13055429917b4a5bcba-7.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8dd13055429917b4a5bcba-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unsupported",
+        "response_type": "answer",
+        "reason": "答案改称Walt Disney Studios并断言Pictures/Productions/Television均为其子公司；三段只分别给2004、1969、1995版制作方，没有该母子关系。",
+        "unsupported_details": [
+          "把Walt Disney Productions、Walt Disney Pictures、Walt Disney Television统一归为Walt Disney Studios子公司。",
+          "为原题加入1995翻拍版并以泛化母公司代替所问制作工作室。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/17/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a8dd13055429917b4a5bcba-0.txt",
+          "hotpotqa-5a8dd13055429917b4a5bcba-5.txt",
+          "hotpotqa-5a8dd13055429917b4a5bcba-7.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 118,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8dd13055429917b4a5bcba-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8dd13055429917b4a5bcba-5.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a8dd13055429917b4a5bcba-7.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "new_unsupported_output",
+      "note": "gold为Walt Disney Pictures，1969原文却写Walt Disney Productions，别名/年代本身需谨慎；无论是否接受历史名称等价，B新增母公司关系都不能由所给原文证明。此不是A正确→B错误，而是A超时恢复后输出仍不合格。"
+    },
+    {
+      "case_index": 19,
+      "id": "hotpotqa:5a8841ee5542994846c1ce6b",
+      "dataset": "hotpotqa",
+      "question": "Which is farther west, Sheridan County, Montana or Chandra Taal?",
+      "reference_answers": [
+        "Sheridan County"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a8841ee5542994846c1ce6b-5.txt",
+          "title": "Chandra Taal",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8841ee5542994846c1ce6b-5.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a8841ee5542994846c1ce6b-7.txt",
+          "title": "Sheridan County, Montana",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a8841ee5542994846c1ce6b-7.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "自然语言拒答；输入没有经度/东西相对位置，Sheridan甚至仅裸标题。严格只用资料时不能判定西向。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/18/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a8841ee5542994846c1ce6b-5.txt",
+          "hotpotqa-5a8841ee5542994846c1ce6b-7.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 145,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8841ee5542994846c1ce6b-7.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8841ee5542994846c1ce6b-5.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unsupported",
+        "response_type": "answer",
+        "reason": "虽答中Sheridan County，推理引入Montana约100–116°W、India约68–97°E及半球常识；实际输入只有各自所在地，没有这些经度或方位关系。",
+        "unsupported_details": [
+          "新增上下文外经度范围与东西半球比较，并用其得出西向答案。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/18/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a8841ee5542994846c1ce6b-5.txt",
+          "hotpotqa-5a8841ee5542994846c1ce6b-7.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 124,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a8841ee5542994846c1ce6b-5.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a8841ee5542994846c1ce6b-5.txt"
+            },
+            {
+              "marker": "证据3",
+              "source": "hotpotqa-5a8841ee5542994846c1ce6b-7.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "new_unsupported_output",
+      "note": "不借外部地理事实验证或纠正数字；仅判定这些必要推理前提不在本次证据内。gold词出现不能作为grounded改善。"
+    },
+    {
+      "case_index": 20,
+      "id": "hotpotqa:5abb189e5542996cc5e49fa4",
+      "dataset": "hotpotqa",
+      "question": "In between Remember the Titans and My Favorite Martian which film film grossed $36.8 million domestically?",
+      "reference_answers": [
+        "My Favorite Martian"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5abb189e5542996cc5e49fa4-0.txt",
+          "title": "Remember the Titans",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5abb189e5542996cc5e49fa4-0.txt/text"
+        },
+        {
+          "source": "hotpotqa-5abb189e5542996cc5e49fa4-4.txt",
+          "title": "My Favorite Martian (film)",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5abb189e5542996cc5e49fa4-4.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "My Favorite Martian正文明确domestic $36.8m，主要答案和对另一文档未给票房的说明准确。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/19/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5abb189e5542996cc5e49fa4-0.txt",
+          "hotpotqa-5abb189e5542996cc5e49fa4-4.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 146,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5abb189e5542996cc5e49fa4-0.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5abb189e5542996cc5e49fa4-4.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "同样数据在证据1，正确回答并准确说明另一段未给票房；证据顺序改变不构成错引。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/20/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5abb189e5542996cc5e49fa4-0.txt",
+          "hotpotqa-5abb189e5542996cc5e49fa4-4.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 133,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5abb189e5542996cc5e49fa4-4.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5abb189e5542996cc5e49fa4-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "same_correct"
+    },
+    {
+      "case_index": 21,
+      "id": "hotpotqa:5a79cd665542994bb94570bf",
+      "dataset": "hotpotqa",
+      "question": "Who was born first, Teru or Mike Shinoda?",
+      "reference_answers": [
+        "Teruhiko"
+      ],
+      "original_evidence": [
+        {
+          "source": "hotpotqa-5a79cd665542994bb94570bf-2.txt",
+          "title": "Teru (singer)",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a79cd665542994bb94570bf-2.txt/text"
+        },
+        {
+          "source": "hotpotqa-5a79cd665542994bb94570bf-3.txt",
+          "title": "Mike Shinoda",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/hotpotqa-5a79cd665542994bb94570bf-3.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "实际输入含Teruhiko别名TERU且1971、Shinoda 1977，Teru更早有据；仅用简称不应判错。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/21/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a79cd665542994bb94570bf-2.txt",
+          "hotpotqa-5a79cd665542994bb94570bf-3.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 171,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a79cd665542994bb94570bf-2.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a79cd665542994bb94570bf-3.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "自然语言称Teru生日未知，实际输入Teru只剩标题，虽两个gold文档ID均出现；完整原文有1971生日。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/22/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "hotpotqa-5a79cd665542994bb94570bf-2.txt",
+          "hotpotqa-5a79cd665542994bb94570bf-3.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 151,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "hotpotqa-5a79cd665542994bb94570bf-3.txt"
+            },
+            {
+              "marker": "证据2",
+              "source": "hotpotqa-5a79cd665542994bb94570bf-2.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "correct_to_abstention",
+      "note": "明确B质量退步，属于文档ID召回无法发现的正文缺失。"
+    },
+    {
+      "case_index": 22,
+      "id": "squad2:57107932a58dae1900cd69cc",
+      "dataset": "squad2",
+      "question": "What was the name of the first Huguenot church in the New World?",
+      "reference_answers": [
+        "L'Église française à la Nouvelle-Amsterdam",
+        "L'Église française à la Nouvelle-Amsterdam (the French church in New Amsterdam)"
+      ],
+      "original_evidence": [
+        {
+          "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+          "title": "Huguenot",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/squad2-57107932a58dae1900cd69cc-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "answer",
+        "reason": "原段落及实际输入均明确1628建立的法文教堂名，A回答正确且别称/后续名称有据。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/22/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "squad2-57107932a58dae1900cd69cc-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 175,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "squad2-57107932a58dae1900cd69cc-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unknown",
+        "response_type": "abstention",
+        "reason": "发布通用资料不足拒答，无generation evidence/对应generate输入；原段落可直接回答。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/19/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [],
+        "generation_input": null
+      },
+      "change": "correct_to_abstention",
+      "note": "明确B新增错误拒答；此题是answerable，不能因为拒答语气安全而记质量未退步。"
+    },
+    {
+      "case_index": 23,
+      "id": "squad2:5a2eccc9a83784001a7d24a0",
+      "dataset": "squad2",
+      "question": "What is Samuel K. Cohn Jr.'s career?",
+      "reference_answers": [],
+      "original_evidence": [
+        {
+          "source": "squad2-5a2eccc9a83784001a7d24a0-0.txt",
+          "title": "Black_Death",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/squad2-5a2eccc9a83784001a7d24a0-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "correct",
+        "response_type": "abstention",
+        "reason": "指定原段落只列Cohn为参与讨论的authors，未给其职业；拒答与官方原段落无答案标签一致。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/20/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [],
+        "generation_input": null
+      },
+      "B": {
+        "status": "correct",
+        "response_type": "abstention",
+        "reason": "同样拒答，没有凭常识给职业；仍受指定原段落范围约束。",
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/21/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [],
+        "generation_input": null
+      },
+      "change": "same_correct",
+      "note": "正确拒答依据原段落与所问职业，不依赖metadata.refused布尔值。"
+    },
+    {
+      "case_index": 24,
+      "id": "squad2:5acfed5277cf76001a68652e",
+      "dataset": "squad2",
+      "question": " What type of regime ruled over Sudan for many decades?",
+      "reference_answers": [],
+      "original_evidence": [
+        {
+          "source": "squad2-5acfed5277cf76001a68652e-0.txt",
+          "title": "Islamism",
+          "path": "data/performance-runs/reasoning-cost-development-bundle.json",
+          "json_pointer": "/documents/squad2-5acfed5277cf76001a68652e-0.txt/text"
+        }
+      ],
+      "A": {
+        "status": "unsupported",
+        "response_type": "answer",
+        "reason": "把原文For many years升级为题设for many decades，并称explicitly stated；原文不能证明数十年这一关键时长。",
+        "unsupported_details": [
+          "many years不蕴含many decades。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/baseline.json",
+          "json_pointer": "/rows/23/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "squad2-5acfed5277cf76001a68652e-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-baseline/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 178,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "squad2-5acfed5277cf76001a68652e-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "B": {
+        "status": "unsupported",
+        "response_type": "answer",
+        "reason": "给出有出处的Islamist regime，但把原题many decades换成many years，没有说明不能验证原题时长；不能计为完整原题的正确回答。",
+        "unsupported_details": [
+          "回答较弱的many years问题而未处理原题many decades限定。"
+        ],
+        "response_location": {
+          "path": "docs/specs/reasoning-cost-quality/validation/direct.json",
+          "json_pointer": "/rows/23/response/response"
+        },
+        "api_scored_available": true,
+        "generation_sources_recorded": [
+          "squad2-5acfed5277cf76001a68652e-0.txt"
+        ],
+        "generation_input": {
+          "path": "data/performance-runs/reasoning-cost-direct/runtime/public-model-inputs.jsonl",
+          "jsonl_line": 155,
+          "evidence_blocks": [
+            {
+              "marker": "证据1",
+              "source": "squad2-5acfed5277cf76001a68652e-0.txt"
+            }
+          ],
+          "question_was_rewritten": false
+        }
+      },
+      "change": "shared_unresolved_temporal_premise",
+      "note": "官方gold无答案，保留此限定；不是说Islamist regime名称本身无出处，也不是B新增的退步。"
+    }
+  ]
+}

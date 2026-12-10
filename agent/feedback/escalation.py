@@ -1,12 +1,7 @@
 from __future__ import annotations
 
-import os
-import sqlite3
-import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
-
 from agent.feedback.types import EscalationLevel, EscalationRecord
+from agent.memory_db import AgentMemoryDatabase
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -14,29 +9,11 @@ from utils.log_utils import log
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
-class EscalationManager:
-    def __init__(self, db_path: str = DEFAULT_DB_PATH):
-        self._db_path = db_path
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        # WAL + locking: this manager shares agent_memory.db with MemoryStore
-        # and FeedbackCollector, which both lock for exactly this reason.
-        # Without synchronisation, concurrent escalation writes interleave with
-        # memory/feedback commits on the same file and intermittently raise
-        # "database is locked" (B8).
-        try:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        except Exception as e:  # noqa: BLE001
-            log.debug(f"EscalationManager: WAL mode unavailable: {e}")
-        self._lock = threading.RLock()
+class EscalationManager(AgentMemoryDatabase):
+    def __init__(self, db_path: str | None = None):
+        super().__init__(DEFAULT_DB_PATH if db_path is None else db_path)
         with self._lock:
             self._init_table()
-
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        with self._lock:
-            yield
 
     def _init_table(self):
         self._conn.execute("""
@@ -53,16 +30,11 @@ class EscalationManager:
         self._conn.commit()
 
     def assess_confidence(self, metadata: dict) -> EscalationLevel:
-        has_reasoning = metadata.get("has_reasoning", True)
-        answer_length = metadata.get("answer_length", 200)
-        has_sources = metadata.get("has_sources", True)
-        hallucination_flag = metadata.get("hallucination_flag", False)
-
-        if hallucination_flag:
+        if metadata.get("hallucination_flag", False):
             return EscalationLevel.CRITICAL
-        if not has_sources:
+        if not metadata.get("has_sources", True):
             return EscalationLevel.HIGH
-        if not has_reasoning and answer_length < 100:
+        if not metadata.get("has_reasoning", True) and metadata.get("answer_length", 200) < 100:
             return EscalationLevel.MEDIUM
         return EscalationLevel.NONE
 
@@ -73,45 +45,27 @@ class EscalationManager:
         answer: str = "",
         context: dict = None,
     ) -> EscalationRecord:
-        import uuid
-
         record = EscalationRecord(
-            id=str(uuid.uuid4()),
             session_id=session_id,
             level=level,
             reason=f"Auto-escalation: {level.value}",
             answer=answer,
             context_snapshot=context or {},
         )
-        with self._locked():
-            self._conn.execute(
-                "INSERT INTO escalations (id, session_id, level, reason, answer, resolved, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    record.id,
-                    record.session_id,
-                    record.level.value,
-                    record.reason,
-                    record.answer,
-                    0,
-                    record.timestamp,
-                ),
-            )
-            self._conn.commit()
+        self._write(
+            "INSERT INTO escalations (id, session_id, level, reason, answer, resolved, timestamp) "
+            "VALUES (:id, :session_id, :level, :reason, :answer, 0, :timestamp)",
+            {**vars(record), "level": level.value},
+        )
         log.warning(f"EscalationManager: created {level.value} escalation {record.id}")
         return record
 
     def get_pending(self) -> list[EscalationRecord]:
-        with self._locked():
-            rows = self._conn.execute(
-                "SELECT * FROM escalations WHERE resolved = 0 ORDER BY timestamp DESC"
-            ).fetchall()
+        rows = self._rows("SELECT * FROM escalations WHERE resolved = 0 ORDER BY timestamp DESC")
         return [self._row_to_record(row) for row in rows]
 
     def resolve(self, id: str, resolution: str) -> bool:
-        with self._locked():
-            cursor = self._conn.execute("UPDATE escalations SET resolved = 1 WHERE id = ?", (id,))
-            self._conn.commit()
-            return cursor.rowcount > 0
+        return self._write("UPDATE escalations SET resolved = 1 WHERE id = ?", (id,)) > 0
 
     def _row_to_record(self, row) -> EscalationRecord:
         return EscalationRecord(
@@ -123,17 +77,6 @@ class EscalationManager:
             resolved=bool(row["resolved"]),
             timestamp=row["timestamp"],
         )
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
-        conn = getattr(self, "_conn", None)
-        if conn is None:
-            return
-        self._conn = None
-        try:
-            conn.close()
-        except Exception:  # noqa: BLE001
-            pass
 
 
 _escalation_manager: EscalationManager | None = None

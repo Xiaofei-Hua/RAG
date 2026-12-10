@@ -1,0 +1,71 @@
+....FF                                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_public_qa_scope_and_evidence_survive_real_chat_route[False] _______
+
+client = <starlette.testclient.TestClient object at 0x7326bfbcb0e0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7326c07def10>
+stream = False
+
+    @pytest.mark.parametrize("stream", [False, True])
+    def test_public_qa_scope_and_evidence_survive_real_chat_route(client, monkeypatch, stream):
+        from api.routers import chat
+
+>       real_fake = chat.get_agent_harness()
+                    ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'api.routers.chat' has no attribute 'get_agent_harness'
+
+tests/e2e/test_public_qa_runtime.py:12: AttributeError
+---------------------------- Captured stdout setup -----------------------------
+20261024 18:53:10 | MainProcess | MainThread | opentelemetry.setup_opentelemetry:58 | INFO: OpenTelemetry tracing disabled
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:170 | INFO: ==================================================
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:172 | INFO: ==================================================
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | redis_memory.__init__:644 | INFO: SQLite session store initialized: ./data/sessions.db
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | redis_memory.get_session_memory:902 | DEBUG: Created new RedisSessionMemory instance
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'llm_service' created
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'retriever_service' created
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:210 | INFO: Runtime Config: 9319249d55ac
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:224 | INFO: Startup complete!
+--------------------------- Captured stdout teardown ---------------------------
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:229 | INFO: Shutting down...
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf518440 | main.lifespan:326 | INFO: Shutdown complete
+_______ test_public_qa_scope_and_evidence_survive_real_chat_route[True] ________
+
+client = <starlette.testclient.TestClient object at 0x7326bf6f3110>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7326bf7f5e50>
+stream = True
+
+    @pytest.mark.parametrize("stream", [False, True])
+    def test_public_qa_scope_and_evidence_survive_real_chat_route(client, monkeypatch, stream):
+        from api.routers import chat
+
+>       real_fake = chat.get_agent_harness()
+                    ^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: module 'api.routers.chat' has no attribute 'get_agent_harness'
+
+tests/e2e/test_public_qa_runtime.py:12: AttributeError
+---------------------------- Captured stdout setup -----------------------------
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:170 | INFO: ==================================================
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:172 | INFO: ==================================================
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:210 | INFO: Runtime Config: 9319249d55ac
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:224 | INFO: Startup complete!
+--------------------------- Captured stdout teardown ---------------------------
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:229 | INFO: Shutting down...
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 18:53:10 | MainProcess | asyncio-portal-7326bf52c690 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/e2e/test_public_qa_runtime.py::test_public_qa_scope_and_evidence_survive_real_chat_route[False]
+FAILED tests/e2e/test_public_qa_runtime.py::test_public_qa_scope_and_evidence_survive_real_chat_route[True]
+2 failed, 4 passed in 2.50s

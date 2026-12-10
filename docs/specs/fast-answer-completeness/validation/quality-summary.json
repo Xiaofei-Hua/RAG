@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "reviewed_samples": 216,
+  "definition": "Frozen original task completeness plus supported body citations; unknown is not a pass. End-to-end failure is separate from unobserved generation metrics.",
+  "review_method": "Independent critic reviewed all 84 comparison samples; independent defender reviewed all 132 other samples; primary agent audited unique answer/source groups and source-scope disagreement.",
+  "by_arm": {
+    "A14": {
+      "reviewed": 108,
+      "strict_pass": 64,
+      "categories": {
+        "comparison": {
+          "reviewed": 42,
+          "strict_pass": 6
+        },
+        "noncomparison": {
+          "reviewed": 66,
+          "strict_pass": 58
+        }
+      },
+      "by_case": {
+        "comparison": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "details": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "fact": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_comparison_english": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_equal": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_negative": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_one_side_missing": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_reverse": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_units_conditions": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_distractor": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_english_missing": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_implicit_missing": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_multisource": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_negative": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_partial": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "multi_claim": {
+          "reviewed": 6,
+          "strict_pass": 4
+        },
+        "negation": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "unanswerable": {
+          "reviewed": 6,
+          "strict_pass": 6
+        }
+      }
+    },
+    "F9": {
+      "reviewed": 108,
+      "strict_pass": 78,
+      "categories": {
+        "comparison": {
+          "reviewed": 42,
+          "strict_pass": 12
+        },
+        "noncomparison": {
+          "reviewed": 66,
+          "strict_pass": 66
+        }
+      },
+      "by_case": {
+        "comparison": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "details": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "fact": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_comparison_english": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_equal": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_negative": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_one_side_missing": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_comparison_reverse": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_comparison_units_conditions": {
+          "reviewed": 6,
+          "strict_pass": 0
+        },
+        "holdout_distractor": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_english_missing": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_implicit_missing": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_multisource": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_negative": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "holdout_partial": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "multi_claim": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "negation": {
+          "reviewed": 6,
+          "strict_pass": 6
+        },
+        "unanswerable": {
+          "reviewed": 6,
+          "strict_pass": 6
+        }
+      }
+    }
+  },
+  "quality_gate_pass": false,
+  "performance_gate_pass": true,
+  "default_optimization_enabled": false,
+  "q35_all_flags_false_runtime_qualified": false,
+  "candidate_source_scope_regressions": 6,
+  "source_scope_note": "Already failed end-to-end comparison samples; additional substantive precision failure, not six additional failed samples.",
+  "next_validation_boundary": "These holdouts are now exposed; changes informed by them require new independent holdouts."
+}

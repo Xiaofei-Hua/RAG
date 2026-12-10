@@ -117,8 +117,7 @@ class TestReplayOffline:
         assert result.case_id == "r1"
         assert result.error is None
         assert result.score.judge_used is False
-        # Rule-based overall is computable without the judge.
-        assert 0.0 <= result.score.overall_score <= 1.0
+        assert result.score.overall_score is None
         # Trustworthy metrics absent when judge off.
         assert result.score.faithfulness is None
 

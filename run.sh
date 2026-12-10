@@ -72,6 +72,10 @@ if [[ "$SYNC" == true ]]; then
   fi
 fi
 
+if [[ "$PROFILE" == "local" ]]; then
+  (cd "$PROJECT_DIR" && uv run --frozen --no-sync python scripts/verify_flagembedding.py)
+fi
+
 write_metadata() {
   local service="$1" pid="$2" marker="$3" pgid start_ticks
   pgid="$(ps -o pgid= -p "$pid" | tr -d ' ')"

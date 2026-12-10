@@ -30,6 +30,18 @@ starting from 0.1.0.
 - [breaking] 新增默认`LOCAL_RAG_POLICY=auto`：仅已验证本地9B/general/`0.24.0-format-backport`选择有界单次JSON作答，控制调用256、最终生成2048、无在线逐句judge，grounding保持`None/degraded`；其他配置维持legacy。设置`legacy`并重启应用回滚，部署/引擎补丁见`docs/deployment/BOUNDED_LOCAL_RAG.md`。
 - 修复明确比较结论、正文来源映射、检查前流式草稿泄露及英文`which/this/within`误命中`hi`招呼的问题；完整质量/延迟证据及现有Fast检索覆盖限制见`docs/specs/bounded-local-rag/results.md`。
 
+### Fixed — Retained retrieval evidence
+
+- Fast 根据最终装入的原文决定生成和引用，预算紧张时优先保留有依据的片段。比较题补查缺项并保留同范围内仍可发布的首轮证据。Milvus 读回版本适用范围，普通检索在最终顺序已确定时省去重复的 MMR 编码。
+- API-only 部署可设置 `RETRIEVAL_SUPPORT_GRADE_ENABLED=true`，在已有候选且缺独立信号时使用一次最多三段的模型判别。默认关闭。
+- [breaking] 规则评测采用第 3 版评分口径。空正文记失败，只有结构信号时 `overall_score` 为 `null`，汇总单列 `unevaluated`。历史结果保留原口径。升级后用带 `answer_assertions` 的题集重新建立可比较的基线。
+
+### Changed — Fixed personal RAG architecture
+
+- [breaking] 兼容的本地 Qwen3.5:9b、BGE-M3 和原装通用领域默认采用在本机实测的个人架构，减少重复检索、生成和核验。既有安装省略 `RAG_ARCHITECTURE` 时仍可逐项覆盖。新部署用 `RAG_ARCHITECTURE=personal` 固定整套策略，迁回原单项行为可设 `RAG_ARCHITECTURE=configured` 并重启。沿用原语料、索引及会话。[架构与完整验收](docs/specs/fixed-personal-rag/validation.md)
+- Fast、Thinking 和流式交付共用各自已确认的证据与核验结果。新旧规则并存时按实际保留的原件和勘误分别标注，远端和非默认模型按接入客户端的身份选择能力。
+- WSL 和 Ollama 准备脚本支持同时打印服务端和客户端版本的本机 CLI，已有模型可直接通过准备检查。
+
 ### Fixed — Grounding disable switch
 
 - 修复 `GROUNDING_CHECK_ENABLED=false` 未阻止生成阶段在线核验的问题；同步/异步入口在获取judge前返回 `None/degraded`，新配置实例读取当前环境，默认继续true。保留来源、PII与结构检查；默认关闭核验未通过真实质量资格，不自动启用。
@@ -38,6 +50,228 @@ starting from 0.1.0.
 
 - UI根路径在有/无`web/dist`时均不进入REST OpenAPI；`GET /`行为保留，API信息入口继续为`/api`。
 - 在现有依赖范围内更新前端生产锁文件，修复DOMPurify、Vue服务端渲染及传递依赖的审计问题；未提高版本下限。
+
+### Fixed — Complete comparison request scope
+
+- 修复可选 typed comparison 只识别局部比较却覆盖整题检索方面的问题：附加保修或其他参数子问保留原计划，已支持的完整比较继续使用原预算；默认开关保持关闭。
+
+### Added — Structural heading grounding experiment
+
+- [breaking, opt-in] 新增默认关闭的 `GROUNDING_STRUCTURAL_HEADINGS_ENABLED`：在线核验仅跳过独立的有限纯结构标题（包括有限编号标题）及两条完整回答引导语，含事实的标题/引导语继续核验；正文和离线分句不变。启用后 `total/judged` 只计保留声明，纯标题答案为 `None/degraded`，不伪造支持分数。关闭恢复原行为；真实质量、耗时和留出未验收前不默认启用。
+
+### Added — Shared final-generation experiment
+
+- [breaking, opt-in] 新增默认关闭的 DEEP_EVIDENCE_LED_GENERATION_ENABLED：标准general本地最终生成复用完整引用、证据作答及比较结论规则，单独关闭该用途的思考；同步SDK、异步与降级使用同一构造器，保留各入口原预算、核验与检查后发布。定制模板/外部provider回旧路径。启停后重启实例；关闭恢复旧策略。真实全链路质量、耗时与留出未验收前不默认启用。
+
+### Added — Complete comparison delivery experiment
+
+- [breaking, opt-in] 新增默认关闭的 `FAST_COMPARISON_PLAN_ENABLED`：整问和完整证据均可确证的流量比较直接呈现原值、换算、引用、数值关系及静压限制，省去一次生成调用。其它问题保留原生成；预算、PII、检查后发布与未知核验分数保持。启用后调用数可能为0，模型时延不适用时应为None；关闭即可恢复旧路径，真实整体质量及留出通过前不默认启用。
+
+### Added — Grounding source mapping experiment
+
+- 新增默认关闭的 `GROUNDING_SOURCE_MAPPING_ENABLED`，单条核验时直接用本次保留证据的元数据判断纯来源对应声明，减少模型调用。事实声明、混合语句和无法确定的来源继续原模型核验；声明覆盖率、未知降级和检查后发布保持不变，真实组合仍待验收。
+
+### Added — Grounded numeric comparison experiment
+
+- 新增默认关闭的 `FAST_NUMERIC_COMPARISON_ENABLED`，在原有一次生成中提供有来源的精确记录值换算及大小关系，帮助回答明确比较结论。歧义、缺值或不能精确换算时回到原提示；原证据、工况限制与发布检查保持，真实质量及耗时仍待验收。
+
+### Added — Single entailment contract experiment
+
+- 新增默认关闭的 JUDGE_SINGLE_CONTRACT_ENABLED；本地单条核验在同一次调用使用统一的 supported/rationale 提示和 JSON schema。其他评测请求保持原格式；格式不支持或解析失败仍返回未知，不额外调用模型补写。真实效果待多轮验证。
+
+### Added — Grounding source context experiment
+
+- 新增默认关闭的 GROUNDING_SOURCE_CONTEXT_ENABLED；开启时将实际保留证据的原编号、来源和正文一起交给核验器，修复来源对应关系缺失的输入问题，调用数不增加。格式化失败沿原未知降级。
+- [breaking, opt-in] 开启上述开关后，shared_state.retrieved_contexts 包含原证据身份和定界；关闭即可恢复原裸正文列表。原生成输入与默认部署行为不变，真实质量仍待验收。
+
+### Added — Comparison answer experiments
+
+- 可选的两实体共同属性检索与归属校验，修复比较缺方/假覆盖；快速回答新增单次结论约束和问题重读实验开关，均默认关闭，等待真实质量与留出验证。
+
+### Changed — Default local model (`fast-answer-completeness`)
+
+- `[breaking]` 未设置 `LLM_MODEL` 时，应用、部署示例和常用真实评测默认模型从 `qwen3:14b` 改为 `qwen3.5:9b`。显式环境变量和评测 `--model` 继续覆盖默认；已有部署修改模型配置并重启后生效，回滚可显式设置旧模型。历史14B实验记录保留，不作为9B质量结论。
+- Qwen3.5不保证识别旧 `/no_think` 软开关；原无思考、引用提示、联合规划等性能实验继续默认关闭，模型迁移不会自动启用实验。
+- 三轮真实对照与留出归档于 `docs/specs/fast-answer-completeness/validation/results.md`：9B引用/无思考组合缩短等待，但英文比较完整性及来源范围精度未达冻结质量门槛，维持关闭；9B全部实验关闭的运行组合也未验收通过。隔离评测等待每份文档处理和清理完成后才计时，避免已复现的准备阶段连接冲突，不改变生产检索并发。
+
+### Fixed — Fast citation generation (`fast-citation-no-think`)
+
+- 可选 `FAST_CITATION_PROMPT_ENABLED` 在 Fast 单次生成中明确事实及信息缺口的正文引用要求，保持实际证据编号、原问题和输出检查；真实多轮诊断恢复引用但仍遗漏比较结论，该开关与 `FAST_LLM_NO_THINK_ENABLED` 继续默认关闭。
+- Fast 来源段中的合法 `[证据N]` 按实际保留证据序列核对，避免被当作不存在的文件名误报；越界编号及命名来源继续原检查，Thinking 默认检查不变。
+
+### Added — Control call experiments (`control-call-cost`)
+
+- 默认关闭的 `RAG_QUERY_PLANNING_ENABLED` 将首次纯检索查询规划合入意图调用，保留查询改写、多轮/记忆回退与原核验链。内部新增 `shared_state.intent_retrieval_query`，调用方无需提供；每请求重置，关闭开关恢复原路径。
+- 默认关闭的 `CONTROL_LLM_NO_THINK_ENABLED` / `FAST_LLM_NO_THINK_ENABLED` 分别实验独立意图/相关性判断和 Fast 的提供方无思考参数；仅适用于本地 Ollama 11434/v1。独立的 `OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED` 沿用当前 token 额度修正字段映射，不能与关闭思考混淆归因。修改配置后重启。
+- `[breaking]` 意图模型不可用时置信度从 0 改为 `None` 并保守进入 RAG，避免误走普通聊天。消费者须保留未知值，不能填 0；失败时不再采用自定义 `fallback_intent` 路由。
+
+### Fixed — Cross-facet evidence selection (`reasoning-cost-quality`)
+
+- Thinking 检索合并不同方面后，不再用混合 min-max 相对分数误删当前方面已获支持的证据。原绝对相关性门槛、正文 witness、scope、grade、逐条 grounding 和最终覆盖检查保持不变。
+- 同一正文跨多个方面查询重复命中时，合并器保留最佳已知相关性对应的评分元数据，各方面支持仍独立核对，避免先到的低分覆盖后到强证据。
+- TXT 摄入将相邻段落打包到既有小段落预算，避免短标题成为无法展开到正文的孤立证据；新摄入生效，长段仍使用原有切片流程。
+
+### Added — Intent dispatch and natural comparison experiments (`reasoning-cost-quality`)
+
+- 可选 `RAG_DIRECT_RETRIEVAL_ENABLED` 将首轮检索派发判断合入已有意图调用；默认工具包含计算/换算时须明确 `retrieval_only=true`，未知、低置信、多轮和自定义工具保持原路径。
+- 可选 `RETRIEVAL_COMPARISON_FACETS_ENABLED` 为明确的自然英语两对象比较分别检索，含糊逗号列表保持旧规划；两个实验开关默认关闭，使用同题公开基准验证后再考虑推广。
+- `run_public_qa.py` 增加两个独立开关和显式重排设备参数，保存失败、未知与完整核验分母，支持调用/比较策略消融。
+
+### Added — Public QA measurement (`thinking-performance`)
+
+- 固定 64 题 CMRC2018 / HotpotQA / SQuAD2 公开诊断集，保留完整来源与答案；隔离评测同时记录质量、证据、核验覆盖、不可用数量和耗时，不将 HTTP 成功当作质量通过。
+- 补充答案包含率支持中文邻接的英文短语，修复空格边界漏计；规范结果统一离线重算为 v3，官方 EM/F1 与原始模型结果不变。
+- 可选 `REQUEST_PROFILE_ENABLED` 请求级操作区间和本地 Ollama 重放工具，区分累计耗时、墙钟并集及无法解释的时间余量。
+- 增加 `GROUNDING_BATCH_SIZE=1/2/4` 有界批量核验实验，严格按声明 ID 解析，未知与完整分母保持不变。本机 B=2/4 未达速度门槛，默认保持 1；不宣称已获得端到端加速。
+
+### Fixed — English intent routing (`english-intent-boundaries`)
+
+- 英文问候关键词按完整单词匹配，避免 `Which`、`Chicago` 等词中的 `hi` 将知识问题直接路由到普通聊天；继续既有模型分类，保留独立问候词与中文关键词语义。
+
+### Fixed — Trust semantics (`trust-performance-closure`, Stage 1)
+
+- Judge 布尔字段显式解析，非法或模糊输出保持未知；普通中英文事实、短步骤和数值参与依据核验。
+- `[breaking]` 零可核验声明的 grounding score/coverage 为 `None` 且 degraded，不再满分。每回答最多核验 16 条、异步并发最多 2，剩余声明计入 unknown。
+- `[breaking]` judge context precision 按累计 Precision@k 计算 AP，部分未知不填 0。新评测摘要携带 `metric_semantics_version=2`；旧摘要按版本 1 读取，跨版本比较拒绝通过，需重建基线。
+- 已启用的安全免责声明与 unknown/ESCALATE 文本叠加，保留原判定和 PII 脱敏。
+
+### Fixed — Facet evidence coverage (`trust-performance-closure`, Stage 2)
+
+- 多方面检索按真实 filter scope 和 facet 标识核对每方面支持，保留与实际评分片段绑定的 witness；召回标签不再替代支持分数。
+- 同片段多方面支持合并，父段展开、过滤和 token 裁剪后重新检查。Thinking/Fast 在最终证据缺少方面时安全停止生成，MCP 往返保留校验信息。
+- `[breaking]` `retrieval_diagnostics.uncovered_facets` 改为 scope 绑定的方面身份；客户端使用通用缺资料提示，不展示身份字符串。`generation_coverage` 为 generate 独占的最终覆盖诊断，新请求清空。
+
+### Fixed — Request work budget (`trust-performance-closure`, Stage 3)
+
+- Thinking/Fast/HTTP/MCP 共享请求内模型、检索和核验次数限额；默认调度期限 180 秒，由 `REQUEST_WORK_TIMEOUT_SECONDS` 调整。同步线程不能强制终止，取消/超时后仍在途和远端完成未知分别记录。
+- weak/conflict/empty 不再调用 grade；改写预算耗尽通过真实条件边停止模型循环。缓存命中仍检查请求是否已关闭；预算拒绝不污染 judge 熔断器。
+- `[breaking]` 普通聊天 SSE 改为完整生成、思考标签清理和本地输出检查后发布正文；失败不发布部分草稿。意图预算不足时保守走检索，`intent_confidence=null` 表示未知，调用方不得把未知视为 0 或 1。
+- `request_cost` 附阶段、各类调用次数/耗时和服务端正文就绪时间，不能代替客户端 TTFT 或物理 GPU 完成证明。会话锁等待、交错流、提前关闭、旧检索兼容路径与最后发布边界有永久回归。
+
+### Fixed — Async memory and embedding reuse (`trust-performance-closure`, Stage 4)
+
+- 异步 graph 的同步生命周期回调和最终检查移出事件循环，顺序与共享状态语义保留；取消/期限到达后 drain 当前状态修改回调，再释放会话锁，停止后续调度。
+- 长期记忆采用有界文档向量 LRU，按实例/模型/全文摘要复用；每次 query 独立编码。坏批次/维度/NaN/零向量退化到 LIKE，最终 SQL 重读防并发删除/更新返回旧行。
+- MemoryStore 与 embedding 初始化/reset 串行，BGE 两种入口共享实例；关闭中的缓存不返回旧记忆。
+
+### Fixed — Document publication and citations (`trust-performance-closure`, Stage 5)
+
+- 向量批次、写入回执、强一致完整清单读回和必需索引同步全部通过才公开文档代际；失败、重建和删除立即撤销可见性，暖缓存和可选检索通道遵循同一边界。publication 不可用保留 `null` 与降级原因。
+- 原件按稳定身份和内容摘要保存，失败任务可从原件重建；支持同名新身份重传，历史删除不被自动重建复活。清理按 owned 主键，避免误删同内容或同来源的另一身份。
+- `[breaking]` `DELETE /api/documents/{id}` 现在要求管理鉴权，失败清理返回 503 并保留重试定位；客户端使用 `X-Admin-Key`，不通过 URL 传密钥。
+- 新增鉴权原件附件下载 `GET /api/documents/{id}/original?file_hash=...`；引用附加文档/代际/hash/chunk/page/section，JSON、SSE 和历史保持一致。UI 可展开摘录并验证版本后下载，旧历史引用为空。
+
+### Fixed — Evaluation coverage and acceptance measurement (`trust-performance-closure`, Stage 6)
+
+- `[breaking]` 离线 faithfulness、hallucination 和 context recall 的整体值要求完整声明判定；部分未知返回 `None` 并报告覆盖分母，纳入本次未发布的评测语义版本 2，需要重建旧基线。
+- SSE 压测要求非空受检正文、唯一正常完成事件、无错误且终稿一致；缺首正文时间用 `null`，失败不得伪装成功或 0 毫秒。
+- 增加隔离真实验收工具，记录代码（含未跟踪源码）、模型权重、受控语料、质量规则、请求成本和客户端时间；配对检索隔离 publication/originals，不读取生产文档注册表。
+- 同一 BGE-M3 实例的三个编码入口互斥，避免并发入库首次设备迁移重入；排队期间已超时/关闭的请求不再启动编码。比较问题的纯表达要求尾句不再被当作额外证据方面。
+- `[breaking]` 通用 grade 提示明确 JSON 字段，启动和状态接口签名包含 grade 提示。GradeSkill 的无法解析、矛盾输出或调用失败保留 `is_relevant=None`、PARTIAL/degraded；消费方需区分未知与 False/True，未知沿有限改写降级，不再伪造负判或默认通过。
+
+### Added — Human correction examples (`feedback-answer-correction`)
+
+- 回答下可提交完整纠错问答，普通提案待审核，管理员可立即发布；管理页支持搜索、审核、修订历史、编辑和停用。
+- Thinking/Fast 共用领域与知识范围隔离的动态示例匹配；精确命中的已审核示例可在空库中作为人工来源，相关性分数保持不可用，近似匹配不解除拒答边界。
+- `[breaking]` 旧 `POST /api/feedback` 的 `CORRECTION` 不再自动写入可生效记忆；历史记录不自动迁移。请补全问题并通过纠错管理审核发布。原点赞、点踩与评测候选回流保持兼容。
+- `FEEDBACK_CORRECTIONS_ENABLED=false` 可关闭示例参与检索并保留数据；停用与修订立即影响后续请求。
+
+### Fixed — Reranker quality and performance (`rerank-quality-performance`)
+
+- `[breaking]` `rerank_score` now consistently contains a raw cross-encoder logit. The
+  model uses explicit identity activation with current and v3 Sentence Transformers APIs;
+  probability consumers apply sigmoid once. Clients treating this field as a probability
+  must convert it once, and previous retrieval-quality baselines must be regenerated.
+- Invalid or unavailable score batches preserve retrieval order and remove stale reranker
+  scores without dropping candidates. Output documents preserve current identity and isolate
+  nested metadata. Concurrent first access constructs and loads one shared model.
+- Full retrieval caches follow reranker instance/generation changes and do not retain failed
+  reranking, allowing transient prediction failures to recover on the next request.
+- Optional bounded exact-score reuse (`RERANKER_SCORE_CACHE_SIZE`, default `0`, maximum
+  `16384`) reduces repeated inference while keeping current candidates and attributes.
+  Set `0` to disable reuse and batch deduplication; clear scores or recreate the reranker
+  after modifying a loaded model in place. A CPU AB/BA study records work, quality and latency.
+
+### Fixed — Answer publication boundary (`answer-publication-boundary`)
+
+- `[breaking]` Thinking/Fast RAG emits progress while generating and publishes answer text only
+  after required output checks. Clients should retain `status` feedback and wait for checked
+  `token`/`done` content. Direct Harness callers must replace raw `messages`/`debug` stream modes
+  with `updates`/`custom` (or `values`) so model chunks cannot bypass validation.
+- Output checks precede persistence hooks, redact PII across chunk boundaries, and return a
+  fixed safe answer when checking or guard construction fails. `answer_validation` records the
+  action, degradation and grounding coverage; unknown scores remain `None`. Fast keeps one
+  generation call and no semantic judge, explicitly reporting `reason=fast_mode`.
+- Escalation preserves message identity and attributes, adds a visible review notice even if
+  storage fails, and uses the current request's session. Explicit policy blocks stop the graph
+  and finish its checkpoint with paired tool results. Failed cleanup blocks model execution
+  until recovery; same-thread async runs serialize cleanup while other threads remain concurrent.
+- Independent skill-wrapper calls keep their checked result when no graph stream is available.
+
+### Fixed — Audit remediation (`audit-remediation-20261003`)
+
+- `[breaking]` Document/session deletion returns HTTP 503 when required storage cleanup is
+  incomplete and retains retry identity; active document ingestion returns 409. Callers must
+  check response status before removing local UI state and may retry the same identifier.
+  Session lists merge Redis/SQLite and expose `complete/degraded/backend`; an unknown message
+  count is `null`, including when a configured Redis client cannot be initialized.
+- Upload retries claim failed or orphaned records under a process-safe lease and continue to
+  check actual index duplicates. Document deletion includes derived indexes and parent text;
+  collection rebuilds accept only parent records attributable to currently indexed documents.
+- Thinking mode dispatches ordinary and mixed tools with paired call IDs, a per-batch limit,
+  request filter bounds and combined version-conflict checks. Failed tools never become
+  evidence. HTTP tools verify the connected peer before sending GET and bound response reads;
+  postponed numeric parameter annotations produce the correct tool schema.
+- Parent evidence exceeding the token budget falls back to its original child. Grading uses
+  all structured evidence, generation and grounding share the kept set, and MCP v2 preserves
+  allowlisted identity/rerank/version metadata while retaining legacy payload compatibility.
+  Request-owned tool evidence and retrieval diagnostics cannot leak between turns.
+- `[breaking]` Evaluation summaries include case identities and per-metric coverage; missing,
+  failed or incomparable runs fail regression checks instead of silently passing. Recreate
+  legacy baselines with `--initialize-baseline`, then use `--fail-on-regression --baseline-file`.
+  A run with no successful scores has `average_score=null`; output cannot overwrite its input
+  baseline. Model-dependent workflows use prepared `self-hosted/linux/rag-models` runners,
+  explicit baseline selection and dependency readiness checks.
+- `[breaking]` Grounding `total` counts all claims, with separate `judged/unknown/coverage`.
+  Partial checks retain the raw subset score but use effective faithfulness `None`, report
+  degradation and propagate a qualification without repeating the judge call. Consumers must
+  inspect coverage rather than interpret the subset score as complete support.
+- Retrieval caches isolate returned objects and collection/model/head identities. Sync/async
+  query execution preserves request context and aggregates diagnostic coverage; partial cache
+  knowledge cannot claim a full hit. Async transforms no longer block the event loop, RAPTOR
+  retries respect its switch, BGE initialization is serialized, and explicit LLM models win.
+- Session switches cancel and invalidate old stream/history responses. Admin credentials stay
+  in page memory, failed operations remain visible, and default persistence paths resolve at
+  construction time. ResourceWarning filtering now takes effect. Compatible lockfile updates
+  raise DOMPurify to 3.4.16 and nanoid to 3.3.19, and patch development-only brace-expansion
+  and js-yaml advisories without changing dependency ranges.
+
+
+### Fixed — Frontend contract hardening (`frontend-contract-hardening`)
+
+- `[breaking]` Public chat contract v2 removes raw `reasoning`, `intent_reasoning` and exception text,
+  rejects empty post-filter model output, and makes `include_sources=false` authoritative for synchronous
+  and SSE Thinking/Fast responses. Deploy RAG v2 before PHM; older or mixed clients must treat missing v2
+  fields as unknown rather than saved or complete.
+- Chat persistence now writes stable, atomic, replay-safe exchanges, merges Redis/SQLite history with
+  deduplication, and exposes `history_persisted` plus history `complete/degraded/backend` availability.
+  Storage failure still degrades safely and never becomes a synthetic zero-confidence result.
+- Feedback keyed by non-empty session/message IDs is atomic and idempotent, so retries return the original
+  record and do not repeat correction-memory or evaluation-flywheel side effects.
+
+### Fixed — FlagEmbedding deployment closure (`flagembedding-deployment-hardening`)
+
+- Local BGE-M3 deployments keep FlagEmbedding in the locked `local-models` profile and now validate the
+  exact lock version, installed payload, import closure and adapter signatures before model/service work;
+  development uses a lightweight startup guard, WSL rechecks cached releases, and offline bundles verify
+  both the isolated cache venv and target venv without network resolution.
+- Fixed the BGE-M3 1.4.0 adapter to pass the public `devices=` constructor argument instead of silently
+  losing CPU/single-device selection in `**kwargs`. Query-representation failures now propagate degraded
+  state through retrieval execution/workflow while surviving BM25 evidence retains real scores and missing
+  relevance remains `None`.
+- `[breaking]` Removed the drifting root `requirements.txt`; Python dependencies are sourced only from
+  `pyproject.toml` + `uv.lock`. Migrate unofficial pip automation to
+  `uv sync --frozen --extra local-models` (or `--extra api-only` for the zero-local-model profile).
 
 ### Added — WSL local deployment (`wsl-local-deployment`)
 

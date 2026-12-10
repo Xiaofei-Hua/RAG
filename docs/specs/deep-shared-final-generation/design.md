@@ -1,0 +1,30 @@
+# Design
+
+## Hypothesis and Evidence
+调温24失败、Deep none12失败、compact广题84失败均已归档；原提示中的“需比较”并不构成可执行的输出完整性保证。ComparisonPlan在明确适用任务中直接交付完整答案，广题full E11已独立42/42。Deep G2复用既有full规则：三轮A/G各6个原完整生成全部通过，G原始首正文约0.27–0.30秒，A约19.7–28.6秒；尚未证明全链路收益。来源和研究见comparison-plan-delivery/design.md及rag-decoding-root-cause/validation/readiness-followup-research-20261029.md。
+
+假设：保留前置检索/规划及后置核验，只去掉最终证据整理阶段的长思考，可以解除已观察到的生成占槽瓶颈；完整规则增加约1秒解码成本，但比20秒以上原思考更小。采用一次生成，不新添提示句、压缩证据、增加judge或重试补结论。两个已曝光题不足以授默认，正式复杂/多源与留出必须复核。
+
+## Architecture and Data Flow
+将core/fast_mode.py中现有_get_prompt构造逻辑机械移到core/prompts/evidence_answer.py，接口接收明确enabled规则、compact/numeric选项及fallback。所有中文规则仍只在DomainProfile，不复制提示。Fast保留_get_prompt兼容包装，显式传入原环境策略，原输入与失败降级逐字不变。
+
+GenerateSkill增加独立DEEP_EVIDENCE_LED_GENERATION_ENABLED=false。候选仅对实际调用endpoint为本地Ollama、general profile且GenerateSkillConfig的system/human等于活动profile对应原模板生效；并比较本分支实际使用的generate_system/human、citation/reread/evidence_led/comparison规则与builtin general，定制这些模板保持原路径。不比较无关refusal等全profile字段。同步资格看实际SDK endpoint，chain看实际self.llm endpoint；只有builder成功返回候选才能none，回退不得再次从全局开关自动开启none。共享构造器使用citation/reread/evidence_led/comparison=true，contract/compact/numeric=false。G2两题本来无numeric派生，因此这完全保留已验G2消息；不在本阶段拓展数字机制到Deep。
+
+同步SDK与异步/降级chain均调用同一个候选提示选择函数，以当前question和prepare后的完整context渲染。异步chain在构造后按generate用途绑定none；models.llm_models.bind_task_policy增加generate用途与独立开关映射，不改其他用途。同步SDK保持其原max_generation_tokens、temperature、model和timeout，仅替换messages并加reasoning_effort=none；异步仍保留原LLM字段，包括本轮未启用的legacy预算行为。不用改走另一种客户端来偷偷改变预算。
+
+若SDK明确BadRequest拒绝候选参数，直接沿原SDK异常→LangChain降级，不新增一次SDK中间重试；仅为本次fallback构造no_think=False的局部chain，同一builder完整消息，不能再向已拒绝服务绑定none，不能修改共享缓存chain/model或全局flag。该fallback保留原LangChain的LLM预算字段，SDK正常调用与原长度重生成仍保留6144预算；不把不同入口预算混称一致。长度重生成若拒绝也进入同一局部fallback。其他异常维持原LangChain降级，普通chain上的参数拒绝沿现有bind_task_policy。所有fallback仍通过work.run检查请求状态；失败/实际调用完整记录。常规成功路径一次生成，SDK失败路径沿原一次fallback，不多一层SDK重试。
+
+## State and Failure Contracts
+不新增shared_state键或持久化。提示构造器只读profile，render使用请求局部值；不得为Deep临时改FAST环境变量或共享profile字典。构造失败必须同时撤回新提示与none策略，不能在旧规则上单独关闭思考。现有chain实例缓存按启动配置使用，切换实验开关后重建实例/重启。
+
+原generation_evidence、grounding_assessment/faithfulness、来源映射、置信度、PII/输出检查、SSE发布顺序保持。不可用仍None/degraded，不制造grounding满分。不追加生成后的关系句，不改变段落发布。自定义profile/模板与外部provider不进入本地实验。
+
+## Tests and Experiments
+红绿单元：既有Fast golden与实际HTTP输入不变；G2两份完整messages golden；默认关闭/定制模板/外部provider/缺规则回原策略；sync SDK、async stream、LangChain fallback真实MockTransport载荷只改声明字段，原预算保持，unsupported none后局部fallback成功/失败均不再发送none、取消不继续调用；并发不同问题/上下文不串扰。进程内E2E用client与mock单例进入Thinking实际GenerateSkill，检查后发布、正文引用/PII及unknown状态，不需真实Ollama/Milvus。无前端变化，无新增Playwright范围。
+
+定向通过后跑规定unit/e2e/perf矩阵；与已验ComparisonPlan合并冻结代码再揭独立新12，避免中途修改行为重复消耗留出。真实全链路先用6道已曝光原题（fact、comparison、unanswerable、multi_claim、negation、holdout_multisource）×原策略/候选×3轮、c1逐因子验证，包含比较、多来源、缺资料、多参数/否定，全部原manual与核验解释必须通过；不以keyword替代全文。P4已有独立NLI192结果可沿用，但若组合使新声明错误必须记录，不能因此加模型补写。
+
+实验精确flags、数据、顺序、预算与模型调用门槛在首调前单独冻结协议并独立复核。默认资格仍按现有Fast正式9F三轮c1/c4、全质量及独立留出要求，不以当前小试替代。Deep收益目标是客户端受检首正文P50下降25%、P95不恶化5%；缺失None、全槽统计，报告原始生成/核验/排队分项。完整提示可能增加声明与NLI成本，应直接实测。
+
+## Rollback and Readiness
+新开关false恢复旧生成行为，Fast开关与全局模型不改变。公开新增环境配置按[breaking,opt-in]记录启停及重启说明，其他REST/状态契约不变。无新增安全边界、外发内容或依赖。第3步仅在精确组合质量合格且混合负载证明排队瓶颈后进入设计；第4步取决于生成完成等待和可独立核验段落的实际收益，不因编号顺序强行推进。

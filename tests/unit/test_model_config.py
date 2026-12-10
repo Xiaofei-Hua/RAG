@@ -23,6 +23,23 @@ def test_default_model_configuration():
     assert MilvusConfig().dense_dim == EMBEDDING_DIMENSION
 
 
+def test_unconfigured_model_defaults_to_qwen35():
+    env = os.environ.copy()
+    env.pop("LLM_MODEL", None)
+    env.update(
+        PYTHON_DOTENV_DISABLED="1",
+        EMBEDDING_PROVIDER="api",
+        MILVUS_SPARSE_INDEX="false",
+        EMBEDDING_DEVICE="cpu",
+        RERANKER_DEVICE="cpu",
+    )
+    code = """
+from models.llm_models import LLMConfig
+assert LLMConfig().model_name == "qwen3.5:9b"
+"""
+    subprocess.run([sys.executable, "-c", code], check=True, env=env)
+
+
 def test_process_environment_overrides_dotenv():
     env = os.environ.copy()
     env.update(

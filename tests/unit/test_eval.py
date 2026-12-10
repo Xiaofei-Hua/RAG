@@ -155,7 +155,8 @@ class TestScorer:
         assert score.faithfulness is None
         # section: 1/2 covered (结论 present, 步骤 absent) = 0.5
         assert 0.0 < score.section_coverage <= 1.0
-        assert score.overall_score > 0.0
+        assert score.keyword_coverage == 1.0
+        assert score.overall_score is None
 
     def test_rule_based_perfect(self):
         from agent.eval.scorer import EvalScorer
@@ -164,6 +165,7 @@ class TestScorer:
         case = EvalCase(
             id="t2",
             query="q",
+            answer_assertions=[{"any_of": ["合并问题"]}],
             expected_sections=["结论"],
             expected_keywords=["合并"],
             expected_intent="rag_query",
@@ -293,7 +295,7 @@ class TestStubbedJudge:
         judge._failures._tripped = False  # ensure available
         calls = list(responses)
 
-        def fake_ask(prompt):
+        def fake_ask(prompt, *, response_format=None):
             return calls.pop(0) if calls else '{"supported": true}'
 
         monkeypatch.setattr(judge, "_ask", fake_ask)
@@ -390,6 +392,15 @@ class TestRegression:
             avg_context_recall=0.8,
             avg_hallucination=0.05,
         )
+        # 完整样本与覆盖元数据是新门禁的可比前提；本用例仍验证改善不误报。
+        from agent.eval.history import SUMMARY_METRICS
+
+        for run in (baseline, current):
+            run.total_cases = run.passed = 1
+            run.avg_intent_accuracy = run.source_count_pass_rate = 1.0
+            run.case_ids = ["case"]
+            run.metric_coverage = {name: ["case"] for name in SUMMARY_METRICS}
+            run.judge_requested = False
         reg = compare_runs(baseline, current)
         assert reg.passed is True
         assert len(reg.regressions) == 0

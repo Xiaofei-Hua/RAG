@@ -1,0 +1,109 @@
+{
+  "scope": "Historical unqualified Fast-only profiles; generate spans include provider queue, not pure compute. No mixed-load attribution or paragraph token timestamps.",
+  "groups": [
+    {
+      "arm": "9F",
+      "concurrency": 1,
+      "all_requests": 90,
+      "generated_requests": 81,
+      "body": {
+        "p50": 1535.058191002463,
+        "p95": 3514.0149969993217
+      },
+      "generate": {
+        "p50": 1369.5557020000706,
+        "p95": 2418.670145998476
+      },
+      "retrieve": {
+        "p50": 88.56546099923435,
+        "p95": 365.139639001427
+      },
+      "generate_body_fraction": {
+        "p50": 0.9319609376108068,
+        "p95": 0.9618084283828133
+      },
+      "after_generate": {
+        "p50": 0.28636400020332076,
+        "p95": 0.35689900323632173
+      }
+    },
+    {
+      "arm": "9F",
+      "concurrency": 4,
+      "all_requests": 90,
+      "generated_requests": 81,
+      "body": {
+        "p50": 5672.796213999391,
+        "p95": 8273.68376999948
+      },
+      "generate": {
+        "p50": 5194.293327000196,
+        "p95": 8160.0927479994425
+      },
+      "retrieve": {
+        "p50": 136.93565799985663,
+        "p95": 3160.4083979982533
+      },
+      "generate_body_fraction": {
+        "p50": 0.9744668458840611,
+        "p95": 0.9870189755825227
+      },
+      "after_generate": {
+        "p50": 0.29079500018269755,
+        "p95": 0.39399399975081906
+      }
+    },
+    {
+      "arm": "CR4",
+      "concurrency": 1,
+      "all_requests": 90,
+      "generated_requests": 87,
+      "body": {
+        "p50": 1670.6977180001559,
+        "p95": 3664.9399517998972
+      },
+      "generate": {
+        "p50": 1506.1771990003763,
+        "p95": 3472.094691397797
+      },
+      "retrieve": {
+        "p50": 95.5107580011827,
+        "p95": 362.4320753984648
+      },
+      "generate_body_fraction": {
+        "p50": 0.9201413080433312,
+        "p95": 0.964004832262128
+      },
+      "after_generate": {
+        "p50": 0.2965379972010851,
+        "p95": 0.4068656002345961
+      }
+    },
+    {
+      "arm": "CR4",
+      "concurrency": 4,
+      "all_requests": 90,
+      "generated_requests": 87,
+      "body": {
+        "p50": 6498.139151000942,
+        "p95": 8646.081978798611
+      },
+      "generate": {
+        "p50": 6157.564658999036,
+        "p95": 8388.396562599883
+      },
+      "retrieve": {
+        "p50": 393.2050470029935,
+        "p95": 3100.442488599947
+      },
+      "generate_body_fraction": {
+        "p50": 0.971588311288469,
+        "p95": 0.9862800941854731
+      },
+      "after_generate": {
+        "p50": 0.2964250015793368,
+        "p95": 0.43347309947421314
+      }
+    }
+  ]
+}

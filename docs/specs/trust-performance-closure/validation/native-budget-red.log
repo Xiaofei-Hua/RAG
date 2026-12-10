@@ -1,0 +1,273 @@
+FFF.FFF                                                                  [100%]
+=================================== FAILURES ===================================
+__________ test_shared_model_serializes_all_inference_entries[batch] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a0')
+second = 'batch'
+
+    @pytest.mark.parametrize("second", ["batch", "query", "colbert"])
+    def test_shared_model_serializes_all_inference_entries(tmp_path, second):
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        adapter.hybrid_heads_available = True
+        model = StatefulEncoder()
+        adapter._flag_model = model
+        operations = {
+            "batch": lambda: adapter.encode_hybrid_batch(["另一份文档"]),
+            "query": lambda: adapter.encode_query_representation("文档参数"),
+            "colbert": lambda: adapter.encode_colbert_documents(["另一份文档"]),
+        }
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            other = executor.submit(operations[second])
+            assert first.result(timeout=5)
+            assert other.result(timeout=5)
+        assert model.calls == 2
+>       assert not model.overlap.is_set(), "shared model.encode re-entered during inference"
+E       AssertionError: shared model.encode re-entered during inference
+E       assert not True
+E        +  where True = is_set()
+E        +    where is_set = <threading.Event at 0x74b69e3ecfc0: set>.is_set
+E        +      where <threading.Event at 0x74b69e3ecfc0: set> = <test_bge_m3_concurrent_inference.StatefulEncoder object at 0x74b69e219400>.overlap
+
+tests/unit/test_bge_m3_concurrent_inference.py:59: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 22:37:23 | MainProcess | MainThread | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a0, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+__________ test_shared_model_serializes_all_inference_entries[query] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a1')
+second = 'query'
+
+    @pytest.mark.parametrize("second", ["batch", "query", "colbert"])
+    def test_shared_model_serializes_all_inference_entries(tmp_path, second):
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        adapter.hybrid_heads_available = True
+        model = StatefulEncoder()
+        adapter._flag_model = model
+        operations = {
+            "batch": lambda: adapter.encode_hybrid_batch(["另一份文档"]),
+            "query": lambda: adapter.encode_query_representation("文档参数"),
+            "colbert": lambda: adapter.encode_colbert_documents(["另一份文档"]),
+        }
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            other = executor.submit(operations[second])
+            assert first.result(timeout=5)
+            assert other.result(timeout=5)
+        assert model.calls == 2
+>       assert not model.overlap.is_set(), "shared model.encode re-entered during inference"
+E       AssertionError: shared model.encode re-entered during inference
+E       assert not True
+E        +  where True = is_set()
+E        +    where is_set = <threading.Event at 0x74b69e247bd0: set>.is_set
+E        +      where <threading.Event at 0x74b69e247bd0: set> = <test_bge_m3_concurrent_inference.StatefulEncoder object at 0x74b69d100690>.overlap
+
+tests/unit/test_bge_m3_concurrent_inference.py:59: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a1, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+_________ test_shared_model_serializes_all_inference_entries[colbert] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a2')
+second = 'colbert'
+
+    @pytest.mark.parametrize("second", ["batch", "query", "colbert"])
+    def test_shared_model_serializes_all_inference_entries(tmp_path, second):
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        adapter.hybrid_heads_available = True
+        model = StatefulEncoder()
+        adapter._flag_model = model
+        operations = {
+            "batch": lambda: adapter.encode_hybrid_batch(["另一份文档"]),
+            "query": lambda: adapter.encode_query_representation("文档参数"),
+            "colbert": lambda: adapter.encode_colbert_documents(["另一份文档"]),
+        }
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            other = executor.submit(operations[second])
+            assert first.result(timeout=5)
+            assert other.result(timeout=5)
+        assert model.calls == 2
+>       assert not model.overlap.is_set(), "shared model.encode re-entered during inference"
+E       AssertionError: shared model.encode re-entered during inference
+E       assert not True
+E        +  where True = is_set()
+E        +    where is_set = <threading.Event at 0x74b69e2f5f40: set>.is_set
+E        +      where <threading.Event at 0x74b69e2f5f40: set> = <test_bge_m3_concurrent_inference.StatefulEncoder object at 0x74b69d101450>.overlap
+
+tests/unit/test_bge_m3_concurrent_inference.py:59: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_shared_model_serializes_a2, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+__________ test_queued_inference_checks_budget_before_forward[closed] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b0')
+terminal = 'closed'
+
+    @pytest.mark.parametrize("terminal", ["closed", "stopped", "deadline"])
+    def test_queued_inference_checks_budget_before_forward(tmp_path, terminal):
+        from core.request_budget import BudgetExceeded, RequestBudget
+        from core.request_scope import bind_budget
+    
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        model = StatefulEncoder()
+        original = model.encode
+        release = threading.Event()
+        attempted = threading.Event()
+        clock = [0.0]
+    
+        class ObservedBudget(RequestBudget):
+            def remaining(self):
+                remaining = super().remaining()
+                attempted.set()
+                return remaining
+    
+        budget = ObservedBudget(timeout=5, clock=lambda: clock[0])
+    
+        def hold_first(texts, **kwargs):
+            if texts == ["第一份文档"]:
+                model.entered.set()
+                assert release.wait(timeout=5)
+            return original(texts, **kwargs)
+    
+        model.encode = hold_first
+        adapter._flag_model = model
+    
+        def queued():
+            with bind_budget(budget):
+                return adapter.embed_query("排队查询")
+    
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            second = executor.submit(queued)
+            try:
+>               assert attempted.wait(timeout=0.5), "inference never checked its request budget"
+E               AssertionError: inference never checked its request budget
+E               assert False
+E                +  where False = wait(timeout=0.5)
+E                +    where wait = <threading.Event at 0x74b69d120b90: unset>.wait
+
+tests/unit/test_bge_m3_concurrent_inference.py:117: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b0, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:23 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+_________ test_queued_inference_checks_budget_before_forward[stopped] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b1')
+terminal = 'stopped'
+
+    @pytest.mark.parametrize("terminal", ["closed", "stopped", "deadline"])
+    def test_queued_inference_checks_budget_before_forward(tmp_path, terminal):
+        from core.request_budget import BudgetExceeded, RequestBudget
+        from core.request_scope import bind_budget
+    
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        model = StatefulEncoder()
+        original = model.encode
+        release = threading.Event()
+        attempted = threading.Event()
+        clock = [0.0]
+    
+        class ObservedBudget(RequestBudget):
+            def remaining(self):
+                remaining = super().remaining()
+                attempted.set()
+                return remaining
+    
+        budget = ObservedBudget(timeout=5, clock=lambda: clock[0])
+    
+        def hold_first(texts, **kwargs):
+            if texts == ["第一份文档"]:
+                model.entered.set()
+                assert release.wait(timeout=5)
+            return original(texts, **kwargs)
+    
+        model.encode = hold_first
+        adapter._flag_model = model
+    
+        def queued():
+            with bind_budget(budget):
+                return adapter.embed_query("排队查询")
+    
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            second = executor.submit(queued)
+            try:
+>               assert attempted.wait(timeout=0.5), "inference never checked its request budget"
+E               AssertionError: inference never checked its request budget
+E               assert False
+E                +  where False = wait(timeout=0.5)
+E                +    where wait = <threading.Event at 0x74b69d114ef0: unset>.wait
+
+tests/unit/test_bge_m3_concurrent_inference.py:117: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:24 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b1, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:24 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+_________ test_queued_inference_checks_budget_before_forward[deadline] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b2')
+terminal = 'deadline'
+
+    @pytest.mark.parametrize("terminal", ["closed", "stopped", "deadline"])
+    def test_queued_inference_checks_budget_before_forward(tmp_path, terminal):
+        from core.request_budget import BudgetExceeded, RequestBudget
+        from core.request_scope import bind_budget
+    
+        adapter = BGEM3Embeddings(str(tmp_path), device="cpu")
+        model = StatefulEncoder()
+        original = model.encode
+        release = threading.Event()
+        attempted = threading.Event()
+        clock = [0.0]
+    
+        class ObservedBudget(RequestBudget):
+            def remaining(self):
+                remaining = super().remaining()
+                attempted.set()
+                return remaining
+    
+        budget = ObservedBudget(timeout=5, clock=lambda: clock[0])
+    
+        def hold_first(texts, **kwargs):
+            if texts == ["第一份文档"]:
+                model.entered.set()
+                assert release.wait(timeout=5)
+            return original(texts, **kwargs)
+    
+        model.encode = hold_first
+        adapter._flag_model = model
+    
+        def queued():
+            with bind_budget(budget):
+                return adapter.embed_query("排队查询")
+    
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first = executor.submit(adapter.embed_documents, ["第一份文档"])
+            assert model.entered.wait(timeout=5)
+            second = executor.submit(queued)
+            try:
+>               assert attempted.wait(timeout=0.5), "inference never checked its request budget"
+E               AssertionError: inference never checked its request budget
+E               assert False
+E                +  where False = wait(timeout=0.5)
+E                +    where wait = <threading.Event at 0x74b69d115670: unset>.wait
+
+tests/unit/test_bge_m3_concurrent_inference.py:117: AssertionError
+----------------------------- Captured stdout call -----------------------------
+20261022 22:37:24 | MainProcess | MainThread | bge_m3_embeddings.__init__:155 | INFO: BGEM3Embeddings configured: path=/tmp/pytest-of-outsiderzz/pytest-121/test_queued_inference_checks_b2, device=cpu, fp16=False, max_length=8192, flash_attn=True
+20261022 22:37:24 | MainProcess | MainThread | bge_m3_embeddings.__init__:160 | WARNING: BGE-M3 trained sparse/ColBERT heads are missing; dense embeddings remain available while sparse and ColBERT degrade safely. Run scripts/download_bge_m3.py.
+=========================== short test summary info ============================
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_shared_model_serializes_all_inference_entries[batch]
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_shared_model_serializes_all_inference_entries[query]
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_shared_model_serializes_all_inference_entries[colbert]
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_queued_inference_checks_budget_before_forward[closed]
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_queued_inference_checks_budget_before_forward[stopped]
+FAILED tests/unit/test_bge_m3_concurrent_inference.py::test_queued_inference_checks_budget_before_forward[deadline]
+6 failed, 1 passed in 3.53s

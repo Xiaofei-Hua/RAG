@@ -1,0 +1,42 @@
+{
+  "M0": {
+    "logical": 81,
+    "factual_correct": 78,
+    "unknown": 0,
+    "strict_model": 81,
+    "model_rows": 81,
+    "physical_calls": 81,
+    "deterministic": 0,
+    "logical_p50_p95": [
+      711.8161959988356,
+      924.6413719993143
+    ],
+    "model_p50_p95": [
+      711.8161959988356,
+      924.6413719993143
+    ],
+    "local_p50_p95": null
+  },
+  "M1": {
+    "logical": 81,
+    "factual_correct": 78,
+    "unknown": 0,
+    "strict_model": 69,
+    "model_rows": 69,
+    "physical_calls": 69,
+    "deterministic": 12,
+    "logical_p50_p95": [
+      684.5091670002148,
+      861.4826669981994
+    ],
+    "model_p50_p95": [
+      694.512713002041,
+      868.2636420002381
+    ],
+    "local_p50_p95": [
+      0.006943000698811375,
+      0.01708329909888561
+    ]
+  },
+  "payload_changes_from_p1": []
+}

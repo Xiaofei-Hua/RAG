@@ -8,7 +8,6 @@ import json
 import os
 import shutil
 import sqlite3
-import threading
 import time
 import uuid
 from collections.abc import Callable
@@ -18,6 +17,9 @@ from typing import Any
 
 from langchain_core.documents import Document
 
+from core.retrieval.generation_store import DefaultIndex, GenerationStore
+from core.retrieval.scoring import lexical_terms as _terms
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -42,7 +44,26 @@ class VisualRetrievalResult:
     scored_count: int = 0
 
 
-class VisualRetriever:
+class VisualRetriever(GenerationStore):
+    _generations = "visual_generations"
+    _active = "visual_active"
+    _label = "visual"
+
+    _identity_columns = ("file_hash",)
+    _items = "visual_pages"
+    _data_schema = """
+        CREATE TABLE IF NOT EXISTS visual_pages (
+            generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
+                ON DELETE CASCADE,
+            page_number INTEGER NOT NULL,
+            asset_id TEXT NOT NULL,
+            asset_sha256 TEXT NOT NULL,
+            ocr_text TEXT NOT NULL,
+            page_vectors_json TEXT,
+            PRIMARY KEY (generation_id, page_number)
+        );
+    """
+
     def __init__(
         self,
         index_path: str | os.PathLike[str] | None = None,
@@ -52,51 +73,10 @@ class VisualRetriever:
         self._index_path = os.fspath(index_path or VISUAL_INDEX_PATH)
         self._asset_dir = Path(asset_dir or PDF_ASSET_DIR)
         self._staging_dir = self._asset_dir / ".staging"
-        Path(self._index_path).parent.mkdir(parents=True, exist_ok=True)
         self._staging_dir.mkdir(parents=True, exist_ok=True)
         self._encoder = encoder
-        self._lock = threading.RLock()
-        self._conn = sqlite3.connect(self._index_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        self._conn.execute("PRAGMA foreign_keys = ON")
-        self._conn.execute("PRAGMA journal_mode = WAL")
+        self._open_index(self._index_path)
         self._create_schema()
-
-    def _create_schema(self) -> None:
-        with self._lock:
-            self._conn.executescript(
-                """
-                CREATE TABLE IF NOT EXISTS visual_generations (
-                    generation_id TEXT PRIMARY KEY,
-                    source TEXT NOT NULL,
-                    file_hash TEXT NOT NULL,
-                    status TEXT NOT NULL CHECK(status IN ('building', 'ready', 'retired')),
-                    created_at REAL NOT NULL,
-                    ready_at REAL,
-                    retired_at REAL
-                );
-                CREATE INDEX IF NOT EXISTS idx_visual_generation_source
-                    ON visual_generations(source, status);
-
-                CREATE TABLE IF NOT EXISTS visual_active (
-                    source TEXT PRIMARY KEY,
-                    generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
-                );
-
-                CREATE TABLE IF NOT EXISTS visual_pages (
-                    generation_id TEXT NOT NULL REFERENCES visual_generations(generation_id)
-                        ON DELETE CASCADE,
-                    page_number INTEGER NOT NULL,
-                    asset_id TEXT NOT NULL,
-                    asset_sha256 TEXT NOT NULL,
-                    ocr_text TEXT NOT NULL,
-                    page_vectors_json TEXT,
-                    PRIMARY KEY (generation_id, page_number)
-                );
-                PRAGMA user_version = 1;
-                """
-            )
-            self._conn.commit()
 
     def stage_pages(
         self,
@@ -122,7 +102,7 @@ class VisualRetriever:
         rows: list[tuple[Any, ...]] = []
         try:
             for index, content in enumerate(pages, 1):
-                if not isinstance(content, (bytes, bytearray)) or not content:
+                if not isinstance(content, bytes | bytearray) or not content:
                     raise ValueError(f"rendered PDF page {index} is empty")
                 filename = f"page_{index:06d}.png"
                 path = staging / filename
@@ -145,25 +125,13 @@ class VisualRetriever:
                         vectors_json,
                     )
                 )
-            with self._lock:
-                with self._conn:
-                    self._conn.execute(
-                        """
-                        INSERT INTO visual_generations
-                            (generation_id, source, file_hash, status, created_at)
-                        VALUES (?, ?, ?, 'building', ?)
-                        """,
-                        (generation_id, source, file_hash, time.time()),
-                    )
-                    self._conn.executemany(
-                        """
-                        INSERT INTO visual_pages
-                            (generation_id, page_number, asset_id, asset_sha256,
-                             ocr_text, page_vectors_json)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                        """,
-                        rows,
-                    )
+            with self._lock, self._conn:
+                self._stage_generation(generation_id, source, file_hash)
+                self._conn.executemany(
+                    "INSERT INTO visual_pages (generation_id, page_number, asset_id, asset_sha256,"
+                    " ocr_text, page_vectors_json) VALUES (?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
             return generation_id
         except Exception:
             shutil.rmtree(staging, ignore_errors=True)
@@ -172,14 +140,7 @@ class VisualRetriever:
     def publish_generation(self, generation_id: str) -> None:
         with self._lock:
             self._validate_generation(generation_id)
-            generation = self._conn.execute(
-                "SELECT source, file_hash, status FROM visual_generations WHERE generation_id = ?",
-                (generation_id,),
-            ).fetchone()
-            if generation is None:
-                raise ValueError("visual generation does not exist")
-            if generation["status"] != "building":
-                raise ValueError("only a building visual generation can be published")
+            generation = self._building_generation(generation_id)
             staging = self._staging_dir / generation_id
             final_dir = self._asset_dir / generation["file_hash"]
             if final_dir.exists():
@@ -188,36 +149,7 @@ class VisualRetriever:
             else:
                 os.replace(staging, final_dir)
             with self._conn:
-                previous = self._conn.execute(
-                    "SELECT generation_id FROM visual_active WHERE source = ?",
-                    (generation["source"],),
-                ).fetchone()
-                now = time.time()
-                if previous is not None and previous["generation_id"] != generation_id:
-                    self._conn.execute(
-                        """
-                        UPDATE visual_generations
-                        SET status = 'retired', retired_at = ?
-                        WHERE generation_id = ? AND status = 'ready'
-                        """,
-                        (now, previous["generation_id"]),
-                    )
-                self._conn.execute(
-                    """
-                    UPDATE visual_generations
-                    SET status = 'ready', ready_at = ?, retired_at = NULL
-                    WHERE generation_id = ?
-                    """,
-                    (now, generation_id),
-                )
-                self._conn.execute(
-                    """
-                    INSERT INTO visual_active(source, generation_id)
-                    VALUES (?, ?)
-                    ON CONFLICT(source) DO UPDATE SET generation_id = excluded.generation_id
-                    """,
-                    (generation["source"], generation_id),
-                )
+                self._activate_generation(generation["source"], generation_id)
         self._cleanup_unreferenced_assets()
 
     def _validate_generation(self, generation_id: str) -> None:
@@ -295,14 +227,6 @@ class VisualRetriever:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def generation_status(self, generation_id: str) -> str | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT status FROM visual_generations WHERE generation_id = ?",
-                (generation_id,),
-            ).fetchone()
-        return row["status"] if row else None
-
     def retrieve(
         self,
         query: str,
@@ -317,22 +241,7 @@ class VisualRetriever:
             return VisualRetrievalResult([], degraded=True, error="unsupported_filter")
         try:
             with self._lock:
-                params: list[Any] = []
-                source_clause = ""
-                if scope.sources:
-                    placeholders = ",".join("?" for _ in scope.sources)
-                    source_clause = f" AND g.source IN ({placeholders})"
-                    params.extend(sorted(scope.sources))
-                rows = self._conn.execute(
-                    f"""
-                    SELECT g.source, g.file_hash, p.*
-                    FROM visual_active a
-                    JOIN visual_generations g ON g.generation_id = a.generation_id
-                    JOIN visual_pages p ON p.generation_id = g.generation_id
-                    WHERE g.status = 'ready'{source_clause}
-                    """,
-                    params,
-                ).fetchall()
+                rows = self._active_rows(scope.sources)
             if not rows:
                 return VisualRetrievalResult([])
             if self._encoder is not None:
@@ -423,16 +332,9 @@ class VisualRetriever:
         return Document(page_content=content, metadata=metadata)
 
     def remove_by_source(self, source: str) -> int:
-        with self._lock:
-            with self._conn:
-                existed = self._conn.execute(
-                    "SELECT 1 FROM visual_active WHERE source = ?",
-                    (source,),
-                ).fetchone()
-                self._conn.execute("DELETE FROM visual_active WHERE source = ?", (source,))
-                self._conn.execute("DELETE FROM visual_generations WHERE source = ?", (source,))
+        removed = self._remove_generations(source)
         self._cleanup_unreferenced_assets()
-        return 1 if existed else 0
+        return removed
 
     def collect_garbage(self, *, staging_older_than_seconds: float = 3600) -> int:
         removed = 0
@@ -444,23 +346,9 @@ class VisualRetriever:
                     removed += 1
             except FileNotFoundError:
                 continue
-        with self._lock:
-            with self._conn:
-                rows = self._conn.execute(
-                    """
-                    SELECT generation_id FROM visual_generations
-                    WHERE status IN ('retired', 'building') AND created_at < ?
-                      AND generation_id NOT IN (SELECT generation_id FROM visual_active)
-                    """,
-                    (cutoff,),
-                ).fetchall()
-                for row in rows:
-                    self._conn.execute(
-                        "DELETE FROM visual_generations WHERE generation_id = ?",
-                        (row["generation_id"],),
-                    )
+        removed += self._remove_expired_generations(cutoff)
         self._cleanup_unreferenced_assets()
-        return removed + len(rows)
+        return removed
 
     def _cleanup_unreferenced_assets(self) -> None:
         with self._lock:
@@ -480,14 +368,6 @@ class VisualRetriever:
                 continue
             if path.name not in referenced:
                 shutil.rmtree(path, ignore_errors=True)
-
-    def close(self) -> None:
-        with self._lock:
-            connection = getattr(self, "_conn", None)
-            if connection is None:
-                return
-            self._conn = None
-            connection.close()
 
 
 class _LocalColPaliEncoder:
@@ -571,46 +451,22 @@ def _sha256_path(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _terms(text: str) -> set[str]:
-    import re
-
-    return {
-        token.casefold()
-        for token in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", text or "")
-        if token.strip()
-    }
+def _open_local_index() -> VisualRetriever:
+    model_path = os.getenv("COLPALI_MODEL_PATH", "models/local_models/colpali")
+    encoder = _LocalColPaliEncoder(model_path) if Path(model_path).is_dir() else None
+    return VisualRetriever(encoder=encoder)
 
 
-_retriever: VisualRetriever | None = None
-_retriever_lock = threading.Lock()
+_default = DefaultIndex(_open_local_index)
 
 
 def get_visual_retriever() -> VisualRetriever:
-    global _retriever
-    if _retriever is None:
-        with _retriever_lock:
-            if _retriever is None:
-                model_path = os.getenv("COLPALI_MODEL_PATH", "models/local_models/colpali")
-                encoder = _LocalColPaliEncoder(model_path) if Path(model_path).is_dir() else None
-                _retriever = VisualRetriever(encoder=encoder)
-    return _retriever
+    return _default.get()
 
 
 def reset_visual_retriever() -> None:
-    global _retriever
-    previous = _retriever
-    _retriever = None
-    if previous is not None:
-        try:
-            previous.close()
-        except Exception:
-            pass
+    _default.reset()
 
 
 def visual_enabled() -> bool:
-    return os.getenv("COLPALI_ENABLED", "false").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return env_enabled("COLPALI_ENABLED")

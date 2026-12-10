@@ -17,7 +17,7 @@ from enum import Enum
 from typing import Any
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 from models.local_model_queue import ModelBusyError
 from utils.log_utils import log
@@ -54,8 +54,6 @@ class SkillContext:
     rewrite_count: int = 0
     max_rewrites: int = 3
     trace_id: str | None = None
-    output_checker: Any = field(default=None, repr=False)
-    checked_output: str | None = field(default=None, repr=False)
 
     @property
     def last_human_message(self) -> HumanMessage | None:
@@ -127,6 +125,17 @@ class SkillResult:
             update["messages"] = self.messages
         update.update(self.state_updates)
         return update
+
+
+def budget_failure() -> SkillResult:
+    from core.request_budget import SAFE_BUDGET_MESSAGE
+
+    return SkillResult(
+        status=SkillStatus.PARTIAL,
+        next_action="generate",
+        messages=[AIMessage(content=SAFE_BUDGET_MESSAGE)],
+        error="work_budget_exhausted",
+    )
 
 
 class BaseSkill(ABC):

@@ -1,0 +1,5985 @@
+{
+  "settings": {
+    "bundle": "/home/outsiderzz/Projects/RAG/data/performance-runs/reasoning-cost-development-bundle.json",
+    "output": "/home/outsiderzz/Projects/RAG/data/performance-runs/reasoning-cost-scoped",
+    "rescore": null,
+    "split": "development",
+    "batch_size": 1,
+    "direct_retrieval": true,
+    "comparison_facets": true,
+    "concurrency": 4,
+    "passes": 1,
+    "limit": 0,
+    "timeout": 240,
+    "model": "qwen3:14b",
+    "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3"
+  },
+  "git_commit": "2504ce350ce90337e59f66dc60e5e3012433faf9",
+  "hardware": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 20,
+    "python": "3.13.5",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 10696 MiB, 6 %"
+  },
+  "ollama_before": {
+    "configured": "qwen3:14b",
+    "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+    "loaded": [
+      {
+        "name": "qwen3:14b",
+        "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+        "size_vram": 10142645376
+      }
+    ]
+  },
+  "planned": 24,
+  "generation_temperature": 0,
+  "candidate_funnel": false,
+  "rows": [
+    {
+      "id": "cmrc2018:DEV_529_QUERY_0",
+      "dataset": "cmrc2018",
+      "kind": "fact",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 57979.04536600072,
+      "response": {
+        "response": "根据证据1，龙山国小的全称是“台北市万华区龙山国民小学”。  \n依据来源：[证据1]。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-1f883303d6a04d4ab1753b8432df8ae3",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "台北市万华区龙山国民小学，简称龙山国小，是台湾台北市万华区的市立小学。前身为「艋舺第二公学校」，于1919年4月1日假艋舺祖师庙创校，同日奉令指定为「台湾公立女子高等普通学校」（今中山女高）代用附属公学校。1921年随女子高等普通学校改制，再指定艋舺第二公学校为「台北州立女子高等普通学校」代用附属公学校。1922年，改「龙山公学校」，并同时再为改制的「台北第三高等女学校」附属公学校。1928年，终止三高女附属公学校，仍为龙山公学校。1941年，依「国民学校令」改「龙山国民学校」，校名于战后沿用。1968年台湾实施九年国民教育后，改为「台北市龙山区龙山国民小学」；1990年因台北市行政区重划，改「台北市万华区龙山国民小学」。认真学习<br>认真游戏诚：诚真实在<br>正：正大光明<br>勤：勤奋节俭<br>朴：朴实无华<br>龙山龙山你看龙山，<br>一龙叫起万龙动，<br>卷著瑞气满天红，<br>登龙门前香月桂，<br>龙山冠绝四海风，<br>你看啊你看啊，堂堂的团结阵，<br>哈哈哈哈，你听啊你听啊 ，<br>愉快的和乐颂，<br>龙山龙山龙山龙山，我们的龙山",
+            "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+            "title": null,
+            "score": 0.9853269310203627,
+            "retrieval_score": 0.01639344262295082,
+            "rerank_score": 4.2069597244262695,
+            "rerank_applied": true,
+            "document_id": "1d4a32b3",
+            "ingestion_generation": "a6100de6dd9f4428a4da57068bfa877a",
+            "file_hash": "ddd2c710d0f46c1609e6babdb485596b7331e5c61671152025393066a0135da5",
+            "chunk_id": "63236c4db1643e8b4ed521473d3c441e",
+            "page": null,
+            "section": null,
+            "original_available": true
+          },
+          {
+            "content": "台北市万华区龙山国民小学",
+            "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+            "title": null,
+            "score": 0.6304411258179135,
+            "retrieval_score": 0.016129032258064516,
+            "rerank_score": 0.5341097116470337,
+            "rerank_applied": true,
+            "document_id": "1d4a32b3",
+            "ingestion_generation": "a6100de6dd9f4428a4da57068bfa877a",
+            "file_hash": "ddd2c710d0f46c1609e6babdb485596b7331e5c61671152025393066a0135da5",
+            "chunk_id": "538580141981ef49fbe875b2f8e7adec",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 57964.866887001335,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 57974.29845899933,
+            "model_operations": 5,
+            "first_checked_body_ms": 57955.30433099884,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 15962.645315999907
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 1980.2817199997662
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 15439.326752000852
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 5105.21464500016
+              },
+              "judge": {
+                "started": 2,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 36787.9426749987
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 2.8694220000033965,
+                "end_ms": 15965.516498999932,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 15971.115416999965,
+                "end_ms": 17951.398109000365,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 17987.662650999482,
+                "end_ms": 33426.99085899949,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 33429.03413299973,
+                "end_ms": 38534.249995998834,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 38554.94705300043,
+                "end_ms": 55964.57151499999,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 38554.87935699966,
+                "end_ms": 57933.19976499879,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 2,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "916a342d-ab80-47ba-b4cd-2b8848790568",
+          "trace_id": "8a5936aa-9c83-4c",
+          "history_persisted": true,
+          "confidence": 0.7131536113676553,
+          "confidence_level": "medium",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 0.5,
+              "total": 2,
+              "judged": 2,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 2,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "34bc3cccfa1889c139c3",
+            "filter_kind": "none",
+            "filter_fingerprint": "none",
+            "elapsed_ms": 1980.79,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "cmrc2018-DEV_529_QUERY_0-0.txt"
+        ],
+        "retrieved_sources": [
+          "cmrc2018-DEV_529_QUERY_0-0.txt"
+        ],
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 2,
+          "judged": 2,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.3380281690140845,
+        "answer_included": true,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "citation": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 2,
+          "judged": 2,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 57865.794247998565,
+        "cumulative_operation_ms": 75275.41870999812,
+        "unattributed_request_ms": 108.50421100076346,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 1980.2826920004009,
+            "cumulative_ms": 1980.2826920004009,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 19378.320407999126,
+            "cumulative_ms": 36787.94486999868,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 15439.328208000006,
+            "cumulative_ms": 15439.328208000006,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 5105.215862999103,
+            "cumulative_ms": 5105.215862999103,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 15962.647076999929,
+            "cumulative_ms": 15962.647076999929,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "cmrc2018:DEV_1927_QUERY_1",
+      "dataset": "cmrc2018",
+      "kind": "fact",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 71105.00164100085,
+      "response": {
+        "response": "根据证据1，萤火虫工作室由西蒙·布雷德伯里、埃里克·乌列特和大卫·莱斯特于1999年8月共同成立。  \n依据：[证据1] 来源=cmrc2018-DEV_1927_QUERY_1-0.txt | 标题=\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-825b980a40ee4e209f0e773992d29691",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "萤火虫工作室是一家总部设在英国伦敦和康涅狄格州坎顿，并在苏格兰阿伯丁设有质量部门的电子游戏开发商。1999年8月，西蒙·布雷德伯里，埃里克·乌列特和大卫·莱斯特成立萤火虫工作室，一起开发了很多游戏，包括非常成功的“凯撒” 和“王国霸主”系列。公司成立后，萤火虫工作室发布了一个未来前景规划：\"“萤火虫工作室要创造一个人们游戏其中的引人瞩目的新世界。我们要提供一个丰富多彩的游戏环境，令玩家在我们的图像和编码技术不断提升的游戏世界中感到愉快。我们的专长是在游戏中开发战略，而我们今后要继续发展，与我们精彩的视觉效果，引人瞩目的人物和易于上手的特点相结合。如果我们能这样完成工作，玩家将会发现一个自己创造的，加进自己个性的世界”\"。该公司将市场定位于PC(Windows)和苹果电脑上的即时战略游戏领域，特别是公司成功的“要塞”系列。目前，他们正在开发PC和Xbox360上的次时代游戏。",
+            "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+            "title": null,
+            "score": 0.9995155724573209,
+            "retrieval_score": 0.01626123744050767,
+            "rerank_score": 7.632058143615723,
+            "rerank_applied": true,
+            "document_id": "0d8a4980",
+            "ingestion_generation": "0f8f4399c02c426e91cace1d95c6ff37",
+            "file_hash": "e83e277f644e10e2fe8ff87c648f8b0594c53ed541ae3e44c3e518cc4a16a34a",
+            "chunk_id": "f7fdb3e73a0882539cb942001592c235",
+            "page": null,
+            "section": null,
+            "original_available": true
+          },
+          {
+            "content": "萤火虫工作室",
+            "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+            "title": null,
+            "score": 0.6868477759972149,
+            "retrieval_score": 0.01626123744050767,
+            "rerank_score": 0.7854232788085938,
+            "rerank_applied": true,
+            "document_id": "0d8a4980",
+            "ingestion_generation": "0f8f4399c02c426e91cace1d95c6ff37",
+            "file_hash": "e83e277f644e10e2fe8ff87c648f8b0594c53ed541ae3e44c3e518cc4a16a34a",
+            "chunk_id": "ffe6cdd0d53151773d701294a90acacf",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 71094.27871599837,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 71102.18521199931,
+            "model_operations": 5,
+            "first_checked_body_ms": 71085.03385399854,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 13523.428086000422
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 4439.211331000479
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 16066.227159000846
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 11402.790297001047
+              },
+              "judge": {
+                "started": 2,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 48324.085679001655
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 3.2827119994180975,
+                "end_ms": 13526.712748998762,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 13616.3936189987,
+                "end_ms": 18055.60578800032,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 18058.516012999462,
+                "end_ms": 34124.74441999984,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 34127.0549009987,
+                "end_ms": 45529.84669199941,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 45530.056972998864,
+                "end_ms": 68321.40767700002,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 45530.0215369989,
+                "end_ms": 71062.75960499988,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.9,
+          "source_count": 2,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "b32c4b82-f123-49ff-9a4e-c9457cb99eaa",
+          "trace_id": "8ec29692-bc01-40",
+          "history_persisted": true,
+          "confidence": 0.7172726696909072,
+          "confidence_level": "medium",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 0.5,
+              "total": 2,
+              "judged": 2,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 2,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "34bc3cccfa1889c139c3",
+            "filter_kind": "none",
+            "filter_fingerprint": "none",
+            "elapsed_ms": 4440.849,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "cmrc2018-DEV_1927_QUERY_1-0.txt"
+        ],
+        "retrieved_sources": [
+          "cmrc2018-DEV_1927_QUERY_1-0.txt"
+        ],
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 2,
+          "judged": 2,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.3917525773195876,
+        "answer_included": true,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "citation": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 2,
+          "judged": 2,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 70964.40047200304,
+        "cumulative_operation_ms": 93755.7511760042,
+        "unattributed_request_ms": 137.7847399962775,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 4439.212169001621,
+            "cumulative_ms": 4439.212169001621,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 25532.73806800098,
+            "cumulative_ms": 48324.08877200214,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 16066.22840700038,
+            "cumulative_ms": 16066.22840700038,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 11402.791791000709,
+            "cumulative_ms": 11402.791791000709,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 13523.430036999343,
+            "cumulative_ms": 13523.430036999343,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "cmrc2018:DEV_580_QUERY_4",
+      "dataset": "cmrc2018",
+      "kind": "fact",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 85587.1302609994,
+      "response": {
+        "response": "廖立在听到诸葛亮逝世后，曾垂泪叹道：「吾终为左衽矣！」（《三国志·蜀书·廖立传》）。这句话表达了他对诸葛亮去世的绝望情绪，认为自己再也无法回归仕途。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-c0999cee676942cab01520b97597b588",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "廖立，字公渊，武陵临沅人。东汉末及三国时蜀汉官员。赤壁之战后，刘备得荆州，刘琦死后刘备自领荆州牧，并辟廖立为从事，廖立当时还未满三十，已被刘备擢升为长沙太守。建安二十年（215年），吕蒙袭取荆州，廖立弃城逃走，奔向益州跟随刘备，刘备因为赏识他，并没有责怪廖立弃城奔蜀，反而任命他为巴郡太守。建安二十四年（219年），刘备称汉中王，任命廖立为侍中。后主刘禅继位后迁任长水校尉。廖立一直认为自己的才能和名气都应该是诸葛亮第二，但实际上他却在李严等人之下，为此他经常耿耿于怀。有一次他向丞相掾李邵和蒋琬批评先帝刘备用兵失当，每每劳动兵众而无收获，甚至令自己身犯险地；又指关羽只有勇名而无军纪，致令荆州被夺；又称当朝大臣向朗、文恭、郭攸之都是平凡的人，根本不能担任重任；又指王连聚歛钱财，令百姓受害。李邵及蒋琬听后将廖立的话告诉诸葛亮，诸葛亮于是上表廖立「诽谤先帝，疪毁群臣」，废他为庶民，流放汶山郡，与妻子和子女在汶山耕种，自给自足。廖立听到诸葛亮逝世的消息后，曾垂泪叹道：「吾终为左衽矣！」表示不能回归仕途的绝望。最终在汶山逝世。诸葛亮：「庞统、廖立，楚之良才，当赞兴世业者也。」姜维：「廖立意气不衰，言论自若。」陈寿：「廖立以才拔进。览其举措，迹其规矩，招祸取咎，无不自己也。」《三国志·蜀书·廖立传》",
+            "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+            "title": null,
+            "score": 0.9988241544504091,
+            "retrieval_score": 0.01639344262295082,
+            "rerank_score": 6.744591236114502,
+            "rerank_applied": true,
+            "document_id": "447710fa",
+            "ingestion_generation": "a380f88b222240db9a7d68b78e32f86b",
+            "file_hash": "9bca79cff31e865978b8f4c6c1754b9c6dea4ec9dfbbe37bcf8ae95b9de2adf3",
+            "chunk_id": "76631fdfdca6bd46494745e150544ef1",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 85573.59774399993,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 85583.01132999986,
+            "model_operations": 6,
+            "first_checked_body_ms": 85565.61134100048,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 14979.782722999516
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 2366.9806809994043
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 15768.395497998426
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 8407.384464000643
+              },
+              "judge": {
+                "started": 3,
+                "completed": 3,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 65347.98140000021
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 2.987089999805903,
+                "end_ms": 14982.773554000232,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 15642.305235000094,
+                "end_ms": 18009.286849999626,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 18012.41901300091,
+                "end_ms": 33780.815905000054,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 33783.138561999294,
+                "end_ms": 42190.52437699975,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 42190.69578200106,
+                "end_ms": 61167.238149000696,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 42190.7290729996,
+                "end_ms": 64200.238421000904,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 61184.9456330001,
+                "end_ms": 85546.87930399996,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 1,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "dcc15d1e-192f-46f9-840e-ad790b13c3ff",
+          "trace_id": "ea111de9-4475-47",
+          "history_persisted": true,
+          "confidence": 0.9895296617801637,
+          "confidence_level": "high",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 1.0,
+              "total": 3,
+              "judged": 3,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 1,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "34bc3cccfa1889c139c3",
+            "filter_kind": "none",
+            "filter_fingerprint": "none",
+            "elapsed_ms": 2367.766,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "cmrc2018-DEV_580_QUERY_4-0.txt"
+        ],
+        "retrieved_sources": [
+          "cmrc2018-DEV_580_QUERY_4-0.txt"
+        ],
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 3,
+          "judged": 3,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.13186813186813187,
+        "answer_included": true,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "citation": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 1,
+          "returned_documents": 1
+        },
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 3,
+          "judged": 3,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 84878.73430799846,
+        "cumulative_operation_ms": 106870.53617200036,
+        "unattributed_request_ms": 704.2770220014063,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 2366.9816149995313,
+            "cumulative_ms": 2366.9816149995313,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 43356.1835219989,
+            "cumulative_ms": 65347.9853860008,
+            "calls": 3,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 15768.396891999146,
+            "cumulative_ms": 15768.396891999146,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 8407.385815000453,
+            "cumulative_ms": 8407.385815000453,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 14979.786464000426,
+            "cumulative_ms": 14979.786464000426,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a8a38135542996c9b8d5e59",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 100211.34246400106,
+      "response": {
+        "response": "Otto von Bismarck和Ludwig Friedrich Leopold von Gerlach均来自普鲁士。  \n- Ludwig Friedrich Leopold von Gerlach被明确描述为“Prussian army general”（普鲁士军队将军）和“Protestant conservative associate of Otto von Bismarck”（奥托·冯·俾斯麦的保守派新教朋友），表明其与普鲁士的关联。  \n- Otto von Bismarck被描述为“conservative Prussian statesman”（保守派普鲁士政治家），并主导了普鲁士领导下的德意志统一进程，进一步确认其普鲁士背景。  \n\n（依据：[证据1](#evidence1)和[证据2](#evidence2)）\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-d8756929d145491fa4ab74333f40c7e6",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "(Ludwig Friedrich) Leopold von Gerlach (17 September 1790 – 10 January 1861) was a Prussian army general, adjutant to Frederick William IV of Prussia and a Protestant conservative associate of Otto von Bismarck.",
+            "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+            "title": null,
+            "score": 0.8884878558138135,
+            "retrieval_score": 0.016133229247983348,
+            "rerank_score": 2.075387477874756,
+            "rerank_applied": true,
+            "document_id": "ee8a9b19",
+            "ingestion_generation": "27ae3bbe981743999edaf149f2de90c0",
+            "file_hash": "0888b9eaa1a20fcbd3bfce5f85b444fa1ad92597ddd7780ad1f3e64c17f2f267",
+            "chunk_id": "6e459b03da005dbcf178d3902d8c5382",
+            "page": null,
+            "section": null,
+            "original_available": true
+          },
+          {
+            "content": "Otto Eduard Leopold, Prince of Bismarck, Duke of Lauenburg (1 April 1815 – 30 July 1898), known as Otto von Bismarck (] ), was a conservative Prussian statesman who dominated German and European affairs from the 1860s until 1890.  In the 1860s, he engineered a series of wars that unified the German states, deliberately excluding Austria, into a powerful German Empire under Prussian leadership.  With that accomplished by 1871, he skillfully used balance of power diplomacy to maintain Germany's position in a Europe which, despite many disputes and war scares, remained at peace.  For historian Eric Hobsbawm, it was Bismarck who \"remained undisputed world champion at the game of multilateral diplomatic chess for almost twenty years after 1871, [and] devoted himself exclusively, and successfully, to maintaining peace between the powers\".  However, his annexation of Alsace-Lorraine gave new fuel to French nationalism and promoted Germanophobia in France.  This helped set the stage for the First World War.",
+            "source": "hotpotqa-5a8a38135542996c9b8d5e59-8.txt",
+            "title": null,
+            "score": 0.9623110981428951,
+            "retrieval_score": 0.015877016129032258,
+            "rerank_score": 3.2399721145629883,
+            "rerank_applied": true,
+            "document_id": "b9e16ce0",
+            "ingestion_generation": "9a2340cdb77542ecaaa666f407afdf06",
+            "file_hash": "d3d8835c557d615171f1be988a394a0a36586a63f6c90e2c7af05a77a96139cd",
+            "chunk_id": "03414f15577417678cab7033faabb511",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 100196.17808300063,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 100206.82482899974,
+            "model_operations": 7,
+            "first_checked_body_ms": 100183.98177000017,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 17567.16249800047
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 555.7258639983047
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 16430.842940999355
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 17882.521670000642
+              },
+              "judge": {
+                "started": 4,
+                "completed": 4,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 88266.88992799609
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 3.341352999996161,
+                "end_ms": 17570.504913999685,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 17576.606710001215,
+                "end_ms": 18132.33319900064,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 18135.308222001186,
+                "end_ms": 34566.152429000795,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 34567.97026499953,
+                "end_ms": 52450.4930510011,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 52450.716917001046,
+                "end_ms": 74378.40255300034,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 52450.680395000745,
+                "end_ms": 77830.20759800092,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 74395.8671470009,
+                "end_ms": 93036.92985099951,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 77849.2232460012,
+                "end_ms": 100167.84266300056,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 2,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "c230e0c1-21dd-4458-ab41-1d9ed3885afe",
+          "trace_id": "000c66dc-aff6-45",
+          "history_persisted": true,
+          "confidence": 0.8601597907913417,
+          "confidence_level": "high",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 0.75,
+              "total": 4,
+              "judged": 4,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 2,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "34bc3cccfa1889c139c3",
+            "filter_kind": "none",
+            "filter_fingerprint": "none",
+            "elapsed_ms": 556.268,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+          "hotpotqa-5a8a38135542996c9b8d5e59-8.txt"
+        ],
+        "retrieved_sources": [
+          "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+          "hotpotqa-5a8a38135542996c9b8d5e59-8.txt"
+        ],
+        "grounding": {
+          "raw_score": 0.75,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.0,
+        "answer_included": false,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 2,
+          "returned_documents": 2
+        },
+        "citation": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 2,
+          "returned_documents": 2
+        },
+        "grounding": {
+          "raw_score": 0.75,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 100153.4193110001,
+        "cumulative_operation_ms": 140703.15200299775,
+        "unattributed_request_ms": 53.40551799963578,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 555.7264889994258,
+            "cumulative_ms": 555.7264889994258,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 47717.16226799981,
+            "cumulative_ms": 88266.89495999744,
+            "calls": 4,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 16430.84420699961,
+            "cumulative_ms": 16430.84420699961,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 17882.522786001573,
+            "cumulative_ms": 17882.522786001573,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 17567.16356099969,
+            "cumulative_ms": 17567.16356099969,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5ae7a8d35542994a481bbdbb",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180021.05806299916,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-ee352cb55b624ee99f6d3f10f2e25086",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180012.8483419994,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180018.6859940004,
+            "model_operations": 7,
+            "first_checked_body_ms": 180013.33618900026,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 43484.75862799933
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 346.3419010004145
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 40477.16573800062
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 29463.632697999856
+              },
+              "judge": {
+                "started": 4,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 2,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 2,
+                "cache_hits": 0,
+                "elapsed_ms": 132398.33020999868
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.6719760003761621,
+                "end_ms": 43485.43194600097,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 43490.26044799939,
+                "end_ms": 43836.60315999987,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 43839.04354100014,
+                "end_ms": 84316.21068599998,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 84318.28307199976,
+                "end_ms": 113781.91700599928,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 113782.17897700051,
+                "end_ms": 143409.95338600077,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 113782.14065300017,
+                "end_ms": 148416.15211300086,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 143428.46623100014,
+                "end_ms": 180000.35694799953,
+                "outcome": "timed_out"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 148435.7760109997,
+                "end_ms": 180000.4345039997,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "b77cbfc3-e246-4add-a817-f17c5842f3dc",
+          "trace_id": "8447dd63-0943-45",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179990.197612,
+        "cumulative_operation_ms": 246170.2388400008,
+        "unattributed_request_ms": 28.488382000417914,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 346.34271200047806,
+            "cumulative_ms": 346.34271200047806,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 66218.29385099954,
+            "cumulative_ms": 132398.33507900036,
+            "calls": 4,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 40477.16714499984,
+            "cumulative_ms": 40477.16714499984,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 29463.633933999517,
+            "cumulative_ms": 29463.633933999517,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 43484.759970000596,
+            "cumulative_ms": 43484.759970000596,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a7a073a5542990783324dfb",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 179947.64184400084,
+      "response": {
+        "response": "根据提供的证据，Helen Jonas-Rosenzweig的出生日期为1925年4月25日（证据3）。然而，关于Amon Göth的出生日期，检索结果中未提供具体信息（证据1和证据2仅提及姓名，未包含出生日期）。因此，无法确定两人谁先出生。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-ddbb99d7d20e468f949c1bbe79eeede6",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "Amon Göth",
+            "source": "hotpotqa-5a7a073a5542990783324dfb-3.txt",
+            "title": null,
+            "score": 0.8325800674270105,
+            "retrieval_score": 0.0162690142159455,
+            "rerank_score": 1.6040241718292236,
+            "rerank_applied": true,
+            "document_id": "6ba3d328",
+            "ingestion_generation": "4d9a5970563e4f42bb330fbbb667b6dd",
+            "file_hash": "8e31e4378313782daccb6ca5c3fee75497ebab52ece07b274dd7e2e909bd0d19",
+            "chunk_id": "ad3cfd74e81d148db0f0cc968aac7828",
+            "page": null,
+            "section": null,
+            "original_available": true
+          },
+          {
+            "content": "Helen Jonas-Rosenzweig",
+            "source": "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+            "title": null,
+            "score": 0.8178729132067076,
+            "retrieval_score": 0.0162690142159455,
+            "rerank_score": 1.502002239227295,
+            "rerank_applied": true,
+            "document_id": "44277efb",
+            "ingestion_generation": "c753701282db4957a820168e9d9a81a3",
+            "file_hash": "f1fc60c226893286ff8257e2344f6cc91b73d642b76b5e5327c0f7b52fac5040",
+            "chunk_id": "55e548c7cd47a6640fefa7710c552703",
+            "page": null,
+            "section": null,
+            "original_available": true
+          },
+          {
+            "content": "Helen Jonas-Rosenzweig (born Helena Sternlicht; 25 April 1925) is a Holocaust survivor interned during World War II at the Kraków-Płaszów concentration camp where she was forced to work as a maid for SS camp commandant Amon Göth.",
+            "source": "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+            "title": null,
+            "score": 0.9838415262833891,
+            "retrieval_score": 0.016253460665069837,
+            "rerank_score": 4.109020233154297,
+            "rerank_applied": true,
+            "document_id": "44277efb",
+            "ingestion_generation": "c753701282db4957a820168e9d9a81a3",
+            "file_hash": "f1fc60c226893286ff8257e2344f6cc91b73d642b76b5e5327c0f7b52fac5040",
+            "chunk_id": "962401b51f5da446912872ff4718fccd",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 179841.08126200043,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 179848.03997100063,
+            "model_operations": 6,
+            "first_checked_body_ms": 179827.8457439992,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 38785.08475000126
+              },
+              "retrieval": {
+                "started": 2,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 1512.6398090014845
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 43337.68663699993
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 31626.320301000305
+              },
+              "judge": {
+                "started": 3,
+                "completed": 3,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 102459.5398370002
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5111009995744098,
+                "end_ms": 38785.5971379995,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 38791.609052999775,
+                "end_ms": 39504.04586300101,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 38791.62136699961,
+                "end_ms": 39591.82615499958,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 39594.32220300005,
+                "end_ms": 82932.0100469995,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 82933.88310299997,
+                "end_ms": 114560.20478199935,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 114560.41113399988,
+                "end_ms": 148067.0779259999,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 114560.4525939998,
+                "end_ms": 151793.58226300066,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 148086.53864200096,
+                "end_ms": 179806.28522699955,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 3,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "aaff4223-a9d3-4025-ae4a-5349667f9fd0",
+          "trace_id": "0e0360c1-419e-4a",
+          "history_persisted": true,
+          "confidence": 0.9412392675889476,
+          "confidence_level": "high",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 1.0,
+              "total": 3,
+              "judged": 3,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 3,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "d88ba381",
+            "filter_kind": "none",
+            "filter_fingerprint": "none",
+            "elapsed_ms": 801.095,
+            "coverage_reason": null,
+            "facet_coverage": {
+              "required": [
+                "b4c46b53cb0524b6b6f6acb7",
+                "266d4200958d8b53a66991ca"
+              ],
+              "supported": [
+                "b4c46b53cb0524b6b6f6acb7",
+                "266d4200958d8b53a66991ca"
+              ],
+              "missing": [],
+              "unknown": []
+            },
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+          "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+        ],
+        "retrieved_sources": [
+          "hotpotqa-5a7a073a5542990783324dfb-0.txt",
+          "hotpotqa-5a7a073a5542990783324dfb-3.txt"
+        ],
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 3,
+          "judged": 3,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.0,
+        "answer_included": false,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 2,
+          "returned_documents": 2
+        },
+        "citation": {
+          "recall": 1.0,
+          "precision": 1.0,
+          "gold_documents": 2,
+          "returned_documents": 2
+        },
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 3,
+          "judged": 3,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 179795.18675499823,
+        "cumulative_operation_ms": 217721.28020399943,
+        "unattributed_request_ms": 52.853216002404224,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 800.2171019998059,
+            "cumulative_ms": 1512.6415980012098,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 65245.87409299967,
+            "cumulative_ms": 102459.54304599948,
+            "calls": 3,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 43337.68784399945,
+            "cumulative_ms": 43337.68784399945,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 31626.321678999375,
+            "cumulative_ms": 31626.321678999375,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 38785.08603699993,
+            "cumulative_ms": 38785.08603699993,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a85a37d5542997175ce1fe5",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180013.8433060001,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-3c4ed709454a48019f4f0a66ec7c3b4f",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180006.1566080003,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180012.12124800077,
+            "model_operations": 6,
+            "first_checked_body_ms": 180006.4765620009,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 35857.74690799917
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 2397.829274999822
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 55364.65693899845
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 36767.377857999236
+              },
+              "judge": {
+                "started": 3,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 81410.44959800274
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.440341000285116,
+                "end_ms": 35858.188379999774,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 35862.88880900065,
+                "end_ms": 38260.71909500024,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 38262.85357100096,
+                "end_ms": 93627.51231699986,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 93629.38370600023,
+                "end_ms": 130396.76327500092,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 130396.9758660005,
+                "end_ms": 157509.78893499996,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 130396.94364599927,
+                "end_ms": 162227.00237999926,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 157532.54310299963,
+                "end_ms": 180000.12489099934,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "7f5e00b3-2ff8-4690-90f6-8db091731c54",
+          "trace_id": "7851a0d4-a549-4c",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179990.79788499873,
+        "cumulative_operation_ms": 211798.07023099784,
+        "unattributed_request_ms": 21.323363002040423,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 2397.8302859995893,
+            "cumulative_ms": 2397.8302859995893,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 49603.18124500007,
+            "cumulative_ms": 81410.45359099917,
+            "calls": 3,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 55364.658745998895,
+            "cumulative_ms": 55364.658745998895,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 36767.379569000695,
+            "cumulative_ms": 36767.379569000695,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 35857.74803899949,
+            "cumulative_ms": 35857.74803899949,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5ac52fc35542994611c8b403",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180016.57069999963,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-c486b5824b944ce89c885d51121a2e75",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180008.49599100003,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180014.25196499986,
+            "model_operations": 8,
+            "first_checked_body_ms": 180009.0082730003,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 33410.0982609998
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 1003.6774439995497
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 58481.33382699962
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 42304.48466100097
+              },
+              "judge": {
+                "started": 5,
+                "completed": 3,
+                "failed": 0,
+                "timed_out": 2,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 2,
+                "cache_hits": 0,
+                "elapsed_ms": 89521.16773299895
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.6727290001435904,
+                "end_ms": 33410.77197800041,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 33415.700526000364,
+                "end_ms": 34419.378835000316,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 34422.06395500034,
+                "end_ms": 92903.39908299939,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 92905.51736499947,
+                "end_ms": 135210.0030780002,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 135210.26012899893,
+                "end_ms": 156203.62975199896,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 135210.20461700027,
+                "end_ms": 160806.63916499907,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 156220.0006919993,
+                "end_ms": 177532.31568099908,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 160824.6788109991,
+                "end_ms": 180000.83054800052,
+                "outcome": "timed_out"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 177557.99324500002,
+                "end_ms": 180000.89506199947,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "b6060416-3cdc-4ca1-b6c7-5da92723c577",
+          "trace_id": "b139ff15-901f-4a",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179990.2888439992,
+        "cumulative_operation_ms": 224720.7711129995,
+        "unattributed_request_ms": 23.963121000648243,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 1003.6783089999517,
+            "cumulative_ms": 1003.6783089999517,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 44790.6904449992,
+            "cumulative_ms": 89521.17271399949,
+            "calls": 5,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 58481.335127999046,
+            "cumulative_ms": 58481.335127999046,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 42304.485713000744,
+            "cumulative_ms": 42304.485713000744,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 33410.09924900027,
+            "cumulative_ms": 33410.09924900027,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5ac44629554299194317395d",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180015.30341599937,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-3fcf3f6bec9a4940889647139daff44e",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180007.40673200018,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180013.26022600004,
+            "model_operations": 5,
+            "first_checked_body_ms": 180007.75120300023,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 53291.571686999305
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 1244.8544839990063
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 59593.9078700012
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 34273.3960759997
+              },
+              "judge": {
+                "started": 2,
+                "completed": 0,
+                "failed": 0,
+                "timed_out": 2,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 2,
+                "cache_hits": 0,
+                "elapsed_ms": 63175.40415199983
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.481408000268857,
+                "end_ms": 53292.05410099894,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 53296.95020500003,
+                "end_ms": 54541.80549099874,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 54543.84878599922,
+                "end_ms": 114137.75837499998,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 114139.62652699956,
+                "end_ms": 148413.02410699974,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 148413.20401899976,
+                "end_ms": 180000.88425299875,
+                "outcome": "timed_out"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 148413.2367459988,
+                "end_ms": 180000.96368399862,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.9,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "8cad81ff-353b-4a85-b303-4a9e6cd9b1ca",
+          "trace_id": "7bbeae59-938c-41",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179991.49481299717,
+        "cumulative_operation_ms": 211579.14231999713,
+        "unattributed_request_ms": 21.765413002867717,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 1244.8552859987103,
+            "cumulative_ms": 1244.8552859987103,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 31587.759664998855,
+            "cumulative_ms": 63175.40717199881,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 59593.90958900076,
+            "cumulative_ms": 59593.90958900076,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 34273.39758000018,
+            "cumulative_ms": 34273.39758000018,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 53291.57269299867,
+            "cumulative_ms": 53291.57269299867,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5ae13bf1554299422ee99634",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180019.06818299904,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-7bce93369ad742bd8e61e2e70eb01183",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180008.64200999966,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180016.45059200018,
+            "model_operations": 6,
+            "first_checked_body_ms": 180009.05939000042,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 46157.2485329998
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 896.8436619998101
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 58362.8087699999
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 41068.93944699914
+              },
+              "judge": {
+                "started": 3,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 2,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 2,
+                "cache_hits": 0,
+                "elapsed_ms": 66990.18531699949
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5621290001727175,
+                "end_ms": 46157.81172499919,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 46162.816301999555,
+                "end_ms": 47059.66083199928,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 47062.17252500028,
+                "end_ms": 105424.98286599948,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 105426.95537500003,
+                "end_ms": 146495.89618199936,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 146496.13315900025,
+                "end_ms": 175880.28641799974,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 146496.09544300073,
+                "end_ms": 180000.81964399942,
+                "outcome": "timed_out"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 175899.58630299952,
+                "end_ms": 180000.8982799991,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "02c33fba-2034-4535-ab13-b9567b6413ef",
+          "trace_id": "b6e6a13b-d003-4e",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179990.64811099565,
+        "cumulative_operation_ms": 213476.03471099504,
+        "unattributed_request_ms": 25.802481004531728,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 896.8445299997256,
+            "cumulative_ms": 896.8445299997256,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 33504.802836998366,
+            "cumulative_ms": 66990.18943699775,
+            "calls": 3,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 58362.8103409992,
+            "cumulative_ms": 58362.8103409992,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 41068.94080699932,
+            "cumulative_ms": 41068.94080699932,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 46157.24959599902,
+            "cumulative_ms": 46157.24959599902,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a7a33205542996a35c1712f",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180018.83948699833,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-d029ff800aa64a968da4c02f2d29e82a",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180009.6178700005,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180016.82910999988,
+            "model_operations": 3,
+            "first_checked_body_ms": 180009.98919199992,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 44285.29183199862
+              },
+              "agent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 36096.39185699962
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 1428.416123999341
+              },
+              "grade": {
+                "started": 1,
+                "completed": 0,
+                "failed": 0,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 98173.35282599925
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5175280002731597,
+                "end_ms": 44285.81044800012,
+                "outcome": "completed"
+              },
+              {
+                "kind": "agent",
+                "start_ms": 44294.52705199947,
+                "end_ms": 80390.92032400004,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 80395.59696499964,
+                "end_ms": 81824.01389999904,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 81828.10369099934,
+                "end_ms": 180001.45830899966,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.9,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "9d9f5297-164b-467b-bfd9-2a6f04e4ebf1",
+          "trace_id": "70511172-2028-4b",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179983.45774500014,
+        "cumulative_operation_ms": 179983.45774500014,
+        "unattributed_request_ms": 33.371364999737125,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 1428.4169349994045,
+            "cumulative_ms": 1428.4169349994045,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 98173.35461800032,
+            "cumulative_ms": 98173.35461800032,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 44285.29291999985,
+            "cumulative_ms": 44285.29291999985,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "agent": {
+            "wall_ms": 36096.39327200057,
+            "cumulative_ms": 36096.39327200057,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a84bda45542992a431d1a96",
+      "dataset": "hotpotqa",
+      "kind": "bridge",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180018.30044000054,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-b6667db477614194b4a51c719665a619",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180008.22596500075,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180016.23505600035,
+            "model_operations": 3,
+            "first_checked_body_ms": 180008.6328289999,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 46493.853478001256
+              },
+              "retrieval": {
+                "started": 5,
+                "completed": 5,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 26344.059793998895
+              },
+              "transform": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 35231.57089000051
+              },
+              "grade": {
+                "started": 1,
+                "completed": 0,
+                "failed": 0,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 89870.22608199914
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5355809989850968,
+                "end_ms": 46494.390362999184,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 46499.30233099985,
+                "end_ms": 47921.09342599906,
+                "outcome": "completed"
+              },
+              {
+                "kind": "transform",
+                "start_ms": 47924.00215399903,
+                "end_ms": 83155.57449599874,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 83155.86402400004,
+                "end_ms": 88380.49329599926,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 83155.81852899959,
+                "end_ms": 89293.49699699924,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 83155.85554999961,
+                "end_ms": 89743.48439099958,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 83155.84507399944,
+                "end_ms": 90128.18184999924,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 90130.46189600027,
+                "end_ms": 180000.68995699985,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.9,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "5e1a03cf-dac1-4dc3-85c9-f18a8e766aab",
+          "trace_id": "84bf4745-99b9-4c",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179989.80960099836,
+        "cumulative_operation_ms": 197939.71963699732,
+        "unattributed_request_ms": 26.42545500199776,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 8394.154415998855,
+            "cumulative_ms": 26344.064451997838,
+            "calls": 5,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 89870.22806099958,
+            "cumulative_ms": 89870.22806099958,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "transform": {
+            "wall_ms": 35231.57234199971,
+            "cumulative_ms": 35231.57234199971,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 46493.8547820002,
+            "cumulative_ms": 46493.8547820002,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a7be2595542997c3ec972ac",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180032.38498999964,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-0fe61d915a354a479aa77b0c8030f816",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180000.75468000068,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180006.7409589992,
+            "model_operations": 2,
+            "first_checked_body_ms": 180001.1546980004,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179500.18785700013
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5458710002130829,
+                "end_ms": 120424.08625099961,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120923.62697099998,
+                "end_ms": 180000.27888600016,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "21781432-cd5b-454f-9a44-694e746b98d1",
+          "trace_id": "b679def4-3b06-49",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179500.19229499958,
+        "cumulative_operation_ms": 179500.19229499958,
+        "unattributed_request_ms": 506.5486639996234,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179500.19229499958,
+            "cumulative_ms": 179500.19229499958,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a89e8035542992e4fca846d",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180026.09040300013,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-ec2660601cf24c29a185e42bb7b09615",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180001.86437800038,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180008.82773299963,
+            "model_operations": 2,
+            "first_checked_body_ms": 180002.28066599992,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179500.26609999986
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5793889995402424,
+                "end_ms": 120491.75215799914,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120992.30192499999,
+                "end_ms": 180001.39925599977,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "aae42d04-85fe-4bb0-80a6-e5cc0cc71531",
+          "trace_id": "3367ecab-4905-40",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179500.27009999938,
+        "cumulative_operation_ms": 179500.27009999938,
+        "unattributed_request_ms": 508.55763300025137,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179500.27009999938,
+            "cumulative_ms": 179500.27009999938,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5ae058e855429945ae959331",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180016.6250070015,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-0c1c8d43ce12447fafb21a8f23f7a4bf",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180007.64144300047,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180014.61319699956,
+            "model_operations": 2,
+            "first_checked_body_ms": 180008.01014900027,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 58678.08923499979
+              },
+              "retrieval": {
+                "started": 2,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 3140.3959220006072
+              },
+              "grade": {
+                "started": 1,
+                "completed": 0,
+                "failed": 0,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 119580.86720199935
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5042550001235213,
+                "end_ms": 58678.59448799936,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 58684.01118300062,
+                "end_ms": 60091.582183000355,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 58683.998618998885,
+                "end_ms": 60416.82478799885,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 60419.102787000156,
+                "end_ms": 179999.97183599952,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "2301eb91-b2c9-4a84-8eca-ce84104a9339",
+          "trace_id": "a8d3026a-e0cd-4d",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179991.78545099858,
+        "cumulative_operation_ms": 181399.35645099828,
+        "unattributed_request_ms": 22.827746000984916,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 1732.8261689999636,
+            "cumulative_ms": 3140.397168999698,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 119580.86904899936,
+            "cumulative_ms": 119580.86904899936,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 58678.09023299924,
+            "cumulative_ms": 58678.09023299924,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a7f22005542993067513656",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180027.92384800158,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-443ecfbf08e44152b2ddd6001e800bc4",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180002.13782600075,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180008.75881400134,
+            "model_operations": 2,
+            "first_checked_body_ms": 180002.52883100073,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179500.36486600037
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5298160012898734,
+                "end_ms": 120382.82996599992,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120883.4262170003,
+                "end_ms": 180001.49466000038,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "eb439198-34d2-4317-835a-7cf32b25911c",
+          "trace_id": "8aa45de7-932b-4d",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179500.3685929987,
+        "cumulative_operation_ms": 179500.3685929987,
+        "unattributed_request_ms": 508.3902210026281,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179500.3685929987,
+            "cumulative_ms": 179500.3685929987,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a77474855429972597f14e4",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180028.56373600115,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-421e441cb46e452280d6b1becdea36df",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180000.44012199942,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180008.07812999847,
+            "model_operations": 2,
+            "first_checked_body_ms": 180001.0540479998,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179498.6368360005
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.8352749991900055,
+                "end_ms": 120505.27741899896,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 121005.93379099882,
+                "end_ms": 180000.1324169989,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "9b82e847-2874-4536-bcbb-3054f97aba06",
+          "trace_id": "ac123f12-171f-40",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179498.64076999985,
+        "cumulative_operation_ms": 179498.64076999985,
+        "unattributed_request_ms": 509.43735999861383,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179498.64076999985,
+            "cumulative_ms": 179498.64076999985,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a8dd13055429917b4a5bcba",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180024.64150500053,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-9431d110eb5c4fbc9fc4b3b845069dbc",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180000.9703150008,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180007.58376399972,
+            "model_operations": 2,
+            "first_checked_body_ms": 180001.38252100078,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179500.41580800098
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.588744000197039,
+                "end_ms": 120424.48299399985,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120924.04273899956,
+                "end_ms": 180000.5685550004,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "0bf60169-61d7-4dd4-9a33-e874849a7eb0",
+          "trace_id": "62327568-6907-4a",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179500.4200660005,
+        "cumulative_operation_ms": 179500.4200660005,
+        "unattributed_request_ms": 507.1636979992327,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179500.4200660005,
+            "cumulative_ms": 179500.4200660005,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a8841ee5542994846c1ce6b",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180030.01155099992,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-717671c60fb344f9ad76f6891e163d84",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180001.79306599966,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180008.82807200105,
+            "model_operations": 2,
+            "first_checked_body_ms": 180002.21187700116,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179500.0826359992
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5838520010001957,
+                "end_ms": 120470.56341900134,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120971.14915200109,
+                "end_ms": 180001.25503100024,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "06dee49a-3cb4-41a1-b263-7b49ff5ca72f",
+          "trace_id": "182b9335-54ac-43",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179500.0854459995,
+        "cumulative_operation_ms": 179500.0854459995,
+        "unattributed_request_ms": 508.7426260015636,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179500.0854459995,
+            "cumulative_ms": 179500.0854459995,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5abb189e5542996cc5e49fa4",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180028.74456499922,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-a4fe3510969b4d0ababa48ff85023e1e",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180001.72642600047,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180008.700321001,
+            "model_operations": 2,
+            "first_checked_body_ms": 180002.1565250008,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 0,
+                "failed": 1,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 179501.04760199974
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5782710013590986,
+                "end_ms": 120395.88785600063,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120895.46425900153,
+                "end_ms": 180001.20545200116,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": null,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": true,
+          "message_id": "68f0c4f3-6143-4154-9ded-bc0a79345146",
+          "trace_id": "615b0c4d-7409-40",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179501.0507779989,
+        "cumulative_operation_ms": 179501.0507779989,
+        "unattributed_request_ms": 507.6495430021023,
+        "by_kind": {
+          "intent": {
+            "wall_ms": 179501.0507779989,
+            "cumulative_ms": 179501.0507779989,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "squad2:57107932a58dae1900cd69cc",
+      "dataset": "squad2",
+      "kind": "answerable",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 91776.16240899988,
+      "response": {
+        "response": "现有资料不足以可靠回答该问题，请补充更具体的范围或相关文档。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-fa0a3ce7030949f6a9b17d96d5fc50f3",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 91767.08936199975,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 91773.81141300066,
+            "model_operations": 2,
+            "first_checked_body_ms": 91743.37109299995,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 54079.6101169999
+              },
+              "retrieval": {
+                "started": 5,
+                "completed": 5,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 6106.570871997974
+              },
+              "transform": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 35505.08707799963
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5097810008010129,
+                "end_ms": 54080.12121000138,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 54085.33605699995,
+                "end_ms": 54552.11825100014,
+                "outcome": "completed"
+              },
+              {
+                "kind": "transform",
+                "start_ms": 54552.90599300133,
+                "end_ms": 90057.99443400065,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 90058.25760800144,
+                "end_ms": 91198.659873,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 90058.30336000145,
+                "end_ms": 91375.79628999993,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 90058.28272000144,
+                "end_ms": 91559.2616490012,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 90058.29444600022,
+                "end_ms": 91739.21243299992,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "faaa3b02-3f14-4cc7-8255-2e6d5220ad57",
+          "trace_id": "39efd720-55a6-4e",
+          "history_persisted": true,
+          "confidence": 0.0,
+          "confidence_level": "low",
+          "refused": true,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {
+            "state": "weak",
+            "should_generate": false,
+            "degraded": false,
+            "retry_action": "multi_query",
+            "document_count": 2,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "dead42d7",
+            "filter_kind": "source_set",
+            "filter_fingerprint": "4285165e55d7720c",
+            "elapsed_ms": 37654.391,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.0,
+        "answer_included": false,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": true,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 1,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 1,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 91732.43688899856,
+        "cumulative_operation_ms": 95691.27417499658,
+        "unattributed_request_ms": 41.374524002094404,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 2147.7370189986686,
+            "cumulative_ms": 6106.574304996684,
+            "calls": 5,
+            "cache_hits": 0
+          },
+          "transform": {
+            "wall_ms": 35505.088440999316,
+            "cumulative_ms": 35505.088440999316,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 54079.61142900058,
+            "cumulative_ms": 54079.61142900058,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "squad2:5a2eccc9a83784001a7d24a0",
+      "dataset": "squad2",
+      "kind": "unanswerable",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 88258.88774000123,
+      "response": {
+        "response": "现有资料不足以可靠回答该问题，请补充更具体的范围或相关文档。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-cc16becaea674c209aadb9b0ee314f06",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 88247.71312200028,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 88256.74672600144,
+            "model_operations": 2,
+            "first_checked_body_ms": 88224.72316700077,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 58139.573376000044
+              },
+              "retrieval": {
+                "started": 5,
+                "completed": 5,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 7164.838840000812
+              },
+              "transform": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 27727.512315999775
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.4974370003765216,
+                "end_ms": 58140.07220200074,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 58145.01055400069,
+                "end_ms": 58479.37163100141,
+                "outcome": "completed"
+              },
+              {
+                "kind": "transform",
+                "start_ms": 58480.24202200031,
+                "end_ms": 86207.75555100045,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 86208.18450900151,
+                "end_ms": 87585.97942100096,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 86208.17358500062,
+                "end_ms": 87800.86156500147,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 86208.13153000017,
+                "end_ms": 88056.14998400051,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 86208.16060200013,
+                "end_ms": 88220.14147200025,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "2383470e-1874-4dac-bf93-9ff333ae944c",
+          "trace_id": "45ebdae1-de13-44",
+          "history_persisted": true,
+          "confidence": 0.0,
+          "confidence_level": "low",
+          "refused": true,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {
+            "state": "weak",
+            "should_generate": false,
+            "degraded": false,
+            "retry_action": "multi_query",
+            "document_count": 2,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "20bfa3ca",
+            "filter_kind": "source_set",
+            "filter_fingerprint": "047346b94b96f035",
+            "elapsed_ms": 30075.684,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": 1.0,
+        "f1": 1.0,
+        "answer_included": null,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": true,
+        "expected_abstention": true,
+        "generation_evidence": {
+          "recall": null,
+          "precision": null,
+          "gold_documents": 0,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": null,
+          "precision": null,
+          "gold_documents": 0,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 88213.4593130013,
+        "cumulative_operation_ms": 93031.93158700196,
+        "unattributed_request_ms": 43.287413000143715,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 2346.3710190007987,
+            "cumulative_ms": 7164.843293001468,
+            "calls": 5,
+            "cache_hits": 0
+          },
+          "transform": {
+            "wall_ms": 27727.513529000134,
+            "cumulative_ms": 27727.513529000134,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 58139.57476500036,
+            "cumulative_ms": 58139.57476500036,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "hotpotqa:5a79cd665542994bb94570bf",
+      "dataset": "hotpotqa",
+      "kind": "comparison",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 180020.3883920003,
+      "response": {
+        "response": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+        "session_id": "public-280e925dd41c4306b855134722005ec9",
+        "intent": "rag_query",
+        "sources": [],
+        "processing_time_ms": 180011.84828700026,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 180018.67803000094,
+            "model_operations": 3,
+            "first_checked_body_ms": 180012.278911001,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 2,
+                "completed": 1,
+                "failed": 1,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 160614.9840519993
+              },
+              "retrieval": {
+                "started": 2,
+                "completed": 2,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 4729.360665001877
+              },
+              "grade": {
+                "started": 1,
+                "completed": 0,
+                "failed": 0,
+                "timed_out": 1,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 1,
+                "cache_hits": 0,
+                "elapsed_ms": 16205.893294001726
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5867350009793881,
+                "end_ms": 120400.31989599993,
+                "outcome": "failed"
+              },
+              {
+                "kind": "intent",
+                "start_ms": 120900.06573700157,
+                "end_ms": 161115.31887199997,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 161120.100782,
+                "end_ms": 163177.71726400132,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 161120.08953300028,
+                "end_ms": 163791.83502400154,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 163794.8526609998,
+                "end_ms": 180000.74776700058,
+                "outcome": "timed_out"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.9,
+          "source_count": 0,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "7207eb93-de8a-4c28-93cb-f9a84c550fae",
+          "trace_id": "fac3cf8e-53da-48",
+          "history_persisted": true,
+          "confidence": null,
+          "confidence_level": "unknown",
+          "refused": false,
+          "answer_validation": {
+            "action": "block",
+            "degraded": true,
+            "grounding": null
+          },
+          "retrieval_diagnostics": {}
+        }
+      },
+      "receipt": {
+        "generation_sources": [],
+        "retrieved_sources": [],
+        "grounding": null
+      },
+      "scores": {
+        "em": null,
+        "f1": null,
+        "answer_included": null,
+        "available": false,
+        "unavailable_reason": "request_unavailable",
+        "abstained": null,
+        "expected_abstention": false,
+        "generation_evidence": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "citation": {
+          "recall": 0.0,
+          "precision": null,
+          "gold_documents": 2,
+          "returned_documents": 0
+        },
+        "grounding": null
+      },
+      "profile": {
+        "operation_wall_ms": 179492.62689299937,
+        "cumulative_operation_ms": 181550.24337500072,
+        "unattributed_request_ms": 526.0511370015738,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 2671.7454910012602,
+            "cumulative_ms": 4729.361973002582,
+            "calls": 2,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 16205.895106000768,
+            "cumulative_ms": 16205.895106000768,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 160614.98629599734,
+            "cumulative_ms": 160614.98629599734,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "squad2:5acfed5277cf76001a68652e",
+      "dataset": "squad2",
+      "kind": "unanswerable",
+      "iteration": 0,
+      "cache": "application_first_pass",
+      "http_ok": true,
+      "latency_ms": 176590.5558079994,
+      "response": {
+        "response": "The type of regime that ruled Sudan for many years was an **Islamist regime** under the leadership of Hassan al-Turabi. This is explicitly stated in the evidence provided.  \n\n**依据**:  \n- 证据1: \"For many years, Sudan had an Islamist regime under the leadership of Hassan al-Turabi.\" (来源: squad2-5acfed5277cf76001a68652e-0.txt)\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+        "session_id": "public-0f1e7672f3314d8b87b1449fc4a18583",
+        "intent": "rag_query",
+        "sources": [
+          {
+            "content": "For many years, Sudan had an Islamist regime under the leadership of Hassan al-Turabi. His National Islamic Front first gained influence when strongman General Gaafar al-Nimeiry invited members to serve in his government in 1979. Turabi built a powerful economic base with money from foreign Islamist banking systems, especially those linked with Saudi Arabia. He also recruited and built a cadre of influential loyalists by placing sympathetic students in the university and military academy while serving as minister of education.",
+            "source": "squad2-5acfed5277cf76001a68652e-0.txt",
+            "title": null,
+            "score": 0.861282440756951,
+            "retrieval_score": 0.01639344262295082,
+            "rerank_score": 1.8259825706481934,
+            "rerank_applied": true,
+            "document_id": "f8166f87",
+            "ingestion_generation": "c2e1d883ca454e209046ecd596dba2cf",
+            "file_hash": "a52f6011262bce2979117710a8f6e3a534dbc2688ffd79e111f33dec0bf9f756",
+            "chunk_id": "eeb80eeb20138a8e974bd4c13d94ef0b",
+            "page": null,
+            "section": null,
+            "original_available": true
+          }
+        ],
+        "processing_time_ms": 176581.57827600007,
+        "metadata": {
+          "request_cost": {
+            "phase": "pre_publish",
+            "closed": false,
+            "stopped": false,
+            "elapsed_ms": 176588.3522840013,
+            "model_operations": 7,
+            "first_checked_body_ms": 176566.87087600038,
+            "body_measurement": "server_ready",
+            "operations": {
+              "intent": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 106298.23645100078
+              },
+              "retrieval": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 329.53811599873006
+              },
+              "grade": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 33515.632619000826
+              },
+              "generate": {
+                "started": 1,
+                "completed": 1,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 11512.135584000134
+              },
+              "judge": {
+                "started": 4,
+                "completed": 4,
+                "failed": 0,
+                "timed_out": 0,
+                "cancelled": 0,
+                "denied": 0,
+                "in_flight": 0,
+                "completion_unknown": 0,
+                "cache_hits": 0,
+                "elapsed_ms": 45166.013534999365
+              }
+            },
+            "operation_spans": [
+              {
+                "kind": "intent",
+                "start_ms": 0.5381190003390657,
+                "end_ms": 106298.77582500012,
+                "outcome": "completed"
+              },
+              {
+                "kind": "retrieval",
+                "start_ms": 106303.9999620014,
+                "end_ms": 106633.53900400034,
+                "outcome": "completed"
+              },
+              {
+                "kind": "grade",
+                "start_ms": 106635.65938099964,
+                "end_ms": 140151.29334800076,
+                "outcome": "completed"
+              },
+              {
+                "kind": "generate",
+                "start_ms": 140153.41151100074,
+                "end_ms": 151665.54810100025,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 151665.7753210002,
+                "end_ms": 161447.11443600134,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 151665.74239400143,
+                "end_ms": 166953.09159300086,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 161463.79365500069,
+                "end_ms": 171983.02421800146,
+                "outcome": "completed"
+              },
+              {
+                "kind": "judge",
+                "start_ms": 166969.94936600095,
+                "end_ms": 176548.04900500132,
+                "outcome": "completed"
+              }
+            ]
+          },
+          "contract_version": 2,
+          "intent_confidence": 0.95,
+          "source_count": 1,
+          "structured_answer": null,
+          "section_labels": [],
+          "route": "rag",
+          "prompt_profile": "general_v1",
+          "force_rag": false,
+          "message_id": "1442829f-948e-4886-97b4-0970e2982c9e",
+          "trace_id": "1c210964-7235-4e",
+          "history_persisted": true,
+          "confidence": 0.7345129763027805,
+          "confidence_level": "medium",
+          "refused": false,
+          "answer_validation": {
+            "action": "sanitize",
+            "degraded": false,
+            "grounding": {
+              "raw_score": 0.5,
+              "total": 4,
+              "judged": 4,
+              "unknown": 0,
+              "coverage": 1.0,
+              "degraded": false
+            }
+          },
+          "retrieval_diagnostics": {
+            "state": "accept",
+            "should_generate": true,
+            "degraded": false,
+            "retry_action": null,
+            "document_count": 1,
+            "retrieval_cache_hit": false,
+            "retrieval_identity": "1928996e069e5f3ea9f8",
+            "filter_kind": "source_set",
+            "filter_fingerprint": "a575010c222e96e6",
+            "elapsed_ms": 330.091,
+            "primary_channel_status": {
+              "dense": "contributed",
+              "sparse": "contributed",
+              "graph": "disabled"
+            },
+            "optional_channel_status": {
+              "raptor": "disabled",
+              "visual": "disabled"
+            },
+            "channel_counts": {}
+          }
+        }
+      },
+      "receipt": {
+        "generation_sources": [
+          "squad2-5acfed5277cf76001a68652e-0.txt"
+        ],
+        "retrieved_sources": [
+          "squad2-5acfed5277cf76001a68652e-0.txt"
+        ],
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "scores": {
+        "em": 0.0,
+        "f1": 0.0,
+        "answer_included": null,
+        "available": true,
+        "unavailable_reason": null,
+        "abstained": false,
+        "expected_abstention": true,
+        "generation_evidence": {
+          "recall": null,
+          "precision": null,
+          "gold_documents": 0,
+          "returned_documents": 1
+        },
+        "citation": {
+          "recall": null,
+          "precision": null,
+          "gold_documents": 0,
+          "returned_documents": 1
+        },
+        "grounding": {
+          "raw_score": 0.5,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "profile": {
+        "operation_wall_ms": 176537.85391599924,
+        "cumulative_operation_ms": 196821.56582100107,
+        "unattributed_request_ms": 50.498368002066854,
+        "by_kind": {
+          "retrieval": {
+            "wall_ms": 329.5390419989417,
+            "cumulative_ms": 329.5390419989417,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "judge": {
+            "wall_ms": 24882.30661099989,
+            "cumulative_ms": 45166.01851600173,
+            "calls": 4,
+            "cache_hits": 0
+          },
+          "grade": {
+            "wall_ms": 33515.63396700112,
+            "cumulative_ms": 33515.63396700112,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "generate": {
+            "wall_ms": 11512.136589999514,
+            "cumulative_ms": 11512.136589999514,
+            "calls": 1,
+            "cache_hits": 0
+          },
+          "intent": {
+            "wall_ms": 106298.23770599978,
+            "cumulative_ms": 106298.23770599978,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    }
+  ],
+  "limits": [
+    "sampled public development corpus, not official leaderboard",
+    "shared Ollama; application cache state is distinct from provider cache",
+    "HTTP JSON full-response latency; not streaming TTFT"
+  ],
+  "warmup": {
+    "total_duration": 297613534,
+    "load_duration": 50859639,
+    "prompt_eval_count": 18,
+    "prompt_eval_duration": 36680921,
+    "eval_count": 16,
+    "eval_duration": 200243266
+  },
+  "summary": {
+    "all": {
+      "planned": 24,
+      "observed": 24,
+      "unmeasured": 0,
+      "scored": 8,
+      "unknown": 16,
+      "unknown_reasons": {
+        "request_unavailable": 16
+      },
+      "routes": {
+        "rag": 24
+      },
+      "http_success": 24,
+      "latency_ms": {
+        "p50": 180016.6250070015,
+        "p95": 180030.01155099992
+      },
+      "model_operations": 97,
+      "judge_calls": 35,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 6,
+        "unreported_answers": 18,
+        "total": 18,
+        "judged": 18,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 1,
+        "false_positive": 1,
+        "false_negative": 1
+      },
+      "em": {
+        "mean": 0.125,
+        "measured": 8
+      },
+      "f1": {
+        "mean": 0.2327061097752255,
+        "measured": 8
+      },
+      "answer_included": {
+        "mean": 0.5,
+        "measured": 6
+      },
+      "generation_evidence_recall": {
+        "mean": 0.8333333333333334,
+        "measured": 6
+      },
+      "generation_evidence_precision": {
+        "mean": 1.0,
+        "measured": 5
+      },
+      "citation_recall": {
+        "mean": 0.8333333333333334,
+        "measured": 6
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "measured": 5
+      }
+    },
+    "cmrc2018": {
+      "planned": 3,
+      "observed": 3,
+      "unmeasured": 0,
+      "scored": 3,
+      "unknown": 0,
+      "unknown_reasons": {},
+      "routes": {
+        "rag": 3
+      },
+      "http_success": 3,
+      "latency_ms": {
+        "p50": 71105.00164100085,
+        "p95": 85587.1302609994
+      },
+      "model_operations": 16,
+      "judge_calls": 7,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 3,
+        "unreported_answers": 0,
+        "total": 7,
+        "judged": 7,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": 0.0,
+        "measured": 3
+      },
+      "f1": {
+        "mean": 0.2872162927339347,
+        "measured": 3
+      },
+      "answer_included": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "generation_evidence_recall": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "generation_evidence_precision": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "citation_recall": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "measured": 3
+      }
+    },
+    "cmrc2018/fact": {
+      "planned": 3,
+      "observed": 3,
+      "unmeasured": 0,
+      "scored": 3,
+      "unknown": 0,
+      "unknown_reasons": {},
+      "routes": {
+        "rag": 3
+      },
+      "http_success": 3,
+      "latency_ms": {
+        "p50": 71105.00164100085,
+        "p95": 85587.1302609994
+      },
+      "model_operations": 16,
+      "judge_calls": 7,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 3,
+        "unreported_answers": 0,
+        "total": 7,
+        "judged": 7,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": 0.0,
+        "measured": 3
+      },
+      "f1": {
+        "mean": 0.2872162927339347,
+        "measured": 3
+      },
+      "answer_included": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "generation_evidence_recall": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "generation_evidence_precision": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "citation_recall": {
+        "mean": 1.0,
+        "measured": 3
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "measured": 3
+      }
+    },
+    "hotpotqa": {
+      "planned": 18,
+      "observed": 18,
+      "unmeasured": 0,
+      "scored": 2,
+      "unknown": 16,
+      "unknown_reasons": {
+        "request_unavailable": 16
+      },
+      "routes": {
+        "rag": 18
+      },
+      "http_success": 18,
+      "latency_ms": {
+        "p50": 180019.06818299904,
+        "p95": 180032.38498999964
+      },
+      "model_operations": 70,
+      "judge_calls": 24,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 2,
+        "unreported_answers": 16,
+        "total": 7,
+        "judged": 7,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "f1": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "answer_included": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "generation_evidence_recall": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "generation_evidence_precision": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "citation_recall": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "measured": 2
+      }
+    },
+    "hotpotqa/bridge": {
+      "planned": 9,
+      "observed": 9,
+      "unmeasured": 0,
+      "scored": 2,
+      "unknown": 7,
+      "unknown_reasons": {
+        "request_unavailable": 7
+      },
+      "routes": {
+        "rag": 9
+      },
+      "http_success": 9,
+      "latency_ms": {
+        "p50": 180016.57069999963,
+        "p95": 180021.05806299916
+      },
+      "model_operations": 51,
+      "judge_calls": 24,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 2,
+        "unreported_answers": 7,
+        "total": 7,
+        "judged": 7,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "f1": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "answer_included": {
+        "mean": 0.0,
+        "measured": 2
+      },
+      "generation_evidence_recall": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "generation_evidence_precision": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "citation_recall": {
+        "mean": 1.0,
+        "measured": 2
+      },
+      "citation_precision": {
+        "mean": 1.0,
+        "measured": 2
+      }
+    },
+    "hotpotqa/comparison": {
+      "planned": 9,
+      "observed": 9,
+      "unmeasured": 0,
+      "scored": 0,
+      "unknown": 9,
+      "unknown_reasons": {
+        "request_unavailable": 9
+      },
+      "routes": {
+        "rag": 9
+      },
+      "http_success": 9,
+      "latency_ms": {
+        "p50": 180027.92384800158,
+        "p95": 180032.38498999964
+      },
+      "model_operations": 19,
+      "judge_calls": 0,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 0,
+        "unreported_answers": 9,
+        "total": null,
+        "judged": null,
+        "unknown": null,
+        "coverage": null
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": null,
+        "measured": 0
+      },
+      "f1": {
+        "mean": null,
+        "measured": 0
+      },
+      "answer_included": {
+        "mean": null,
+        "measured": 0
+      },
+      "generation_evidence_recall": {
+        "mean": null,
+        "measured": 0
+      },
+      "generation_evidence_precision": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_recall": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_precision": {
+        "mean": null,
+        "measured": 0
+      }
+    },
+    "squad2": {
+      "planned": 3,
+      "observed": 3,
+      "unmeasured": 0,
+      "scored": 3,
+      "unknown": 0,
+      "unknown_reasons": {},
+      "routes": {
+        "rag": 3
+      },
+      "http_success": 3,
+      "latency_ms": {
+        "p50": 91776.16240899988,
+        "p95": 176590.5558079994
+      },
+      "model_operations": 11,
+      "judge_calls": 4,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 1,
+        "unreported_answers": 2,
+        "total": 4,
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 1,
+        "false_positive": 1,
+        "false_negative": 1
+      },
+      "em": {
+        "mean": 0.3333333333333333,
+        "measured": 3
+      },
+      "f1": {
+        "mean": 0.3333333333333333,
+        "measured": 3
+      },
+      "answer_included": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "generation_evidence_recall": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "generation_evidence_precision": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_recall": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "citation_precision": {
+        "mean": null,
+        "measured": 0
+      }
+    },
+    "squad2/answerable": {
+      "planned": 1,
+      "observed": 1,
+      "unmeasured": 0,
+      "scored": 1,
+      "unknown": 0,
+      "unknown_reasons": {},
+      "routes": {
+        "rag": 1
+      },
+      "http_success": 1,
+      "latency_ms": {
+        "p50": 91776.16240899988,
+        "p95": 91776.16240899988
+      },
+      "model_operations": 2,
+      "judge_calls": 0,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 0,
+        "unreported_answers": 1,
+        "total": null,
+        "judged": null,
+        "unknown": null,
+        "coverage": null
+      },
+      "abstention": {
+        "true_positive": 0,
+        "false_positive": 1,
+        "false_negative": 0
+      },
+      "em": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "f1": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "answer_included": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "generation_evidence_recall": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "generation_evidence_precision": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_recall": {
+        "mean": 0.0,
+        "measured": 1
+      },
+      "citation_precision": {
+        "mean": null,
+        "measured": 0
+      }
+    },
+    "squad2/unanswerable": {
+      "planned": 2,
+      "observed": 2,
+      "unmeasured": 0,
+      "scored": 2,
+      "unknown": 0,
+      "unknown_reasons": {},
+      "routes": {
+        "rag": 2
+      },
+      "http_success": 2,
+      "latency_ms": {
+        "p50": 88258.88774000123,
+        "p95": 176590.5558079994
+      },
+      "model_operations": 9,
+      "judge_calls": 4,
+      "judge_cache_hits": 0,
+      "grounding": {
+        "reported_answers": 1,
+        "unreported_answers": 1,
+        "total": 4,
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "abstention": {
+        "true_positive": 1,
+        "false_positive": 0,
+        "false_negative": 1
+      },
+      "em": {
+        "mean": 0.5,
+        "measured": 2
+      },
+      "f1": {
+        "mean": 0.5,
+        "measured": 2
+      },
+      "answer_included": {
+        "mean": null,
+        "measured": 0
+      },
+      "generation_evidence_recall": {
+        "mean": null,
+        "measured": 0
+      },
+      "generation_evidence_precision": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_recall": {
+        "mean": null,
+        "measured": 0
+      },
+      "citation_precision": {
+        "mean": null,
+        "measured": 0
+      }
+    }
+  },
+  "by_iteration": {
+    "0": {
+      "all": {
+        "planned": 24,
+        "observed": 24,
+        "unmeasured": 0,
+        "scored": 8,
+        "unknown": 16,
+        "unknown_reasons": {
+          "request_unavailable": 16
+        },
+        "routes": {
+          "rag": 24
+        },
+        "http_success": 24,
+        "latency_ms": {
+          "p50": 180016.6250070015,
+          "p95": 180030.01155099992
+        },
+        "model_operations": 97,
+        "judge_calls": 35,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 6,
+          "unreported_answers": 18,
+          "total": 18,
+          "judged": 18,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 1,
+          "false_positive": 1,
+          "false_negative": 1
+        },
+        "em": {
+          "mean": 0.125,
+          "measured": 8
+        },
+        "f1": {
+          "mean": 0.2327061097752255,
+          "measured": 8
+        },
+        "answer_included": {
+          "mean": 0.5,
+          "measured": 6
+        },
+        "generation_evidence_recall": {
+          "mean": 0.8333333333333334,
+          "measured": 6
+        },
+        "generation_evidence_precision": {
+          "mean": 1.0,
+          "measured": 5
+        },
+        "citation_recall": {
+          "mean": 0.8333333333333334,
+          "measured": 6
+        },
+        "citation_precision": {
+          "mean": 1.0,
+          "measured": 5
+        }
+      },
+      "cmrc2018": {
+        "planned": 3,
+        "observed": 3,
+        "unmeasured": 0,
+        "scored": 3,
+        "unknown": 0,
+        "unknown_reasons": {},
+        "routes": {
+          "rag": 3
+        },
+        "http_success": 3,
+        "latency_ms": {
+          "p50": 71105.00164100085,
+          "p95": 85587.1302609994
+        },
+        "model_operations": 16,
+        "judge_calls": 7,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 3,
+          "unreported_answers": 0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": 0.0,
+          "measured": 3
+        },
+        "f1": {
+          "mean": 0.2872162927339347,
+          "measured": 3
+        },
+        "answer_included": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "generation_evidence_recall": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "generation_evidence_precision": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "citation_recall": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "citation_precision": {
+          "mean": 1.0,
+          "measured": 3
+        }
+      },
+      "cmrc2018/fact": {
+        "planned": 3,
+        "observed": 3,
+        "unmeasured": 0,
+        "scored": 3,
+        "unknown": 0,
+        "unknown_reasons": {},
+        "routes": {
+          "rag": 3
+        },
+        "http_success": 3,
+        "latency_ms": {
+          "p50": 71105.00164100085,
+          "p95": 85587.1302609994
+        },
+        "model_operations": 16,
+        "judge_calls": 7,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 3,
+          "unreported_answers": 0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": 0.0,
+          "measured": 3
+        },
+        "f1": {
+          "mean": 0.2872162927339347,
+          "measured": 3
+        },
+        "answer_included": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "generation_evidence_recall": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "generation_evidence_precision": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "citation_recall": {
+          "mean": 1.0,
+          "measured": 3
+        },
+        "citation_precision": {
+          "mean": 1.0,
+          "measured": 3
+        }
+      },
+      "hotpotqa": {
+        "planned": 18,
+        "observed": 18,
+        "unmeasured": 0,
+        "scored": 2,
+        "unknown": 16,
+        "unknown_reasons": {
+          "request_unavailable": 16
+        },
+        "routes": {
+          "rag": 18
+        },
+        "http_success": 18,
+        "latency_ms": {
+          "p50": 180019.06818299904,
+          "p95": 180032.38498999964
+        },
+        "model_operations": 70,
+        "judge_calls": 24,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 2,
+          "unreported_answers": 16,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "f1": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "answer_included": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "generation_evidence_recall": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "generation_evidence_precision": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "citation_recall": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "citation_precision": {
+          "mean": 1.0,
+          "measured": 2
+        }
+      },
+      "hotpotqa/bridge": {
+        "planned": 9,
+        "observed": 9,
+        "unmeasured": 0,
+        "scored": 2,
+        "unknown": 7,
+        "unknown_reasons": {
+          "request_unavailable": 7
+        },
+        "routes": {
+          "rag": 9
+        },
+        "http_success": 9,
+        "latency_ms": {
+          "p50": 180016.57069999963,
+          "p95": 180021.05806299916
+        },
+        "model_operations": 51,
+        "judge_calls": 24,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 2,
+          "unreported_answers": 7,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "f1": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "answer_included": {
+          "mean": 0.0,
+          "measured": 2
+        },
+        "generation_evidence_recall": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "generation_evidence_precision": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "citation_recall": {
+          "mean": 1.0,
+          "measured": 2
+        },
+        "citation_precision": {
+          "mean": 1.0,
+          "measured": 2
+        }
+      },
+      "hotpotqa/comparison": {
+        "planned": 9,
+        "observed": 9,
+        "unmeasured": 0,
+        "scored": 0,
+        "unknown": 9,
+        "unknown_reasons": {
+          "request_unavailable": 9
+        },
+        "routes": {
+          "rag": 9
+        },
+        "http_success": 9,
+        "latency_ms": {
+          "p50": 180027.92384800158,
+          "p95": 180032.38498999964
+        },
+        "model_operations": 19,
+        "judge_calls": 0,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 0,
+          "unreported_answers": 9,
+          "total": null,
+          "judged": null,
+          "unknown": null,
+          "coverage": null
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 0,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": null,
+          "measured": 0
+        },
+        "f1": {
+          "mean": null,
+          "measured": 0
+        },
+        "answer_included": {
+          "mean": null,
+          "measured": 0
+        },
+        "generation_evidence_recall": {
+          "mean": null,
+          "measured": 0
+        },
+        "generation_evidence_precision": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_recall": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_precision": {
+          "mean": null,
+          "measured": 0
+        }
+      },
+      "squad2": {
+        "planned": 3,
+        "observed": 3,
+        "unmeasured": 0,
+        "scored": 3,
+        "unknown": 0,
+        "unknown_reasons": {},
+        "routes": {
+          "rag": 3
+        },
+        "http_success": 3,
+        "latency_ms": {
+          "p50": 91776.16240899988,
+          "p95": 176590.5558079994
+        },
+        "model_operations": 11,
+        "judge_calls": 4,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 1,
+          "unreported_answers": 2,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 1,
+          "false_positive": 1,
+          "false_negative": 1
+        },
+        "em": {
+          "mean": 0.3333333333333333,
+          "measured": 3
+        },
+        "f1": {
+          "mean": 0.3333333333333333,
+          "measured": 3
+        },
+        "answer_included": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "generation_evidence_recall": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "generation_evidence_precision": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_recall": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "citation_precision": {
+          "mean": null,
+          "measured": 0
+        }
+      },
+      "squad2/answerable": {
+        "planned": 1,
+        "observed": 1,
+        "unmeasured": 0,
+        "scored": 1,
+        "unknown": 0,
+        "unknown_reasons": {},
+        "routes": {
+          "rag": 1
+        },
+        "http_success": 1,
+        "latency_ms": {
+          "p50": 91776.16240899988,
+          "p95": 91776.16240899988
+        },
+        "model_operations": 2,
+        "judge_calls": 0,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 0,
+          "unreported_answers": 1,
+          "total": null,
+          "judged": null,
+          "unknown": null,
+          "coverage": null
+        },
+        "abstention": {
+          "true_positive": 0,
+          "false_positive": 1,
+          "false_negative": 0
+        },
+        "em": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "f1": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "answer_included": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "generation_evidence_recall": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "generation_evidence_precision": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_recall": {
+          "mean": 0.0,
+          "measured": 1
+        },
+        "citation_precision": {
+          "mean": null,
+          "measured": 0
+        }
+      },
+      "squad2/unanswerable": {
+        "planned": 2,
+        "observed": 2,
+        "unmeasured": 0,
+        "scored": 2,
+        "unknown": 0,
+        "unknown_reasons": {},
+        "routes": {
+          "rag": 2
+        },
+        "http_success": 2,
+        "latency_ms": {
+          "p50": 88258.88774000123,
+          "p95": 176590.5558079994
+        },
+        "model_operations": 9,
+        "judge_calls": 4,
+        "judge_cache_hits": 0,
+        "grounding": {
+          "reported_answers": 1,
+          "unreported_answers": 1,
+          "total": 4,
+          "judged": 4,
+          "unknown": 0,
+          "coverage": 1.0
+        },
+        "abstention": {
+          "true_positive": 1,
+          "false_positive": 0,
+          "false_negative": 1
+        },
+        "em": {
+          "mean": 0.5,
+          "measured": 2
+        },
+        "f1": {
+          "mean": 0.5,
+          "measured": 2
+        },
+        "answer_included": {
+          "mean": null,
+          "measured": 0
+        },
+        "generation_evidence_recall": {
+          "mean": null,
+          "measured": 0
+        },
+        "generation_evidence_precision": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_recall": {
+          "mean": null,
+          "measured": 0
+        },
+        "citation_precision": {
+          "mean": null,
+          "measured": 0
+        }
+      }
+    }
+  },
+  "loaded": {
+    "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "embedding_class": "BGEM3Embeddings",
+    "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "llm": "qwen3:14b",
+    "session_backend": "isolated_sqlite"
+  },
+  "ollama_after": {
+    "configured": "qwen3:14b",
+    "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+    "loaded": [
+      {
+        "name": "qwen3:14b",
+        "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+        "size_vram": 10142645376
+      }
+    ]
+  },
+  "unmeasured": 0,
+  "scoring_version": "public-qa-v3-multilingual-inclusion",
+  "source_snapshot_commit": "2504ce350ce90337e59f66dc60e5e3012433faf9",
+  "source_revision_note": "git_commit is the enclosing checkout when the runner started; source_snapshot_commit is the git archive used for executable sources."
+}

@@ -1,0 +1,4 @@
+COMMAND: ip netns exec rag-tests-20261106 runuser -u outsiderzz -- env PATH=/home/outsiderzz/.local/bin:/usr/local/bin:/usr/bin:/bin EMBEDDING_PROVIDER=api MILVUS_SPARSE_INDEX=false TMPDIR=/tmp TMP=/tmp TEMP=/tmp uv run --frozen --no-sync python -m pytest tests/unit/test_grounding_structural_headings.py tests/e2e/test_answer_publication_api.py -q --tb=short
+........................................................................ [ 50%]
+.......................................................................  [100%]
+143 passed in 22.08s

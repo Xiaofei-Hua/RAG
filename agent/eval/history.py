@@ -13,16 +13,20 @@ The most recent summary on the default dataset is treated as the CI baseline;
 from __future__ import annotations
 
 import json
+import math
 import os
 import subprocess
+import sys
 import time
 import uuid
+from collections import deque
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from agent.eval.types import (
+    SUMMARY_METRICS,
     EvalReport,
-    EvalResult,
     EvalRunSummary,
     MetricDelta,
     RegressionReport,
@@ -47,24 +51,12 @@ HISTORY_PATH = RUNS_DIR / "history.jsonl"
 # Per-metric regression thresholds. A metric "regresses" when its delta is
 # worse than these magnitudes. For "higher is better" metrics, delta is
 # current - baseline; regression when delta <= -threshold.
-DEFAULT_THRESHOLDS: dict[str, float] = {
-    "average_score": 0.05,
-    "avg_faithfulness": 0.05,
-    "avg_answer_relevancy": 0.05,
-    "avg_context_precision": 0.05,
-    "avg_context_recall": 0.05,
-    "avg_hallucination": 0.05,  # hallucination: lower is better
-}
-
-# Which metrics are "higher is better" vs "lower is better".
-HIGHER_IS_BETTER = {
-    "average_score",
-    "avg_faithfulness",
-    "avg_answer_relevancy",
-    "avg_context_precision",
-    "avg_context_recall",
-}
 LOWER_IS_BETTER = {"avg_hallucination"}
+HIGHER_IS_BETTER = SUMMARY_METRICS.keys() - LOWER_IS_BETTER
+COMPARISON_METRICS = tuple(name for name in SUMMARY_METRICS if name in HIGHER_IS_BETTER) + (
+    "avg_hallucination",
+)
+DEFAULT_THRESHOLDS: dict[str, float] = dict.fromkeys(COMPARISON_METRICS, 0.05)
 
 
 def new_run_id() -> str:
@@ -91,6 +83,13 @@ def _ensure_dirs() -> None:
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+def _summary_values(report: EvalReport) -> dict[str, Any]:
+    return {
+        name: getattr(report, name)
+        for name in ("total_cases", "passed", "failed", "unevaluated", *SUMMARY_METRICS)
+    }
+
+
 def _report_to_summary(
     report: EvalReport,
     run_id: str,
@@ -105,44 +104,20 @@ def _report_to_summary(
         git_commit=git_commit,
         tag=tag,
         dataset=dataset,
-        total_cases=report.total_cases,
-        passed=report.passed,
-        failed=report.failed,
-        average_score=report.average_score,
-        avg_faithfulness=report.avg_faithfulness,
-        avg_answer_relevancy=report.avg_answer_relevancy,
-        avg_hallucination=report.avg_hallucination,
-        avg_context_precision=report.avg_context_precision,
-        avg_context_recall=report.avg_context_recall,
+        **_summary_values(report),
         judge_used=any(r.score.judge_used for r in report.results),
         detail_path=str(detail_path),
-    )
-
-
-def _result_to_dict(r: EvalResult) -> dict[str, Any]:
-    return {
-        "case_id": r.case_id,
-        "score": {
-            "section_coverage": r.score.section_coverage,
-            "keyword_coverage": r.score.keyword_coverage,
-            "intent_accuracy": r.score.intent_accuracy,
-            "source_count_ok": r.score.source_count_ok,
-            "faithfulness": r.score.faithfulness,
-            "answer_relevancy": r.score.answer_relevancy,
-            "hallucination_score": r.score.hallucination_score,
-            "context_precision": r.score.context_precision,
-            "context_recall": r.score.context_recall,
-            "judge_used": r.score.judge_used,
-            "overall_score": r.score.overall_score,
-            "details": r.score.details,
+        case_ids=[result.case_id for result in report.results],
+        metric_coverage={
+            name: [
+                result.case_id
+                for result in report.results
+                if result.error is None and getattr(result.score, attr) is not None
+            ]
+            for name, attr in SUMMARY_METRICS.items()
         },
-        "actual_answer": r.actual_answer,
-        "actual_intent": r.actual_intent,
-        "actual_sources": r.actual_sources,
-        "retrieved_contexts": r.retrieved_contexts,
-        "execution_time_ms": r.execution_time_ms,
-        "error": r.error,
-    }
+        judge_requested=report.judge_requested,
+    )
 
 
 def save_run(
@@ -168,18 +143,8 @@ def save_run(
         "dataset": dataset,
         "git_commit": git_commit,
         "timestamp": report.timestamp,
-        "summary": {
-            "total_cases": report.total_cases,
-            "passed": report.passed,
-            "failed": report.failed,
-            "average_score": report.average_score,
-            "avg_faithfulness": report.avg_faithfulness,
-            "avg_answer_relevancy": report.avg_answer_relevancy,
-            "avg_hallucination": report.avg_hallucination,
-            "avg_context_precision": report.avg_context_precision,
-            "avg_context_recall": report.avg_context_recall,
-        },
-        "results": [_result_to_dict(r) for r in report.results],
+        "summary": _summary_values(report),
+        "results": [asdict(result) for result in report.results],
     }
     detail_path.write_text(
         json.dumps(detail, ensure_ascii=False, indent=2),
@@ -194,36 +159,32 @@ def save_run(
     return summary
 
 
+def _summaries():
+    if HISTORY_PATH.exists():
+        with HISTORY_PATH.open(encoding="utf-8") as stream:
+            for line in stream:
+                if line.strip():
+                    try:
+                        yield EvalRunSummary.from_dict(json.loads(line))
+                    except Exception:
+                        continue
+
+
 def load_history(limit: int | None = None) -> list[EvalRunSummary]:
-    """Load run summaries from history.jsonl, newest last."""
-    if not HISTORY_PATH.exists():
-        return []
-    summaries: list[EvalRunSummary] = []
-    with HISTORY_PATH.open("r", encoding="utf-8") as f:
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                d = json.loads(line)
-                summaries.append(EvalRunSummary(**d))
-            except Exception:  # noqa: BLE001 - skip malformed lines
-                continue
-    if limit:
-        summaries = summaries[-limit:]
-    return summaries
+    """Read valid summaries in chronological order, retaining only the requested tail."""
+    if limit and limit > 0:
+        return list(deque(_summaries(), maxlen=min(limit, sys.maxsize)))
+    rows = list(_summaries())
+    return rows[-limit:] if limit else rows
 
 
 def latest_summary(dataset: str | None = None) -> EvalRunSummary | None:
-    """
-    Most recent summary, optionally filtered by dataset path.
-
-    Used as the CI regression baseline.
-    """
-    history = load_history()
-    if dataset:
-        history = [s for s in history if s.dataset == dataset]
-    return history[-1] if history else None
+    """Find the last matching run while reading each summary once."""
+    latest = None
+    for summary in _summaries():
+        if not dataset or summary.dataset == dataset:
+            latest = summary
+    return latest
 
 
 def _metric_delta(
@@ -235,14 +196,15 @@ def _metric_delta(
     """Compute a single metric delta and whether it regressed."""
     threshold = thresholds.get(metric, 0.05)
     if baseline is None or current is None:
-        # Cannot compare; treat as non-regression but flag missing data.
         return MetricDelta(
             metric=metric,
             baseline=baseline,
             current=current,
             delta=None,
-            regressed=False,
+            regressed=baseline is not None and current is None,
         )
+    if not math.isfinite(baseline) or not math.isfinite(current):
+        return MetricDelta(metric=metric, baseline=baseline, current=current, regressed=True)
     delta = current - baseline
     regressed = False
     if metric in HIGHER_IS_BETTER:
@@ -258,6 +220,56 @@ def _metric_delta(
     )
 
 
+def run_integrity_errors(run: EvalRunSummary) -> list[str]:
+    """Reject failed or unverifiable runs without inventing numeric scores."""
+    errors = []
+    if type(run.metric_semantics_version) is not int or run.metric_semantics_version not in (
+        1,
+        2,
+        3,
+    ):
+        errors.append("invalid metric semantics version")
+    if run.total_cases <= 0 or run.passed + run.failed + run.unevaluated != run.total_cases:
+        errors.append("invalid case totals")
+    if run.failed:
+        errors.append("failed cases")
+    ids = run.case_ids
+    if (
+        not isinstance(ids, list)
+        or len(ids) != run.total_cases
+        or any(not isinstance(item, str) or not item for item in ids)
+        or len(set(ids)) != len(ids)
+    ):
+        errors.append("case identities unavailable or invalid; create a new baseline")
+    coverage = run.metric_coverage
+    if not isinstance(coverage, dict):
+        errors.append("metric coverage unavailable; create a new baseline")
+    else:
+        known = set(ids or [])
+        for name in SUMMARY_METRICS:
+            value = getattr(run, name)
+            covered = coverage.get(name, [])
+            if (
+                not isinstance(covered, list)
+                or any(not isinstance(x, str) for x in covered)
+                or len(set(covered)) != len(covered)
+                or not set(covered) <= known
+            ):
+                errors.append(f"invalid coverage: {name}")
+                continue
+            if value is not None and (not math.isfinite(value) or not covered):
+                errors.append(f"invalid or uncovered metric: {name}")
+            if value is None and covered:
+                errors.append(f"missing covered metric: {name}")
+        if run.judge_requested:
+            for name in ("avg_faithfulness", "avg_answer_relevancy", "avg_hallucination"):
+                if set(coverage.get(name, [])) != known:
+                    errors.append(f"judge coverage incomplete: {name}")
+    if run.average_score is None:
+        errors.append("overall score unavailable")
+    return errors
+
+
 def compare_runs(
     baseline: EvalRunSummary,
     current: EvalRunSummary,
@@ -271,25 +283,36 @@ def compare_runs(
     """
     thresholds = thresholds or DEFAULT_THRESHOLDS
 
-    metric_pairs = [
-        ("average_score", baseline.average_score, current.average_score),
-        ("avg_faithfulness", baseline.avg_faithfulness, current.avg_faithfulness),
-        ("avg_answer_relevancy", baseline.avg_answer_relevancy, current.avg_answer_relevancy),
-        ("avg_context_precision", baseline.avg_context_precision, current.avg_context_precision),
-        ("avg_context_recall", baseline.avg_context_recall, current.avg_context_recall),
-        ("avg_hallucination", baseline.avg_hallucination, current.avg_hallucination),
+    deltas = [
+        _metric_delta(name, getattr(baseline, name), getattr(current, name), thresholds)
+        for name in COMPARISON_METRICS
     ]
-
-    deltas = [_metric_delta(name, b, c, thresholds) for name, b, c in metric_pairs]
     regressions = [d for d in deltas if d.regressed]
-    passed = len(regressions) == 0
+    problems = [f"baseline: {problem}" for problem in run_integrity_errors(baseline)]
+    problems.extend(f"current: {problem}" for problem in run_integrity_errors(current))
+    if baseline.dataset != current.dataset:
+        problems.append("dataset mismatch")
+    if baseline.metric_semantics_version != current.metric_semantics_version:
+        problems.append("metric semantics version mismatch; create a new baseline")
+    if set(baseline.case_ids or []) != set(current.case_ids or []):
+        problems.append("case set mismatch")
+    if (
+        baseline.judge_requested != current.judge_requested
+        or baseline.judge_used != current.judge_used
+    ):
+        problems.append("judge mode/availability mismatch")
+    for name in SUMMARY_METRICS:
+        before = (baseline.metric_coverage or {}).get(name, [])
+        after = (current.metric_coverage or {}).get(name, [])
+        if set(before) != set(after):
+            problems.append(f"metric coverage mismatch: {name}")
+    passed = not regressions and not problems
 
     if passed:
         summary = "No regression: all metrics within thresholds."
     else:
-        summary = "Regression detected: " + ", ".join(
-            f"{d.metric} {d.baseline}->{d.current} (Δ={d.delta:+.3f})" for d in regressions
-        )
+        changes = [f"{d.metric} {d.baseline}->{d.current}" for d in regressions]
+        summary = "Regression or incomparable run: " + "; ".join([*problems, *changes])
 
     return RegressionReport(
         baseline_run_id=baseline.run_id,

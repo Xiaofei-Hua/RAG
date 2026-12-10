@@ -1,0 +1,22 @@
+{
+  "B1": {
+    "group_count": 6,
+    "p50_ms": 3700.5297015002725,
+    "p95_ms": 9320.926398501797,
+    "sum_group_ms": 29392.785012001696,
+    "physical_calls": 40,
+    "hard_label_matches": 18,
+    "hard_label_total": 20,
+    "unknown": 0
+  },
+  "B4": {
+    "group_count": 6,
+    "p50_ms": 3078.5221249989263,
+    "p95_ms": 7565.627761247924,
+    "sum_group_ms": 24674.150562994328,
+    "physical_calls": 14,
+    "hard_label_matches": 16,
+    "hard_label_total": 20,
+    "unknown": 0
+  }
+}

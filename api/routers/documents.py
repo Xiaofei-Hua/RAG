@@ -11,12 +11,23 @@ import hashlib
 import os
 import time
 import uuid
+from contextlib import nullcontext
+from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
+from fastapi.responses import Response
 from langchain_core.documents import Document
 from pydantic import BaseModel
 
+from api.routers.admin import require_admin
 from documents.document_registry import DocumentStatus, get_document_registry
+from documents.originals import (
+    original_available,
+    original_path,
+    read_original,
+    remove_original,
+    save_original,
+)
 from utils.env_utils import GRAPH_RAG_ENABLED
 from utils.log_utils import log
 
@@ -27,6 +38,7 @@ router = APIRouter()
 # (previously hardcoded "/tmp" leaked temp files when the background cleanup
 # was mocked out). Conforms to AGENTS.md §6/§10 persistence-path contract.
 UPLOAD_TMP_DIR = "/tmp"
+LEGACY_MD_DIR = str(Path(__file__).resolve().parents[2] / "md")
 
 # Max accepted upload size (bytes). Env-configurable; default 50 MB. Checked
 # before reading the body so an oversized upload can't exhaust RAM (B10).
@@ -48,6 +60,7 @@ class DocumentInfo(BaseModel):
     created_at: float
     size_bytes: int = 0
     file_hash: str = ""
+    original_available: bool = False
 
 
 class DocumentListResponse(BaseModel):
@@ -105,198 +118,123 @@ def _escape_filter_value(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def _split_documents(documents: list[Document]) -> list[Document]:
-    """Split documents using semantic chunking with fallback.
+_SMALL_DOCUMENT_CHAR_LIMIT = 3840
 
-    Mirrors MarkdownParser's two-stage strategy:
-    1. Small docs (< ~1200 tokens) are kept intact.
-    2. Large docs are split by SemanticChunker (embedding-based breakpoints).
-    3. On failure, fall back to RecursiveCharacterTextSplitter.
-    """
-    try:
-        from langchain_experimental.text_splitter import SemanticChunker
-    except ImportError:
-        SemanticChunker = None  # type: ignore
 
-    try:
-        from langchain_text_splitters import RecursiveCharacterTextSplitter
-    except ImportError:
-        try:
-            from langchain.text_splitter import (
-                RecursiveCharacterTextSplitter,  # type: ignore[no-redef]
-            )
-        except ImportError:
-            RecursiveCharacterTextSplitter = None  # type: ignore
-
-    # Stage 1: separate small docs (keep intact) from large docs (need splitting)
-    small: list[Document] = []
-    large: list[Document] = []
-    for doc in documents:
-        text = doc.page_content or ""
-        if not text:
+def _pack_plaintext_documents(content: str, source: str) -> list[Document]:
+    """Keep adjacent paragraphs together within the existing parent budget."""
+    documents: list[Document] = []
+    current = ""
+    for paragraph in content.split("\n\n"):
+        paragraph = paragraph.strip()
+        if not paragraph:
             continue
-        # Threshold: ~1200 tokens. Mixed Chinese/English ≈ 3.2 chars/token.
-        if len(text) > 3840:
-            large.append(doc)
-        else:
-            small.append(doc)
+        if current and len(current) + 2 + len(paragraph) > _SMALL_DOCUMENT_CHAR_LIMIT:
+            documents.append(Document(page_content=current, metadata={"source": source}))
+            current = ""
+        current = f"{current}\n\n{paragraph}" if current else paragraph
+    if current:
+        documents.append(Document(page_content=current, metadata={"source": source}))
+    return documents
 
-    # parent_store small-to-big wiring (Stage B): tag each parent doc's chunks
-    # with parent_id so expand_to_parents can swap them for full-doc context.
-    import hashlib
 
-    from documents.parent_store import get_parent_store, make_parent_id
+def _split_documents(documents: list[Document]) -> list[Document]:
+    """Apply the character budget to sections from uploaded non-Markdown formats."""
+    from functools import cache
 
-    parent_store = get_parent_store()
+    from documents.format_parsers import (
+        TEXT_SPLIT_SEPARATORS,
+        chunk_sections,
+        get_recursive_splitter_type,
+    )
 
-    def _tag_parent(doc: Document) -> str | None:
-        source = doc.metadata.get("source") or ""
-        if not source:
-            return None
-        # Stable int section index from the content hash (make_parent_id
-        # requires an int). Same doc -> same pid (idempotent INSERT OR REPLACE).
-        content_hash = hashlib.sha1(doc.page_content.encode()).hexdigest()[:8]
-        section_index = int(content_hash, 16)
-        pid = make_parent_id(source, section_index)
+    def parent_fields(doc):
+        digest = hashlib.sha1(doc.page_content.encode()).hexdigest()
+        return int(digest[:8], 16), ""
+
+    def semantic():
         try:
-            parent_store.store(pid, content=doc.page_content, source=source, title="")
-        except Exception as e:
-            log.warning(f"parent_store write failed: {e}")
-        return pid
+            from langchain_experimental.text_splitter import SemanticChunker
 
-    # small docs are kept intact; tag each with its own parent_id (parent = self)
-    result: list[Document] = []
-    for doc in small:
-        pid = _tag_parent(doc)
-        if pid:
-            doc.metadata["parent_id"] = pid
-        result.append(doc)
-
-    if not large:
-        return result
-
-    # Stage 2: semantic chunking for large docs
-    semantic_splitter = None
-    if SemanticChunker is not None:
-        try:
             from models.embedding_models import get_local_embeddings
 
-            embeddings = get_local_embeddings()
-            semantic_splitter = SemanticChunker(
-                embeddings,
-                breakpoint_threshold_type="percentile",
+            return SemanticChunker(get_local_embeddings(), breakpoint_threshold_type="percentile")
+        except Exception as exc:
+            log.debug("SemanticChunker unavailable: {}", type(exc).__name__)
+            return None
+
+    @cache
+    def fallback():
+        recursive_type = get_recursive_splitter_type()
+        if recursive_type is not None:
+            return recursive_type(
+                chunk_size=900, chunk_overlap=120, separators=list(TEXT_SPLIT_SEPARATORS)
             )
-        except Exception as e:
-            log.debug(f"SemanticChunker init failed: {e}")
+        return None
 
-    # Stage 3: recursive fallback splitter (if semantic unavailable/failed)
-    recursive_splitter = None
-    if RecursiveCharacterTextSplitter is not None:
-        recursive_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=900,
-            chunk_overlap=120,
-            separators=[
-                "\n\n",
-                "\n",
-                "。",
-                "！",
-                "？",
-                ".",
-                "!",
-                "?",
-                "；",
-                ";",
-                "，",
-                ",",
-                " ",
-                "",
-            ],
-        )
-
-    # Split each large parent doc individually so chunks can be tagged with the
-    # parent's parent_id (batched split loses the doc->chunks mapping).
-    for doc in large:
-        pid = _tag_parent(doc)
-        pieces: list[Document] = []
-        if semantic_splitter is not None:
-            try:
-                pieces = semantic_splitter.split_documents([doc])
-                log.info(f"Semantic split: 1 doc -> {len(pieces)} chunks")
-            except Exception as e:
-                log.warning(f"Semantic split failed for doc: {e}")
-                pieces = []
-        if not pieces and recursive_splitter is not None:
-            try:
-                pieces = recursive_splitter.split_documents([doc])
-                log.info(f"Fallback split: 1 doc -> {len(pieces)} chunks")
-            except Exception as e2:
-                log.warning(f"Fallback split failed: {e2}")
-                pieces = []
-        if not pieces:
-            pieces = [doc]
-        for piece in pieces:
-            if pid:
-                piece.metadata["parent_id"] = pid
-            result.append(piece)
-
-    return result
+    chunks, *_ = chunk_sections(
+        documents,
+        over_threshold=lambda text: len(text) > _SMALL_DOCUMENT_CHAR_LIMIT,
+        parent_fields=parent_fields,
+        semantic_splitter=semantic,
+        fallback_splitter=fallback,
+        retry_empty=True,
+    )
+    return chunks
 
 
-def _recover_stale_processing(registry, filename: str, file_hash: str) -> None:
-    """
-    Flip orphaned ``processing`` rows to ``failed`` (B7).
-
-    A background indexing task that dies (process killed, exception before the
-    status update) leaves its registry row in ``processing`` forever, which
-    then blocks any re-upload of the same content. We treat a ``processing``
-    row older than the stale threshold as dead: marking it ``failed`` lets a
-    fresh upload proceed. Never raises — recovery is best-effort.
-    """
-    import time
-
-    # Stale threshold: a healthy index of a single doc completes well under a
-    # minute; anything still processing past this is almost certainly orphaned.
-    stale_seconds = 120.0
+def _recover_stale_processing(registry, filename: str, file_hash: str, *, lease_held=False):
+    """Recover expired uploads and return the identity reads if no write was attempted."""
+    rows = registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)
     now = time.time()
-    for row in (registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)):
-        if not row:
-            continue
-        if row.get("status") != "processing":
+    attempted = False
+    for row in rows:
+        if not row or row.get("status") != "processing":
             continue
         created = row.get("created_at")
-        if isinstance(created, (int, float)) and (now - float(created)) > stale_seconds:
+        if isinstance(created, int | float) and (age := now - float(created)) > 120:
+            attempted = True
             try:
-                registry.update_status(row["id"], "failed")
-                log.warning(
-                    f"Recovered stale 'processing' doc {row.get('id')} "
-                    f"(age {now - float(created):.0f}s) -> failed"
-                )
-            except Exception as e:  # noqa: BLE001
-                log.debug(f"stale-processing recovery skipped: {e}")
+                with (
+                    nullcontext()
+                    if lease_held
+                    else registry.acquire_upload(row["filename"], row["file_hash"])
+                ):
+                    registry.update_status(row["id"], "failed")
+                    log.warning(
+                        f"Recovered stale 'processing' doc {row.get('id')} (age {age:.0f}s) -> failed"
+                    )
+            except Exception as exc:
+                log.debug(f"stale-processing recovery skipped: {exc}")
+    return None if attempted else rows
 
 
-def _check_duplicate(filename: str, file_hash: str) -> str | None:
-    """
-    Check if a file already exists in the vector database or registry.
-
-    Returns an error message if duplicate found, None otherwise. A registry
-    record stuck in ``processing`` for longer than the stale threshold is
-    treated as an orphaned background task (B7): it is flipped to ``failed``
-    and does NOT block re-upload, so a dead worker never wedges the doc.
-    """
-    # Check registry first (fast, always available)
+def _check_duplicate(
+    filename: str, file_hash: str, *, lease_held=False, recover=True
+) -> str | None:
+    """Check the registry and legacy vector rows before claiming a document."""
     registry = get_document_registry()
-
-    # B7: recover orphaned "processing" rows before they block uploads.
-    _recover_stale_processing(registry, filename, file_hash)
-
-    existing_by_name = registry.find_by_filename(filename)
-    if existing_by_name:
+    rows = (
+        _recover_stale_processing(registry, filename, file_hash, lease_held=lease_held)
+        if recover
+        else None
+    )
+    if rows is None or not lease_held:
+        rows = registry.find_by_filename(filename), registry.find_by_file_hash(file_hash)
+    existing_by_name, existing_by_hash = rows
+    if existing_by_name and (
+        existing_by_name["status"] != "failed" or existing_by_name["file_hash"] != file_hash
+    ):
         return f"文件 '{filename}' 已上传过，请勿重复上传"
 
-    existing_by_hash = registry.find_by_file_hash(file_hash)
-    if existing_by_hash:
+    if existing_by_hash and existing_by_hash["status"] != "failed":
         return f"相同内容的文件已存在（来源: {existing_by_hash.get('filename', '未知')}），请勿重复上传"
+
+    if any(
+        row and row["status"] == "failed" and row["file_hash"] == file_hash
+        for row in (existing_by_name, existing_by_hash)
+    ):
+        return None  # 持 lease 的统一恢复管线负责撤销可见、清理并验证残留。
 
     # Also check Milvus (for data from previous sessions)
     try:
@@ -304,28 +242,23 @@ def _check_duplicate(filename: str, file_hash: str) -> str | None:
 
         manager = get_milvus_manager()
 
-        safe_name = _escape_filter_value(filename)
-        safe_hash = _escape_filter_value(file_hash)
+        def legacy_match(field, value):
+            return manager.query(
+                filter_expr=f'{field} == "{_escape_filter_value(value)}"',
+                output_fields=["source"],
+                limit=1,
+            )
 
-        results = manager.query(
-            filter_expr=f'source == "{safe_name}"',
-            output_fields=["source"],
-            limit=1,
-        )
-        if results:
+        if legacy_match("source", filename):
             return f"文件 '{filename}' 已上传过，请勿重复上传"
-
-        results = manager.query(
-            filter_expr=f'file_hash == "{safe_hash}"',
-            output_fields=["source"],
-            limit=1,
-        )
-        if results:
-            existing_name = results[0].get("source", "未知")
-            return f"相同内容的文件已存在（来源: {existing_name}），请勿重复上传"
+        matches = legacy_match("file_hash", file_hash)
+        if matches:
+            return f"相同内容的文件已存在（来源: {matches[0].get('source', '未知')}），请勿重复上传"
 
     except Exception as e:
         log.debug(f"Milvus duplicate check skipped: {e}")
+        if existing_by_name or existing_by_hash:
+            raise HTTPException(503, "无法确认已有索引状态，请稍后重试") from e
 
     return None
 
@@ -348,7 +281,9 @@ async def upload_document(
     beautifulsoup4.)
     """
     allowed_extensions = {".md", ".txt", ".pdf", ".docx", ".pptx", ".html", ".htm"}
-    filename = file.filename or "unknown"
+    filename = _secure_filename(file.filename or "unknown")
+    if len(filename.encode("utf-8")) > 500:
+        raise HTTPException(400, "文件名过长，请使用不超过 500 字节的名称")
     ext = os.path.splitext(filename)[1].lower()
 
     if ext not in allowed_extensions:
@@ -366,6 +301,8 @@ async def upload_document(
     doc_id = str(uuid.uuid4())[:8]
     log.info(f"Uploading document: {filename} (id={doc_id})")
 
+    lease = None
+    claimed = False
     try:
         content = await file.read()
         size = len(content)
@@ -374,7 +311,12 @@ async def upload_document(
         file_hash = _compute_file_hash(content)
 
         # Check for duplicates
-        duplicate_msg = _check_duplicate(filename, file_hash)
+        registry = get_document_registry()
+        try:
+            lease = registry.acquire_upload(filename, file_hash)
+        except BlockingIOError as exc:
+            raise HTTPException(409, "文档正在处理，请稍后重试") from exc
+        duplicate_msg = _check_duplicate(filename, file_hash, lease_held=True)
         if duplicate_msg:
             log.warning(f"Duplicate upload rejected: {filename} (hash={file_hash[:16]}...)")
             raise HTTPException(status_code=409, detail=duplicate_msg)
@@ -383,31 +325,24 @@ async def upload_document(
         # (a user-supplied name like ../../etc/x must not escape /tmp). The
         # sanitised name is also used as the document source/registry name so
         # path fragments don't leak into chunk metadata or the listing.
-        safe_name = _secure_filename(filename)
-        temp_path = os.path.join(UPLOAD_TMP_DIR, f"{doc_id}_{safe_name}")
-        with open(temp_path, "wb") as f:
-            f.write(content)
-
-        # Register document (persistent)
-        registry = get_document_registry()
-        registry.put(
-            doc_id=doc_id,
-            filename=safe_name,
-            status="processing",
-            chunks=0,
-            created_at=time.time(),
-            size_bytes=size,
-            file_hash=file_hash,
-        )
+        try:
+            row = registry.claim_upload(doc_id, filename, file_hash, size, time.time())
+        except ValueError as exc:
+            raise HTTPException(409, "文档已存在或正在处理") from exc
+        doc_id, safe_name = row["id"], row["filename"]
+        claimed = True
+        temp_path = str(save_original(row, content))
 
         # Process in background
         background_tasks.add_task(
-            _process_document,
+            _process_claimed_document,
             doc_id,
             temp_path,
             safe_name,
             file_hash,
+            lease,
         )
+        lease = None
 
         return UploadResponse(
             id=doc_id,
@@ -421,6 +356,21 @@ async def upload_document(
     except Exception as e:
         log.error(f"Failed to upload document: {e}")
         raise HTTPException(status_code=500, detail="服务暂时不可用，请稍后重试")
+    finally:
+        if lease is not None:
+            try:
+                if claimed:
+                    registry.update_status(doc_id, "failed")
+            finally:
+                lease.close()
+
+
+def _process_claimed_document(doc_id, file_path, filename, file_hash, lease):
+    """Keep the upload lease alive even when processing fails before initialization."""
+    try:
+        _process_document(doc_id, file_path, filename, file_hash)
+    finally:
+        lease.close()
 
 
 def _extract_graph_if_enabled(documents: list[Document], source: str, file_hash: str) -> None:
@@ -479,18 +429,19 @@ def _extract_graph_if_enabled(documents: list[Document], source: str, file_hash:
         log.warning(f"GraphRAG extraction skipped for {source}: {e}")
 
 
-def _remove_graph_if_enabled(source: str) -> None:
+def _remove_graph_if_enabled(source: str) -> bool:
     """Delete a source's graph data + invalidate caches (mirror of BM25 remove)."""
-    if not GRAPH_RAG_ENABLED:
-        return
     try:
         from core.retrieval.cache import bump_retrieval_cache_version
         from core.retrieval.graph_retriever import get_graph_retriever
-        from documents.graph_store import get_graph_store
+        from documents.graph_store import DEFAULT_DB_PATH, get_graph_store
+
+        if not GRAPH_RAG_ENABLED and not os.path.isfile(DEFAULT_DB_PATH):
+            return True
 
         removed = get_graph_store().remove_by_source(source)
+        get_graph_retriever().remove_by_source(source)
         if removed:
-            get_graph_retriever().remove_by_source(source)
             # Self-contained cache bump: delete_document calls BM25's bump BEFORE
             # this function, so a retrieval that raced between the two would
             # rebuild the cache with the now-stale graph hits. Bumping again here
@@ -498,8 +449,10 @@ def _remove_graph_if_enabled(source: str) -> None:
             # serve graph results for the removed source.
             bump_retrieval_cache_version()
             log.info(f"GraphRAG: removed {removed} entities for source={source}")
+        return True
     except Exception as e:  # noqa: BLE001
         log.warning(f"GraphRAG cleanup failed for {source}: {e}")
+        return False
 
 
 def _build_raptor_if_enabled(documents: list[Document], source: str, file_hash: str) -> None:
@@ -535,19 +488,24 @@ def _build_raptor_if_enabled(documents: list[Document], source: str, file_hash: 
         log.warning(f"RAPTOR build skipped for {source}: {exc}")
 
 
-def _remove_raptor_if_present(source: str) -> None:
+def _remove_optional_source(source, enabled, path, get_store):
+    if enabled() or os.path.isfile(path):
+        if get_store().remove_by_source(source):
+            from core.retrieval.cache import bump_retrieval_cache_version
+
+            bump_retrieval_cache_version()
+    return True
+
+
+def _remove_raptor_if_present(source: str) -> bool:
     """Remove RAPTOR visibility for a deleted source without forcing store creation."""
     try:
         from core.retrieval.raptor_store import RAPTOR_DB_PATH, get_raptor_store, raptor_enabled
 
-        if not raptor_enabled() and not os.path.isfile(RAPTOR_DB_PATH):
-            return
-        if get_raptor_store().remove_by_source(source):
-            from core.retrieval.cache import bump_retrieval_cache_version
-
-            bump_retrieval_cache_version()
+        return _remove_optional_source(source, raptor_enabled, RAPTOR_DB_PATH, get_raptor_store)
     except Exception as exc:
         log.warning(f"RAPTOR cleanup failed for {source}: {exc}")
+        return False
 
 
 def _build_visual_if_enabled(
@@ -581,7 +539,7 @@ def _build_visual_if_enabled(
         log.warning(f"visual page indexing skipped for {source}: {exc}")
 
 
-def _remove_visual_if_present(source: str) -> None:
+def _remove_visual_if_present(source: str) -> bool:
     try:
         from core.retrieval.visual_retriever import (
             VISUAL_INDEX_PATH,
@@ -589,21 +547,82 @@ def _remove_visual_if_present(source: str) -> None:
             visual_enabled,
         )
 
-        if not visual_enabled() and not os.path.isfile(VISUAL_INDEX_PATH):
-            return
-        if get_visual_retriever().remove_by_source(source):
-            from core.retrieval.cache import bump_retrieval_cache_version
-
-            bump_retrieval_cache_version()
+        return _remove_optional_source(
+            source, visual_enabled, VISUAL_INDEX_PATH, get_visual_retriever
+        )
     except Exception as exc:
         log.warning(f"visual page cleanup failed for {source}: {exc}")
+        return False
+
+
+def _cleanup_indexed_document(document, registry, manager):
+    from core.retrieval.bm25_retriever import get_bm25_retriever
+    from core.retrieval.cache import bump_retrieval_cache_version
+    from documents.parent_store import get_parent_store
+
+    try:
+        sources = (document["filename"], str(Path(LEGACY_MD_DIR) / document["filename"]))
+        manager.delete_document_rows(document["id"], sources)
+        for source in sources:
+            get_bm25_retriever().remove_by_source(source)
+            for cleanup in (
+                _remove_graph_if_enabled,
+                _remove_raptor_if_present,
+                _remove_visual_if_present,
+            ):
+                if not cleanup(source):
+                    raise RuntimeError("Derived index cleanup incomplete")
+        get_parent_store().remove_document(
+            document["id"], registry.list_all(skip=0, limit=max(1, registry.count()))
+        )
+    finally:
+        bump_retrieval_cache_version()
+
+
+def _tag_generation(documents, document, generation):
+    from documents.document_registry import chunk_identity
+    from documents.parent_store import get_parent_store
+
+    bound = get_parent_store().bind_generation(
+        (doc.metadata.get("parent_id") for doc in documents), document, generation
+    )
+    for index, doc in enumerate(documents):
+        raw = doc.metadata.get("parent_id")
+        if raw in bound:
+            doc.metadata["parent_id"] = bound[raw]
+        elif raw:
+            doc.metadata.pop("parent_id")
+        doc.metadata.update(
+            source=document["filename"],
+            file_hash=document["file_hash"],
+            document_id=document["id"],
+            ingestion_generation=generation,
+            chunk_id=chunk_identity(document["id"], index, doc.page_content),
+        )
 
 
 def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str):
     """Process and index a document (background task)."""
     registry = get_document_registry()
+    manager = None
     try:
         log.info(f"Processing document: {doc_id}")
+        document = registry.get(doc_id)
+        if (
+            document is None
+            or document["file_hash"] != file_hash
+            or document["filename"] != filename
+        ):
+            raise ValueError("Document identity mismatch")
+        generation = uuid.uuid4().hex
+        registry.begin_ingestion(doc_id, generation)
+        if Path(file_path).resolve() != original_path(document):
+            file_path = str(save_original(document, Path(file_path).read_bytes()))
+        read_original(document)
+        from documents.milvus_db import get_milvus_manager
+
+        manager = get_milvus_manager()
+        _cleanup_indexed_document(document, registry, manager)
 
         ext = os.path.splitext(filename)[1].lower()
 
@@ -630,20 +649,11 @@ def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str
         else:
             with open(file_path, encoding="utf-8") as f:
                 content = f.read()
-            # Split by paragraph first so the splitter can respect natural boundaries.
-            documents = []
-            for para in content.split("\n\n"):
-                para = para.strip()
-                if para:
-                    documents.append(Document(page_content=para, metadata={"source": filename}))
-            documents = _split_documents(documents)
+            documents = _split_documents(_pack_plaintext_documents(content, filename))
 
-        # Normalize the source after parsing. MarkdownParser sees the temporary
-        # upload path (which is prefixed with doc_id); exposing that value would
-        # break source filters and later deletion by the registry filename.
-        for doc in documents:
-            doc.metadata["source"] = filename
-            doc.metadata["file_hash"] = file_hash
+        if not documents:
+            raise ValueError("Document has no indexable chunks")
+        _tag_generation(documents, document, generation)
 
         # Contextual indexing is opt-in and must target an isolated/new
         # collection. Prepare once so Milvus dense/native-sparse and BM25 use
@@ -651,26 +661,27 @@ def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str
         from core.retrieval.contextual_text import contextualize_documents_if_enabled
 
         documents = contextualize_documents_if_enabled(documents)
+        registry.set_manifest(doc_id, generation, [doc.metadata["chunk_id"] for doc in documents])
 
         # Index into Milvus
-        from documents.milvus_db import get_milvus_manager
-
-        manager = get_milvus_manager()
         result = manager.add_documents(documents)
+        if (
+            type(result.get("inserted")) is not int
+            or result["inserted"] != len(documents)
+            or result.get("failed") != 0
+            or result.get("total") != len(documents)
+            or result.get("write_outcome_unknown") is not False
+        ):
+            raise ValueError("Document ingestion is incomplete")
+        if manager.verify_documents(documents) is not True:
+            raise ValueError("Document readback is unverified")
+        from core.retrieval.cache import bump_retrieval_cache_version
 
-        # Sync BM25 index
-        try:
-            from core.retrieval.bm25_retriever import get_bm25_retriever
-            from core.retrieval.cache import bump_retrieval_cache_version
+        bump_retrieval_cache_version()
 
-            bm25 = get_bm25_retriever()
-            bm25.add_documents(documents)
-            # Invalidate cached retrieval results so the new docs are visible to
-            # the read path immediately (cache key is version-scoped).
-            bump_retrieval_cache_version()
-            log.info(f"BM25 index updated: +{len(documents)} docs")
-        except Exception as bm25_err:
-            log.warning(f"BM25 sync failed (non-critical): {bm25_err}")
+        from core.retrieval.bm25_retriever import get_bm25_retriever
+
+        get_bm25_retriever().add_documents(documents)
 
         # GraphRAG extraction (docs/specs/graphrag). Opt-in via GRAPH_RAG_ENABLED;
         # failure never blocks main ingestion — the doc is already in Milvus/BM25.
@@ -680,15 +691,16 @@ def _process_document(doc_id: str, file_path: str, filename: str, file_hash: str
             _build_visual_if_enabled(documents, file_path, filename, file_hash)
 
         # Update registry
-        registry.update_status(doc_id, "indexed", result.get("inserted", 0))
+        registry.publish_ingestion(doc_id, generation)
+        bump_retrieval_cache_version()
         log.info(f"Document processed: {doc_id}, chunks={len(documents)}")
 
     except Exception as e:
         log.error(f"Failed to process document {doc_id}: {e}")
-        registry.update_status(doc_id, "failed")
+        registry.retire(doc_id, "failed")
     finally:
-        if os.path.exists(file_path):
-            os.remove(file_path)
+        if manager is not None and callable(getattr(manager, "close", None)):
+            manager.close()
 
 
 @router.get("", response_model=DocumentListResponse)
@@ -700,7 +712,7 @@ async def list_documents(
     registry = get_document_registry()
     docs = registry.list_all(skip=skip, limit=limit)
     return DocumentListResponse(
-        documents=[DocumentInfo(**d) for d in docs],
+        documents=[DocumentInfo(**d, original_available=original_available(d)) for d in docs],
         total=registry.count(),
     )
 
@@ -712,55 +724,70 @@ async def get_document(doc_id: str):
     doc = registry.get(doc_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
-    return DocumentInfo(**doc)
+    return DocumentInfo(**doc, original_available=original_available(doc))
+
+
+@router.get("/{doc_id}/original")
+def download_original(doc_id: str, file_hash: str | None = None, _: None = Depends(require_admin)):
+    from urllib.parse import quote
+
+    document = get_document_registry().get(doc_id)
+    if document is None:
+        raise HTTPException(404, "原件不存在")
+    if file_hash is not None and file_hash != document["file_hash"]:
+        raise HTTPException(409, "引用版本与原件不一致")
+    try:
+        content = read_original(document)
+    except (FileNotFoundError, KeyError):
+        raise HTTPException(404, "原件不可用") from None
+    except (ValueError, OSError):
+        raise HTTPException(409, "原件完整性校验失败") from None
+    return Response(
+        content,
+        media_type="application/octet-stream",
+        headers={
+            "Content-Disposition": "attachment; filename*=UTF-8''"
+            + quote(document["filename"], safe=""),
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "no-store",
+        },
+    )
 
 
 @router.delete("/{doc_id}")
-async def delete_document(doc_id: str):
+async def delete_document(doc_id: str, _: None = Depends(require_admin)):
     """Delete a document from registry, Milvus, and BM25."""
     registry = get_document_registry()
     doc = registry.get(doc_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="Document not found")
 
-    # Remove from Milvus
+    lease = None
     try:
+        try:
+            lease = registry.acquire_upload(doc["filename"], doc.get("file_hash", ""))
+        except BlockingIOError as exc:
+            raise HTTPException(409, "文档正在处理，请稍后重试") from exc
         from documents.milvus_db import get_milvus_manager
 
+        registry.retire(doc_id)
         manager = get_milvus_manager()
-        file_hash = doc.get("file_hash", "")
-        if file_hash:
-            safe_hash = _escape_filter_value(file_hash)
-            manager.delete_by_filter(filter_expr=f'file_hash == "{safe_hash}"')
-            log.info(f"Deleted document from Milvus: {doc_id}")
-        else:
-            safe_name = _escape_filter_value(doc["filename"])
-            manager.delete_by_filter(filter_expr=f'source == "{safe_name}"')
-            log.info(f"Deleted document from Milvus by filename: {doc['filename']}")
-    except Exception as e:
-        log.error(f"Failed to delete from Milvus: {e}")
-
-    # Remove from BM25 index (incremental)
-    try:
-        from core.retrieval.bm25_retriever import get_bm25_retriever
-        from core.retrieval.cache import bump_retrieval_cache_version
-
-        get_bm25_retriever().remove_by_source(doc["filename"])
-        # Invalidate cached retrieval results computed against the old index.
-        bump_retrieval_cache_version()
-        log.info(f"BM25 index updated: removed source={doc['filename']}")
-    except Exception as e:
-        log.warning(f"BM25 cleanup failed: {e}")
-
-    # GraphRAG cleanup (docs/specs/graphrag). Mirror the BM25 removal so a
-    # deleted doc's entities/relations do not linger in the graph leg. The
-    # cache was already bumped above; this only touches the graph store.
-    _remove_graph_if_enabled(doc["filename"])
-    _remove_raptor_if_present(doc["filename"])
-    _remove_visual_if_present(doc["filename"])
-
-    registry.delete(doc_id)
-    return {"status": "success", "message": f"Document {doc_id} deleted"}
+        try:
+            _cleanup_indexed_document(doc, registry, manager)
+        finally:
+            if callable(getattr(manager, "close", None)):
+                manager.close()
+        remove_original(doc)
+        registry.delete(doc_id)
+        return {"status": "success", "message": f"Document {doc_id} deleted"}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        log.warning("Document delete incomplete: {}", type(exc).__name__)
+        raise HTTPException(503, "文档删除未完成，请稍后重试") from exc
+    finally:
+        if lease is not None:
+            lease.close()
 
 
 @router.post("/reindex")
@@ -774,97 +801,46 @@ async def reindex_all_documents(background_tasks: BackgroundTasks):
 
 
 def _reindex_all():
-    """Reindex all markdown files from md/ directory."""
-    import glob
-
-    from core.retrieval.bm25_retriever import get_bm25_retriever
-    from documents.markdown_parser import MarkdownParser
-    from documents.milvus_db import get_milvus_manager
-
-    md_dir = os.path.join(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "md"
-    )
-    md_files = glob.glob(os.path.join(md_dir, "*.md"))
-
-    if not md_files:
-        log.warning(f"No markdown files found in {md_dir}")
-        return
-
-    log.info(f"Reindexing {len(md_files)} markdown files from {md_dir}")
-
+    """Rebuild preserved originals with stable identities and per-document leases."""
     registry = get_document_registry()
-    parser = MarkdownParser()
-    manager = get_milvus_manager()
-
-    total_inserted = 0
-    for md_path in md_files:
-        filename = os.path.basename(md_path)
+    for path in sorted(Path(LEGACY_MD_DIR).glob("*.md")):
+        filename = path.name
+        content = path.read_bytes()
+        digest = _compute_file_hash(content)
         try:
-            # Parse document
-            documents = parser.parse_markdown_to_documents(md_path)
-            if not documents:
-                log.warning(f"No documents parsed from {filename}")
-                continue
-
-            # Add file_hash metadata
-            with open(md_path, "rb") as f:
-                file_hash = hashlib.sha256(f.read()).hexdigest()
-            for doc in documents:
-                doc.metadata["file_hash"] = file_hash
-
-            from core.retrieval.contextual_text import contextualize_documents_if_enabled
-
-            documents = contextualize_documents_if_enabled(documents)
-
-            # Insert into Milvus
-            result = manager.add_documents(documents)
-            inserted = result.get("inserted", 0)
-            total_inserted += inserted
-            _build_raptor_if_enabled(documents, filename, file_hash)
-
-            # Update registry
-            doc_id = str(uuid.uuid4())[:8]
-            registry.put(
-                doc_id=doc_id,
-                filename=filename,
-                status="indexed",
-                chunks=inserted,
-                created_at=time.time(),
-                size_bytes=os.path.getsize(md_path),
-                file_hash=file_hash,
-            )
-
-            log.info(f"Reindexed: {filename}, {inserted} chunks")
-
-        except Exception as e:
-            log.error(f"Failed to reindex {filename}: {e}")
-
-    # Rebuild BM25 index from Milvus
-    try:
-        from core.retrieval.cache import bump_retrieval_cache_version
-
-        bm25 = get_bm25_retriever()
-        bm25.clear()
-        results = manager.query(
-            filter_expr="id > 0", output_fields=["text", "source", "title"], limit=10000
-        )
-        if results:
-            from langchain_core.documents import Document as LCDoc
-
-            docs = [
-                LCDoc(
-                    page_content=r.get("text", ""),
-                    metadata={"source": r.get("source", ""), "title": r.get("title", "")},
+            with registry.acquire_upload(filename, digest):
+                existing = registry.find_by_filename(filename)
+                if registry.source_deleted(filename, existing["id"] if existing else None) or (
+                    existing is not None and original_available(existing)
+                ):
+                    continue
+                if existing is not None and existing["file_hash"] not in ("", digest):
+                    log.warning("Legacy original differs from registered version")
+                    continue
+                doc_id = existing["id"] if existing else uuid.uuid4().hex[:8]
+                registry.put(doc_id, filename, "failed", 0, time.time(), len(content), digest)
+                save_original(registry.get(doc_id), content)
+        except BlockingIOError:
+            continue
+    for document in registry.list_all(skip=0, limit=max(1, registry.count())):
+        try:
+            with registry.acquire_upload(document["filename"], document["file_hash"]):
+                document = registry.get(document["id"])
+                if document is None or registry.source_deleted(
+                    document["filename"], document["id"]
+                ):
+                    continue
+                if not original_available(document):
+                    registry.retire(document["id"], "failed")
+                    log.warning("Cannot rebuild document without a preserved original")
+                    continue
+                _process_document(
+                    document["id"],
+                    str(original_path(document)),
+                    document["filename"],
+                    document["file_hash"],
                 )
-                for r in results
-                if r.get("text")
-            ]
-            if docs:
-                bm25.add_documents(docs)
-                log.info(f"BM25 index rebuilt: {len(docs)} docs")
-        # Full rebuild invalidates all cached retrieval results.
-        bump_retrieval_cache_version()
-    except Exception as e:
-        log.warning(f"BM25 rebuild failed: {e}")
-
-    log.info(f"Reindex complete: {total_inserted} chunks from {len(md_files)} files")
+        except BlockingIOError:
+            log.info("Skipping document with active ingestion lease")
+        except Exception as exc:
+            log.warning("Document rebuild failed: {}", type(exc).__name__)

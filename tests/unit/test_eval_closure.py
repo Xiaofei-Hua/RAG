@@ -52,7 +52,7 @@ class TestContentIdExtraction:
                 AIMessage(content="结论..."),
             ]
         }
-        answer, intent, sources, contexts, context_ids = EvalRunner._extract_result(result, "query")
+        answer, intent, sources, contexts, context_ids = EvalRunner._extract_result(result)
         assert len(context_ids) >= 1, "context_ids empty — runner not extracting chunk ids"
         assert _content_id(ctx_text) in context_ids
 
@@ -180,3 +180,35 @@ class TestContextIdScoring:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.parametrize("retained,expected", [(None, ["原始检索内容"]), ([], [])])
+def test_sync_and_async_score_the_same_generation_evidence(monkeypatch, retained, expected):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, Mock
+
+    from agent.eval.types import EvalCase, EvalScore
+
+    shared = {
+        "retrieval_evidence": [{"content": "原始检索内容", "source": "doc", "chunk_id": "chunk"}]
+    }
+    if retained is not None:
+        shared["generation_evidence"] = retained
+    result = {"_fast_mode": True, "shared_state": shared}
+    harness = SimpleNamespace(
+        invoke=Mock(return_value=result), ainvoke=AsyncMock(return_value=result)
+    )
+    scorer = Mock()
+    scorer.score.return_value = EvalScore()
+    runner = EvalRunner(scorer=scorer)
+    monkeypatch.setattr(runner, "_get_harness", lambda case: harness)
+    case = EvalCase(id="sample", query="资料中的条件是什么？")
+    sync = runner.run_case(case)
+    asynchronous = asyncio.run(runner.run_case_async(case))
+    assert sync.error is None and asynchronous.error is None
+    assert sync.retrieved_contexts == asynchronous.retrieved_contexts == ["原始检索内容"]
+    assert len(scorer.score.call_args_list) == 2
+    assert scorer.score.call_args_list[0] == scorer.score.call_args_list[1]
+    assert scorer.score.call_args.kwargs["generation_contexts"] == expected
+    assert scorer.score.call_args.kwargs["retrieved_context_ids"] == ["chunk"]

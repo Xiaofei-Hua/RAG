@@ -65,6 +65,31 @@ def test_wsl_preflight_pins_documented_ollama_version() -> None:
     assert 'actual_ollama_version="$(ollama --version' in ollama_script
 
 
+@pytest.mark.parametrize("server,accepted", [("0.24.0-format-backport", True), ("0.31.2", False)])
+def test_wsl_checks_the_server_when_ollama_also_prints_a_client_version(tmp_path, server, accepted):
+    ollama = tmp_path / "ollama"
+    ollama.write_text(
+        f"""#!/bin/sh
+echo 'ollama version is {server}'
+echo 'Warning: client version is 0.24.0'
+"""
+    )
+    ollama.chmod(0o755)
+    probe = subprocess.run(
+        [
+            "bash",
+            "-c",
+            'source "$1"; PATH="$2:$PATH"; require_version ollama "$OLLAMA_VERSION"',
+            "test",
+            str(ROOT / "deploy_wsl.sh"),
+            str(tmp_path),
+        ],
+        text=True,
+        capture_output=True,
+    )
+    assert (probe.returncode == 0) is accepted, probe.stderr
+
+
 def test_wsl_script_stages_release_and_does_not_copy_or_source_env() -> None:
     script = _read("deploy_wsl.sh")
     for expected in (
@@ -106,6 +131,37 @@ def test_wsl_torch_gpu_gate_runs_before_service_activation() -> None:
     stop_call = main.index('/usr/bin/sudo /usr/bin/systemctl stop "$SERVICE_NAME"')
     start_call = main.index('/usr/bin/sudo /usr/bin/systemctl start "$SERVICE_NAME"')
     assert gate_call < stop_call < start_call
+
+
+def test_wsl_rechecks_flagembedding_for_cached_and_new_releases_before_assets() -> None:
+    script = _read("deploy_wsl.sh")
+    main = script[script.index("main() {") :]
+    release = main.index('release="$(prepare_release "$commit")"')
+    flagembedding = main.index('verify_flagembedding_runtime "$release"')
+    model_assets = main.index('prepare_local_models "$release"')
+    gpu = main.index('verify_torch_gpu "$release"')
+    already_current = main.index("deployment is already current")
+
+    assert release < flagembedding < model_assets < gpu < already_current
+    function_start = script.index("verify_flagembedding_runtime() {")
+    function = script[function_start : script.index("\n}", function_start)]
+    assert 'UV_PROJECT_ENVIRONMENT="$release/.venv"' in function
+    assert (
+        "uv run --frozen --no-sync python scripts/verify_flagembedding.py --runtime-import"
+        in function
+    )
+
+
+def test_wsl_skip_downloads_is_honest_about_dependency_network_access() -> None:
+    script = _read("deploy_wsl.sh")
+    guide = GUIDE.read_text(encoding="utf-8")
+    help_line = next(line for line in script.splitlines() if "--skip-downloads" in line)
+
+    assert "model assets only" in help_line
+    assert "Python/npm sync may still use the network" in help_line
+    assert "仅跳过模型资产" in guide
+    assert "Python/npm" in guide
+    assert "offline bundle" in guide
 
 
 def test_wsl_listener_gate_accepts_loopback_and_rejects_wildcard() -> None:
@@ -309,7 +365,8 @@ def test_wsl_env_validation_rejects_deceptive_loopback_origin(tmp_path: Path) ->
         (
             f'source "{ROOT / "deploy_wsl.sh"}"',
             'render_env_template "$1" "$2" "$3" "$4"',
-            'sed -i "s#^ALLOWED_ORIGINS=.*#ALLOWED_ORIGINS=http://localhost:8000@evil.example#" "$2"',
+            'sed -i "s#^ALLOWED_ORIGINS=.*#ALLOWED_ORIGINS='
+            'http://localhost:8000@evil.example#" "$2"',
             'validate_env_file "$2"',
         )
     )

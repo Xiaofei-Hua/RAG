@@ -73,16 +73,8 @@ def test_real_judge_faithfulness_on_unsupported_answer():
         contexts=["文档规定：nginx 默认超时为 60 秒，超过该值需排查上游服务。"],
         reference_answer="默认超时 60 秒。",
     )
-    # A contradicted hard claim should be flagged. The judge surfaces this via
-    # hallucination_score (fraction of hard claims lacking context support) — a
-    # value of 0.0 means "no hard claim was supported", i.e. the fabrication
-    # was detected. faithfulness can be loose on numeric contradictions, so we
-    # do not assert on it directly.
-    assert metrics.hallucination_score is not None
-    assert metrics.hallucination_score < 1.0, (
-        f"hallucination_score {metrics.hallucination_score} should be < 1.0 "
-        f"when the fabricated claim lacks context support"
-    )
+    # 题中唯一可核验陈述与原文矛盾，未获支持的比例应为 1/1。
+    assert metrics.hallucination_score == 1.0
 
 
 if __name__ == "__main__":

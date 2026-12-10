@@ -33,6 +33,9 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # so the F05 production-unsafe-config startup guard in api/main.py skips
 # (tests intentionally use the local-dev default config).
 os.environ.setdefault("PYTEST_RUN", "1")
+# 通用夹具不探测宿主机的 Ollama。自动选路与本地受限路径由专用夹具显式启用。
+os.environ.setdefault("LOCAL_RAG_POLICY", "legacy")
+os.environ.setdefault("RAG_ARCHITECTURE", "configured")
 
 
 def pytest_collection_modifyitems(config, items):
@@ -56,6 +59,30 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.fixture(autouse=True)
+def _isolated_corrections(tmp_path, monkeypatch):
+    from agent.feedback.corrections import reset_correction_store
+
+    reset_correction_store()
+    monkeypatch.setattr(
+        "agent.feedback.corrections.DEFAULT_DB_PATH", str(tmp_path / "corrections.db")
+    )
+    yield
+    reset_correction_store()
+
+
+@pytest.fixture(autouse=True)
+def _isolated_publication(tmp_path, monkeypatch):
+    from documents.document_registry import reset_document_registry
+
+    reset_document_registry()
+    monkeypatch.setattr(
+        "documents.document_registry.DEFAULT_DB_PATH", str(tmp_path / "publication.db")
+    )
+    yield
+    reset_document_registry()
+
+
+@pytest.fixture(autouse=True)
 def _close_sqlite_singletons_after_test():
     yield
     import agent.eval.inference_store as inference
@@ -70,6 +97,7 @@ def _close_sqlite_singletons_after_test():
     # and surface as ResourceWarning: unclosed database.
     for _reset in (
         "agent.eval.judge.reset_judge",
+        "agent.eval.inference_store.reset_inference_store",
         "agent.memory.store.reset_memory_store",
         "agent.feedback.collector.reset_feedback_collector",
         "agent.feedback.escalation.reset_escalation_manager",
@@ -241,6 +269,8 @@ def tmp_data_dir(tmp_path, monkeypatch):
     import api.routers.documents as docs_mod
 
     monkeypatch.setattr(docs_mod, "UPLOAD_TMP_DIR", upload_tmp)
+    monkeypatch.setattr(docs_mod, "LEGACY_MD_DIR", os.path.join(root, "legacy_md"))
+    monkeypatch.setattr("documents.originals.DOCUMENT_ASSET_DIR", os.path.join(root, "originals"))
     return root
 
 
@@ -465,6 +495,18 @@ def fake_session_memory():
 
         async def save_message(self, session_id, message):
             self._store.setdefault(session_id, []).append(message)
+            return True
+
+        async def save_exchange(self, session_id, user_message, assistant_message, **kwargs):
+            from types import SimpleNamespace
+
+            self._store.setdefault(session_id, []).extend([user_message, assistant_message])
+            return SimpleNamespace(
+                persisted=True,
+                backend="fake",
+                degraded=False,
+                exchange_id=kwargs.get("exchange_id", "fake-exchange"),
+            )
 
         async def get_messages(self, session_id, limit=50):
             from langchain_core.messages import AIMessage, HumanMessage
@@ -479,12 +521,23 @@ def fake_session_memory():
                     cls(
                         content=content,
                         additional_kwargs={
-                            **getattr(m, "additional_kwargs", {}),
+                            **(getattr(m, "additional_kwargs", {}) or {}),
                             "_timestamp": time.time(),
                         },
                     )
                 )
             return out
+
+        async def read_messages(self, session_id, limit=50):
+            from types import SimpleNamespace
+
+            return SimpleNamespace(
+                messages=await self.get_messages(session_id, limit),
+                available=True,
+                complete=True,
+                degraded=False,
+                backend="fake",
+            )
 
         async def get_session_info(self, session_id):
             msgs = self._store.get(session_id, [])
@@ -505,6 +558,7 @@ def fake_session_memory():
 
         async def clear_session(self, session_id):
             self._store.pop(session_id, None)
+            return True
 
         async def session_exists(self, session_id):
             # Match the real RedisSessionMemory contract: a session "exists"

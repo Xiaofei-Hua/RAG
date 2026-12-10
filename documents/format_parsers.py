@@ -1,16 +1,4 @@
-"""
-Multi-format document parsers: DOCX, PPTX, HTML, plus plain-text fallback.
-
-Each parser returns ``List[Document]`` (one Document per paragraph / slide /
-section) with ``source`` metadata set to the filename. Parsers are
-dependency-soft: the required library (python-docx / python-pptx /
-beautifulsoup4) is imported lazily so the module loads even when the library
-is absent — a clear ``RuntimeError`` is raised only when that format is
-actually requested.
-
-This keeps the offline/default deployment free of extra heavy deps while
-making the formats available wherever the libs are installed.
-"""
+"""Parse DOCX paragraphs, PPTX slides and HTML sections with lazy format-specific dependencies."""
 
 from __future__ import annotations
 
@@ -19,6 +7,107 @@ from langchain_core.documents import Document
 from utils.log_utils import log
 
 __all__ = ["parse_docx", "parse_pptx", "parse_html", "parse_by_extension"]
+
+
+TEXT_SPLIT_SEPARATORS = (
+    "\n\n",
+    "\n",
+    "。",
+    "！",
+    "？",
+    ".",
+    "!",
+    "?",
+    "；",
+    ";",
+    "，",
+    ",",
+    " ",
+    "",
+)
+
+
+def get_recursive_splitter_type():
+    """Resolve the recursive splitter from either supported LangChain package layout."""
+    try:
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+    except ImportError:
+        try:
+            from langchain.text_splitter import RecursiveCharacterTextSplitter
+        except ImportError:
+            return None
+    return RecursiveCharacterTextSplitter
+
+
+def chunk_sections(
+    documents,
+    *,
+    over_threshold,
+    parent_fields,
+    semantic_splitter,
+    fallback_splitter,
+    retry_empty=False,
+    keep_original=True,
+    postprocess=None,
+    logger=log,
+):
+    """Split one parent at a time and return semantic and fallback counts."""
+    from documents.parent_store import get_parent_store, make_parent_id
+
+    parents = get_parent_store()
+
+    def register(doc):
+        source = doc.metadata.get("source")
+        if not source:
+            return None
+        index, title = parent_fields(doc)
+        if index is None:
+            return None
+        pid = make_parent_id(source, index)
+        try:
+            parents.store(pid, content=doc.page_content, source=source, title=title)
+        except Exception as exc:
+            logger.warning(f"parent_store write failed: {exc}")
+        return pid
+
+    small, large = [], []
+    for doc in documents:
+        if doc.page_content:
+            (large if over_threshold(doc.page_content) else small).append(doc)
+
+    for doc in small:
+        if pid := register(doc):
+            doc.metadata["parent_id"] = pid
+    output = small
+    semantic_count = failures = fallback_count = 0
+    semantic = semantic_splitter() if large else None
+    for doc in large:
+        pid = register(doc)
+        pieces = None
+        if semantic is not None:
+            try:
+                pieces = semantic.split_documents([doc])
+                semantic_count += len(pieces)
+            except Exception as exc:
+                pieces = None
+                failures += 1
+                logger.warning(f"Semantic split failed: {exc}")
+        if pieces is None or (retry_empty and not pieces):
+            fallback = fallback_splitter()
+            if fallback is not None:
+                try:
+                    pieces = fallback.split_documents([doc])
+                    fallback_count += 1
+                except Exception as exc:
+                    logger.warning(f"Fallback split failed: {exc}")
+        pieces = pieces or ([doc] if keep_original else [])
+        if postprocess is not None:
+            postprocess(doc, pieces)
+        for piece in pieces:
+            if pid:
+                piece.metadata["parent_id"] = pid
+            output.append(piece)
+    return output, len(large), semantic_count, failures, fallback_count
 
 
 def parse_docx(file_path: str, source: str = "") -> list[Document]:
@@ -138,11 +227,7 @@ def parse_html(file_path: str, source: str = "") -> list[Document]:
 
 
 def parse_by_extension(file_path: str, source: str = "") -> list[Document]:
-    """
-    Dispatch to the right parser by file extension.
-
-    Raises ValueError for unknown extensions.
-    """
+    """Dispatch by extension and raise ValueError for unsupported formats."""
     import os
 
     ext = os.path.splitext(file_path)[1].lower()

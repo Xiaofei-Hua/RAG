@@ -1,0 +1,131 @@
+{
+  "protocol_id": "rag-final-qualification-v1-template",
+  "status": "design review only; no cases revealed or model requests authorized until review and freeze",
+  "dataset_sources": {
+    "cases": "data/eval/readiness-recovery-20261025/comparison-plan-unseen-v1/cases.json",
+    "corpus": "data/eval/readiness-recovery-20261025/comparison-plan-unseen-v1/corpus.json",
+    "expected_cases": 12,
+    "expected_documents": 25,
+    "preserve": "Original cases, manual labels, author order and corpus copied unchanged. Never add empty keywords. This file contains no questions."
+  },
+  "configuration": {
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "P0": "All purposes keep current legacy max_completion_tokens field and native effective behavior; nominal factory limit4096.",
+      "U1": "Judge only uses scoped max_tokens4096 compatibility with P4; other purposes keep legacy max_completion_tokens. No global token compatibility or smaller output budget."
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": false,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": false,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+      "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false,
+      "FAST_COMPACT_EVIDENCE_ENABLED": false,
+      "FAST_COMPARISON_PLAN_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false
+    },
+    "arms": {
+      "P0": {},
+      "U1": {
+        "FAST_LLM_NO_THINK_ENABLED": true,
+        "FAST_CITATION_PROMPT_ENABLED": true,
+        "FAST_QUERY_REREAD_ENABLED": true,
+        "FAST_EVIDENCE_LED_ANSWER_ENABLED": true,
+        "FAST_NUMERIC_COMPARISON_ENABLED": true,
+        "FAST_COMPARISON_PLAN_ENABLED": true,
+        "RETRIEVAL_TYPED_COMPARISON_ENABLED": true,
+        "CONTROL_LLM_NO_THINK_ENABLED": true,
+        "DEEP_EVIDENCE_LED_GENERATION_ENABLED": true,
+        "JUDGE_LLM_NO_THINK_ENABLED": true,
+        "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": true,
+        "GROUNDING_SOURCE_CONTEXT_ENABLED": true,
+        "GROUNDING_SOURCE_MAPPING_ENABLED": true,
+        "JUDGE_SINGLE_CONTRACT_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "P0 repository defaults; U1 exact combined Fast+Deep configuration. Not a single-factor ablation. Agent/rewrite retain thinking. Both modes use identical combined flags, including shared typed retrieval.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-ready-20261106",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries",
+      "gpu_placement": {
+        "expected_gpu_layers": 33,
+        "total_layers": 33,
+        "context_length": 4096,
+        "expected_size_vram_equals_size": true,
+        "observed_resident_bytes": 8649499264
+      },
+      "server_keep_alive": "1h, identical both arms; prevents previously observed idle partial-GPU reload",
+      "preparation_record": "Per-run launcher records actual current placement; prior restoration record preserved separately."
+    },
+    "prompt_arms": "P0 current default prompts/policies; U1 current complete full-evidence prompts and narrow full-task comparison plan. No frozen old E6 override."
+  },
+  "modes": [
+    "fast",
+    "thinking"
+  ],
+  "schedule": {
+    "orders": [
+      [
+        "P0",
+        "U1"
+      ],
+      [
+        "U1",
+        "P0"
+      ],
+      [
+        "P0",
+        "U1"
+      ]
+    ],
+    "configured_concurrency": 1,
+    "new_process_and_storage_per_scene": true,
+    "requests_per_scene": 12,
+    "scenes_per_mode": 6,
+    "qa_total": 144,
+    "native_warmups": 12
+  },
+  "metrics": {
+    "primary_checked_p50_candidate_over_baseline": {
+      "fast": 0.8,
+      "thinking": 0.75
+    },
+    "checked_p95_protection": 1.05,
+    "quantile": "linear (N-1)q over all36 planned slots per arm per mode; failures retained, missing None prevents full qualification",
+    "quality": "Original full manuals, no introduced material regression or claimed target failure; layered evaluator impact review; no keyword/runner_exit pass substitution"
+  },
+  "freeze_policy": "Both full protocols and exact combined production source frozen before any first reveal/call; preserve original old heldout protocol unchanged; no source/prompt/protocol/HEAD changes during measurement."
+}

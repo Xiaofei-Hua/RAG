@@ -1,0 +1,24 @@
+ingested 40/280
+ingested 80/280
+ingested 120/280
+ingested 160/280
+ingested 200/280
+ingested 240/280
+ingested 280/280
+completed 1/16: cmrc2018:DEV_1669_QUERY_0 75.0s
+completed 2/16: cmrc2018:DEV_376_QUERY_0 85.3s
+completed 3/16: cmrc2018:DEV_270_QUERY_1 89.1s
+completed 4/16: cmrc2018:DEV_399_QUERY_3 101.8s
+completed 5/16: hotpotqa:5a77322055429972597f1494 34.3s
+completed 6/16: hotpotqa:5ab2deb75542991669774118 14.9s
+completed 7/16: hotpotqa:5a79c9395542994bb94570a2 19.6s
+completed 8/16: hotpotqa:5a70f0e75542994082a3e408 18.0s
+completed 9/16: cmrc2018:DEV_273_QUERY_2 124.8s
+completed 10/16: cmrc2018:DEV_1831_QUERY_3 154.3s
+completed 11/16: hotpotqa:5ab2909a5542993be8fa994f 146.1s
+completed 12/16: squad2:5ad25c56d7d075001a428e9c 11.3s
+completed 13/16: hotpotqa:5adc2ae5554299438c868d64 136.0s
+completed 14/16: squad2:571cd703dd7acb1400e4c182 115.9s
+completed 15/16: squad2:572940973f37b319004781a8 137.4s
+completed 16/16: squad2:5ad0415577cf76001a686f07 116.2s
+/home/outsiderzz/Projects/RAG/data/performance-runs/public-b1-holdout-v1/report.json

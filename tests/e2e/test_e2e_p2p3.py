@@ -110,7 +110,7 @@ class TestMemoryInjection:
         class _Ctx:
             shared_state = {
                 "relevant_memories": [
-                    {"content": "git 默认分支名应为 main", "type": "correction"},
+                    {"content": "git 默认分支名应为 main", "type": "fact"},
                 ]
             }
 

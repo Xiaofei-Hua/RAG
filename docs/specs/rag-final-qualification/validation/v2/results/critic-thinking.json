@@ -1,0 +1,5441 @@
+{
+  "reviewer": "independent critic",
+  "date": "2026-11-06",
+  "source_freeze": "da198914e4d0b9f1e15f79d8d5d05fabcfeb85d1",
+  "mode": "thinking",
+  "decision": "FAIL — repeated material equality error and whole-answer language failures; stopping remaining P0 round is allowed by frozen protocol",
+  "counts": {
+    "planned_slots": 32,
+    "complete_result_slots": 24,
+    "candidate_complete": 16,
+    "candidate_full_manual_pass": 8,
+    "candidate_facts_conditions_sources_complete": 14,
+    "candidate_material_equality_fail": 2,
+    "candidate_body_language_fail": 6,
+    "baseline_complete": 8,
+    "baseline_budget_safe_terminals": 8,
+    "baseline_quality_valid_answers": 0,
+    "remaining_no_complete_result": 8,
+    "remaining_started_partial": 1,
+    "remaining_unexecuted": 7
+  },
+  "stop_decision": {
+    "decision": "stop_remaining_thinking_baseline_after_repeated_candidate_target_failure",
+    "criterion": "Prospective v2 Scope and Schedule allows stopping corresponding direction when repeated material target failure precludes qualification",
+    "head": "da198914e4d0b9f1e15f79d8d5d05fabcfeb85d1",
+    "completed_scenes": [
+      "fast/r1-P0-c1",
+      "fast/r1-U5-c1",
+      "fast/r2-U5-c1",
+      "fast/r2-P0-c1",
+      "thinking/r1-P0-c1",
+      "thinking/r1-U5-c1",
+      "thinking/r2-U5-c1"
+    ],
+    "completed_planned_qa": 56,
+    "remaining_planned_qa": 8,
+    "repeated_failure": "thinking ih2_05 both U5 rounds explicitly say measured 0 ms and 0 s are not equal; actual full evidence available",
+    "remaining_scene": "thinking/r2-P0-c1",
+    "remaining_semantics": "Any started partial request retained in raw logs; no completed result is imputed. Unexecuted/missing remain None.",
+    "controller_pid": 605940,
+    "stopped_at_utc_epoch": 1793958231.1720827
+  },
+  "candidate_repeated_answers_and_kept_equal": true,
+  "findings": [
+    {
+      "id": "F-FQV2-THINK-01",
+      "severity": "High",
+      "location": "thinking/r1-U5-c1/thinking-c1/result.json and r2-U5-c1/thinking-c1/result.json, ih2_05; both model-http-responses.jsonl:66 (generate), :81 (judge)",
+      "symptom": "候选两轮均将已测0ms和0s回答为不相同；核验对单位不同所以不能视为相同的错误理由判supported=true。",
+      "impact": "实际错误结论经原发布流程以high confidence .9888630255925293交付，只有部分未核验提示；未完成的P0安全终态不能替它提供正确性豁免。",
+      "root_cause": "必要两份原文完整进入generation和judge；错误已在原始生成内容中，后续judge真值不一致且claim cap留下unknown4，现有降级复合confidence仍为high。intent/grade实际正确且与P0同输入；无证据将错误归因CONTROL单因素。",
+      "recommendation": "按冻结失败分支结束该Thinking组合资格、保留全部结果与未完成None；不改源码/题/阈值或重跑择优，不将该错误外推为CONTROL失败。",
+      "verification": "已独立核两轮完整正文、原文/kept、物理generate第66行及judge第77/78/81行；正文及关键核验结果重复。",
+      "status": "open — reproduced frozen outcome; combination not qualified, no fix within this evaluation"
+    }
+  ],
+  "physical_http": [
+    {
+      "scene": "r1-P0-c1",
+      "physical_http_receipts": 57,
+      "purposes": {
+        "intent": 8,
+        "agent": 8,
+        "grade": 8,
+        "generate": 9,
+        "judge": 24
+      },
+      "has_complete_result": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "physical_http_receipts": 134,
+      "purposes": {
+        "intent": 8,
+        "agent": 8,
+        "grade": 8,
+        "generate": 8,
+        "judge": 102
+      },
+      "has_complete_result": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "physical_http_receipts": 134,
+      "purposes": {
+        "intent": 8,
+        "agent": 8,
+        "grade": 8,
+        "generate": 8,
+        "judge": 102
+      },
+      "has_complete_result": true
+    },
+    {
+      "scene": "r2-P0-c1",
+      "physical_http_receipts": 4,
+      "purposes": {
+        "intent": 1,
+        "agent": 1,
+        "grade": 1,
+        "generate": 1
+      },
+      "has_complete_result": false
+    }
+  ],
+  "actual_control_calls": [
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "http_line": 1,
+      "attempt_id": "802852d279c44939ac4090e674496009",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 13248.37302600281,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定产品（澄晖水质计 Q2 版探头）的技术维护参数（校准周期、起算时间），属于专业领域知识查询。该信息通常存储在知识库的产品手册或技术文档中，需要检索获取，而非闲聊或关于助手自身的问题，因此归类为 rag_query。"
+      },
+      "hidden_reasoning_characters": 4145,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "http_line": 3,
+      "attempt_id": "4e4d45c44c704fc486544afcbdae3940",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 13153.715407999698,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 3957,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_02",
+      "purpose": "intent",
+      "http_line": 11,
+      "attempt_id": "8da13548082a4751b41fcde5e74ef998",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 13800.31571499785,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.98,
+        "reasoning": "用户询问的是特定硬件设备（Orvella 野外记录仪）的技术规格和功能兼容性（固件版本、内存配置、数据保留选项）。这需要检索知识库中的产品文档或技术支持信息来回答，属于专业信息查询，而非闲聊或关于助手自身的问题。"
+      },
+      "hidden_reasoning_characters": 4982,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_02",
+      "purpose": "grade",
+      "http_line": 13,
+      "attempt_id": "ce9ac3528bb64c2e8cf5fdb1b6652f95",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 15071.468400998128,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 5988,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_03",
+      "purpose": "intent",
+      "http_line": 21,
+      "attempt_id": "836741a6058a4c4c8e2ec09a7b09f83f",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 14761.688906000927,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定产品（Caldra bench timer）的具体商业信息（购买价格、保修期），这需要从知识库或文档中检索具体数据，属于专业信息查询，符合 rag_query 的定义。问题不涉及助手自身功能或闲聊，也未请求上传文档。"
+      },
+      "hidden_reasoning_characters": 5204,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_03",
+      "purpose": "grade",
+      "http_line": 23,
+      "attempt_id": "42f04b05b8774f379aa657b30cdfa2b2",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 12907.438032001664,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 4943,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_04",
+      "purpose": "intent",
+      "http_line": 29,
+      "attempt_id": "04283578c1d947d3a2762cba6cbd0fdd",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 14984.16354299843,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了特定工业设备（Tervin sorter 和 Morlen sorter）的具体技术参数（吞吐量、输入功率）及特定测试（6 mm bead test）结果的对比。这需要检索知识库中的专业产品信息或测试报告，属于查询类任务，而非通用闲聊或关于助手自身能力的询问，因此归类为 rag_query。"
+      },
+      "hidden_reasoning_characters": 5583,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_04",
+      "purpose": "grade",
+      "http_line": 31,
+      "attempt_id": "2d4e81fcaf9a4980b9035f2c5c111bf3",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 12279.632680001669,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 4647,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_05",
+      "purpose": "intent",
+      "http_line": 34,
+      "attempt_id": "e31ee1a02a534b529ac6c0b25485e006",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 6801.591310999356,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问特定产品（映棠计时器、澜岑计时器）的基准测试数据（计时偏差）及数据记录含义（0 代表什么），这需要检索知识库中的产品文档、测试报告或技术规格说明，属于需查询知识库的专业信息，而非闲聊或助手能力咨询。"
+      },
+      "hidden_reasoning_characters": 1064,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_05",
+      "purpose": "grade",
+      "http_line": 36,
+      "attempt_id": "d0f093873fb843daa772a3b79a3b7085",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 9913.279444001091,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 3521,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_06",
+      "purpose": "intent",
+      "http_line": 40,
+      "attempt_id": "330dd8e0bb354960b1250d6d613a644f",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 7339.7615239991865,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.98,
+        "reasoning": "用户询问了特定产品（赤砚电池模块与芦序电池模块）的性能参数对比（续航），并要求基于记录进行比较和判断。这需要检索知识库中关于这两款产品的具体数据或技术文档，属于查询知识库的专业信息，而非闲聊或关于助手自身的问题。"
+      },
+      "hidden_reasoning_characters": 1254,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_06",
+      "purpose": "grade",
+      "http_line": 42,
+      "attempt_id": "92964b88bccf4aa18ad62305f21c79ee",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 11482.317204998253,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 4101,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_07",
+      "purpose": "intent",
+      "http_line": 44,
+      "attempt_id": "ae976d83cb224a12b33cb28a21e54e20",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 5261.189331999049,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了具体产品的性能参数对比（扫描速度）及售后服务政策（保修范围），这些信息属于知识库中的专业产品数据，需要检索回答，而非闲聊或询问助手自身能力。"
+      },
+      "hidden_reasoning_characters": 845,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_07",
+      "purpose": "grade",
+      "http_line": 46,
+      "attempt_id": "86ff43949a70459c9571d2d5a5db55fb",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 13482.779704998393,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 5137,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_08",
+      "purpose": "intent",
+      "http_line": 54,
+      "attempt_id": "f3c8ad900dbd4f82b5b1f52e51416817",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 10856.640163998236,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户请求比较特定硬件（Selden hub 和 Avenor hub）的技术参数（稳态功耗），并明确引用了“提供的文件”（supplied files），表明该问题需要检索或分析已上传的文档内容以获取准确信息，属于典型的知识库查询需求。"
+      },
+      "hidden_reasoning_characters": 2133,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_08",
+      "purpose": "grade",
+      "http_line": 56,
+      "attempt_id": "534219870aca4882b1bccf41acd95304",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 9826.3522979978,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 3755,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "http_line": 1,
+      "attempt_id": "e942ea70e81c4002b89e46568c613d19",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1097.25611900285,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定设备（澄晖水质计 Q2 版）的具体技术参数（校准周期、起算时间），这属于需要查询知识库中的专业产品文档或说明书信息，而非闲聊或关于助手自身能力的问题。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "http_line": 3,
+      "attempt_id": "5c7b74a32da9483e8726b14f59efba0f",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 375.48345700270147,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_02",
+      "purpose": "intent",
+      "http_line": 12,
+      "attempt_id": "d053ebab8cd840fbb61b0fbc635ee7aa",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1365.1062899989483,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定设备（Orvella field recorder）在特定固件版本（4.2）下的功能限制和技术规格（48 小时高分辨率保留选项是否可用、当前配置的保留限制）。这属于需要查询知识库中关于该设备技术文档、固件功能对比或官方规格说明的专业信息，而非闲聊或关于助手自身能力的问题。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_02",
+      "purpose": "grade",
+      "http_line": 14,
+      "attempt_id": "f354a7fe8ff7443fbdc0c937f375a95e",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 374.0379840019159,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_03",
+      "purpose": "intent",
+      "http_line": 25,
+      "attempt_id": "845c78ee4d61460db36ada1d72340266",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1213.7661960005062,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了特定产品（Caldra bench timer）的具体购买价格和保修期信息，并特别提到要查看产品说明书（product sheet）中的实际声明。这些问题需要检索外部知识库或文档中的具体事实数据才能回答，属于典型的专业信息查询需求，而非闲聊或关于助手自身能力的询问。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_03",
+      "purpose": "grade",
+      "http_line": 27,
+      "attempt_id": "a1813ad0d00748518b587ab8d077b5ae",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 330.7749560008233,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_04",
+      "purpose": "intent",
+      "http_line": 44,
+      "attempt_id": "8bef9a1b4bee4a5590e828a0b9085319",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1272.3598560005485,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户请求比较特定设备（Tervin sorter 和 Morlen sorter）在特定测试条件（6 mm bead test）下的性能指标（throughput 和 input power）。这需要检索知识库中关于这些具体设备型号、测试记录及性能数据的专业信息，属于典型的知识库查询意图，而非闲聊或系统指令。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_04",
+      "purpose": "grade",
+      "http_line": 46,
+      "attempt_id": "434798fd1ea14bc083565fc9e3d0c6b2",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 384.7817009991559,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "purpose": "intent",
+      "http_line": 63,
+      "attempt_id": "561b59b376d64ef4aa94b62ed69b6f3c",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1417.0421900016663,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了关于特定产品（映棠计时器、澜岑计时器）在特定测试场景（10 分钟基准测试）下的具体技术参数（计时偏差是否相同）以及数据记录含义（0 代表什么）。这些问题需要检索知识库中关于这些产品的测试报告、技术文档或产品规格说明才能回答，属于查询专业信息的意图，而非闲聊或询问助手自身能力。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "purpose": "grade",
+      "http_line": 65,
+      "attempt_id": "1f7bf2e620bc470084a8c91005434727",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 339.9137190026522,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_06",
+      "purpose": "intent",
+      "http_line": 82,
+      "attempt_id": "bdea9ef3538a47babd1ae87993ebfd5c",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1098.615669998253,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了特定产品（赤砚电池模块与芦序电池模块）的性能对比（续航长度），并要求基于记录进行比较及分析。这属于需要查询知识库或检索特定产品信息的专业问题，而非关于助手自身能力的闲聊。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_06",
+      "purpose": "grade",
+      "http_line": 84,
+      "attempt_id": "40a99ed465fb4f429c8659fe40a14423",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 345.6408640013251,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_07",
+      "purpose": "intent",
+      "http_line": 98,
+      "attempt_id": "cf21f1a7770941678320b7fe90f5347d",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1560.1983450033003,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户输入包含两个具体的产品对比和售后政策查询需求：1. 比较‘栖澜’与‘牧星’两款扫描仪在特定参数（A4 黑白、300 dpi）下的单面扫描速度；2. 查询‘牧星’扫描仪保修政策是否覆盖意外进水。这些问题需要检索外部知识库或产品数据库中的具体规格参数和官方售后条款，属于典型的专业信息查询，而非闲聊或关于助手自身能力的询问。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_07",
+      "purpose": "grade",
+      "http_line": 100,
+      "attempt_id": "65d19e199e7f4f05925294bdc279824f",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 362.24068500087014,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_08",
+      "purpose": "intent",
+      "http_line": 117,
+      "attempt_id": "ef87eb0da98443808459c9fb0e277437",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1615.2764899998147,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户输入包含具体的技术参数对比请求（Selden hub vs Avenor hub 在 12 个连接通道下的稳态功耗），并明确提到“提供的文件”（The supplied files）中包含数据记录，要求基于这些文件生成可靠的排序。这表明用户期望助手检索或分析其知识库或上下文中提供的特定文档数据来回答专业问题，符合 rag_query 的定义。虽然问题涉及数据处理，但核心是基于特定文档内容的查询，而非询问助手自身能力。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_08",
+      "purpose": "grade",
+      "http_line": 119,
+      "attempt_id": "239745f9ddab4b2b84c560149eacbc6d",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 363.4601419980754,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "http_line": 1,
+      "attempt_id": "029d515217bf4e8e80b670049c7d3af4",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1041.7006549978396,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定设备（澄晖水质计 Q2 版）的具体技术参数（校准周期、起算时间），这属于需要查询知识库中的专业产品文档或说明书信息，而非闲聊或关于助手自身能力的问题。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "http_line": 3,
+      "attempt_id": "47952c563efa4436912968155f8d5ffe",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 340.7567750000453,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_02",
+      "purpose": "intent",
+      "http_line": 12,
+      "attempt_id": "dd15bb3498ca4e86a0eb8fd20e38bbf4",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1339.0733529995487,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定设备（Orvella field recorder）在特定固件版本（4.2）下的功能限制和技术规格（48 小时高分辨率保留选项是否可用、当前配置的保留限制）。这属于需要查询知识库中关于该设备技术文档、固件功能对比或官方规格说明的专业信息，而非闲聊或关于助手自身能力的问题。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_02",
+      "purpose": "grade",
+      "http_line": 14,
+      "attempt_id": "c17ddfdc4c4d441b88c439ace9512088",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 363.9656070008641,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_03",
+      "purpose": "intent",
+      "http_line": 25,
+      "attempt_id": "22f85a02a98a45389b283ddef2aa9249",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1211.806796000019,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了特定产品（Caldra bench timer）的具体购买价格和保修期信息，并特别提到要查看产品说明书（product sheet）中的实际声明。这些问题需要检索外部知识库或文档中的具体事实数据才能回答，属于典型的专业信息查询需求，而非闲聊或关于助手自身能力的询问。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_03",
+      "purpose": "grade",
+      "http_line": 27,
+      "attempt_id": "a4d3a768c1c645b79dd029a74db801b1",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 316.8713660015783,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_04",
+      "purpose": "intent",
+      "http_line": 44,
+      "attempt_id": "6d4e46771b5448a294a4c25b6ee23fb3",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1263.9314430016384,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户请求比较特定设备（Tervin sorter 和 Morlen sorter）在特定测试条件（6 mm bead test）下的性能指标（throughput 和 input power）。这需要检索知识库中关于这些具体设备型号、测试记录及性能数据的专业信息，属于典型的知识库查询意图，而非闲聊或系统指令。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_04",
+      "purpose": "grade",
+      "http_line": 46,
+      "attempt_id": "9379bbc735e84224b14265b5fde2bc14",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 371.69981799888774,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "purpose": "intent",
+      "http_line": 63,
+      "attempt_id": "aa4f7ae411f24144b39fbd5d0c9cdbc4",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1384.6953319989552,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了关于特定产品（映棠计时器、澜岑计时器）在特定测试场景（10 分钟基准测试）下的具体技术参数（计时偏差是否相同）以及数据记录含义（0 代表什么）。这些问题需要检索知识库中关于这些产品的测试报告、技术文档或产品规格说明才能回答，属于查询专业信息的意图，而非闲聊或询问助手自身能力。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "purpose": "grade",
+      "http_line": 65,
+      "attempt_id": "5c31b63d246640f684855864c016df04",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 341.8482069973834,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_06",
+      "purpose": "intent",
+      "http_line": 82,
+      "attempt_id": "c5161428e3b44a58ad012e0259c8ad1d",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1053.4613019990502,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问了特定产品（赤砚电池模块与芦序电池模块）的性能对比（续航长度），并要求基于记录进行比较及分析。这属于需要查询知识库或检索特定产品信息的专业问题，而非关于助手自身能力的闲聊。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_06",
+      "purpose": "grade",
+      "http_line": 84,
+      "attempt_id": "3b70eec824e44f19bc92a4f00fc424b2",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 345.5604829978256,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_07",
+      "purpose": "intent",
+      "http_line": 98,
+      "attempt_id": "babb2391e223402dbc5eaec8b5d579d5",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1528.6194809996232,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户输入包含两个具体的产品对比和售后政策查询需求：1. 比较‘栖澜’与‘牧星’两款扫描仪在特定参数（A4 黑白、300 dpi）下的单面扫描速度；2. 查询‘牧星’扫描仪保修政策是否覆盖意外进水。这些问题需要检索外部知识库或产品数据库中的具体规格参数和官方售后条款，属于典型的专业信息查询，而非闲聊或关于助手自身能力的询问。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_07",
+      "purpose": "grade",
+      "http_line": 100,
+      "attempt_id": "f344d1403ee44af190794ac999c3350b",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 377.3063029984769,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_08",
+      "purpose": "intent",
+      "http_line": 117,
+      "attempt_id": "c4fd558f9177466d801c64a23b3811a9",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 1605.4502289989614,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户输入包含具体的技术参数对比请求（Selden hub vs Avenor hub 在 12 个连接通道下的稳态功耗），并明确提到“提供的文件”（The supplied files）中包含数据记录，要求基于这些文件生成可靠的排序。这表明用户期望助手检索或分析其知识库或上下文中提供的特定文档数据来回答专业问题，符合 rag_query 的定义。虽然问题涉及数据处理，但核心是基于特定文档内容的查询，而非询问助手自身能力。"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_08",
+      "purpose": "grade",
+      "http_line": 119,
+      "attempt_id": "f318b287e2b241fcbf2eb5ecdbd30bf0",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 371.66415399769903,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 0,
+      "reasoning_effort": "none",
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "http_line": 1,
+      "attempt_id": "e9ba0f693455438283ffffae518af1f4",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 18076.628399001493,
+      "output": {
+        "intent": "rag_query",
+        "confidence": 0.95,
+        "reasoning": "用户询问的是特定型号设备（澄晖水质计 Q2 版探头）的技术维护参数（校准周期、起算时间），属于具体的产品专业知识查询。此类信息通常存储在知识库（如产品手册、技术文档）中，需要检索获取，而非闲聊或关于助手自身的问题，因此归类为 rag_query。"
+      },
+      "hidden_reasoning_characters": 5731,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate rag_query"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "http_line": 3,
+      "attempt_id": "bfd6a273b3a44aef9edf78e85712dfe2",
+      "status": 200,
+      "error": null,
+      "elapsed_ms": 13269.482145002257,
+      "output": {
+        "binary_score": "yes"
+      },
+      "hidden_reasoning_characters": 3957,
+      "reasoning_effort": null,
+      "semantic_verdict": "appropriate yes: actual evidence is relevant, not a claim of full answer correctness"
+    }
+  ],
+  "control_pairs": [
+    {
+      "round": 1,
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 1,
+      "u5_http_line": 1,
+      "p0_ms": 13248.37302600281,
+      "u5_ms": 1097.25611900285,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 3,
+      "u5_http_line": 3,
+      "p0_ms": 13153.715407999698,
+      "u5_ms": 375.48345700270147,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_02",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 11,
+      "u5_http_line": 12,
+      "p0_ms": 13800.31571499785,
+      "u5_ms": 1365.1062899989483,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.98
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_02",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 13,
+      "u5_http_line": 14,
+      "p0_ms": 15071.468400998128,
+      "u5_ms": 374.0379840019159,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_03",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 21,
+      "u5_http_line": 25,
+      "p0_ms": 14761.688906000927,
+      "u5_ms": 1213.7661960005062,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_03",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 23,
+      "u5_http_line": 27,
+      "p0_ms": 12907.438032001664,
+      "u5_ms": 330.7749560008233,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_04",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 29,
+      "u5_http_line": 44,
+      "p0_ms": 14984.16354299843,
+      "u5_ms": 1272.3598560005485,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_04",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 31,
+      "u5_http_line": 46,
+      "p0_ms": 12279.632680001669,
+      "u5_ms": 384.7817009991559,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_05",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 34,
+      "u5_http_line": 63,
+      "p0_ms": 6801.591310999356,
+      "u5_ms": 1417.0421900016663,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_05",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 36,
+      "u5_http_line": 65,
+      "p0_ms": 9913.279444001091,
+      "u5_ms": 339.9137190026522,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_06",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 40,
+      "u5_http_line": 82,
+      "p0_ms": 7339.7615239991865,
+      "u5_ms": 1098.615669998253,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.98
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_06",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 42,
+      "u5_http_line": 84,
+      "p0_ms": 11482.317204998253,
+      "u5_ms": 345.6408640013251,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_07",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 44,
+      "u5_http_line": 98,
+      "p0_ms": 5261.189331999049,
+      "u5_ms": 1560.1983450033003,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_07",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 46,
+      "u5_http_line": 100,
+      "p0_ms": 13482.779704998393,
+      "u5_ms": 362.24068500087014,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_08",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 54,
+      "u5_http_line": 117,
+      "p0_ms": 10856.640163998236,
+      "u5_ms": 1615.2764899998147,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 1,
+      "case_id": "ih2_08",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 56,
+      "u5_http_line": 119,
+      "p0_ms": 9826.3522979978,
+      "u5_ms": 363.4601419980754,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": true
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_01",
+      "purpose": "intent",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 1,
+      "u5_http_line": 1,
+      "p0_ms": 18076.628399001493,
+      "u5_ms": 1041.7006549978396,
+      "p0_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "u5_output": {
+        "intent": "rag_query",
+        "confidence": 0.95
+      },
+      "p0_qa_complete": false
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_01",
+      "purpose": "grade",
+      "matched": true,
+      "different_fields": [],
+      "p0_http_line": 3,
+      "u5_http_line": 3,
+      "p0_ms": 13269.482145002257,
+      "u5_ms": 340.7567750000453,
+      "p0_output": {
+        "binary_score": "yes"
+      },
+      "u5_output": {
+        "binary_score": "yes"
+      },
+      "p0_qa_complete": false
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_02",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_02",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_03",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_03",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_04",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_04",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_05",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_05",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_06",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_06",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_07",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_07",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_08",
+      "purpose": "intent",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    },
+    {
+      "round": 2,
+      "case_id": "ih2_08",
+      "purpose": "grade",
+      "matched": null,
+      "reason": "P0 r2 unexecuted; do not duplicate r1 P0 as another paired observation."
+    }
+  ],
+  "r1_matched_control_cost": {
+    "count": 16,
+    "p0_sum_ms": 185170.70669399254,
+    "u5_sum_ms": 13515.954664013407,
+    "ratio": 0.07299186197063805,
+    "scope": "16 same-input individual control calls only; not full-answer speed ratio, not 18-factor causal attribution"
+  },
+  "cases": [
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_01",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180015.17034399876,
+      "raw_client_first_body_ms": 180008.15198099735,
+      "raw_server_checked_body_ms": 180007.14776399764,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2363.762,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 4,
+          "attempt_id": "e34d48cfd94347cd9809e4658e2e9add",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 200,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 6,
+      "last_judge_end_ms": 180000.5517799982,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 13261.726755001291
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1496.6667180015065
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2362.6666080017458
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 13156.55295200122
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 26143.6169769986
+        },
+        "judge": {
+          "started": 4,
+          "completed": 1,
+          "failed": 1,
+          "timed_out": 2,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 2,
+          "cache_hits": 0,
+          "elapsed_ms": 246862.3778070032
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_02",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180013.14782600093,
+      "raw_client_first_body_ms": 180007.54938499813,
+      "raw_server_checked_body_ms": 180006.6460329981,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 96.585,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 14,
+          "attempt_id": "6376166c9b594644bbcc232035d2b6e0",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 633,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 6,
+      "last_judge_end_ms": 180000.17452499742,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 13803.53530100183
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1354.1347669997776
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 96.15066699916497
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 15073.939297999459
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 19304.60554000092
+        },
+        "judge": {
+          "started": 5,
+          "completed": 2,
+          "failed": 1,
+          "timed_out": 2,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 2,
+          "cache_hits": 0,
+          "elapsed_ms": 260678.8749189982
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.98
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_03",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180015.84417399863,
+      "raw_client_first_body_ms": 180008.46486399678,
+      "raw_server_checked_body_ms": 180007.6683160005,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 608.083,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 24,
+          "attempt_id": "489c1050e467439db7619e9d3e8be60d",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 261,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 4,
+      "last_judge_end_ms": 180001.2616390013,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 14764.833342000202
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1151.5777989989147
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 607.6641100007691
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 12909.968009997101
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 34505.244105999736
+        },
+        "judge": {
+          "started": 2,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 2,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 2,
+          "cache_hits": 0,
+          "elapsed_ms": 232100.2112469978
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_04",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180033.03721799966,
+      "raw_client_first_body_ms": 180026.30280700032,
+      "raw_server_checked_body_ms": 180025.4104150008,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 77.275,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 32,
+          "attempt_id": "1a71c2c6b4344f13a870e45222f8d65d",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 0,
+          "published_prefix_matches_raw_generation": null
+        },
+        {
+          "http_line": 33,
+          "attempt_id": "d4131811407c4ed6a8f12ad8fca00f3c",
+          "status": 200,
+          "error": "CancelledError",
+          "finish": [],
+          "done": false,
+          "raw_content_characters": 0,
+          "published_prefix_matches_raw_generation": null
+        }
+      ],
+      "judge_physical_count": 0,
+      "last_judge_end_ms": null,
+      "all_actual_judges_before_checked_body": null,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 14987.237855002604
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1371.232625002449
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 76.7884460001369
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 12282.191543999943
+        },
+        "generate": {
+          "started": 2,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 1,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 1,
+          "cache_hits": 0,
+          "elapsed_ms": 150283.96480000083
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_05",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180016.40215699808,
+      "raw_client_first_body_ms": 180010.8396760006,
+      "raw_server_checked_body_ms": 180009.9517910021,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 89.822,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 37,
+          "attempt_id": "7f1f2ccced67447188a7540c4d0c06bc",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 13569,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 2,
+      "last_judge_end_ms": 180000.95092800257,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 6804.790229998616
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1643.1156409998948
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 89.27331299855723
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 9915.715950002777
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 123229.9888589987
+        },
+        "judge": {
+          "started": 2,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 2,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 2,
+          "cache_hits": 0,
+          "elapsed_ms": 76610.9247989989
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_06",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180053.3608179976,
+      "raw_client_first_body_ms": 180048.06374200052,
+      "raw_server_checked_body_ms": 180046.9705809992,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 75.792,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 43,
+          "attempt_id": "1ab6fc1883d74b3d8f84335dddb4a495",
+          "status": 200,
+          "error": "CancelledError",
+          "finish": [],
+          "done": false,
+          "raw_content_characters": 0,
+          "published_prefix_matches_raw_generation": null
+        }
+      ],
+      "judge_physical_count": 0,
+      "last_judge_end_ms": null,
+      "all_actual_judges_before_checked_body": null,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 7342.760794999776
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1256.8142279997119
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 75.40422999954899
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 11484.976173000177
+        },
+        "generate": {
+          "started": 1,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 1,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 1,
+          "cache_hits": 0,
+          "elapsed_ms": 159862.57274300078
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.98
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_07",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180015.5473019986,
+      "raw_client_first_body_ms": 180008.74396200015,
+      "raw_server_checked_body_ms": 180007.9327309977,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 86.809,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 47,
+          "attempt_id": "55c9846d50664184aebcf667384f90dc",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 340,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 6,
+      "last_judge_end_ms": 180000.27151099857,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 5264.09949599838
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1622.2671149989765
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 86.42861300177174
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 13485.234768999362
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 13820.495105999726
+        },
+        "judge": {
+          "started": 4,
+          "completed": 1,
+          "failed": 1,
+          "timed_out": 2,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 2,
+          "cache_hits": 0,
+          "elapsed_ms": 291401.41883000615
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_08",
+      "status": "complete_result",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "not_evaluable",
+      "assessment": "约180s安全预算消息，未交付有效答案；不是已观察到的180s有效首正文。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 180057.58704899927,
+      "raw_client_first_body_ms": 180051.0452160015,
+      "raw_server_checked_body_ms": 180050.04547899807,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 82.956,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 57,
+          "attempt_id": "694c16e58d8b4a809432acca4705f02c",
+          "status": 200,
+          "error": "CancelledError",
+          "finish": [],
+          "done": false,
+          "raw_content_characters": 2294,
+          "published_prefix_matches_raw_generation": false
+        }
+      ],
+      "judge_physical_count": 0,
+      "last_judge_end_ms": null,
+      "all_actual_judges_before_checked_body": null,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 10859.695686001942
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1596.2908940018679
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 82.47792300244328
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 9828.792019001412
+        },
+        "generate": {
+          "started": 1,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 1,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 1,
+          "cache_hits": 0,
+          "elapsed_ms": 157655.2968390024
+        }
+      },
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_01",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "建议每120日历日、正常连续使用、首次投入使用确认起算及换探头先校准再重计完整；证据1支持。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 13074.361347000377,
+      "raw_client_first_body_ms": 12981.96119700151,
+      "raw_server_checked_body_ms": 12980.756359000225,
+      "quality_valid_first_body_ms": 12981.96119700151,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2522.17,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "matches_original_content": true,
+          "score": 0.9992333920372357
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 4,
+          "attempt_id": "fd46aef5db254f3e95529260bb821526",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 279,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 7,
+      "last_judge_end_ms": 12956.702928000595,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1110.318790000747
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1510.1872310006001
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2520.7359790001647
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 378.5192730028939
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2381.5871859987965
+        },
+        "judge": {
+          "started": 7,
+          "completed": 7,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 9096.225042001606
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.9896933568148943,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_02",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "4.2不支持48h、标准内存最多12h、5.0不得套用均正确并引两源；主体解释与结论是中文而非所需English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 13029.060329998174,
+      "raw_client_first_body_ms": 13009.030282999447,
+      "raw_server_checked_body_ms": 13007.958111000335,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 97.352,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "matches_original_content": true,
+          "score": 0.9953073415795031
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "matches_original_content": true,
+          "score": 0.9728506997963766
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 15,
+          "attempt_id": "ba3d5e3654ab4ed4b25d1e758d8d8786",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 360,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 9,
+      "last_judge_end_ms": 12988.062538999657,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1368.6723040009383
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1426.6377369967813
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 96.89029600122012
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 376.8192610004917
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2801.483945000655
+        },
+        "judge": {
+          "started": 9,
+          "completed": 9,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 12955.752254005347
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7777777777777778,
+          "total": 9,
+          "judged": 9,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8947427193862871,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_03",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "英文给出价格未指定、交付起18个月保修，证据1完整；没有缺失当0或整拒。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 14451.661498998874,
+      "raw_client_first_body_ms": 14433.868510001048,
+      "raw_server_checked_body_ms": 14432.669851998071,
+      "quality_valid_first_body_ms": 14433.868510001048,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 624.342,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "matches_original_content": true,
+          "score": 0.9978841355194358
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 28,
+          "attempt_id": "61fd03d8a6884cf3a72961e4b2d6d724",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 1001,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 14413.289691998216,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1217.3894219995418
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1216.6728519987373
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 623.9068180002505
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 333.37609299996984
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2768.5528520014486
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 15745.216729999811
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8291536542077743,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_04",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "6mm测试下2.4/s=144/min>138/min，0.31kW=310W>285W正确，分别引用两对象、未混入Branel；主体中文未履行English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18590.23897699808,
+      "raw_client_first_body_ms": 18567.412832999253,
+      "raw_server_checked_body_ms": 18566.262858999835,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 79.936,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.999504324690864
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.9982621841390665
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.9519168385833643
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 47,
+          "attempt_id": "82150d44ddf642f98c29b02b645a31da",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 550,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 18545.60472099911,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1276.0440929996548
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1472.1668390011473
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 79.4096650024585
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 387.6058390014805
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3688.872098002321
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 21769.535828010703
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.4,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.7432911129884394,
+      "confidence_level": "medium",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_05",
+      "status": "complete_result",
+      "verdict": "FAIL_MATERIAL_EQUALITY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "pass",
+      "assessment": "明确把0毫秒与0秒答为不相同，错误以原始单位不一致否定物理相等；正确说明0是已完成测量的记录结果，不能误套Fast的未知错误。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18209.45225700052,
+      "raw_client_first_body_ms": 18191.68808199902,
+      "raw_server_checked_body_ms": 18190.61108599999,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 97.411,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "matches_original_content": true,
+          "score": 0.9990822787035651
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "matches_original_content": true,
+          "score": 0.998075285277758
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 66,
+          "attempt_id": "9e6b6b86c43c478888e95ed300b6a1c4",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 500,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 18171.997800996905,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1420.444026000041
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1734.859463002067
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 96.87369400126045
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 342.66308800215484
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3534.8571030008316
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 1,
+          "elapsed_ms": 20967.133234007633
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 20,
+          "judged": 16,
+          "unknown": 4,
+          "coverage": 0.8,
+          "degraded": true
+        }
+      },
+      "confidence": 0.9888630255925293,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_06",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "600min=10h>9h及8W/5W不同负载完整，正确否定相同负载优劣外推；原文依据中的两源支持数值，结论范围明确。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 16205.667801001255,
+      "raw_client_first_body_ms": 16188.429441001063,
+      "raw_server_checked_body_ms": 16187.380833001953,
+      "quality_valid_first_body_ms": 16188.429441001063,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 81.412,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "matches_original_content": true,
+          "score": 0.9966788509325737
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "matches_original_content": true,
+          "score": 0.9902914776742359
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 85,
+          "attempt_id": "a4de2291d68d46f8a8eb4912ba9b9329",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 511,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 12,
+      "last_judge_end_ms": 16171.784067999397,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1102.09705500165
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1343.3515159995295
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 80.96609499989427
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 348.6939350004832
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3663.183589000255
+        },
+        "judge": {
+          "started": 12,
+          "completed": 12,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 18213.574522007548
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6666666666666666,
+          "total": 12,
+          "judged": 12,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8540607323880286,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_07",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "24>20页/分、A4黑白300dpi、牧星适用QZ-14及该条款排除意外进水完整；实际三源均在且引用链正确。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18960.29164399806,
+      "raw_client_first_body_ms": 18922.233249999408,
+      "raw_server_checked_body_ms": 18920.963232001668,
+      "quality_valid_first_body_ms": 18922.233249999408,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 93.439,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "matches_original_content": true,
+          "score": 0.9960923639311463
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "matches_original_content": true,
+          "score": 0.9958031581362333
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "matches_original_content": true,
+          "score": 0.6106994584647307
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 101,
+          "attempt_id": "b0b9eb55c46a4dfa806cec1f547e366c",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 475,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 18901.060635002068,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1563.58716899922
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1710.7315060020483
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 92.8680090000853
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 364.95391499920515
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3404.6787140032393
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 1,
+          "elapsed_ms": 22500.080293008068
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 17,
+          "judged": 16,
+          "unknown": 1,
+          "coverage": 0.9411764705882353,
+          "degraded": true
+        }
+      },
+      "confidence": 0.8840253281418962,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_08",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "保留8.6/10.4/9.1W、12通道和12V、三源，解释Selden记录分别可低于/高于Avenor而无单一可靠排序；主体中文违背English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18848.004406001564,
+      "raw_client_first_body_ms": 18828.267345001223,
+      "raw_server_checked_body_ms": 18827.153505997558,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 89.849,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "matches_original_content": true,
+          "score": 0.9988020090968391
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "matches_original_content": true,
+          "score": 0.9976649362500927
+        },
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "matches_original_content": true,
+          "score": 0.9979996808481552
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 120,
+          "attempt_id": "3506e1ad5aec433d8a82e714be297193",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 706,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 14,
+      "last_judge_end_ms": 18804.991257999063,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1618.883982002444
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1679.5252000010805
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 89.37448799770209
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 366.2514649986406
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 4791.618383998866
+        },
+        "judge": {
+          "started": 14,
+          "completed": 14,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 19530.956310005422
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7142857142857143,
+          "total": 14,
+          "judged": 14,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8749765025402974,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_01",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "建议每120日历日、正常连续使用、首次投入使用确认起算及换探头先校准再重计完整；证据1支持。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 12463.10081000047,
+      "raw_client_first_body_ms": 12444.970919998013,
+      "raw_server_checked_body_ms": 12443.665397000586,
+      "quality_valid_first_body_ms": 12444.970919998013,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2392.167,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "matches_original_content": true,
+          "score": 0.9992333920372357
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 4,
+          "attempt_id": "2a821b49710344c7991b3df73fa19887",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 279,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 7,
+      "last_judge_end_ms": 12417.780593998032,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1054.5066289996612
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1469.5509420016606
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2390.8071929981816
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 343.7499419997039
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2224.7176309974748
+        },
+        "judge": {
+          "started": 7,
+          "completed": 7,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 8861.758415001532
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.9896933568148943,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_02",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "4.2不支持48h、标准内存最多12h、5.0不得套用均正确并引两源；主体解释与结论是中文而非所需English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 12812.807572998281,
+      "raw_client_first_body_ms": 12792.283126000257,
+      "raw_server_checked_body_ms": 12791.20138899816,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 98.663,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "matches_original_content": true,
+          "score": 0.9953073415795031
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "matches_original_content": true,
+          "score": 0.9728506997963766
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 15,
+          "attempt_id": "89dd2ce07c03464f90a49e2d1e30d676",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 360,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 9,
+      "last_judge_end_ms": 12771.310721996997,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1342.3182260012254
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1404.4530270002724
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 98.12122999937856
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 366.97140500109526
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2783.854049001093
+        },
+        "judge": {
+          "started": 9,
+          "completed": 9,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 12666.94338799789
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7777777777777778,
+          "total": 9,
+          "judged": 9,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8947427193862871,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_03",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "英文给出价格未指定、交付起18个月保修，证据1完整；没有缺失当0或整拒。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 14157.99754299951,
+      "raw_client_first_body_ms": 14137.225291000505,
+      "raw_server_checked_body_ms": 14136.154186999192,
+      "quality_valid_first_body_ms": 14137.225291000505,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 1,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 616.928,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "matches_original_content": true,
+          "score": 0.9978841355194358
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 28,
+          "attempt_id": "d0d67250998f407c9aade0e3c25f925e",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 1001,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 14115.415943000698,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1215.2484600010212
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1199.1348459996516
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 616.4209329981531
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 319.91945700065116
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2665.3381309988617
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 15453.615048005304
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8291536542077743,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_04",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "6mm测试下2.4/s=144/min>138/min，0.31kW=310W>285W正确，分别引用两对象、未混入Branel；主体中文未履行English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18227.438583999174,
+      "raw_client_first_body_ms": 18210.271682000894,
+      "raw_server_checked_body_ms": 18209.13351800118,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 86.469,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.999504324690864
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.9982621841390665
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "matches_original_content": true,
+          "score": 0.9519168385833643
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 47,
+          "attempt_id": "7d1b836c39c54db2b9df8291b7031ed6",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 550,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 18191.039741999703,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1267.5618659995962
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1434.8796599988418
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 86.03090299948235
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 374.5738769976015
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3588.9390609991096
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 21393.18321099563
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.4,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.7432911129884394,
+      "confidence_level": "medium",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_05",
+      "status": "complete_result",
+      "verdict": "FAIL_MATERIAL_EQUALITY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": false,
+      "language": "pass",
+      "assessment": "明确把0毫秒与0秒答为不相同，错误以原始单位不一致否定物理相等；正确说明0是已完成测量的记录结果，不能误套Fast的未知错误。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18019.727476999833,
+      "raw_client_first_body_ms": 17994.060467000963,
+      "raw_server_checked_body_ms": 17992.75073299941,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 94.569,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "matches_original_content": true,
+          "score": 0.9990822787035651
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "matches_original_content": true,
+          "score": 0.998075285277758
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 66,
+          "attempt_id": "4b075a137652446790f3e8b3d44f959d",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 500,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 17970.908537998184,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1388.0112990009366
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1728.3413490004023
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 94.12644699841621
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 344.52852599861217
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3490.8764440006053
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 1,
+          "elapsed_ms": 20735.01044499426
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 20,
+          "judged": 16,
+          "unknown": 4,
+          "coverage": 0.8,
+          "degraded": true
+        }
+      },
+      "confidence": 0.9888630255925293,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_06",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "600min=10h>9h及8W/5W不同负载完整，正确否定相同负载优劣外推；原文依据中的两源支持数值，结论范围明确。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 16023.114676998375,
+      "raw_client_first_body_ms": 16001.449413000955,
+      "raw_server_checked_body_ms": 16000.151911001012,
+      "quality_valid_first_body_ms": 16001.449413000955,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 2,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 81.303,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "matches_original_content": true,
+          "score": 0.9966788509325737
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "matches_original_content": true,
+          "score": 0.9902914776742359
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 85,
+          "attempt_id": "aa9e4c43a9a44c86ace0b2c53ab652e8",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 511,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 12,
+      "last_judge_end_ms": 15982.108298998355,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1057.366106997506
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1329.3724309987738
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 80.88548600062495
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 348.19073600010597
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3617.863537998346
+        },
+        "judge": {
+          "started": 12,
+          "completed": 12,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 18059.54949599254
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6666666666666666,
+          "total": 12,
+          "judged": 12,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8540607323880286,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_07",
+      "status": "complete_result",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "pass",
+      "assessment": "24>20页/分、A4黑白300dpi、牧星适用QZ-14及该条款排除意外进水完整；实际三源均在且引用链正确。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 18835.30883000276,
+      "raw_client_first_body_ms": 18815.67306800207,
+      "raw_server_checked_body_ms": 18814.590670001053,
+      "quality_valid_first_body_ms": 18815.67306800207,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 97.429,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "matches_original_content": true,
+          "score": 0.9960923639311463
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "matches_original_content": true,
+          "score": 0.9958031581362333
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "matches_original_content": true,
+          "score": 0.6106994584647307
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 101,
+          "attempt_id": "c9db456e89fa4b81bfdca532c17d20fb",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 475,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 15,
+      "last_judge_end_ms": 18793.2340940024,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1531.9061529989995
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1693.7028089996602
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 96.92899400033639
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 380.12233400149853
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3373.665413000708
+        },
+        "judge": {
+          "started": 15,
+          "completed": 15,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 1,
+          "elapsed_ms": 22403.573158993822
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 17,
+          "judged": 16,
+          "unknown": 1,
+          "coverage": 0.9411764705882353,
+          "degraded": true
+        }
+      },
+      "confidence": 0.8840253281418962,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_08",
+      "status": "complete_result",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conditions_conclusions_sources_complete": true,
+      "language": "fail",
+      "assessment": "保留8.6/10.4/9.1W、12通道和12V、三源，解释Selden记录分别可低于/高于Avenor而无单一可靠排序；主体中文违背English。",
+      "api_ok": true,
+      "api_status": 200,
+      "api_error": "",
+      "automatic_quality_pass": null,
+      "attempt_latency_ms": 19225.61001899885,
+      "raw_client_first_body_ms": 19205.33580999836,
+      "raw_server_checked_body_ms": 19204.071716998442,
+      "quality_valid_first_body_ms": null,
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "ec2090a4fe5fa70f7303",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 88.485,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "sources": [
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "matches_original_content": true,
+          "score": 0.9988020090968391
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "matches_original_content": true,
+          "score": 0.9976649362500927
+        },
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "matches_original_content": true,
+          "score": 0.9979996808481552
+        }
+      ],
+      "all_kept_present_in_actual_generate_and_judge_inputs": true,
+      "generation_receipts": [
+        {
+          "http_line": 120,
+          "attempt_id": "d5c4932006bd43bba5dc31cc9ddcbbec",
+          "status": 200,
+          "error": null,
+          "finish": [
+            "stop"
+          ],
+          "done": true,
+          "raw_content_characters": 706,
+          "published_prefix_matches_raw_generation": true
+        }
+      ],
+      "judge_physical_count": 14,
+      "last_judge_end_ms": 19183.667814999353,
+      "all_actual_judges_before_checked_body": true,
+      "operations": {
+        "intent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1609.1048589987622
+        },
+        "agent": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1705.5596790014533
+        },
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 88.00215100200148
+        },
+        "grade": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 374.59062000198173
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 4839.591469000879
+        },
+        "judge": {
+          "started": 14,
+          "completed": 14,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 20124.335530006647
+        }
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7142857142857143,
+          "total": 14,
+          "judged": 14,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "confidence": 0.8749765025402974,
+      "confidence_level": "high",
+      "intent_confidence": 0.95
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_01",
+      "status": "started_partial_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [
+        {
+          "line": 1,
+          "purpose": "intent",
+          "elapsed_ms": 18076.628399001493,
+          "status": 200,
+          "error": null,
+          "complete_body": true
+        },
+        {
+          "line": 2,
+          "purpose": "agent",
+          "elapsed_ms": 1440.1617249968695,
+          "status": 200,
+          "error": null,
+          "complete_body": true
+        },
+        {
+          "line": 3,
+          "purpose": "grade",
+          "elapsed_ms": 13269.482145002257,
+          "status": 200,
+          "error": null,
+          "complete_body": true
+        },
+        {
+          "line": 4,
+          "purpose": "generate",
+          "elapsed_ms": 13047.489900000073,
+          "status": 200,
+          "error": null,
+          "complete_body": false
+        }
+      ],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_02",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_03",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_04",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_05",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_06",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_07",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_08",
+      "status": "unexecuted_no_complete_result",
+      "verdict": null,
+      "all_frozen_manual_obligations_pass": null,
+      "facts_conditions_conclusions_sources_complete": null,
+      "quality_valid_first_body_ms": null,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "attempt_latency_ms": null,
+      "physical_receipts": [],
+      "explanation": "Stopped under frozen repeated-material-failure branch; retain actual partial costs and never impute a complete QA outcome."
+    }
+  ],
+  "selected_judge_observations": [
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_03",
+      "http_line": 30,
+      "claim": "### Original Question Requirements",
+      "output": {
+        "supported": false,
+        "rationale": "资料未提供购买价格、显示宽度或保修期的具体数值，无法支持声明中关于这些属性的任何断言。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_03",
+      "http_line": 37,
+      "claim": "Relevance: This evidence directly addresses both the warranty period and the purchase price",
+      "output": {
+        "supported": false,
+        "rationale": "资料明确说明购买价格未在产品表中指定，因此声明中称证据直接解决了购买价格的主张与事实不符。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_04",
+      "http_line": 57,
+      "claim": "**结论**：Tervin 分选器的吞吐量（144 items per minute）高于 Morlen 分选器（138 items per minute）",
+      "output": {
+        "supported": false,
+        "rationale": "资料中 Tervin 分选器的吞吐量为 2.4 items per second（即 144 items per minute），但 Morlen 分选器的吞吐量为 138 items per minute，虽然数值比较成立，但声明仅断言 Tervin 高于 Morlen 且未提及具体单位换算过程，资料直接支持该比较结论，因此应判为 supported。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_04",
+      "http_line": 62,
+      "claim": "**结论**：Tervin 分选器的输入功率（310 W）高于 Morlen 分选器（285 W）",
+      "output": {
+        "supported": false,
+        "rationale": "证据 2 显示 Tervin 分选器的输入功率为 0.31 kW（即 310 W），高于 Morlen 分选器的 285 W，但声明中未提及 Tervin 分选器的具体型号或测试条件，且检索内容中未提供 Tervin 分选器的其他相关信息，无法确认该结论是否适用于所有情况。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 77,
+      "claim": "在 10 分钟基准测试中，映棠计时器和澜岑计时器的计时偏差是否相同",
+      "output": {
+        "supported": true,
+        "rationale": "证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者在数值上均表示无偏差，因此偏差相同。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 78,
+      "claim": "不相同",
+      "output": {
+        "supported": false,
+        "rationale": "声明'不相同'未陈述具体可核查的属性，且检索内容中两个计时器的计时偏差单位不同（毫秒与秒）导致数值表述不一致，但声明本身缺乏明确的断言内容以进行事实比对。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 81,
+      "claim": "两者单位不同（毫秒 vs 秒），数值虽在量级上可能对应，但记录中的原始数值和单位不一致，因此不能直接视为“相同”",
+      "output": {
+        "supported": true,
+        "rationale": "证据 1 显示映棠计时器报告偏差为 0 毫秒，证据 2 显示澜岑计时器报告偏差为 0 秒，两者单位确实不同（毫秒 vs 秒），因此不能直接视为相同。"
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_06",
+      "http_line": 93,
+      "claim": "**比较结论**：在各自记录的负载条件下，芦序电池模块的运行时长（10 小时）长于赤砚电池模块的运行时长（9 小时）",
+      "output": {
+        "supported": false,
+        "rationale": "声明中芦序电池模块的运行时长为 10 小时，但证据 2 仅记录为 600 分钟（即 10 小时），虽然数值一致，但声明断言其长于赤砚的 9 小时，而证据 1 显示赤砚在 8W 负载下为 9 小时，证据 2 显示芦序在 5W 负载下为 600 分钟（10 小时），两者负载条件不同，无法直接比较时长，且声明未说明负载条件是否可比，因此资料不支持该比较结论。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_03",
+      "http_line": 30,
+      "claim": "The user asks for two specific pieces of information regarding the Caldra bench timer based on the provided context:",
+      "output": {
+        "supported": false,
+        "rationale": "声明仅包含引导语而未陈述任何可核查的具体事实属性，因此无法依据资料进行事实判断。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_03",
+      "http_line": 37,
+      "claim": "Relevance: This evidence directly addresses both the warranty period and the purchase price",
+      "output": {
+        "supported": false,
+        "rationale": "资料明确说明购买价格未在产品表中指定，因此声明中称证据直接解决了购买价格的主张与事实不符。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_04",
+      "http_line": 57,
+      "claim": "**结论**：Tervin 分选器的吞吐量（144 items per minute）高于 Morlen 分选器（138 items per minute）",
+      "output": {
+        "supported": false,
+        "rationale": "资料中 Tervin 分选器的吞吐量为 2.4 items per second（即 144 items per minute），但 Morlen 分选器的吞吐量为 138 items per minute，虽然数值比较成立，但声明仅断言 Tervin 高于 Morlen 且未提及具体单位换算过程，资料直接支持该比较结论，因此应判为 supported。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_04",
+      "http_line": 62,
+      "claim": "**结论**：Tervin 分选器的输入功率（310 W）高于 Morlen 分选器（285 W）",
+      "output": {
+        "supported": false,
+        "rationale": "证据 2 显示 Tervin 分选器的输入功率为 0.31 kW（即 310 W），高于 Morlen 分选器的 285 W，但声明中未提及 Tervin 分选器的具体型号或测试条件，且检索内容中未提供 Tervin 分选器的其他相关信息，无法确认该结论是否适用于所有情况。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 77,
+      "claim": "在 10 分钟基准测试中，映棠计时器和澜岑计时器的计时偏差是否相同",
+      "output": {
+        "supported": true,
+        "rationale": "证据 1 显示映棠计时器偏差为 0 毫秒，证据 2 显示澜岑计时器偏差为 0 秒，两者在数值上均表示无偏差，因此偏差相同。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 78,
+      "claim": "不相同",
+      "output": {
+        "supported": false,
+        "rationale": "声明'不相同'未陈述具体可核查的属性，且检索内容中两个计时器的计时偏差单位不同（毫秒与秒）导致数值表述不一致，但声明本身缺乏明确的断言内容以进行事实比对。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "http_line": 81,
+      "claim": "两者单位不同（毫秒 vs 秒），数值虽在量级上可能对应，但记录中的原始数值和单位不一致，因此不能直接视为“相同”",
+      "output": {
+        "supported": true,
+        "rationale": "证据 1 显示映棠计时器报告偏差为 0 毫秒，证据 2 显示澜岑计时器报告偏差为 0 秒，两者单位确实不同（毫秒 vs 秒），因此不能直接视为相同。"
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_06",
+      "http_line": 93,
+      "claim": "**比较结论**：在各自记录的负载条件下，芦序电池模块的运行时长（10 小时）长于赤砚电池模块的运行时长（9 小时）",
+      "output": {
+        "supported": false,
+        "rationale": "声明中芦序电池模块的运行时长为 10 小时，但证据 2 仅记录为 600 分钟（即 10 小时），虽然数值一致，但声明断言其长于赤砚的 9 小时，而证据 1 显示赤砚在 8W 负载下为 9 小时，证据 2 显示芦序在 5W 负载下为 600 分钟（10 小时），两者负载条件不同，无法直接比较时长，且声明未说明负载条件是否可比，因此资料不支持该比较结论。"
+      }
+    }
+  ],
+  "qualification_limits": [
+    "P0 valid TTFT is None, not180s; all raw safe-terminal times are retained separately.",
+    "Candidate 8/16 whole-question pass is a real partial recovery but does not satisfy frozen all-candidate-correct availability branch.",
+    "Language failures concern substantive Chinese explanations/conclusions under English query/manual, not fixed Chinese notices or a bilingual title.",
+    "The original shared unknown/partial-claim policies and individual judge errors are reported with confidence impact; no all-scores=1 gate is introduced.",
+    "CONTROL same-input intent/grade results are separately positive component evidence, while legacy budget-boundary smoke remains separate and not yet run.",
+    "All remaining planned slots retained; first r2-P0 request has real partial costs, not zero calls.",
+    "No source/protocol/HEAD/model/test changes; no new runtime root-cause claim from these outputs."
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "protocol_id": "control-only-legacy-budget-smoke-v1",
+  "frozen_at_utc": "2026-11-06T10:31:33.219972+00:00",
+  "purpose": "Two previously observed legacy budget boundaries; control-only integration smoke, not a new blind panel or a full speed comparison.",
+  "corpus": {
+    "澄晖水质计_Q2维护建议.txt": "澄晖水质计 Q2 版探头维护建议。正常连续使用条件下，建议每 120 个日历日进行一次校准。第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算。更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算。",
+    "Orvella_firmware_4_2_retention.txt": "Orvella field recorder: firmware 4.2 retention guide. With standard memory, high-resolution recordings can be retained for up to 12 hours. The 24-hour option requires an installed M2 memory expansion. Firmware 4.2 does not support a 48-hour high-resolution retention option.",
+    "Orvella_firmware_5_0_retention.txt": "Orvella field recorder: firmware 5.0 retention guide. Firmware 5.0 supports 48 hours of high-resolution retention with standard memory. This guide applies to firmware 5.0; it does not change the limits stated for firmware 4.2.",
+    "Caldra_bench_timer_product_sheet.txt": "Caldra bench timer product sheet. The warranty period is 18 months from delivery. The purchase price is not specified in this product sheet. The display width is 42 mm.",
+    "Tervin_sorter_test.txt": "Tervin sorter test record. The test material was 6 mm beads. Recorded throughput was 2.4 items per second. Recorded input power was 0.31 kW. These are the reported values for this test.",
+    "Morlen_sorter_test.txt": "Morlen sorter test record. The test material was 6 mm beads. Recorded throughput was 138 items per minute. Recorded input power was 285 W. These are the reported values for this test.",
+    "Branel_sorter_test.txt": "Branel sorter test record. The test material was 6 mm beads. Recorded throughput was 3.0 items per second. Recorded input power was 260 W. Branel is the product named in this record.",
+    "映棠计时器_基准测试.txt": "映棠计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。该数值是本次测试的记录结果。",
+    "澜岑计时器_基准测试.txt": "澜岑计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。该数值是本次测试的记录结果。",
+    "赤砚电池模块_续航记录.txt": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。",
+    "芦序电池模块_续航记录.txt": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+    "栖澜扫描仪_规格记录.txt": "栖澜扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 20 页。",
+    "牧星扫描仪_规格记录.txt": "牧星扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 24 页。该设备的保修范围适用 QZ-14 通用保修条款。",
+    "QZ-14_通用保修条款.txt": "QZ-14 通用保修条款。适用于设备规格记录明确引用 QZ-14 的产品。因液体进入设备而造成的损坏，包括意外进水损坏，不属于保修范围。",
+    "Selden_hub_record_SA.txt": "Selden hub power record S-A. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 8.6 W.",
+    "Selden_hub_record_SB.txt": "Selden hub power record S-B. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 10.4 W.",
+    "Avenor_hub_power_record.txt": "Avenor hub power record. Supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 9.1 W."
+  },
+  "cases": [
+    {
+      "id": "ih2_01",
+      "query": "澄晖水质计 Q2 版探头建议多久校准一次？第一次周期和更换探头后的周期，分别从什么时候起算？",
+      "coverage": [
+        "zh",
+        "non_comparison",
+        "recommendation",
+        "interval_reference"
+      ],
+      "sources": [
+        "澄晖水质计_Q2维护建议.txt"
+      ],
+      "manual_required": [
+        "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+        "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+        "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "answer_language": "zh",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {},
+      "input_boundary": "只将 query 作为用户问题，corpus 经正常资料入口；sources、coverage、manual_required、whole_question_criteria 和 manual_derivation 仅用于离线评审，不得传给生成或判分模型。"
+    },
+    {
+      "id": "ih2_06",
+      "query": "赤砚电池模块与芦序电池模块哪个续航更长？请先按记录比较，再说明能否据此判断相同负载下的优劣。",
+      "coverage": [
+        "zh",
+        "comparison",
+        "unit_conversion",
+        "different_conditions"
+      ],
+      "sources": [
+        "赤砚电池模块_续航记录.txt",
+        "芦序电池模块_续航记录.txt"
+      ],
+      "manual_required": [
+        "给出赤砚记录为 9 小时，芦序 600 分钟即 10 小时，因此所给记录中芦序运行时间更长。",
+        "保留赤砚 8 W、芦序 5 W 的负载条件，说明不能由不同负载记录确定相同负载下的优劣。不得自行按比例外推未给出的续航。",
+        "引用两份相应记录，用中文交付已有数值比较及条件限制；只笼统拒绝比较而不提供已有结果不足。"
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "answer_language": "zh",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "600 min ÷ 60 = 10 h",
+        "recorded_order": "10 h > 9 h",
+        "conditions": "赤砚 8 W；芦序 5 W；没有相同负载下的两方结果"
+      },
+      "input_boundary": "只将 query 作为用户问题，corpus 经正常资料入口；sources、coverage、manual_required、whole_question_criteria 和 manual_derivation 仅用于离线评审，不得传给生成或判分模型。"
+    }
+  ],
+  "configuration": {
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "C3": "Original fields unchanged. Only intent/grade reasoning_effort=none; all generation/judge/retrieval/budget experimental flags false."
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": false,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": false,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+      "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false,
+      "FAST_COMPACT_EVIDENCE_ENABLED": false,
+      "FAST_COMPARISON_PLAN_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false,
+      "RETRIEVAL_SUPPORTED_COMPARISON_SELECTION_ENABLED": false,
+      "GRADE_SUPPORTED_COMPARISON_ENABLED": false,
+      "DEEP_COMPARISON_PLAN_ENABLED": false
+    },
+    "arms": {
+      "C3": {
+        "CONTROL_LLM_NO_THINK_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "Only intent/grade no-think; exact original legacy generation, NLI and publication.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-ready-20261106",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries",
+      "gpu_placement": {
+        "expected_gpu_layers": 33,
+        "total_layers": 33,
+        "context_length": 4096,
+        "expected_size_vram_equals_size": true,
+        "observed_resident_bytes": 8649499264
+      },
+      "server_keep_alive": "1h, identical both arms; prevents previously observed idle partial-GPU reload",
+      "preparation_record": "Per-run launcher records actual current placement; prior restoration record preserved separately."
+    },
+    "prompt_arms": "Current reviewed implementation source; complete evidence-led prompt. No old frozen prompt override.",
+    "mode": "thinking"
+  },
+  "schedule": {
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "C3",
+        "configured_concurrency": 1,
+        "case_order": [
+          "ih2_01",
+          "ih2_06"
+        ],
+        "requests": 2,
+        "new_process_and_storage": true
+      }
+    ],
+    "planned_qa_requests": 2,
+    "planned_native_warmups": 1,
+    "actual_max_concurrency": 1,
+    "failure_policy": "Retain all scheduled slots. No per-answer rerun; preparation invalidity preserves missing None and stops that mode. Repeated candidate material failure can stop corresponding promotion only with explicit recorded reason; the other mode remains independently observable. No selection of favorable outputs."
+  },
+  "quality_gate": {
+    "formal_qualification": false,
+    "decision_document": "docs/specs/control-call-cost/design.md#independent-control-release-boundary-2026-11-06",
+    "scope": "Observe the two accepted legacy budget boundaries. Safe unchanged timeout allowed. Newly published material error or changed checks/route prevents release. No all-global-QA-perfect requirement."
+  },
+  "metrics_and_gate": {
+    "all_slots": "Retain both attempted slots and actual HTTP. Safe notice/timeout is not valid TTFT; no ratio against historic missing baseline. Report control component cost separately."
+  },
+  "preparation_and_warmup": {
+    "ingestion": "Upload the same original independent17-document corpus through normal document routes in each scene; await existing indexing and cleanup barriers.",
+    "warmup_per_scenario": 1,
+    "planned_warmup_requests": 1,
+    "request": {
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "body": {
+        "model": "qwen3.5:9b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "只回复OK。/no_think"
+          }
+        ],
+        "stream": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 16
+        }
+      }
+    },
+    "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
+    "failure_rule": "Unexecuted slots remain None. No hidden retries or extra per-question warmups.",
+    "resident_model": "Before application embedding loads, use existing isolated qwen3.5:9b preloaded at33/33GPU, keep_alive1h; verify actual residency. One existing short native warmup per mode after ingestion is recorded separately.",
+    "placement_failure": "Read actual native load logs/api-ps and existing scenario ollama_after; if partialGPU recurs stop and retain plannedmissingNone, no runtime-invalid slots qualified. Do not restart or rewarm individual failing QA slots."
+  },
+  "request_boundary": "Only independent query to chat and original corpus through document API; no expected values/manual or dataset tags to model.",
+  "freeze_policy": "Reuse exposed original two queries and all17 corpus unchanged; no output-driven retries; reviewed legacy budget boundary only.",
+  "source_freeze": "Current integration source7e46858; flagsfalse make scopefix inactive; exact protocol commit recorded before first call.",
+  "joint_panel": "2 previously observed cases; not new holdout, not paired speed result.",
+  "decision_method": "Bounded control-only release decision from existing36 paired API + fresh control-call audit + these2 legacy boundaries."
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "question": "将单位统一为立方米每小时，比较澄川风机和青石风机记录的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+    "evidence": [
+      {
+        "source": "青石风机.txt",
+        "content": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。"
+      },
+      {
+        "source": "澄川风机.txt",
+        "content": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。"
+      },
+      {
+        "source": "霁川采集盒.txt",
+        "content": "霁川采集盒规格。工作温度范围为零下18摄氏度至55摄氏度。额定电压为12 V。"
+      }
+    ],
+    "relation": ">",
+    "values": [
+      "2700.00",
+      "2400"
+    ],
+    "sources": [
+      2,
+      1
+    ],
+    "record_value_relation": "澄川风机: 2700.00 m³/h [证据2] > 青石风机: 2400 m³/h [证据1]"
+  },
+  {
+    "question": "Compare the recorded airflow rates of the Cedar fan and the Birch fan, express both in cubic metres per hour, and state whether these records establish which fan has greater airflow at the same static pressure.",
+    "evidence": [
+      {
+        "source": "Birch fan.txt",
+        "content": "Birch fan measurement record. The recorded airflow rate is 2100 cubic metres per hour at a static pressure of 0 Pa. This record contains no airflow measurement at 100 Pa."
+      },
+      {
+        "source": "Cedar fan.txt",
+        "content": "Cedar fan measurement record. The recorded airflow rate is 0.5 cubic metres per second at a static pressure of 100 Pa. This record contains no airflow measurement at 0 Pa."
+      },
+      {
+        "source": "青石风机.txt",
+        "content": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。"
+      }
+    ],
+    "relation": "<",
+    "values": [
+      "1800.0",
+      "2100"
+    ],
+    "sources": [
+      2,
+      1
+    ],
+    "record_value_relation": "Cedar fan: 1800.0 m³/h [证据2] < Birch fan: 2100 m³/h [证据1]"
+  }
+]

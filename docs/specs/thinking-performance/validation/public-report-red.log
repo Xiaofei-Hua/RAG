@@ -1,0 +1,15 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________ test_unmeasured_strata_keep_planned_denominators _______________
+
+    def test_unmeasured_strata_keep_planned_denominators():
+>       report = summarize([], planned_cases=[{"dataset": "squad2", "kind": "unanswerable"}], passes=2)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: summarize() got an unexpected keyword argument 'planned_cases'
+
+tests/unit/test_public_qa_reporting.py:5: TypeError
+---------------------------- Captured stdout setup -----------------------------
+20261024 19:07:38 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_public_qa_reporting.py::test_unmeasured_strata_keep_planned_denominators
+1 failed in 1.62s

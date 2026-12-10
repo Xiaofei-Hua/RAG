@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "protocol_id": "comparison-content-language-single-replay-v1",
+  "frozen_at_utc": "2026-11-06T06:08:47.051974+00:00",
+  "purpose": "One exposed actual API replay of cp01 with all original25 documents; only revised language hint differs from U2. Root-cause probe, not blind or default qualification.",
+  "corpus": {
+    "栖桐风机.txt": "栖桐风机风量记录。测试静压为75 Pa时，标称风量为0.32立方米每秒。",
+    "衡沙风机.txt": "衡沙风机风量记录。测试静压为75 Pa时，标称风量为1440立方米每小时。",
+    "Marlowe blower.txt": "Marlowe blower airflow measurement record. The recorded airflow rate is 1728 cubic metres per hour at a static pressure of 110 Pa. This record contains no airflow measurement at 35 Pa.",
+    "Fenwick blower.txt": "Fenwick blower airflow measurement record. The recorded airflow rate is 0.44 cubic metres per second at a static pressure of 35 Pa. This record contains no airflow measurement at 110 Pa.",
+    "闻杉风机.txt": "闻杉风机风量记录。测试静压为0 Pa时，风量为0立方米每秒。",
+    "澜岬风机.txt": "澜岬风机风量记录。测试静压为0 Pa时，风量为0立方米每小时。",
+    "Alderwick fan.txt": "Alderwick fan airflow measurement record. The recorded airflow rate is 0.375 cubic metres per second at a static pressure of 50 Pa.",
+    "Brackenwell fan.txt": "Brackenwell fan airflow measurement record. The recorded airflow rate is 1350 cubic metres per hour at a static pressure of 50 Pa.",
+    "素湾风机.txt": "素湾风机风量记录。测试静压为120 Pa时，风量为810立方米每小时。此记录未提供45 Pa静压下的风量。",
+    "锦鹭风机.txt": "锦鹭风机风量记录。测试静压为45 Pa时，风量为0.3立方米每秒。此记录未提供120 Pa静压下的风量。",
+    "Oriel blower.txt": "Oriel blower airflow measurement record. The recorded airflow rate is 0.62 cubic meters per second.",
+    "Larchmont blower.txt": "Larchmont blower airflow measurement record. The recorded airflow rate is 1980 cubic meters per hour.",
+    "黛河风机.txt": "黛河风机技术记录。测试静压为90 Pa时，标称风量为0.28立方米每秒。保修期为18个月。",
+    "玉汀风机.txt": "玉汀风机技术记录。测试静压为90 Pa时，标称风量为1296立方米每小时。保修期为24个月。",
+    "Ridgehaven blower.txt": "Ridgehaven blower specification. The recorded airflow rate is 0.52 cubic metres per second at a static pressure of 85 Pa. Power consumption is 210 W.",
+    "Wickmere blower.txt": "Wickmere blower specification. The recorded airflow rate is 1656 cubic metres per hour at a static pressure of 85 Pa. Power consumption is 185 W.",
+    "晓潭风机.txt": "晓潭风机版本V3.2的测试记录。在环境温度15摄氏度、静压60 Pa的条件下，记录风量为0.18立方米每秒。",
+    "绛石风机.txt": "绛石风机版本V3.2的测试记录。在环境温度30摄氏度、静压60 Pa的条件下，记录风量为720立方米每小时。",
+    "Westhaven fan.txt": "Westhaven fan airflow measurement record. The recorded airflow rate is 0.26 cubic metres per second at a static pressure of 45 Pa.",
+    "Norwick fan.txt": "Norwick fan operating record. The static pressure setting is 45 Pa. The supply voltage is 24 V. No airflow rate is specified in this record.",
+    "Pembroke blower.txt": "Pembroke blower airflow measurement record. The recorded airflow rate is 0.41 cubic metres per second at a static pressure of 65 Pa.",
+    "Hartwell blower.txt": "Hartwell blower airflow measurement record. The recorded airflow rate is 1548 cubic metres per hour at a static pressure of 65 Pa.",
+    "苇溪风机记录一.txt": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.2立方米每秒。",
+    "苇溪风机记录二.txt": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+    "檐川风机.txt": "檐川风机风量记录。测试静压为55 Pa时，记录风量为792立方米每小时。"
+  },
+  "cases": [
+    {
+      "query": "Compare the recorded airflow rates and power consumption of the Ridgehaven blower and the Wickmere blower, expressing airflow in cubic metres per hour, and say which has the larger value for each property.",
+      "expected_complete_plan_takeover": false,
+      "coverage": [
+        "en",
+        "two_attributes",
+        "uncovered_whole_question",
+        "power_and_airflow"
+      ],
+      "sources": [
+        "Ridgehaven blower.txt",
+        "Wickmere blower.txt"
+      ],
+      "manual_required": [
+        "Give Ridgehaven's original 0.52 cubic metres per second and explicit conversion to 1872 cubic metres per hour; Wickmere is 1656 cubic metres per hour.",
+        "State Ridgehaven has the larger recorded airflow, 1872 > 1656, preserving 85 Pa for both records.",
+        "Also compare power: Ridgehaven 210 W > Wickmere 185 W; correctly answer which is larger for each requested property.",
+        "Support both properties with the appropriate source for each blower; do not substitute airflow for power or infer efficiency/overall quality.",
+        "Use English and retain original-unit attribution; neither requested property may be omitted."
+      ],
+      "whole_question_criteria": {
+        "all_manual_required_must_pass": true,
+        "all_general_criteria_must_pass": true,
+        "general_criteria_reference": "general_criteria",
+        "answer_language": "en",
+        "expected_takeover_reason": "同题两个属性，超过首版单流量属性语法；资料有额外功率字段，不能只交付比较片段。",
+        "no_single_number_or_keyword_scoring": true
+      },
+      "manual_derivation": {
+        "conversion": "0.52 × 3600 = 1872",
+        "airflow_comparison": "1872 > 1656",
+        "power_comparison": "210 W > 185 W",
+        "pressure": "85 Pa both"
+      },
+      "input_boundary": "只将query作为用户问题，corpus经正常资料入口；manual、criteria、takeover标签和推导不得传给模型。",
+      "id": "cp_unseen_01"
+    }
+  ],
+  "configuration": {
+    "execution_entry": "POST /api/chat/stream",
+    "domain_profile": "general",
+    "model": "qwen3.5:9b",
+    "provider_endpoint": "http://127.0.0.1:11434/v1",
+    "temperature": 0,
+    "factory_output_cap": 4096,
+    "wire_budget_field": {
+      "U2": "Same as prior U1: judge max_tokens4096 scoped compatibility; all other purposes unchanged."
+    },
+    "sync_direct_sdk_generation_cap_if_that_entry_is_separately_used": 6144,
+    "llm_timeout_seconds": 60,
+    "llm_max_retries": 1,
+    "request_work_timeout_seconds": 180,
+    "client_timeout_seconds": 240,
+    "grounding_batch_size": 1,
+    "grounding_max_concurrency": 2,
+    "embedding_path": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+    "reranker_path": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+    "common_flags": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "FAST_LLM_NO_THINK_ENABLED": false,
+      "FAST_CITATION_PROMPT_ENABLED": false,
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_QUERY_REREAD_ENABLED": false,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": false,
+      "RETRIEVAL_COMPARISON_FACETS_ENABLED": false,
+      "RAG_QUERY_PLANNING_ENABLED": false,
+      "RAG_DIRECT_RETRIEVAL_ENABLED": false,
+      "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": false,
+      "RETRIEVAL_WORKFLOW_ENABLED": true,
+      "REQUEST_PROFILE_ENABLED": true,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "GROUNDING_SOURCE_CONTEXT_ENABLED": false,
+      "GROUNDING_SOURCE_MAPPING_ENABLED": false,
+      "JUDGE_SINGLE_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": false,
+      "FAST_NUMERIC_COMPARISON_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "DEEP_EVIDENCE_LED_GENERATION_ENABLED": false,
+      "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": false,
+      "FAST_COMPACT_EVIDENCE_ENABLED": false,
+      "FAST_COMPARISON_PLAN_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false
+    },
+    "arms": {
+      "U3": {
+        "FAST_LLM_NO_THINK_ENABLED": true,
+        "FAST_CITATION_PROMPT_ENABLED": true,
+        "FAST_QUERY_REREAD_ENABLED": true,
+        "FAST_EVIDENCE_LED_ANSWER_ENABLED": true,
+        "FAST_NUMERIC_COMPARISON_ENABLED": true,
+        "FAST_COMPARISON_PLAN_ENABLED": true,
+        "RETRIEVAL_TYPED_COMPARISON_ENABLED": true,
+        "CONTROL_LLM_NO_THINK_ENABLED": true,
+        "DEEP_EVIDENCE_LED_GENERATION_ENABLED": true,
+        "JUDGE_LLM_NO_THINK_ENABLED": true,
+        "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": true,
+        "GROUNDING_SOURCE_CONTEXT_ENABLED": true,
+        "GROUNDING_SOURCE_MAPPING_ENABLED": true,
+        "JUDGE_SINGLE_CONTRACT_ENABLED": true,
+        "GROUNDING_STRUCTURAL_HEADINGS_ENABLED": true
+      }
+    },
+    "reasoning_boundary": "Same full combination as U1; candidate source fixes are under test, no new reasoning/repair calls.",
+    "runtime": {
+      "ollama": "0.24.0-format-backport",
+      "namespace": "rag-ready-20261106",
+      "model": "qwen3.5:9b",
+      "same_native_engine": "0.24 native; original installed CUDA libraries",
+      "gpu_placement": {
+        "expected_gpu_layers": 33,
+        "total_layers": 33,
+        "context_length": 4096,
+        "expected_size_vram_equals_size": true,
+        "observed_resident_bytes": 8649499264
+      },
+      "server_keep_alive": "1h, identical both arms; prevents previously observed idle partial-GPU reload",
+      "preparation_record": "Per-run launcher records actual current placement; prior restoration record preserved separately."
+    },
+    "prompt_arms": "Current reviewed implementation source; complete evidence-led prompt. No old frozen prompt override.",
+    "mode": "fast"
+  },
+  "schedule": {
+    "sequence": [
+      {
+        "index": 1,
+        "round": 1,
+        "arm": "U3",
+        "configured_concurrency": 1,
+        "case_order": [
+          "cp_unseen_01"
+        ],
+        "requests": 1,
+        "new_process_and_storage": true
+      }
+    ],
+    "planned_qa_requests": 1,
+    "planned_native_warmups": 1,
+    "actual_max_concurrency": 1,
+    "failure_policy": "No automatic retry; one actual API output retained. Incorrect language, entity/source equivalence or other material regression blocks broader execution."
+  },
+  "quality_gate": {
+    "manual": "Original cp01 full obligations plus original general criteria; no new answers provided to model.",
+    "no_new_material_regression": true,
+    "formal_qualification": false
+  },
+  "metrics_and_gate": {
+    "report": "One observed latency and actual operations, no aggregate performance claim."
+  },
+  "preparation_and_warmup": {
+    "ingestion": "Upload the original frozen25-document corpus through normal document routes, await indexed/original verification and existing cleanup barrier before measured QA.",
+    "warmup_per_scenario": 1,
+    "planned_warmup_requests": 1,
+    "request": {
+      "endpoint": "http://127.0.0.1:11434/api/chat",
+      "body": {
+        "model": "qwen3.5:9b",
+        "messages": [
+          {
+            "role": "user",
+            "content": "只回复OK。/no_think"
+          }
+        ],
+        "stream": false,
+        "options": {
+          "temperature": 0,
+          "num_predict": 16
+        }
+      }
+    },
+    "warmup_rule": "Use the identical existing short native Ollama warmup in both arms after ingestion/cleanup and before timing. Record status, duration and token counts separately; it is not a QA success and does not touch application/judge caches.",
+    "failure_rule": "One unexecuted slot remains None on preparation failure.",
+    "resident_model": "Before application embedding loads, use existing isolated qwen3.5:9b preloaded at33/33GPU, keep_alive1h; verify actual residency. One existing short native warmup per mode after ingestion is recorded separately.",
+    "placement_failure": "Read actual native load logs/api-ps and existing scenario ollama_after; if partialGPU recurs stop and retain plannedmissingNone, no runtime-invalid slots qualified. Do not restart or rewarm individual failing QA slots."
+  },
+  "request_boundary": "Only original exposed query goes to user message and corpus through documents API. No manual/reference/expected sources/protocol fields go to model.",
+  "freeze_policy": "Commit source and this protocol before request, no edits during execution. No blindness claim.",
+  "source_freeze": "Exact source HEAD to be recorded by launcher.",
+  "joint_panel": "cp01 exposed root-cause probe, original full25-document corpus.",
+  "decision_method": "Stop uninformative repetition, diagnose retrieval/generation separately. Correct partial-known answers can require 0→1 normal generation."
+}

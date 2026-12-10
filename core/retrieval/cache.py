@@ -26,6 +26,7 @@ import json
 import os
 import threading
 from collections import OrderedDict
+from collections.abc import Hashable
 from typing import Any
 
 from utils.log_utils import log
@@ -59,7 +60,11 @@ class LRUCache:
         self.hits = 0
         self.misses = 0
 
-    def get(self, key: str) -> Any | None:
+    def __len__(self) -> int:
+        with self._lock:
+            return len(self._data)
+
+    def get(self, key: Hashable) -> Any | None:
         with self._lock:
             if key in self._data:
                 self._data.move_to_end(key)
@@ -68,7 +73,7 @@ class LRUCache:
             self.misses += 1
             return None
 
-    def put(self, key: str, value: Any) -> None:
+    def put(self, key: Hashable, value: Any) -> None:
         with self._lock:
             if key in self._data:
                 self._data.move_to_end(key)
@@ -141,8 +146,9 @@ def cache_key(*parts: Any) -> str:
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()
 
 
-def embedding_fingerprint(base: Any) -> str:
-    """Stable non-secret identity for query-vector cache namespacing."""
+def embedding_fingerprint(base: Any, *, strict: bool = False) -> str | None:
+    """Identify the query model and active heads without loading either."""
+
     target = getattr(base, "base", base)
     config = getattr(target, "config", None)
     values = {
@@ -166,7 +172,12 @@ def embedding_fingerprint(base: Any) -> str:
         ),
         "hybrid_heads": _known_attr(target, config, "hybrid_head_fingerprint"),
     }
-    raw = json.dumps(values, ensure_ascii=True, sort_keys=True, default=str)
+    if strict:
+        if not isinstance(values["model"], str) or not values["model"]:
+            return None
+        raw = json.dumps(values, ensure_ascii=True, sort_keys=True, allow_nan=False)
+    else:
+        raw = json.dumps(values, ensure_ascii=True, sort_keys=True, default=str)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:24]
 
 

@@ -1,13 +1,4 @@
-"""
-Skill Registry
-
-Dynamic registry for skills. The Harness uses this to build
-LangGraph nodes and look up skills at runtime.
-
-Supports:
-- Explicit register() / unregister()
-- auto_discover() to scan skill directories
-"""
+"""Load skill implementations for harness nodes."""
 
 from __future__ import annotations
 
@@ -45,7 +36,7 @@ class SkillRegistry:
         return skill
 
     def list_skills(self) -> list[str]:
-        return list(self._skills.keys())
+        return list(self._skills)
 
     def get_all(self) -> dict[str, BaseSkill]:
         return dict(self._skills)
@@ -54,28 +45,9 @@ class SkillRegistry:
         return {name: skill.health_check() for name, skill in self._skills.items()}
 
     def auto_discover(self, **skill_kwargs) -> SkillRegistry:
-        """
-        Scan agent/skills/ subdirectories for skill.py modules
-        and register any BaseSkill instances they export.
-
-        Each skill directory should contain:
-            skill.py   -- must expose a skill class (BaseSkill subclass)
-            config.yaml -- optional configuration overrides
-
-        Args:
-            **skill_kwargs: Extra keyword args passed to skill constructors
-                           (e.g. llm=...)
-
-        Returns:
-            self for chaining
-        """
+        """Register the first locally defined skill class in each public skill package."""
         for child in sorted(_SKILLS_DIR.iterdir()):
-            if not child.is_dir():
-                continue
-            if child.name.startswith(("_", ".")):
-                continue
-            skill_file = child / "skill.py"
-            if not skill_file.exists():
+            if child.name.startswith(("_", ".")) or not (child / "skill.py").exists():
                 continue
 
             module_name = f"agent.skills.{child.name}.skill"
@@ -85,26 +57,21 @@ class SkillRegistry:
                 log.warning(f"auto_discover: failed to import {module_name}: {e}")
                 continue
 
-            # Find BaseSkill subclass in the module
-            skill_cls = None
-            for attr_name in dir(mod):
-                attr = getattr(mod, attr_name)
+            for name in dir(mod):
+                skill_cls = getattr(mod, name)
                 if (
-                    isinstance(attr, type)
-                    and issubclass(attr, BaseSkill)
-                    and attr is not BaseSkill
-                    and attr.__module__ == module_name
+                    isinstance(skill_cls, type)
+                    and skill_cls.__module__ == module_name
+                    and skill_cls is not BaseSkill
+                    and issubclass(skill_cls, BaseSkill)
                 ):
-                    skill_cls = attr
                     break
-
-            if skill_cls is None:
+            else:
                 log.debug(f"auto_discover: no BaseSkill found in {module_name}")
                 continue
 
             try:
-                instance = skill_cls(**skill_kwargs)
-                self.register(instance)
+                self.register(skill_cls(**skill_kwargs))
             except Exception as e:
                 log.warning(f"auto_discover: failed to instantiate {skill_cls.__name__}: {e}")
 

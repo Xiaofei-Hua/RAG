@@ -1,0 +1,1271 @@
+{
+  "schema_version": 1,
+  "worktree_fingerprint": "6b3b55df8626124862a3",
+  "model_fingerprints": {
+    "embedding": "1621317360c1",
+    "embedding_provider": "local",
+    "reranker": "9282fcd704c5"
+  },
+  "runs": [
+    {
+      "model_identity": {
+        "before": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "after": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "loaded": {
+          "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+          "embedding_class": "BGEM3Embeddings",
+          "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+          "llm": null,
+          "session_backend": "isolated_sqlite"
+        },
+        "comparison_eligible": true
+      },
+      "dataset": "builtin_general",
+      "dataset_sha256": "62e8018acd5a5a0cbc643c15079d3b6ca04594e5733b31ca2aeee9e031e99354",
+      "corpus_sha256": "9310e687c6bfe76863e6db28644697d656ae0051c8091ef57b9bde9dac242dc9",
+      "variant": "control",
+      "order": "AB",
+      "position": 1,
+      "collection": "rfo_builtin_general_10029c9bc8",
+      "cache_namespace": "rfo-10029c9bc8",
+      "feature_flags": {
+        "COLBERT_RERANK_ENABLED": "false",
+        "COLPALI_ENABLED": "false",
+        "CONTEXTUAL_INDEX_ENABLED": "false",
+        "GRAPH_PPR_ENABLED": "false",
+        "QUERY_TRANSFORM_ENABLED": "false",
+        "RAPTOR_ENABLED": "false",
+        "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+        "RETRIEVAL_WORKFLOW_ENABLED": "false"
+      },
+      "corpus_snapshot": {
+        "available": true,
+        "row_count": 8,
+        "content_sha256": "f1a3fe69bfb8f247117bc04d69d41607b1e59d75b58c30aa97c7edb08725260e"
+      },
+      "metrics": {
+        "hit_rate": 1.0,
+        "avg_context_precision": 0.25,
+        "avg_context_recall": 1.0,
+        "avg_answer_overlap": 0.9015851637044248,
+        "n_cases": 8,
+        "top_k": 4,
+        "dedup_source": false,
+        "repeats": 3,
+        "benchmark_protocol": "production_performance",
+        "evaluation_depth": 4,
+        "shared_preparation_ms": 4.47991699911654,
+        "index_build_ms": 5450.928329999442,
+        "retriever_ready_ms": 0.12217399853398092,
+        "runner_wall_ms": 10108.664331997716,
+        "throughput_qps": 5.16332842822115,
+        "store_bytes": 86016,
+        "peak_rss_mb": 5562.28515625,
+        "query_embedding_forwards": 56,
+        "gpu_peak_mb": 3391.29638671875,
+        "gpu_reserved_peak_mb": 3424.0,
+        "resource_probe_status": {
+          "peak_rss_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_reserved_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "query_embedding_forwards": {
+            "available": true,
+            "reason": null
+          }
+        },
+        "ingested_count": 8,
+        "active_index_stages": [
+          "milvus_dense",
+          "milvus_native_sparse"
+        ],
+        "active_store_snapshot": {
+          "expected": {
+            "row_count": 8,
+            "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+            "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+          },
+          "stores": {
+            "milvus": {
+              "row_count": 8,
+              "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+              "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+            }
+          }
+        },
+        "effective_retrieval_config": {
+          "COLBERT_RERANK_ENABLED": "false",
+          "COLPALI_ENABLED": "false",
+          "CONTEXTUAL_INDEX_ENABLED": "false",
+          "GRAPH_PPR_ENABLED": "false",
+          "GRAPH_RAG_ENABLED": "false",
+          "MILVUS_SPARSE_INDEX": "true",
+          "QUERY_TRANSFORM_ENABLED": "false",
+          "RAPTOR_ENABLED": "false",
+          "RERANKER_ENABLED": "true",
+          "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+          "RETRIEVAL_DENSE_ENABLED": "true",
+          "RETRIEVAL_MMR_ENABLED": "true",
+          "RETRIEVAL_SPARSE_ENABLED": "true",
+          "RETRIEVAL_TIME_DECAY_ENABLED": "true",
+          "RETRIEVAL_WORKFLOW_ENABLED": "false",
+          "DENSE_WEIGHT": "0.5",
+          "MMR_LAMBDA": "0.7",
+          "RRF_K": "60",
+          "SPARSE_WEIGHT": "0.5",
+          "RETRIEVAL_LEG_TOP_K": "10"
+        },
+        "ranked_run": [
+          {
+            "query_id": "gen_water_boiling_zh",
+            "doc_ids": [
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "chem_table_salt",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015154994259471873
+            ]
+          },
+          {
+            "query_id": "gen_speed_of_light_en",
+            "doc_ids": [
+              "phys_speed_of_light",
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.00819672131147541,
+              0.008064516129032258,
+              0.007936507936507936,
+              0.007692307692307693
+            ]
+          },
+          {
+            "query_id": "gen_photosynthesis_zh",
+            "doc_ids": [
+              "phys_photosynthesis",
+              "phys_speed_of_light",
+              "bio_dna_structure",
+              "phys_boiling_water"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015877016129032258,
+              0.015749007936507936,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_dna_structure_zh",
+            "doc_ids": [
+              "bio_dna_structure",
+              "hist_great_wall",
+              "chem_table_salt",
+              "phys_photosynthesis"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.0078125,
+              0.016001024065540194,
+              0.007936507936507936
+            ]
+          },
+          {
+            "query_id": "gen_france_capital_zh",
+            "doc_ids": [
+              "geo_france_capital",
+              "hist_great_wall",
+              "bio_dna_structure",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015527202696196438,
+              0.015504807692307693,
+              0.015289449112978524
+            ]
+          },
+          {
+            "query_id": "gen_amazon_river_zh",
+            "doc_ids": [
+              "geo_amazon_river",
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015268065268065269
+            ]
+          },
+          {
+            "query_id": "gen_great_wall_zh",
+            "doc_ids": [
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.015512265512265512,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_table_salt_zh",
+            "doc_ids": [
+              "chem_table_salt",
+              "bio_dna_structure",
+              "phys_photosynthesis",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.016001024065540194,
+              0.015165441176470588
+            ]
+          }
+        ],
+        "retry_count": 0,
+        "degraded_count": 0,
+        "safe_refusal_count": 0,
+        "avg_distinct_sources": 3.0,
+        "avg_distinct_parents": 4.0,
+        "avg_facet_coverage": null,
+        "channel_counts": {},
+        "optional_unavailable_counts": {},
+        "median_hit_rate": 1.0,
+        "worst_hit_rate": 1.0,
+        "median_context_precision": 0.25,
+        "worst_context_precision": 0.25,
+        "median_context_recall": 1.0,
+        "worst_context_recall": 1.0,
+        "median_answer_overlap_advisory": 0.9015851637044248,
+        "worst_answer_overlap_advisory": 0.9015851637044248,
+        "median_mrr": 1.0,
+        "worst_mrr": 1.0,
+        "median_ndcg": 1.0,
+        "worst_ndcg": 1.0,
+        "first_query_ms": 2487.5336479999532,
+        "cold_ms": 2487.5336479999532,
+        "warm_p50_ms": 89.3125289985619,
+        "warm_p95_ms": 106.37336400031927
+      }
+    },
+    {
+      "model_identity": {
+        "before": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "after": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "loaded": {
+          "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+          "embedding_class": "BGEM3Embeddings",
+          "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+          "llm": null,
+          "session_backend": "isolated_sqlite"
+        },
+        "comparison_eligible": true
+      },
+      "dataset": "builtin_general",
+      "dataset_sha256": "62e8018acd5a5a0cbc643c15079d3b6ca04594e5733b31ca2aeee9e031e99354",
+      "corpus_sha256": "9310e687c6bfe76863e6db28644697d656ae0051c8091ef57b9bde9dac242dc9",
+      "variant": "treatment",
+      "order": "AB",
+      "position": 2,
+      "collection": "rfo_builtin_general_2d8cda9a43",
+      "cache_namespace": "rfo-2d8cda9a43",
+      "feature_flags": {
+        "COLBERT_RERANK_ENABLED": "false",
+        "COLPALI_ENABLED": "false",
+        "CONTEXTUAL_INDEX_ENABLED": "false",
+        "GRAPH_PPR_ENABLED": "false",
+        "QUERY_TRANSFORM_ENABLED": "false",
+        "RAPTOR_ENABLED": "false",
+        "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+        "RETRIEVAL_WORKFLOW_ENABLED": "true"
+      },
+      "corpus_snapshot": {
+        "available": true,
+        "row_count": 8,
+        "content_sha256": "f1a3fe69bfb8f247117bc04d69d41607b1e59d75b58c30aa97c7edb08725260e"
+      },
+      "metrics": {
+        "hit_rate": 1.0,
+        "avg_context_precision": 0.25,
+        "avg_context_recall": 1.0,
+        "avg_answer_overlap": 0.9015851637044248,
+        "n_cases": 8,
+        "top_k": 4,
+        "dedup_source": false,
+        "repeats": 3,
+        "benchmark_protocol": "production_performance",
+        "evaluation_depth": 4,
+        "shared_preparation_ms": 5.18771499991999,
+        "index_build_ms": 5577.554211999086,
+        "retriever_ready_ms": 0.1436420025129337,
+        "runner_wall_ms": 9936.929453997436,
+        "throughput_qps": 5.518214532296622,
+        "store_bytes": 86016,
+        "peak_rss_mb": 5578.359375,
+        "query_embedding_forwards": 24,
+        "gpu_peak_mb": 3391.29638671875,
+        "gpu_reserved_peak_mb": 3424.0,
+        "resource_probe_status": {
+          "peak_rss_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_reserved_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "query_embedding_forwards": {
+            "available": true,
+            "reason": null
+          }
+        },
+        "ingested_count": 8,
+        "active_index_stages": [
+          "milvus_dense",
+          "milvus_native_sparse"
+        ],
+        "active_store_snapshot": {
+          "expected": {
+            "row_count": 8,
+            "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+            "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+          },
+          "stores": {
+            "milvus": {
+              "row_count": 8,
+              "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+              "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+            }
+          }
+        },
+        "effective_retrieval_config": {
+          "COLBERT_RERANK_ENABLED": "false",
+          "COLPALI_ENABLED": "false",
+          "CONTEXTUAL_INDEX_ENABLED": "false",
+          "GRAPH_PPR_ENABLED": "false",
+          "GRAPH_RAG_ENABLED": "false",
+          "MILVUS_SPARSE_INDEX": "true",
+          "QUERY_TRANSFORM_ENABLED": "false",
+          "RAPTOR_ENABLED": "false",
+          "RERANKER_ENABLED": "true",
+          "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+          "RETRIEVAL_DENSE_ENABLED": "true",
+          "RETRIEVAL_MMR_ENABLED": "true",
+          "RETRIEVAL_SPARSE_ENABLED": "true",
+          "RETRIEVAL_TIME_DECAY_ENABLED": "true",
+          "RETRIEVAL_WORKFLOW_ENABLED": "true",
+          "DENSE_WEIGHT": "0.5",
+          "MMR_LAMBDA": "0.7",
+          "RRF_K": "60",
+          "SPARSE_WEIGHT": "0.5",
+          "RETRIEVAL_LEG_TOP_K": "10"
+        },
+        "ranked_run": [
+          {
+            "query_id": "gen_water_boiling_zh",
+            "doc_ids": [
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "chem_table_salt",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015154994259471873
+            ]
+          },
+          {
+            "query_id": "gen_speed_of_light_en",
+            "doc_ids": [
+              "phys_speed_of_light",
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.00819672131147541,
+              0.008064516129032258,
+              0.007936507936507936,
+              0.007692307692307693
+            ]
+          },
+          {
+            "query_id": "gen_photosynthesis_zh",
+            "doc_ids": [
+              "phys_photosynthesis",
+              "phys_speed_of_light",
+              "bio_dna_structure",
+              "phys_boiling_water"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015877016129032258,
+              0.015749007936507936,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_dna_structure_zh",
+            "doc_ids": [
+              "bio_dna_structure",
+              "chem_table_salt",
+              "phys_photosynthesis",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.007936507936507936,
+              0.0078125
+            ]
+          },
+          {
+            "query_id": "gen_france_capital_zh",
+            "doc_ids": [
+              "geo_france_capital",
+              "hist_great_wall",
+              "geo_amazon_river",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015527202696196438,
+              0.015289449112978524,
+              0.015504807692307693
+            ]
+          },
+          {
+            "query_id": "gen_amazon_river_zh",
+            "doc_ids": [
+              "geo_amazon_river",
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015268065268065269
+            ]
+          },
+          {
+            "query_id": "gen_great_wall_zh",
+            "doc_ids": [
+              "hist_great_wall",
+              "geo_france_capital",
+              "geo_amazon_river",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.015045248868778281,
+              0.015512265512265512
+            ]
+          },
+          {
+            "query_id": "gen_table_salt_zh",
+            "doc_ids": [
+              "chem_table_salt",
+              "phys_photosynthesis",
+              "bio_dna_structure",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.016001024065540194,
+              0.015165441176470588
+            ]
+          }
+        ],
+        "retry_count": 0,
+        "degraded_count": 0,
+        "safe_refusal_count": 0,
+        "avg_distinct_sources": 3.0,
+        "avg_distinct_parents": 4.0,
+        "avg_facet_coverage": null,
+        "channel_counts": {
+          "hybrid": 96
+        },
+        "optional_unavailable_counts": {},
+        "median_hit_rate": 1.0,
+        "worst_hit_rate": 1.0,
+        "median_context_precision": 0.25,
+        "worst_context_precision": 0.25,
+        "median_context_recall": 1.0,
+        "worst_context_recall": 1.0,
+        "median_answer_overlap_advisory": 0.9015851637044248,
+        "worst_answer_overlap_advisory": 0.9015851637044248,
+        "median_mrr": 1.0,
+        "worst_mrr": 1.0,
+        "median_ndcg": 1.0,
+        "worst_ndcg": 1.0,
+        "first_query_ms": 2586.00956400187,
+        "cold_ms": 2586.00956400187,
+        "warm_p50_ms": 75.85941000070306,
+        "warm_p95_ms": 80.03089200065006
+      }
+    },
+    {
+      "model_identity": {
+        "before": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "after": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "loaded": {
+          "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+          "embedding_class": "BGEM3Embeddings",
+          "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+          "llm": null,
+          "session_backend": "isolated_sqlite"
+        },
+        "comparison_eligible": true
+      },
+      "dataset": "builtin_general",
+      "dataset_sha256": "62e8018acd5a5a0cbc643c15079d3b6ca04594e5733b31ca2aeee9e031e99354",
+      "corpus_sha256": "9310e687c6bfe76863e6db28644697d656ae0051c8091ef57b9bde9dac242dc9",
+      "variant": "treatment",
+      "order": "BA",
+      "position": 1,
+      "collection": "rfo_builtin_general_e5cc94fcab",
+      "cache_namespace": "rfo-e5cc94fcab",
+      "feature_flags": {
+        "COLBERT_RERANK_ENABLED": "false",
+        "COLPALI_ENABLED": "false",
+        "CONTEXTUAL_INDEX_ENABLED": "false",
+        "GRAPH_PPR_ENABLED": "false",
+        "QUERY_TRANSFORM_ENABLED": "false",
+        "RAPTOR_ENABLED": "false",
+        "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+        "RETRIEVAL_WORKFLOW_ENABLED": "true"
+      },
+      "corpus_snapshot": {
+        "available": true,
+        "row_count": 8,
+        "content_sha256": "f1a3fe69bfb8f247117bc04d69d41607b1e59d75b58c30aa97c7edb08725260e"
+      },
+      "metrics": {
+        "hit_rate": 1.0,
+        "avg_context_precision": 0.25,
+        "avg_context_recall": 1.0,
+        "avg_answer_overlap": 0.9015851637044248,
+        "n_cases": 8,
+        "top_k": 4,
+        "dedup_source": false,
+        "repeats": 3,
+        "benchmark_protocol": "production_performance",
+        "evaluation_depth": 4,
+        "shared_preparation_ms": 4.417375999764772,
+        "index_build_ms": 5676.4767809982,
+        "retriever_ready_ms": 0.11099400217062794,
+        "runner_wall_ms": 10056.23652599752,
+        "throughput_qps": 5.491804169324716,
+        "store_bytes": 86016,
+        "peak_rss_mb": 5578.35546875,
+        "query_embedding_forwards": 24,
+        "gpu_peak_mb": 3391.29638671875,
+        "gpu_reserved_peak_mb": 3424.0,
+        "resource_probe_status": {
+          "peak_rss_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_reserved_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "query_embedding_forwards": {
+            "available": true,
+            "reason": null
+          }
+        },
+        "ingested_count": 8,
+        "active_index_stages": [
+          "milvus_dense",
+          "milvus_native_sparse"
+        ],
+        "active_store_snapshot": {
+          "expected": {
+            "row_count": 8,
+            "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+            "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+          },
+          "stores": {
+            "milvus": {
+              "row_count": 8,
+              "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+              "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+            }
+          }
+        },
+        "effective_retrieval_config": {
+          "COLBERT_RERANK_ENABLED": "false",
+          "COLPALI_ENABLED": "false",
+          "CONTEXTUAL_INDEX_ENABLED": "false",
+          "GRAPH_PPR_ENABLED": "false",
+          "GRAPH_RAG_ENABLED": "false",
+          "MILVUS_SPARSE_INDEX": "true",
+          "QUERY_TRANSFORM_ENABLED": "false",
+          "RAPTOR_ENABLED": "false",
+          "RERANKER_ENABLED": "true",
+          "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+          "RETRIEVAL_DENSE_ENABLED": "true",
+          "RETRIEVAL_MMR_ENABLED": "true",
+          "RETRIEVAL_SPARSE_ENABLED": "true",
+          "RETRIEVAL_TIME_DECAY_ENABLED": "true",
+          "RETRIEVAL_WORKFLOW_ENABLED": "true",
+          "DENSE_WEIGHT": "0.5",
+          "MMR_LAMBDA": "0.7",
+          "RRF_K": "60",
+          "SPARSE_WEIGHT": "0.5",
+          "RETRIEVAL_LEG_TOP_K": "10"
+        },
+        "ranked_run": [
+          {
+            "query_id": "gen_water_boiling_zh",
+            "doc_ids": [
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "chem_table_salt",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015154994259471873
+            ]
+          },
+          {
+            "query_id": "gen_speed_of_light_en",
+            "doc_ids": [
+              "phys_speed_of_light",
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.00819672131147541,
+              0.008064516129032258,
+              0.007936507936507936,
+              0.007692307692307693
+            ]
+          },
+          {
+            "query_id": "gen_photosynthesis_zh",
+            "doc_ids": [
+              "phys_photosynthesis",
+              "phys_speed_of_light",
+              "bio_dna_structure",
+              "phys_boiling_water"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015877016129032258,
+              0.015749007936507936,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_dna_structure_zh",
+            "doc_ids": [
+              "bio_dna_structure",
+              "chem_table_salt",
+              "phys_photosynthesis",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.007936507936507936,
+              0.0078125
+            ]
+          },
+          {
+            "query_id": "gen_france_capital_zh",
+            "doc_ids": [
+              "geo_france_capital",
+              "hist_great_wall",
+              "geo_amazon_river",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015527202696196438,
+              0.015289449112978524,
+              0.015504807692307693
+            ]
+          },
+          {
+            "query_id": "gen_amazon_river_zh",
+            "doc_ids": [
+              "geo_amazon_river",
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015268065268065269
+            ]
+          },
+          {
+            "query_id": "gen_great_wall_zh",
+            "doc_ids": [
+              "hist_great_wall",
+              "geo_france_capital",
+              "geo_amazon_river",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.015045248868778281,
+              0.015512265512265512
+            ]
+          },
+          {
+            "query_id": "gen_table_salt_zh",
+            "doc_ids": [
+              "chem_table_salt",
+              "phys_photosynthesis",
+              "bio_dna_structure",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.016001024065540194,
+              0.015165441176470588
+            ]
+          }
+        ],
+        "retry_count": 0,
+        "degraded_count": 0,
+        "safe_refusal_count": 0,
+        "avg_distinct_sources": 3.0,
+        "avg_distinct_parents": 4.0,
+        "avg_facet_coverage": null,
+        "channel_counts": {
+          "hybrid": 96
+        },
+        "optional_unavailable_counts": {},
+        "median_hit_rate": 1.0,
+        "worst_hit_rate": 1.0,
+        "median_context_precision": 0.25,
+        "worst_context_precision": 0.25,
+        "median_context_recall": 1.0,
+        "worst_context_recall": 1.0,
+        "median_answer_overlap_advisory": 0.9015851637044248,
+        "worst_answer_overlap_advisory": 0.9015851637044248,
+        "median_mrr": 1.0,
+        "worst_mrr": 1.0,
+        "median_ndcg": 1.0,
+        "worst_ndcg": 1.0,
+        "first_query_ms": 2604.0630440002133,
+        "cold_ms": 2604.0630440002133,
+        "warm_p50_ms": 76.51331099987146,
+        "warm_p95_ms": 81.39185100299073
+      }
+    },
+    {
+      "model_identity": {
+        "before": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "after": {
+          "code": "6b3b55df8626124862a3",
+          "embedding": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+            "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+            "weight_files": 1
+          },
+          "reranker": {
+            "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+            "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+            "weight_files": 1
+          }
+        },
+        "loaded": {
+          "embedding": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+          "embedding_class": "BGEM3Embeddings",
+          "reranker": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+          "llm": null,
+          "session_backend": "isolated_sqlite"
+        },
+        "comparison_eligible": true
+      },
+      "dataset": "builtin_general",
+      "dataset_sha256": "62e8018acd5a5a0cbc643c15079d3b6ca04594e5733b31ca2aeee9e031e99354",
+      "corpus_sha256": "9310e687c6bfe76863e6db28644697d656ae0051c8091ef57b9bde9dac242dc9",
+      "variant": "control",
+      "order": "BA",
+      "position": 2,
+      "collection": "rfo_builtin_general_d21d2746c0",
+      "cache_namespace": "rfo-d21d2746c0",
+      "feature_flags": {
+        "COLBERT_RERANK_ENABLED": "false",
+        "COLPALI_ENABLED": "false",
+        "CONTEXTUAL_INDEX_ENABLED": "false",
+        "GRAPH_PPR_ENABLED": "false",
+        "QUERY_TRANSFORM_ENABLED": "false",
+        "RAPTOR_ENABLED": "false",
+        "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+        "RETRIEVAL_WORKFLOW_ENABLED": "false"
+      },
+      "corpus_snapshot": {
+        "available": true,
+        "row_count": 8,
+        "content_sha256": "f1a3fe69bfb8f247117bc04d69d41607b1e59d75b58c30aa97c7edb08725260e"
+      },
+      "metrics": {
+        "hit_rate": 1.0,
+        "avg_context_precision": 0.25,
+        "avg_context_recall": 1.0,
+        "avg_answer_overlap": 0.9015851637044248,
+        "n_cases": 8,
+        "top_k": 4,
+        "dedup_source": false,
+        "repeats": 3,
+        "benchmark_protocol": "production_performance",
+        "evaluation_depth": 4,
+        "shared_preparation_ms": 4.452455999853555,
+        "index_build_ms": 5432.571420999011,
+        "retriever_ready_ms": 0.11015999916708097,
+        "runner_wall_ms": 10150.667893998616,
+        "throughput_qps": 5.096819891472309,
+        "store_bytes": 86016,
+        "peak_rss_mb": 5563.12890625,
+        "query_embedding_forwards": 56,
+        "gpu_peak_mb": 3391.29638671875,
+        "gpu_reserved_peak_mb": 3424.0,
+        "resource_probe_status": {
+          "peak_rss_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "gpu_reserved_peak_mb": {
+            "available": true,
+            "reason": null
+          },
+          "query_embedding_forwards": {
+            "available": true,
+            "reason": null
+          }
+        },
+        "ingested_count": 8,
+        "active_index_stages": [
+          "milvus_dense",
+          "milvus_native_sparse"
+        ],
+        "active_store_snapshot": {
+          "expected": {
+            "row_count": 8,
+            "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+            "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+          },
+          "stores": {
+            "milvus": {
+              "row_count": 8,
+              "doc_ids_sha256": "49b7689979bbc7d052b1959843ef95b99247081934f6a6897d49a96ad89db522",
+              "content_sha256": "23a12de90afb3becbc7b50c0f3c9ff75dd7a5dcedf5dee0917aa082b3bf6c917"
+            }
+          }
+        },
+        "effective_retrieval_config": {
+          "COLBERT_RERANK_ENABLED": "false",
+          "COLPALI_ENABLED": "false",
+          "CONTEXTUAL_INDEX_ENABLED": "false",
+          "GRAPH_PPR_ENABLED": "false",
+          "GRAPH_RAG_ENABLED": "false",
+          "MILVUS_SPARSE_INDEX": "true",
+          "QUERY_TRANSFORM_ENABLED": "false",
+          "RAPTOR_ENABLED": "false",
+          "RERANKER_ENABLED": "true",
+          "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED": "false",
+          "RETRIEVAL_DENSE_ENABLED": "true",
+          "RETRIEVAL_MMR_ENABLED": "true",
+          "RETRIEVAL_SPARSE_ENABLED": "true",
+          "RETRIEVAL_TIME_DECAY_ENABLED": "true",
+          "RETRIEVAL_WORKFLOW_ENABLED": "false",
+          "DENSE_WEIGHT": "0.5",
+          "MMR_LAMBDA": "0.7",
+          "RRF_K": "60",
+          "SPARSE_WEIGHT": "0.5",
+          "RETRIEVAL_LEG_TOP_K": "10"
+        },
+        "ranked_run": [
+          {
+            "query_id": "gen_water_boiling_zh",
+            "doc_ids": [
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "chem_table_salt",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015154994259471873
+            ]
+          },
+          {
+            "query_id": "gen_speed_of_light_en",
+            "doc_ids": [
+              "phys_speed_of_light",
+              "phys_boiling_water",
+              "phys_photosynthesis",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.00819672131147541,
+              0.008064516129032258,
+              0.007936507936507936,
+              0.007692307692307693
+            ]
+          },
+          {
+            "query_id": "gen_photosynthesis_zh",
+            "doc_ids": [
+              "phys_photosynthesis",
+              "phys_speed_of_light",
+              "bio_dna_structure",
+              "phys_boiling_water"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015877016129032258,
+              0.015749007936507936,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_dna_structure_zh",
+            "doc_ids": [
+              "bio_dna_structure",
+              "hist_great_wall",
+              "chem_table_salt",
+              "phys_photosynthesis"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.0078125,
+              0.016001024065540194,
+              0.007936507936507936
+            ]
+          },
+          {
+            "query_id": "gen_france_capital_zh",
+            "doc_ids": [
+              "geo_france_capital",
+              "hist_great_wall",
+              "bio_dna_structure",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015527202696196438,
+              0.015504807692307693,
+              0.015289449112978524
+            ]
+          },
+          {
+            "query_id": "gen_amazon_river_zh",
+            "doc_ids": [
+              "geo_amazon_river",
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.015749007936507936,
+              0.016129032258064516,
+              0.015268065268065269
+            ]
+          },
+          {
+            "query_id": "gen_great_wall_zh",
+            "doc_ids": [
+              "hist_great_wall",
+              "geo_france_capital",
+              "bio_dna_structure",
+              "geo_amazon_river"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.015512265512265512,
+              0.015045248868778281
+            ]
+          },
+          {
+            "query_id": "gen_table_salt_zh",
+            "doc_ids": [
+              "chem_table_salt",
+              "bio_dna_structure",
+              "phys_photosynthesis",
+              "hist_great_wall"
+            ],
+            "scores": [
+              0.01639344262295082,
+              0.016001024065540194,
+              0.016001024065540194,
+              0.015165441176470588
+            ]
+          }
+        ],
+        "retry_count": 0,
+        "degraded_count": 0,
+        "safe_refusal_count": 0,
+        "avg_distinct_sources": 3.0,
+        "avg_distinct_parents": 4.0,
+        "avg_facet_coverage": null,
+        "channel_counts": {},
+        "optional_unavailable_counts": {},
+        "median_hit_rate": 1.0,
+        "worst_hit_rate": 1.0,
+        "median_context_precision": 0.25,
+        "worst_context_precision": 0.25,
+        "median_context_recall": 1.0,
+        "worst_context_recall": 1.0,
+        "median_answer_overlap_advisory": 0.9015851637044248,
+        "worst_answer_overlap_advisory": 0.9015851637044248,
+        "median_mrr": 1.0,
+        "worst_mrr": 1.0,
+        "median_ndcg": 1.0,
+        "worst_ndcg": 1.0,
+        "first_query_ms": 2538.0915910027397,
+        "cold_ms": 2538.0915910027397,
+        "warm_p50_ms": 89.90426799937268,
+        "warm_p95_ms": 106.73937699903036
+      }
+    }
+  ],
+  "order_independence": {
+    "passed": true,
+    "tolerance": 1e-09,
+    "comparisons": {
+      "builtin_general/control": {
+        "median_hit_rate": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_context_precision": {
+          "ab": 0.25,
+          "ba": 0.25,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_context_recall": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_mrr": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_ndcg": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        }
+      },
+      "builtin_general/treatment": {
+        "median_hit_rate": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_context_precision": {
+          "ab": 0.25,
+          "ba": 0.25,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_context_recall": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_mrr": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        },
+        "median_ndcg": {
+          "ab": 1.0,
+          "ba": 1.0,
+          "delta": 0.0,
+          "passed": true
+        }
+      }
+    }
+  },
+  "promotion": {
+    "passed": true,
+    "datasets": {
+      "builtin_general": {
+        "passed": true,
+        "quality_losses": {
+          "median_hit_rate": 0.0,
+          "median_context_precision": 0.0,
+          "median_context_recall": 0.0,
+          "median_mrr": 0.0,
+          "median_ndcg": 0.0
+        },
+        "warm_p95_ratio": 0.7523583817506218
+      }
+    }
+  },
+  "comparison_eligible": true,
+  "model_fingerprint_kind": "configuration_only; actual identity in each run"
+}

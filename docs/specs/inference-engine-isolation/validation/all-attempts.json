@@ -1,0 +1,276 @@
+[
+  {
+    "scene": "scene-1-A",
+    "case": "ih2_01",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 390.7291890027409,
+    "observed_wall_ms": 2354.843326000264,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 784,
+      "eval_count": 201,
+      "prompt_eval_duration": 255138634,
+      "eval_duration": 1887845042,
+      "load_duration": 101754374,
+      "total_duration": 2353949062
+    }
+  },
+  {
+    "scene": "scene-1-A",
+    "case": "ih2_02",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 331.91542599888635,
+    "observed_wall_ms": 2825.7338449984672,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 828,
+      "eval_count": 257,
+      "prompt_eval_duration": 250172355,
+      "eval_duration": 2412721008,
+      "load_duration": 75727071,
+      "total_duration": 2824919661
+    }
+  },
+  {
+    "scene": "scene-1-A",
+    "case": "ih2_05",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 331.75182299964945,
+    "observed_wall_ms": 4422.279366001021,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 757,
+      "eval_count": 421,
+      "prompt_eval_duration": 251699839,
+      "eval_duration": 3958390056,
+      "load_duration": 73266027,
+      "total_duration": 4421420235
+    }
+  },
+  {
+    "scene": "scene-1-A",
+    "case": "ih2_08",
+    "status": "observed",
+    "normal_complete": false,
+    "first_body_ms": 37105.561134998425,
+    "observed_wall_ms": 60000.47957999777,
+    "done_reason": null,
+    "error": "TimeoutError",
+    "usage": null
+  },
+  {
+    "scene": "scene-2-B",
+    "case": "ih2_01",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 18618.748124001286,
+    "observed_wall_ms": 20994.709044000047,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 784,
+      "eval_count": 204,
+      "prompt_eval_duration": 18452957000,
+      "eval_duration": 2376376000,
+      "load_duration": 157956367,
+      "total_duration": 20993750985
+    }
+  },
+  {
+    "scene": "scene-2-B",
+    "case": "ih2_02",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 379.24125700010336,
+    "observed_wall_ms": 2569.539653002721,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 828,
+      "eval_count": 269,
+      "prompt_eval_duration": 130770999,
+      "eval_duration": 2190514000,
+      "load_duration": 154976436,
+      "total_duration": 2568775115
+    }
+  },
+  {
+    "scene": "scene-2-B",
+    "case": "ih2_05",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 357.36684699804755,
+    "observed_wall_ms": 3050.332670998614,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 757,
+      "eval_count": 334,
+      "prompt_eval_duration": 109344000,
+      "eval_duration": 2693219000,
+      "load_duration": 154721289,
+      "total_duration": 3049594374
+    }
+  },
+  {
+    "scene": "scene-2-B",
+    "case": "ih2_08",
+    "status": "observed",
+    "normal_complete": false,
+    "first_body_ms": 28881.961912000406,
+    "observed_wall_ms": 30341.645669999707,
+    "done_reason": "length",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 404,
+      "eval_count": 3692,
+      "prompt_eval_duration": 102280000,
+      "eval_duration": 29996901000,
+      "load_duration": 152289635,
+      "total_duration": 30340904302
+    }
+  },
+  {
+    "scene": "scene-3-B",
+    "case": "ih2_01",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 383.18417000118643,
+    "observed_wall_ms": 2017.8576200014504,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 784,
+      "eval_count": 204,
+      "prompt_eval_duration": 219739000,
+      "eval_duration": 1634849000,
+      "load_duration": 156903082,
+      "total_duration": 2017067446
+    }
+  },
+  {
+    "scene": "scene-3-B",
+    "case": "ih2_02",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 357.38542299804976,
+    "observed_wall_ms": 2518.0167369981064,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 828,
+      "eval_count": 269,
+      "prompt_eval_duration": 128061000,
+      "eval_duration": 2161003000,
+      "load_duration": 159078099,
+      "total_duration": 2517264737
+    }
+  },
+  {
+    "scene": "scene-3-B",
+    "case": "ih2_05",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 358.26845199699164,
+    "observed_wall_ms": 3043.8714969968714,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 757,
+      "eval_count": 334,
+      "prompt_eval_duration": 108762000,
+      "eval_duration": 2685799000,
+      "load_duration": 151877824,
+      "total_duration": 3043130111
+    }
+  },
+  {
+    "scene": "scene-3-B",
+    "case": "ih2_08",
+    "status": "observed",
+    "normal_complete": false,
+    "first_body_ms": 28834.09296299942,
+    "observed_wall_ms": 30293.25792799864,
+    "done_reason": "length",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 404,
+      "eval_count": 3692,
+      "prompt_eval_duration": 103280000,
+      "eval_duration": 29945978000,
+      "load_duration": 153814076,
+      "total_duration": 30292530640
+    }
+  },
+  {
+    "scene": "scene-4-A",
+    "case": "ih2_01",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 361.954848998721,
+    "observed_wall_ms": 2341.220820999297,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 784,
+      "eval_count": 201,
+      "prompt_eval_duration": 250877558,
+      "eval_duration": 1899926430,
+      "load_duration": 75640805,
+      "total_duration": 2340156534
+    }
+  },
+  {
+    "scene": "scene-4-A",
+    "case": "ih2_02",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 354.2999109995435,
+    "observed_wall_ms": 2839.0498319968174,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 828,
+      "eval_count": 257,
+      "prompt_eval_duration": 274209386,
+      "eval_duration": 2406713478,
+      "load_duration": 73009193,
+      "total_duration": 2838187409
+    }
+  },
+  {
+    "scene": "scene-4-A",
+    "case": "ih2_05",
+    "status": "observed",
+    "normal_complete": true,
+    "first_body_ms": 314.17083400083357,
+    "observed_wall_ms": 4392.395793001924,
+    "done_reason": "stop",
+    "error": null,
+    "usage": {
+      "prompt_eval_count": 757,
+      "eval_count": 421,
+      "prompt_eval_duration": 233003153,
+      "eval_duration": 3948612408,
+      "load_duration": 75287919,
+      "total_duration": 4391656798
+    }
+  },
+  {
+    "scene": "scene-4-A",
+    "case": "ih2_08",
+    "status": "observed",
+    "normal_complete": false,
+    "first_body_ms": 37108.48459599947,
+    "observed_wall_ms": 60000.43106299927,
+    "done_reason": null,
+    "error": "TimeoutError",
+    "usage": null
+  }
+]

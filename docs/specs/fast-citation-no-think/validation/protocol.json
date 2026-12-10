@@ -1,0 +1,136 @@
+{
+  "baseline_commit": "0df4d53",
+  "model": "qwen3:14b",
+  "temperature": 0,
+  "variants": {
+    "A": {
+      "fast_no_think": false,
+      "fast_citation_prompt": false
+    },
+    "N": {
+      "fast_no_think": true,
+      "fast_citation_prompt": false
+    },
+    "P": {
+      "fast_no_think": false,
+      "fast_citation_prompt": true
+    },
+    "F": {
+      "fast_no_think": true,
+      "fast_citation_prompt": true
+    }
+  },
+  "pilot": {
+    "dataset": "regression.json",
+    "concurrencies": [
+      1
+    ],
+    "order": [
+      "A",
+      "N",
+      "P",
+      "F"
+    ],
+    "passes": 1
+  },
+  "paired": {
+    "dataset": "paired-corpus.json",
+    "concurrencies": [
+      1,
+      4
+    ],
+    "orders": [
+      [
+        "A",
+        "F"
+      ],
+      [
+        "F",
+        "A"
+      ],
+      [
+        "A",
+        "F"
+      ]
+    ],
+    "passes_per_fresh_runtime": 1,
+    "planned_attempts": 144
+  },
+  "isolation": "fresh owned runtime/storage/index/session per arm and concurrency; serial runs; identical short model warmup",
+  "fixed_off": [
+    "RAG_QUERY_PLANNING_ENABLED",
+    "CONTROL_LLM_NO_THINK_ENABLED",
+    "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED",
+    "RAG_DIRECT_RETRIEVAL_ENABLED",
+    "RETRIEVAL_CANDIDATE_FUNNEL_ENABLED",
+    "RETRIEVAL_COMPARISON_FACETS_ENABLED"
+  ],
+  "quality_gate": "every candidate sample passes necessary facts/completeness/constraints/refusal/citation support and localization, no new regression vs paired baseline; unknown never treated as correct refusal or zero",
+  "latency_gate": {
+    "combined_p50_reduction_min": 0.2,
+    "per_pair_p50_direction": "all three pairs improve for each concurrency",
+    "combined_p95_regression_max": 0.05,
+    "metric": "first nonempty checked SSE body; all failures/unavailable/missing bodies retained",
+    "point_estimates_only": true
+  },
+  "stop": "no default promotion after substantive regression or unstable benefit; no holdout-driven prompt tuning; retain all raw attempts",
+  "promotion_scope": "only local loopback Ollama:11434/v1 qwen3:14b + general, and valid enabled citation rules; explicit false rolls back",
+  "limitations": [
+    "synthetic controls plus known regressions, not unknown business quality guarantee",
+    "provider cache and external shared load uncontrolled",
+    "Fast semantic judge remains unexecuted; independent Agent review is not external human blind review"
+  ],
+  "common_code_fix": "All four arms include the Fast-only valid evidence-number source-check fix; A means legacy prompt and reasoning configuration, not byte-identical 0df4d53 code.",
+  "implementation_commit": "db47353",
+  "development_revision": {
+    "used": 1,
+    "prompt_version": 2,
+    "reason": "first F pilot omitted runtime basis from a maintenance interval; all three independent reviews rejected full quality gate",
+    "original_reports": "data/performance-runs/fast-citation-pilot-{A,N,P,F}/acceptance.json",
+    "new_pilot_reports": "data/performance-runs/fast-citation-v2-pilot-{A,N,P,F}/acceptance.json",
+    "heldout_calls_before_revision": 0,
+    "further_prompt_tuning": false
+  },
+  "pilot_v2_decision": {
+    "gate": "failed",
+    "reason": "candidate comparison omits the explicit comparison conclusion required by frozen v4",
+    "promotion": "not attempted; both defaults remain false",
+    "heldout_calls": 0
+  },
+  "diagnostic_followup": {
+    "dataset": "regression.json",
+    "concurrencies": [
+      1,
+      4
+    ],
+    "orders": [
+      [
+        "A",
+        "F"
+      ],
+      [
+        "F",
+        "A"
+      ],
+      [
+        "A",
+        "F"
+      ]
+    ],
+    "passes_per_fresh_runtime": 1,
+    "planned_attempts": 72,
+    "purpose": "repeatability and latency diagnosis only; cannot reverse the pilot failure or permit promotion",
+    "prompt_tuning": false
+  },
+  "prompt_v2_implementation_commit": "438b187",
+  "diagnostic_pre_run_commit": "a52d602",
+  "final_decision": {
+    "diagnostic_attempts": 72,
+    "heldout_calls": 0,
+    "candidate_citation_support": "36/36",
+    "candidate_completeness": "30/36",
+    "quality_gate_passed": false,
+    "defaults_enabled": false,
+    "report": "results.md"
+  }
+}

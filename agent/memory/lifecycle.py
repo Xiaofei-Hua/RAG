@@ -14,6 +14,9 @@ def create_memory_store_hook() -> Callable:
     def after_generate(skill_name: str, context: SkillContext, result: SkillResult):
         if skill_name != "generate":
             return
+        evidence = context.shared_state.get("generation_evidence", [])
+        if any(item.get("metadata", {}).get("correction_id") for item in evidence):
+            return
         try:
             question = context.question
             answer = ""
@@ -42,7 +45,13 @@ def create_memory_enrichment_hook() -> Callable:
             if not question:
                 return None
             store = get_memory_store()
-            query = MemoryQuery(query=question, limit=5)
+            from agent.memory.types import MemoryType
+
+            query = MemoryQuery(
+                query=question,
+                limit=5,
+                memory_types=[MemoryType.FACT, MemoryType.PREFERENCE, MemoryType.EPISODE],
+            )
             memories = store.retrieve(query)
             if memories:
                 relevant = [

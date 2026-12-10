@@ -23,6 +23,10 @@ from dataclasses import dataclass, field
 from langchain_core.caches import InMemoryCache
 from langchain_core.language_models import BaseChatModel
 
+from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
+from models.inference_engine import local_inference_engine
+from models.local_rag_policy import bounded_local_rag, control_kwargs
 from models.scheduled_chat_model import ScheduledChatOpenAI as ChatOpenAI
 from utils.env_utils import (
     LLM_MAX_RETRIES,
@@ -64,6 +68,7 @@ class LLMConfig:
     max_tokens: int = LLM_MAX_TOKENS
     timeout: float = LLM_TIMEOUT
     max_retries: int = LLM_MAX_RETRIES
+    ollama_token_limit_compat: bool | None = None
 
     # API settings
     api_key: str | None = None
@@ -74,8 +79,10 @@ class LLMConfig:
             self.api_key = OPENAI_API_KEY or "ollama"
         if self.base_url is None:
             self.base_url = OPENAI_BASE_URL or "http://localhost:11434/v1"
-        if LLM_MODEL is not None:
-            self.model_name = LLM_MODEL
+        if self.ollama_token_limit_compat is None:
+            self.ollama_token_limit_compat = rag_enabled(
+                "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", endpoint=self.base_url, model=self.model_name
+            )
 
 
 @dataclass
@@ -93,6 +100,24 @@ class WebSearchConfig:
 # =============================================================================
 # Model Factories
 # =============================================================================
+
+
+class _OllamaChatOpenAI(ChatOpenAI):
+    """Serialize the provider's max_tokens key after invocation options merge."""
+
+    def _get_request_payload(self, input_, *, stop=None, **kwargs):
+        payload = super()._get_request_payload(input_, stop=stop, **kwargs)
+        if "max_completion_tokens" in payload:
+            payload["max_tokens"] = payload.pop("max_completion_tokens")
+        return payload
+
+
+def _model_class(config: LLMConfig):
+    engine = local_inference_engine(config.base_url)
+    if engine == "ollama" and config.ollama_token_limit_compat:
+        return _OllamaChatOpenAI
+    return ChatOpenAI
+
 
 # Global instances (lazy loaded)
 _llm_instance: BaseChatModel | None = None
@@ -122,15 +147,12 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
 
         log.info(f"Creating LLM instance: model={cfg.model_name}")
 
-        from models.local_rag_policy import bounded_local_rag
-
-        policy = bounded_local_rag(cfg)
-        _llm_instance = ChatOpenAI(
+        _llm_instance = _model_class(cfg)(
             model=cfg.model_name,
             temperature=cfg.temperature,
             max_tokens=cfg.max_tokens,
             timeout=cfg.timeout,
-            max_retries=0 if policy else cfg.max_retries,
+            max_retries=0 if bounded_local_rag(cfg) else cfg.max_retries,
             api_key=cfg.api_key,
             base_url=cfg.base_url,
             cache=_llm_cache,
@@ -139,6 +161,72 @@ def get_llm(config: LLMConfig | None = None) -> BaseChatModel:
         log.debug("LLM instance created successfully")
 
     return _llm_instance
+
+
+def bind_task_policy(runnable, purpose: str, *, source, no_think: bool | None = None):
+    """Apply opt-in local model options after structured-output construction."""
+    if purpose in {"intent", "planning", "agent", "grade", "rewrite"}:
+        policy = control_kwargs(source)
+        if policy:
+            return runnable.bind(**policy)
+    identity = model_identity(source)
+    if purpose in {"agent", "rewrite"}:
+        from core.prompts.domain_profile import personal_rag_enabled
+
+        if not personal_rag_enabled("PERSONAL_RAG_CONTROL_ENABLED", **identity):
+            return runnable
+    if purpose not in {"intent", "grade", "fast", "judge", "generate", "agent", "rewrite"}:
+        return runnable
+    flag = {
+        "agent": "PERSONAL_RAG_CONTROL_ENABLED",
+        "rewrite": "PERSONAL_RAG_CONTROL_ENABLED",
+        "fast": "FAST_LLM_NO_THINK_ENABLED",
+        "generate": "DEEP_EVIDENCE_LED_GENERATION_ENABLED",
+        "judge": "JUDGE_LLM_NO_THINK_ENABLED",
+    }.get(purpose, "CONTROL_LLM_NO_THINK_ENABLED")
+    if no_think is None:
+        no_think = rag_enabled(flag, **identity)
+    token_compat = rag_enabled("OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED", **identity)
+    if not (no_think or token_compat):
+        return runnable
+    try:
+        engine = local_inference_engine(getattr(source, "openai_api_base", ""))
+        if engine is None:
+            return runnable
+        from langchain_core.runnables import RunnableLambda
+        from openai import BadRequestError
+
+        from core import request_budget as work
+
+        options = {"reasoning_effort": "none"} if no_think else {}
+        limit = getattr(source, "max_tokens", None)
+        if (
+            engine == "ollama"
+            and token_compat
+            and purpose != "judge"
+            and not isinstance(source, _OllamaChatOpenAI)
+            and type(limit) is int
+            and limit > 0
+        ):
+            body = dict(getattr(source, "extra_body", None) or {})
+            body.setdefault("max_tokens", limit)
+            options["extra_body"] = body
+        if not options:
+            return runnable
+        if purpose == "judge":
+            return runnable.bind(**options)
+
+        def active_input(value):
+            work.check_active()
+            return value
+
+        legacy = RunnableLambda(active_input) | runnable
+        return runnable.bind(**options).with_fallbacks(
+            [legacy], exceptions_to_handle=(BadRequestError,)
+        )
+    except Exception as exc:
+        log.warning("Task model policy unavailable: {}", type(exc).__name__)
+        return runnable
 
 
 def get_web_search_tool(config: WebSearchConfig | None = None):
@@ -212,7 +300,7 @@ def create_custom_llm(
     """
     config = LLMConfig(model_name=model_name, temperature=temperature, **kwargs)
 
-    return ChatOpenAI(
+    return _model_class(config)(
         model=config.model_name,
         temperature=config.temperature,
         max_tokens=config.max_tokens,

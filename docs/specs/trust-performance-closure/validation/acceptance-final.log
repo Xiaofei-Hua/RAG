@@ -1,0 +1,13 @@
+fast concurrency=1 pass=1: 4/4 quality passes
+fast concurrency=1 pass=2: 4/4 quality passes
+fast concurrency=2 pass=1: 4/4 quality passes
+fast concurrency=2 pass=2: 4/4 quality passes
+fast concurrency=4 pass=1: 4/4 quality passes
+fast concurrency=4 pass=2: 4/4 quality passes
+thinking concurrency=1 pass=1: 4/4 quality passes
+thinking concurrency=1 pass=2: 4/4 quality passes
+thinking concurrency=2 pass=1: 4/4 quality passes
+thinking concurrency=2 pass=2: 4/4 quality passes
+thinking concurrency=4 pass=1: 4/4 quality passes
+thinking concurrency=4 pass=2: 4/4 quality passes
+/tmp/rag-closure-real-20261022-v4/acceptance.json

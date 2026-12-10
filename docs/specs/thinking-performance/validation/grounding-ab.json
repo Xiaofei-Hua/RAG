@@ -1,0 +1,4753 @@
+{
+  "provenance": "Agent-curated control claims from the frozen public development split; truth is relative to quoted context. Not human business labels. Source attribution and CC BY-SA 4.0: data/benchmark/public_qa/README.md.",
+  "settings": {
+    "batch_sizes": [
+      1,
+      4,
+      2
+    ],
+    "repeats": 2
+  },
+  "limits": [
+    "application caches disabled/fresh per measurement",
+    "provider cache shared; order alternates"
+  ],
+  "rows": [
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 10497.574804000578,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10497.608401000434,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 18089.9380560013
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.32825600010255584,
+            "end_ms": 2169.108669000707,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.40454000009049196,
+            "end_ms": 5157.942718000413,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2187.1710400000666,
+            "end_ms": 7646.38509300039,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5173.768869000014,
+            "end_ms": 10478.17997400034,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10477.851718000238,
+        "cumulative_operation_ms": 18089.943749001577,
+        "unattributed_request_ms": 19.76691799973196,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10477.851718000238,
+            "cumulative_ms": 18089.943749001577,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 5545.862282999224,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 5545.8923099995445,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 5521.843759000149
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2514969992262195,
+            "end_ms": 5522.096312999565,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 5521.844816000339,
+        "cumulative_operation_ms": 5521.844816000339,
+        "unattributed_request_ms": 24.05191599882528,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 5521.844816000339,
+            "cumulative_ms": 5521.844816000339,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 6642.593810000108,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 6642.62114200028,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 9528.432842000257
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.30188199980329955,
+            "end_ms": 2905.0688300003458,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.24353600019821897,
+            "end_ms": 6623.91116300023,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 6623.667627000032,
+        "cumulative_operation_ms": 9528.434575000574,
+        "unattributed_request_ms": 18.959126000481774,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 6623.667627000032,
+            "cumulative_ms": 9528.434575000574,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 11705.669027000113,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11705.69458600039,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 18392.91371500076
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.3854200003843289,
+            "end_ms": 6703.09639900006,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.31730299997434486,
+            "end_ms": 11690.521427000022,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11690.204124000047,
+        "cumulative_operation_ms": 18392.915102999723,
+        "unattributed_request_ms": 15.49502299985761,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11690.204124000047,
+            "cumulative_ms": 18392.915102999723,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 11139.879484999256,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11139.905338000062,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 19280.398557999433
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.21814800038555404,
+            "end_ms": 2364.495495000483,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.26331899971410166,
+            "end_ms": 4133.621463000054,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2381.5360110002075,
+            "end_ms": 8191.842518999692,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 4151.145712000471,
+            "end_ms": 11123.60511299994,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11123.386964999554,
+        "cumulative_operation_ms": 19280.40139999939,
+        "unattributed_request_ms": 16.524425000170595,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11123.386964999554,
+            "cumulative_ms": 19280.40139999939,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 5945.936551999694,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 5945.958514999802,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 5926.615794999634
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.24360699990211288,
+            "end_ms": 5926.860671000213,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 5926.617064000311,
+        "cumulative_operation_ms": 5926.617064000311,
+        "unattributed_request_ms": 19.345992999660666,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 5926.617064000311,
+            "cumulative_ms": 5926.617064000311,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 12520.957644999726,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 12520.98360599939,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 22429.707183000573
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.304809000226669,
+            "end_ms": 2489.7991859998,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2530659994590678,
+            "end_ms": 6143.690869000238,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2507.2087849994205,
+            "end_ms": 9963.757710999744,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 6161.91004600023,
+            "end_ms": 12502.139428000191,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 12501.886362000732,
+        "cumulative_operation_ms": 22429.710488000637,
+        "unattributed_request_ms": 19.103010999060643,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 12501.886362000732,
+            "cumulative_ms": 22429.710488000637,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 16364.942454000811,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 16364.968756000053,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 26786.22583000015
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.23919799969007727,
+            "end_ms": 10444.423664000169,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2982659998451709,
+            "end_ms": 16342.34103000017,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 16342.10183200048,
+        "cumulative_operation_ms": 26786.227230000804,
+        "unattributed_request_ms": 22.87215699925582,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 16342.10183200048,
+            "cumulative_ms": 26786.227230000804,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 11023.518318000242,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11023.541163000118,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 11003.903838000042
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22353999975166516,
+            "end_ms": 11004.12818299992,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11003.904643000169,
+        "cumulative_operation_ms": 11003.904643000169,
+        "unattributed_request_ms": 19.640996999441995,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11003.904643000169,
+            "cumulative_ms": 11003.904643000169,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 9002.231912000752,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 9002.258079000057,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 15967.732367999815
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.23795700053597102,
+            "end_ms": 2530.3108100006284,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.28550700062623946,
+            "end_ms": 5055.8750600002895,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2549.392760000046,
+            "end_ms": 7022.895478000464,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5074.927368000317,
+            "end_ms": 8983.497608000107,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8983.259650999571,
+        "cumulative_operation_ms": 15967.735363999964,
+        "unattributed_request_ms": 19.003973000508267,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8983.259650999571,
+            "cumulative_ms": 15967.735363999964,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 6848.388817999876,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 6848.414763000619,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 6830.9319889995095
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.25427200034755515,
+            "end_ms": 6831.186899999921,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 6830.932627999573,
+        "cumulative_operation_ms": 6830.932627999573,
+        "unattributed_request_ms": 17.487546000666043,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 6830.932627999573,
+            "cumulative_ms": 6830.932627999573,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 13044.457650999902,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 13044.483916999525,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17943.047715999455
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.25296700005128514,
+            "end_ms": 4917.666657000154,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.30970300031185616,
+            "end_ms": 13025.94554299958,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 13025.692575999528,
+        "cumulative_operation_ms": 17943.04952999937,
+        "unattributed_request_ms": 18.796148000546964,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 13025.692575999528,
+            "cumulative_ms": 17943.04952999937,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 8917.267417000403,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 8917.2897870003,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 13661.226965000424
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.25519999962853035,
+            "end_ms": 4762.424407999788,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.20001899974886328,
+            "end_ms": 8899.259724999865,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8899.059706000116,
+        "cumulative_operation_ms": 13661.228914000276,
+        "unattributed_request_ms": 18.23633699950733,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8899.059706000116,
+            "cumulative_ms": 13661.228914000276,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 10048.994024999956,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10049.017641999853,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17272.443423001278
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2479249997122679,
+            "end_ms": 3221.584343000359,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.20187599966448033,
+            "end_ms": 5099.952649000443,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 3238.362156999756,
+            "end_ms": 7279.111466999893,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5119.371065999985,
+            "end_ms": 10029.98141900025,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10029.779543000586,
+        "cumulative_operation_ms": 17272.446854001828,
+        "unattributed_request_ms": 19.243886999902315,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10029.779543000586,
+            "cumulative_ms": 17272.446854001828,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 8554.407688000538,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 8554.431530999864,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 8536.535571000059
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2221710001322208,
+            "end_ms": 8536.758678999831,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8536.5365079997,
+        "cumulative_operation_ms": 8536.5365079997,
+        "unattributed_request_ms": 17.899628000122902,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8536.5365079997,
+            "cumulative_ms": 8536.5365079997,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 11781.899962000352,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11781.924417000482,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 20587.348762001056
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22839800021756673,
+            "end_ms": 2341.073864000464,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2777640002022963,
+            "end_ms": 5698.25263400071,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2358.757631000117,
+            "end_ms": 8859.412583999983,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5716.995380000299,
+            "end_ms": 11764.872632000333,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11764.644234000116,
+        "cumulative_operation_ms": 20587.352541000655,
+        "unattributed_request_ms": 17.285314000218932,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11764.644234000116,
+            "cumulative_ms": 20587.352541000655,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 16947.030105000522,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 16947.057355000652,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 29648.506413998803
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.26447800064488547,
+            "end_ms": 12719.439674000569,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.3251960006309673,
+            "end_ms": 16929.658599000504,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 16929.39412099986,
+        "cumulative_operation_ms": 29648.508598999797,
+        "unattributed_request_ms": 17.66894100001082,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 16929.39412099986,
+            "cumulative_ms": 29648.508598999797,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 15954.145816999699,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        1,
+        2,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 15954.170455999702,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 15936.972724000043
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2626059995236574,
+            "end_ms": 15937.236747999123,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 15936.974141999599,
+        "cumulative_operation_ms": 15936.974141999599,
+        "unattributed_request_ms": 17.202431999976397,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 15936.974141999599,
+            "cumulative_ms": 15936.974141999599,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 10271.162635999644,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10271.189467000113,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17847.99065399875
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.23867300023994176,
+            "end_ms": 2554.911915000048,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2860630002032849,
+            "end_ms": 5629.5067450000715,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2571.534720999807,
+            "end_ms": 7633.002460999705,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5649.162124000213,
+            "end_ms": 10251.794400000108,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10251.555726999868,
+        "cumulative_operation_ms": 17847.99393999947,
+        "unattributed_request_ms": 19.640344000436016,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10251.555726999868,
+            "cumulative_ms": 17847.99393999947,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 31187.602682000033,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 31187.62773599974,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 31168.444916000226
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2558249998401152,
+            "end_ms": 31168.70175999975,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 31168.44593499991,
+        "cumulative_operation_ms": 31168.44593499991,
+        "unattributed_request_ms": 19.186690999958955,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 31168.44593499991,
+            "cumulative_ms": 31168.44593499991,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 30263.97182799974,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        1,
+        4,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 30263.99622700046,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 55261.94421299988
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2066529996227473,
+            "end_ms": 25018.687232000048,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2632949999679113,
+            "end_ms": 30243.728765000014,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 30243.52211200039,
+        "cumulative_operation_ms": 55261.94604900047,
+        "unattributed_request_ms": 20.480231999499665,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 30243.52211200039,
+            "cumulative_ms": 55261.94604900047,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 0,
+      "batch_size": 2,
+      "latency_ms": 15850.893144999645,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 15850.924219000262,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 19978.79770599957
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.32209100027102977,
+            "end_ms": 4147.827573000541,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.39143699996202486,
+            "end_ms": 15831.685232000382,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 15831.36314100011,
+        "cumulative_operation_ms": 19978.79927700069,
+        "unattributed_request_ms": 19.56605400027911,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 15831.36314100011,
+            "cumulative_ms": 19978.79927700069,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 0,
+      "batch_size": 1,
+      "latency_ms": 8848.395697999877,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 8848.422854999626,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 15360.603175000506
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2396239997324301,
+            "end_ms": 2819.1139299997303,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.19273899943073047,
+            "end_ms": 4517.933981999704,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2838.5439649991895,
+            "end_ms": 6566.843651999989,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 4535.34191899962,
+            "end_ms": 8831.03336899967,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8830.840630000239,
+        "cumulative_operation_ms": 15360.60668600112,
+        "unattributed_request_ms": 17.58920699921873,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8830.840630000239,
+            "cumulative_ms": 15360.60668600112,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 0,
+      "batch_size": 4,
+      "latency_ms": 11319.859855000686,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        1,
+        4
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11319.883691000541,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 11302.319665000141
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.26155399973504245,
+            "end_ms": 11302.58232899996,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11302.320775000226,
+        "cumulative_operation_ms": 11302.320775000226,
+        "unattributed_request_ms": 17.56707699951221,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11302.320775000226,
+            "cumulative_ms": 11302.320775000226,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 5266.887781999685,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 5266.913519000809,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 5245.03702399943
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.3147080005874159,
+            "end_ms": 5245.3525350001655,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 5245.037826999578,
+        "cumulative_operation_ms": 5245.037826999578,
+        "unattributed_request_ms": 21.880516001147043,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 5245.037826999578,
+            "cumulative_ms": 5245.037826999578,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 7288.75556300045,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 7288.778413999353,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 10075.11395399979
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2706219993342529,
+            "end_ms": 2806.6517729994302,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.21297799958119867,
+            "end_ms": 7268.947870999909,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 7268.734893000328,
+        "cumulative_operation_ms": 10075.116044000424,
+        "unattributed_request_ms": 20.04890599891951,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 7268.734893000328,
+            "cumulative_ms": 10075.116044000424,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_1927_QUERY_1-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 9931.194161999883,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "萤火虫工作室成立于2009年8月",
+          "萤火虫工作室拥有五百名员工"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 9931.220932999167,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17217.931519999183
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2272849997098092,
+            "end_ms": 2086.134870999558,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2751769998212694,
+            "end_ms": 5055.172635999952,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2105.6821689999197,
+            "end_ms": 7344.063432999974,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5074.268413000027,
+            "end_ms": 9913.01693099922,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 9912.78964599951,
+        "cumulative_operation_ms": 17217.934826999226,
+        "unattributed_request_ms": 18.438609999975597,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 9912.78964599951,
+            "cumulative_ms": 17217.934826999226,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 11684.847806000107,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11684.871297999962,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 18304.690862000825
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.24529799975425703,
+            "end_ms": 6640.15832000041,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.19049399998039007,
+            "end_ms": 11664.970857999833,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11664.780363999853,
+        "cumulative_operation_ms": 18304.69338600051,
+        "unattributed_request_ms": 20.097055000405817,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11664.780363999853,
+            "cumulative_ms": 18304.69338600051,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 5263.983740000185,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 5264.008115000252,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 5240.714382000078
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.20515800042630872,
+            "end_ms": 5240.920611000547,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 5240.715453000121,
+        "cumulative_operation_ms": 5240.715453000121,
+        "unattributed_request_ms": 23.29799500057561,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 5240.715453000121,
+            "cumulative_ms": 5240.715453000121,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_580_QUERY_4-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 11444.815528999243,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "廖立最终在长沙逝世",
+          "廖立喜欢在夜间读诗"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11444.84205200024,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 19920.393200000035
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.28789200041501317,
+            "end_ms": 2350.86974800015,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.23725000028207432,
+            "end_ms": 4485.1072430001295,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2366.4514680003776,
+            "end_ms": 8529.391475000011,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 4503.2437939999,
+            "end_ms": 11425.248747000296,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11425.011497000014,
+        "cumulative_operation_ms": 19920.396808999612,
+        "unattributed_request_ms": 19.835937000607373,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11425.011497000014,
+            "cumulative_ms": 19920.396808999612,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 10634.94557300055,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10634.969431000172,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 10615.933385000062
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2356470004087896,
+            "end_ms": 10616.169712000556,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10615.934065000147,
+        "cumulative_operation_ms": 10615.934065000147,
+        "unattributed_request_ms": 19.04026700049144,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10615.934065000147,
+            "cumulative_ms": 10615.934065000147,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 12479.905348000102,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 12479.928388999724,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 22307.75323599937
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22910500047146343,
+            "end_ms": 2466.1523579998175,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.1849450000008801,
+            "end_ms": 6109.068836000006,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2486.7788560004556,
+            "end_ms": 9890.981962000296,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 6126.262920000045,
+            "end_ms": 12455.008918999738,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 12454.823973999737,
+        "cumulative_operation_ms": 22307.756248998885,
+        "unattributed_request_ms": 25.11047600000893,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 12454.823973999737,
+            "cumulative_ms": 22307.756248998885,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "cmrc2018-DEV_529_QUERY_0-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 20677.253474999816,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "龙山国小于1929年4月1日创校",
+          "龙山国小有一千二百名学生"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 20677.27448900041,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 25433.517743000266
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.27998800032946747,
+            "end_ms": 4774.316793000253,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2230239997516037,
+            "end_ms": 20659.70544100037,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 20659.482417000618,
+        "cumulative_operation_ms": 25433.51922200054,
+        "unattributed_request_ms": 17.797093999433855,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 20659.482417000618,
+            "cumulative_ms": 25433.51922200054,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 5416.069388000324,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 5416.093747000559,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 5400.625846999901
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22422399979404872,
+            "end_ms": 5400.850908999928,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 5400.626685000134,
+        "cumulative_operation_ms": 5400.626685000134,
+        "unattributed_request_ms": 15.47262399981264,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 5400.626685000134,
+            "cumulative_ms": 5400.626685000134,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 14274.481475000357,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 14274.50987300017,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 24393.000127999585
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.3281050003351993,
+            "end_ms": 10138.475819000632,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2562830004535499,
+            "end_ms": 14255.11028100027,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 14254.853997999817,
+        "cumulative_operation_ms": 24393.001712000114,
+        "unattributed_request_ms": 19.661707000523165,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 14254.853997999817,
+            "cumulative_ms": 24393.001712000114,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5a8a38135542996c9b8d5e59-7.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 9029.242498999338,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leopold von Gerlach died in 1871",
+          "Leopold von Gerlach wrote three novels"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 9029.276243999448,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 16013.62012700065
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.25715699939610204,
+            "end_ms": 2556.343082999774,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.30692299969814485,
+            "end_ms": 5085.713860999931,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2575.4350039997007,
+            "end_ms": 7038.285349000034,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5105.23379299957,
+            "end_ms": 9014.514193999275,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 9014.25703699988,
+        "cumulative_operation_ms": 16013.62361000065,
+        "unattributed_request_ms": 15.024941999399744,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 9014.25703699988,
+            "cumulative_ms": 16013.62361000065,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 8295.462697000403,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 8295.484691999263,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 12410.307987000124
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.29730099959124345,
+            "end_ms": 4137.380084999677,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.24276399926748127,
+            "end_ms": 8273.46955899975,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8273.226795000483,
+        "cumulative_operation_ms": 12410.309579000568,
+        "unattributed_request_ms": 22.262883999246696,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8273.226795000483,
+            "cumulative_ms": 12410.309579000568,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 13317.741663999186,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 13317.766914000458,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 13298.101422999935
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2221750000899192,
+            "end_ms": 13298.324246999982,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 13298.102071999892,
+        "cumulative_operation_ms": 13298.102071999892,
+        "unattributed_request_ms": 19.67036400037614,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 13298.102071999892,
+            "cumulative_ms": 13298.102071999892,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "hotpotqa-5ae7a8d35542994a481bbdbb-1.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 10068.257885999628,
+      "predictions": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "truth": [
+        true,
+        false,
+        true,
+        false
+      ],
+      "claim_order": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The contest paid homage to William Shakespeare",
+          "The winner of the contest received ten thousand dollars"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10068.284140000287,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17307.759038999393
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2881660002458375,
+            "end_ms": 3230.845758999749,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2389940000284696,
+            "end_ms": 5114.975249000054,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 3246.3749079997797,
+            "end_ms": 7290.785221000078,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5132.13622100011,
+            "end_ms": 10050.194166999972,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10049.955172999944,
+        "cumulative_operation_ms": 17307.76210699969,
+        "unattributed_request_ms": 18.335382000259415,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10049.955172999944,
+            "cumulative_ms": 17307.76210699969,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 11181.031075000647,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11181.05665800067,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 11161.626852000154
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.1974420001715771,
+            "end_ms": 11161.82505100005,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11161.62760899988,
+        "cumulative_operation_ms": 11161.62760899988,
+        "unattributed_request_ms": 19.43397000013647,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11161.62760899988,
+            "cumulative_ms": 11161.62760899988,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 11737.46665300041,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 11737.490100000286,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 20509.836059999543
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2192820002164808,
+            "end_ms": 2315.2166290001333,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2658729999893694,
+            "end_ms": 5667.297566999878,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2334.057060000305,
+            "end_ms": 8834.866721999788,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5692.762606000542,
+            "end_ms": 11719.763662999867,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 11719.54438099965,
+        "cumulative_operation_ms": 20509.839759998613,
+        "unattributed_request_ms": 17.95122400017135,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 11719.54438099965,
+            "cumulative_ms": 20509.839759998613,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57107932a58dae1900cd69cc-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 21631.214932000148,
+      "predictions": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "truth": [
+        false,
+        true,
+        false,
+        true
+      ],
+      "claim_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "measurement_order": [
+        4,
+        1,
+        2
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The Huguenots established the French church in New Amsterdam in 1728",
+          "The original congregation had exactly two hundred members"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 21631.239079000807,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 26082.492471000478
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.30379500003618887,
+            "end_ms": 4474.103461000595,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2457430000504246,
+            "end_ms": 21608.940396000435,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 21608.694653000384,
+        "cumulative_operation_ms": 26082.494319000944,
+        "unattributed_request_ms": 22.549723999873095,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 21608.694653000384,
+            "cumulative_ms": 26082.494319000944,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 18109.888398000294,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 18109.91275000015,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 18091.077095999935
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22335599987854948,
+            "end_ms": 18091.30127499975,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 18091.077918999872,
+        "cumulative_operation_ms": 18091.077918999872,
+        "unattributed_request_ms": 18.839888000002247,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 18091.077918999872,
+            "cumulative_ms": 18091.077918999872,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 22168.262451999908,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 22168.284435000714,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 39306.68685699948
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.20306400074332487,
+            "end_ms": 17157.064854000055,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.25924000055965735,
+            "end_ms": 22150.08588100045,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 22149.882816999707,
+        "cumulative_operation_ms": 39306.6884309992,
+        "unattributed_request_ms": 18.407820000902575,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 22149.882816999707,
+            "cumulative_ms": 39306.6884309992,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-57297547af94a219006aa45e-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 10328.083203999995,
+      "predictions": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "truth": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "claim_order": [
+        0,
+        2,
+        1,
+        3
+      ],
+      "measurement_order": [
+        4,
+        2,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "Leonhard Euler agreed with Goldbach that 1 was prime",
+          "Lehmer’s list was printed in exactly five thousand copies"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 10328.109429000506,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 17955.032417999973
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.22752300083084265,
+            "end_ms": 2582.705084000736,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.2812690008795471,
+            "end_ms": 5658.647756000391,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 2601.4933010001187,
+            "end_ms": 7672.373925000102,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 5668.215741000495,
+            "end_ms": 10311.526242000582,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 10311.298718999751,
+        "cumulative_operation_ms": 17955.035172999487,
+        "unattributed_request_ms": 16.816630000903388,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 10311.298718999751,
+            "cumulative_ms": 17955.035172999487,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 1,
+      "batch_size": 2,
+      "latency_ms": 16776.93889999955,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 16776.96654400006,
+        "model_operations": 2,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 2,
+            "completed": 2,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 20708.32401199914
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2484760007064324,
+            "end_ms": 3947.9080340006476,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.30620600045949686,
+            "end_ms": 16760.972341000524,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 16760.723864999818,
+        "cumulative_operation_ms": 20708.325693000006,
+        "unattributed_request_ms": 16.248179000285745,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 16760.723864999818,
+            "cumulative_ms": 20708.325693000006,
+            "calls": 2,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 1,
+      "batch_size": 4,
+      "latency_ms": 15457.150347999232,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 15457.175970000208,
+        "model_operations": 1,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 1,
+            "completed": 1,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 15432.266732000244
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2666430000317632,
+            "end_ms": 15432.534345000022,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 15432.26770199999,
+        "cumulative_operation_ms": 15432.26770199999,
+        "unattributed_request_ms": 24.913692000154697,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 15432.26770199999,
+            "cumulative_ms": 15432.26770199999,
+            "calls": 1,
+            "cache_hits": 0
+          }
+        }
+      }
+    },
+    {
+      "source": "squad2-5726545f708984140094c2a8-0.txt",
+      "iteration": 1,
+      "batch_size": 1,
+      "latency_ms": 8916.086094000093,
+      "predictions": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "truth": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "claim_order": [
+        1,
+        3,
+        0,
+        2
+      ],
+      "measurement_order": [
+        2,
+        4,
+        1
+      ],
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "assessment": {
+        "faithfulness": 0.5,
+        "supported": 2,
+        "total": 4,
+        "unsupported_claims": [
+          "The passage describes a total of 452 votes in the Council",
+          "Every Council meeting lasts exactly four hours"
+        ],
+        "degraded": false,
+        "reason": "2/4 claims grounded",
+        "judged": 4,
+        "unknown": 0,
+        "coverage": 1.0
+      },
+      "cost": {
+        "phase": "at_snapshot",
+        "closed": false,
+        "stopped": false,
+        "elapsed_ms": 8916.11164599999,
+        "model_operations": 4,
+        "first_checked_body_ms": null,
+        "body_measurement": "server_ready",
+        "operations": {
+          "judge": {
+            "started": 4,
+            "completed": 4,
+            "failed": 0,
+            "timed_out": 0,
+            "cancelled": 0,
+            "denied": 0,
+            "in_flight": 0,
+            "completion_unknown": 0,
+            "cache_hits": 0,
+            "elapsed_ms": 15476.965265001127
+          }
+        },
+        "operation_spans": [
+          {
+            "kind": "judge",
+            "start_ms": 0.2353589998165262,
+            "end_ms": 1817.8998450002837,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 0.28217599992785836,
+            "end_ms": 4571.7640820003,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 1835.767778000445,
+            "end_ms": 6611.745686999711,
+            "outcome": "completed"
+          },
+          {
+            "kind": "judge",
+            "start_ms": 4587.03991099992,
+            "end_ms": 8898.88381899982,
+            "outcome": "completed"
+          }
+        ]
+      },
+      "profile": {
+        "operation_wall_ms": 8898.648460000004,
+        "cumulative_operation_ms": 15476.968209000006,
+        "unattributed_request_ms": 17.468349000409944,
+        "by_kind": {
+          "judge": {
+            "wall_ms": 8898.648460000004,
+            "cumulative_ms": 15476.968209000006,
+            "calls": 4,
+            "cache_hits": 0
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "1": {
+      "measurements": 16,
+      "claims": 64,
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "judge_calls": 64,
+      "p50_ms": 10271.162635999644,
+      "p95_ms": 12520.957644999726
+    },
+    "4": {
+      "measurements": 16,
+      "claims": 64,
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "judge_calls": 16,
+      "p50_ms": 10634.94557300055,
+      "p95_ms": 31187.602682000033
+    },
+    "2": {
+      "measurements": 16,
+      "claims": 64,
+      "false_support": 0,
+      "false_reject": 0,
+      "unknown": 0,
+      "judge_calls": 32,
+      "p50_ms": 14274.481475000357,
+      "p95_ms": 30263.97182799974
+    }
+  }
+}

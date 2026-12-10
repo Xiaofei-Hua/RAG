@@ -1,12 +1,4 @@
-"""
-Lifecycle Hooks
-
-Provides before_skill, after_skill, and on_error hooks that the
-orchestrator calls around each skill execution.
-
-Hooks are callables that receive (skill_name, context, result) and
-can perform logging, tracing, metrics, or state manipulation.
-"""
+"""Ordered hooks around skill execution in the sync and async harness."""
 
 from __future__ import annotations
 
@@ -15,6 +7,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from agent.skills.base import SkillContext, SkillResult
+from core import request_budget as work
+from core.async_work import await_owned
+from core.workflow_steps import adrive, drive
 from utils.log_utils import log
 
 __all__ = [
@@ -34,15 +29,7 @@ class HookType:
 
 @dataclass
 class LifecycleHook:
-    """
-    A registered lifecycle hook.
-
-    Attributes:
-        name: Human-readable name for the hook
-        hook_type: One of 'before_skill', 'after_skill', 'on_error'
-        callback: Callable to invoke
-        priority: Lower values run first (default 100)
-    """
+    """Lower priority numbers execute first within each hook type."""
 
     name: str
     hook_type: str
@@ -51,20 +38,7 @@ class LifecycleHook:
 
 
 class LifecycleManager:
-    """
-    Manages lifecycle hooks for the agent harness.
-
-    Supports three hook points:
-    - before_skill: Called before a skill executes
-    - after_skill: Called after a skill succeeds
-    - on_error: Called when a skill fails
-
-    Example:
-        >>> lm = LifecycleManager()
-        >>> lm.on_before_skill(logging_hook)
-        >>> lm.on_after_skill(metrics_hook)
-        >>> lm.on_error(error_handler)
-    """
+    """Run before, after and error callbacks in registration order within each priority."""
 
     def __init__(self):
         self._hooks: dict[str, list[LifecycleHook]] = {
@@ -73,9 +47,10 @@ class LifecycleManager:
             HookType.ON_ERROR: [],
         }
 
-    # ------------------------------------------------------------------
-    # Registration
-    # ------------------------------------------------------------------
+    def _register(self, hook_type: str, callback: Callable, name: str, priority: int):
+        hooks = self._hooks[hook_type]
+        hooks.append(LifecycleHook(name or callback.__name__, hook_type, callback, priority))
+        hooks.sort(key=lambda hook: hook.priority)
 
     def on_before_skill(
         self,
@@ -83,26 +58,8 @@ class LifecycleManager:
         name: str = "",
         priority: int = 100,
     ) -> None:
-        """
-        Register a hook to run before a skill executes.
-
-        Callback signature:
-            (skill_name: str, context: SkillContext) -> Optional[dict]
-
-        A hook may optionally return a dict of state increments (e.g.
-        ``{"shared_state": {"relevant_memories": [...]}}``) that the
-        orchestrator merges into the graph state so downstream nodes see them.
-        Returning ``None`` (the default) is a no-op.
-        """
-        self._hooks[HookType.BEFORE_SKILL].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.BEFORE_SKILL,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.BEFORE_SKILL].sort(key=lambda h: h.priority)
+        """Register callback(skill_name, context), which may return state increments."""
+        self._register(HookType.BEFORE_SKILL, callback, name, priority)
 
     def on_after_skill(
         self,
@@ -110,21 +67,8 @@ class LifecycleManager:
         name: str = "",
         priority: int = 100,
     ) -> None:
-        """
-        Register a hook to run after a skill executes successfully.
-
-        Callback signature:
-            (skill_name: str, context: SkillContext, result: SkillResult) -> None
-        """
-        self._hooks[HookType.AFTER_SKILL].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.AFTER_SKILL,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.AFTER_SKILL].sort(key=lambda h: h.priority)
+        """Register callback(skill_name, context, result) for successful skills."""
+        self._register(HookType.AFTER_SKILL, callback, name, priority)
 
     def on_error(
         self,
@@ -132,95 +76,69 @@ class LifecycleManager:
         name: str = "",
         priority: int = 100,
     ) -> None:
-        """
-        Register a hook to run when a skill fails.
+        """Register callback(skill_name, context, error) for failed skills."""
+        self._register(HookType.ON_ERROR, callback, name, priority)
 
-        Callback signature:
-            (skill_name: str, context: SkillContext, error: Exception) -> None
-        """
-        self._hooks[HookType.ON_ERROR].append(
-            LifecycleHook(
-                name=name or callback.__name__,
-                hook_type=HookType.ON_ERROR,
-                callback=callback,
-                priority=priority,
-            )
-        )
-        self._hooks[HookType.ON_ERROR].sort(key=lambda h: h.priority)
+    @staticmethod
+    def _merge_increments(increments: dict, update) -> None:
+        if isinstance(update, dict):
+            for key, value in update.items():
+                if key == "shared_state" and isinstance(value, dict):
+                    increments.setdefault(key, {}).update(value)
+                else:
+                    increments[key] = value
 
-    # ------------------------------------------------------------------
-    # Execution
-    # ------------------------------------------------------------------
+    def _callbacks(self, kind):
+        from agent.guardrails.manager import GuardrailBlockError
 
-    def fire_before_skill(
-        self,
-        skill_name: str,
-        context: SkillContext,
-    ) -> dict[str, Any]:
-        """
-        Fire all before_skill hooks.
-
-        A before-skill hook may optionally return a dict of ``shared_state``
-        increments (and, in principle, any other state fields) that should be
-        persisted into the graph state for downstream nodes to see. The
-        orchestrator merges the collected increments into the node's state
-        update. Returning ``None`` is equivalent to returning no increment.
-
-        This is the mechanism that lets, e.g., the memory-enrichment hook
-        populate ``shared_state["relevant_memories"]`` before the ``agent``
-        node so the ``retrieve`` node (a separate node invocation) can read it.
-        """
-        increments: dict[str, Any] = {}
-        for hook in self._hooks[HookType.BEFORE_SKILL]:
+        increments = {}
+        for hook in self._hooks[kind]:
             try:
-                ret = hook.callback(skill_name, context)
-            except Exception as e:
-                log.warning(f"Before-skill hook '{hook.name}' failed: {e}")
+                value = yield hook.callback
+            except Exception as exc:
+                if kind != HookType.ON_ERROR and isinstance(
+                    exc, GuardrailBlockError | work.BudgetExceeded
+                ):
+                    raise
+                log.warning("{} hook '{}' failed: {}", kind, hook.name, type(exc).__name__)
                 continue
-            if isinstance(ret, dict) and ret:
-                # Shallow-merge each hook's increment; later hooks win per key.
-                for key, value in ret.items():
-                    if key == "shared_state" and isinstance(value, dict):
-                        inc = increments.setdefault("shared_state", {})
-                        inc.update(value)
-                    else:
-                        increments[key] = value
+            if kind == HookType.BEFORE_SKILL:
+                self._merge_increments(increments, value)
         return increments
 
-    def fire_after_skill(
-        self,
-        skill_name: str,
-        context: SkillContext,
-        result: SkillResult,
-    ) -> None:
-        """Fire all after_skill hooks."""
-        for hook in self._hooks[HookType.AFTER_SKILL]:
-            try:
-                hook.callback(skill_name, context, result)
-            except Exception as e:
-                log.warning(f"After-skill hook '{hook.name}' failed: {e}")
+    def _fire(self, kind, *args):
+        def perform(callback):
+            if kind != HookType.ON_ERROR:
+                work.check_active()
+            return callback(*args)
 
-    def fire_on_error(
-        self,
-        skill_name: str,
-        context: SkillContext,
-        error: Exception,
-    ) -> None:
-        """Fire all on_error hooks."""
-        for hook in self._hooks[HookType.ON_ERROR]:
-            try:
-                hook.callback(skill_name, context, error)
-            except Exception as e:
-                log.warning(f"Error hook '{hook.name}' failed: {e}")
+        return drive(self._callbacks(kind), perform)
 
-    # ------------------------------------------------------------------
-    # Utilities
-    # ------------------------------------------------------------------
+    async def _afire(self, kind, *args):
+        return await adrive(self._callbacks(kind), lambda callback: await_owned(callback, *args))
+
+    def fire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
+        """Collect ordered state increments from the hooks preceding the skill."""
+        return self._fire(HookType.BEFORE_SKILL, skill_name, context)
+
+    def fire_after_skill(self, skill_name: str, context: SkillContext, result: SkillResult) -> None:
+        self._fire(HookType.AFTER_SKILL, skill_name, context, result)
+
+    async def afire_before_skill(self, skill_name: str, context: SkillContext) -> dict[str, Any]:
+        return await self._afire(HookType.BEFORE_SKILL, skill_name, context)
+
+    async def afire_after_skill(
+        self, skill_name: str, context: SkillContext, result: SkillResult
+    ) -> None:
+        await self._afire(HookType.AFTER_SKILL, skill_name, context, result)
+
+    def fire_on_error(self, skill_name: str, context: SkillContext, error: Exception) -> None:
+        self._fire(HookType.ON_ERROR, skill_name, context, error)
 
     def clear(self) -> None:
         """Remove all hooks."""
-        for hook_type in self._hooks:
-            self._hooks[hook_type].clear()
+        for hooks in self._hooks.values():
+            hooks.clear()
 
     def list_hooks(self) -> dict[str, list[str]]:
         """List all registered hook names by type."""

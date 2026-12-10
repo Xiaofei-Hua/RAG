@@ -4,6 +4,8 @@
 > 文档同步日期：2026-11-11；下文14B模型规格/延迟表保留为历史基线（2026-05-27），检索benchmark为2026-07-16/17数据。当前9B结果与运行时以前置Current Local Policy为准。
 > 领域 profile：本报告的实测数据在可选示例 aviation_phm profile（`DOMAIN_PROFILE=aviation_phm`）下采集；平台本身领域无关，默认 `general`，可按 `DOMAIN_PROFILE` + `data/profiles/*.yaml` 切换/新增领域。
 
+> 当前默认模型已于2026-10-25切换为 `qwen3.5:9b`。下文Qwen3-14B规格、配置及延迟仍描述历史基线，不代表新模型结果。新部署使用 `LLM_MODEL=qwen3.5:9b`；新模型不保证支持旧 `/no_think` 文本开关，无思考实验使用API控制并保持默认关闭。当前验证见 [fast-answer-completeness](specs/fast-answer-completeness/design.md)。
+
 ---
 
 当前默认策略与实测见本文末尾[Current Local Policy](#current-local-policy--2026-11-11)及[本轮结果](specs/local-scheduling-streaming/results.md)。

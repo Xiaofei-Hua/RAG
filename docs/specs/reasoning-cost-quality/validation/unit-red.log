@@ -1,0 +1,28 @@
+FFFF...........................FF......                                  [100%]
+=================================== FAILURES ===================================
+_______ test_direct_dispatch_preserves_query_without_model[names0-False] _______
+tests/unit/test_direct_retrieval_dispatch.py:36: in test_direct_dispatch_preserves_query_without_model
+    assert call["args"] == {"query": ctx.question}
+E   AssertionError: assert {'query': 'model'} == {'query': '查询甲设备维护周期'}
+E
+E     Differing items:
+E     {'query': 'model'} != {'query': '查询甲设备维护周期'}
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+20261024 21:06:33 | MainProcess | MainThread | skill.execute:100 | INFO: AgentSkill: messages=1, rewrites=0/3
+... full log: data/performance-runs/reasoning-cost-red.log
+E     Use -v to get more diff
+________________________ test_natural_comparison_golden ________________________
+tests/unit/test_natural_comparison_plans.py:14: in test_natural_comparison_golden
+    assert plan.query_type is QueryType.COMPARISON
+E   AssertionError: assert <QueryType.SEMANTIC: 'semantic'> is <QueryType.COMPARISON: 'comparison'>
+E    +  where <QueryType.SEMANTIC: 'semantic'> = RetrievalPlan(query_type=<QueryType.SEMANTIC: 'semantic'>, dense_weight=0.5, sparse_weight=0.5, graph_weight=0.0, summ... facets=(), use_colbert=False, use_raptor=False, use_ppr=False, use_visual=False, degraded=False, scope_fingerprint='').query_type
+E    +  and   <QueryType.COMPARISON: 'comparison'> = QueryType.COMPARISON
+=========================== short test summary info ============================
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_direct_dispatch_preserves_query_without_model[names0-False]
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_direct_dispatch_preserves_query_without_model[names0-True]
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_direct_dispatch_preserves_query_without_model[names1-False]
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_direct_dispatch_preserves_query_without_model[names1-True]
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_concurrent_direct_calls_are_request_local
+FAILED tests/unit/test_natural_comparison_plans.py::test_natural_comparison_golden
+6 failed, 33 passed in 1.84s

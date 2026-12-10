@@ -1,0 +1,124 @@
+{
+  "original_nonblank": 39205,
+  "target_nonblank": 19602,
+  "previous": {
+    "total": {
+      "files": 188,
+      "nonblank": 36125,
+      "code": 31382,
+      "comment": 1449,
+      "docstring": 3294
+    },
+    "roots": {
+      "agent": {
+        "files": 77,
+        "nonblank": 11986,
+        "code": 9735,
+        "comment": 618,
+        "docstring": 1633
+      },
+      "api": {
+        "files": 14,
+        "nonblank": 3616,
+        "code": 3081,
+        "comment": 231,
+        "docstring": 304
+      },
+      "core": {
+        "files": 56,
+        "nonblank": 11084,
+        "code": 9956,
+        "comment": 271,
+        "docstring": 857
+      },
+      "documents": {
+        "files": 12,
+        "nonblank": 4021,
+        "code": 3527,
+        "comment": 179,
+        "docstring": 315
+      },
+      "models": {
+        "files": 6,
+        "nonblank": 1244,
+        "code": 1034,
+        "comment": 49,
+        "docstring": 161
+      },
+      "utils": {
+        "files": 4,
+        "nonblank": 481,
+        "code": 385,
+        "comment": 72,
+        "docstring": 24
+      },
+      "web/src": {
+        "files": 19,
+        "nonblank": 3693,
+        "code": 3664,
+        "comment": 29,
+        "docstring": 0
+      }
+    }
+  },
+  "released": {
+    "total": {
+      "files": 193,
+      "nonblank": 34601,
+      "code": 30577,
+      "comment": 1182,
+      "docstring": 2842
+    },
+    "roots": {
+      "agent": {
+        "files": 77,
+        "nonblank": 11426,
+        "code": 9576,
+        "comment": 518,
+        "docstring": 1332
+      },
+      "api": {
+        "files": 14,
+        "nonblank": 3165,
+        "code": 2749,
+        "comment": 156,
+        "docstring": 260
+      },
+      "core": {
+        "files": 60,
+        "nonblank": 10785,
+        "code": 9784,
+        "comment": 231,
+        "docstring": 770
+      },
+      "documents": {
+        "files": 13,
+        "nonblank": 3807,
+        "code": 3385,
+        "comment": 127,
+        "docstring": 295
+      },
+      "models": {
+        "files": 6,
+        "nonblank": 1244,
+        "code": 1034,
+        "comment": 49,
+        "docstring": 161
+      },
+      "utils": {
+        "files": 4,
+        "nonblank": 481,
+        "code": 385,
+        "comment": 72,
+        "docstring": 24
+      },
+      "web/src": {
+        "files": 19,
+        "nonblank": 3693,
+        "code": 3664,
+        "comment": 29,
+        "docstring": 0
+      }
+    }
+  }
+}

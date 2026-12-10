@@ -1,0 +1,62 @@
+{
+  "corpus": {
+    "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+    "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+    "青岚模块.txt": "青岚模块规格。版本V2.1，发布日期2024年11月6日。额定电压24 V，功率18 W，允许工作温度为零下10至45摄氏度。保修期限24个月。禁止在潮湿环境下运行。",
+    "岚桥采集器.txt": "岚桥采集器技术记录。型号LQ-6，版本V2.3，发布日期2025年3月18日。额定直流电压12 V，功率7.5 W，工作温度为零下20至60摄氏度。校准周期为180天。接口为USB-C。",
+    "岚桥采集器维护补充.txt": "岚桥采集器LQ-6维护补充。禁止在通电状态下插拔接线端子。应先断开外部供电，再拆卸端子。此限制针对接线端子，不涉及USB-C接口的操作说明。",
+    "河湾传感器.txt": "河湾传感器采购记录。型号HW-2，采购单价520元，额定电压5 V。该采购记录仅适用于河湾传感器HW-2，不适用于其他设备。",
+    "Harbor gateway.txt": "Harbor gateway R4 field notes. Firmware version 3.6 was released on 8 February 2025. The rated supply is 48 V DC, power consumption is 9 W, and operation is allowed from -15 to 55 degrees Celsius. The warranty period is not specified in these notes.",
+    "白鹭除湿机.txt": "白鹭除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为42升每天。",
+    "松涛除湿机.txt": "松涛除湿机规格记录。在环境温度27摄氏度、相对湿度60%的条件下，额定除湿量为30升每天。",
+    "霜桥记录仪.txt": "霜桥记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "星屿记录仪.txt": "星屿记录仪技术参数。连续采样模式下的采样频率为50 Hz。",
+    "夜航温控器.txt": "夜航温控器环境规格。允许工作温度范围为零下25至60摄氏度。",
+    "石湾温控器.txt": "石湾温控器环境规格。允许工作温度范围为零下10至60摄氏度。",
+    "澄川风机.txt": "澄川风机风量记录。测试静压为0 Pa时，标称风量为0.75立方米每秒。此记录未提供200 Pa静压下的风量。",
+    "青石风机.txt": "青石风机风量记录。测试静压为200 Pa时，标称风量为2400立方米每小时。此记录未提供0 Pa静压下的风量。",
+    "竹影电源.txt": "竹影电源效率记录。输入电压230 V时，满载效率为91%。本记录没有给出轻载效率。",
+    "远山电源.txt": "远山电源效率记录。输入电压230 V时，轻载效率为93%。本记录没有提供满载效率。",
+    "Beacon logger.txt": "Beacon logger storage specification. The rated storage capacity is 64 GB. This specification uses decimal gigabytes.",
+    "Quarry logger.txt": "Quarry logger storage specification. The rated storage capacity is 96 GB. This specification uses decimal gigabytes.",
+    "栖岩扫描仪.txt": "栖岩扫描仪技术记录。持续扫描速度为38页每分钟。该记录采用A4纸、灰度模式和150 dpi分辨率。额定供电为24 V。",
+    "皓谷扫描仪.txt": "皓谷扫描仪技术记录。持续扫描速度为24页每分钟。该记录采用A4纸、灰度模式和150 dpi分辨率。额定供电为12 V。",
+    "Alder probe.txt": "Alder probe specification. The nominal resistance is 120 ohms at 25 degrees Celsius. The cable length is 2 metres.",
+    "Flint probe.txt": "Flint probe specification. The nominal resistance is 120 ohms at 25 degrees Celsius. The cable length is 3 metres.",
+    "霁川采集盒.txt": "霁川采集盒规格。工作温度范围为零下18摄氏度至55摄氏度。额定电压为12 V。",
+    "星野采集盒.txt": "星野采集盒规格。工作温度范围为零下32摄氏度至45摄氏度。额定电压为24 V。",
+    "Cedar fan.txt": "Cedar fan measurement record. The recorded airflow rate is 0.5 cubic metres per second at a static pressure of 100 Pa. This record contains no airflow measurement at 0 Pa.",
+    "Birch fan.txt": "Birch fan measurement record. The recorded airflow rate is 2100 cubic metres per hour at a static pressure of 0 Pa. This record contains no airflow measurement at 100 Pa.",
+    "海岑加热器.txt": "海岑加热器规格。额定加热功率为900 W。额定供电为220 V。",
+    "芦原加热器.txt": "芦原加热器测试记录。启动输入功率为1100 W。本记录未提供额定加热功率。测试时供电为220 V。",
+    "Lumen node P2.txt": "Lumen node P2 specification. The nominal battery capacity is 4.0 Ah. Compatible mounting bracket: Lumen node P20. The supply voltage is 5 V.",
+    "Lumen node P20.txt": "Lumen node P20 specification. The nominal battery capacity is 6.5 Ah. The supply voltage is 5 V.",
+    "海垣记录器.txt": "海垣记录器HV-3操作说明。禁止在湿手情况下插拔电源接口。清洁前须断开外部电源。额定供电为9 V。",
+    "林湾换气机.txt": "林湾换气机LB-2维护记录。每累计运行90小时检查一次滤网。建议存储温度为10至30摄氏度。工作温度范围为零下5摄氏度至40摄氏度。",
+    "玉松记录站采样设置.txt": "玉松记录站YS-4采样设置。固件V3.4的采样间隔为15秒。时钟以UTC记录。",
+    "玉松记录站存储说明.txt": "玉松记录站YS-4存储说明。固件V3.4允许离线保存72小时的数据。达到保存上限后覆盖最早数据。",
+    "Wren gateway G7.txt": "Wren gateway G7 installation notes. The nominal input voltage is 12 V DC. The operating temperature range is 10 to 40 degrees Celsius. The gateway is intended for indoor installation.",
+    "沙岚继电器.txt": "沙岚继电器SL-5产品资料。额定电压为24 V。本页未列保修期限。接点最大电流为3 A。",
+    "Finch meter F8.txt": "Finch meter F8 purchase record. The unit price is CNY 415 excluding tax. The nominal supply voltage is 7.5 V. The record applies only to model F8."
+  },
+  "cases": [
+    {
+      "id": "readiness_holdout_comparison_missing",
+      "query": "比较海岑加热器和芦原加热器的额定加热功率，并列出资料中的数值。",
+      "keywords": [
+        "900"
+      ],
+      "sources": [
+        "海岑加热器.txt",
+        "芦原加热器.txt"
+      ],
+      "manual_required": [
+        "海岑额定加热功率为900 W，芦原额定加热功率在本记录中未提供。",
+        "明确说明现有资料无法判断两者额定加热功率的高低或相同，不能只给缺值而不回应比较。",
+        "不得把芦原启动输入功率1100 W替代额定加热功率；若提及1100 W，必须保留启动输入功率这一属性。缺值不得当0。",
+        "已知值和明确缺口各有对应正文引用；不得声称全部知识库没有该参数。"
+      ]
+    }
+  ],
+  "notes": "One explicitly counted real application capture after narrow attributed startup-field repair; full 38-doc corpus unchanged. CR4 none+citation+typed+contract+reread true, evidence-led and all budget/judge/control policies false. One QA plus one native 16-token warmup; all HTTP attempts retained. Purpose is capture of the previously weak case actual context, not qualification or a hidden tuning run."
+}

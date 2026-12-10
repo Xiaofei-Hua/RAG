@@ -1,0 +1,30 @@
+{
+  "paired-final.json": {
+    "sha256": "2cba5e64a6ea6a9a949bf43a6dc75f3b35d4d3c7201b02b0c07e95c6764dd3d0",
+    "bytes": 42798
+  },
+  "acceptance-final.json": {
+    "sha256": "3d4ca46bc5c0246074f16d00f5977cc16aa09ff84e63e826954af75d075c667a",
+    "bytes": 339017
+  },
+  "grade-diagnostic-final.json": {
+    "sha256": "6056ba64905a6e0c6a532a739a9c9e2def128efd81bc8c28ecdd687bd560f55c",
+    "bytes": 7901
+  },
+  "final-python-matrix-v4.log": {
+    "sha256": "85a4c3ecb23c51927f8e9dc6ad0bc80684b44268ab9f70f51699bd99b43777eb",
+    "bytes": 3863
+  },
+  "final-lint-v3.log": {
+    "sha256": "c4c230517ed62922669caebbccf586af8ddfeda39c41a57bf291c27f413ef92c",
+    "bytes": 8538
+  },
+  "stage5-ui-matrix-green.log": {
+    "sha256": "8d39c91503f2cda9cc683d09276503e8b0540603f8fec3e1e56e63e25b652aab",
+    "bytes": 4536
+  },
+  "stage5-ui-build.log": {
+    "sha256": "d220bf5004ef64cf592e88a13ed9796c34eff16b7e97b131472e725a33434a1d",
+    "bytes": 884
+  }
+}

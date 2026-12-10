@@ -1,0 +1,40 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_two_strong_facets_survive_post_workflow_filter[False] __________
+tests/unit/test_facet_relative_filter.py:33: in test_two_strong_facets_survive_post_workflow_filter
+    assert {r["source"] for r in shared["retrieval_evidence"]} == {"ada.txt", "ben.txt"}
+E   AssertionError: assert {'ada.txt'} == {'ada.txt', 'ben.txt'}
+E
+E     Extra items in the right set:
+E     'ben.txt'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+20261024 21:52:33 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-43/test_two_strong_facets_survive0/data/documents.db
+... full log: data/performance-runs/reasoning-cost-facet-filter-red.log
+tests/unit/test_facet_relative_filter.py:33: in test_two_strong_facets_survive_post_workflow_filter
+    assert {r["source"] for r in shared["retrieval_evidence"]} == {"ada.txt", "ben.txt"}
+E   AssertionError: assert {'ada.txt'} == {'ada.txt', 'ben.txt'}
+E
+E     Extra items in the right set:
+E     'ben.txt'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+20261024 21:52:33 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-43/test_two_strong_facets_survive0/data/documents.db
+20261024 21:52:33 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 68.37475600150356, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 2, 'completed': 2, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.026201998480246402}}}
+20261024 21:52:33 | MainProcess | MainThread | skill._execute_single:399 | INFO: RetrieveSkill: 1 docs, 70ms
+__________ test_two_strong_facets_survive_post_workflow_filter[True] ___________
+tests/unit/test_facet_relative_filter.py:33: in test_two_strong_facets_survive_post_workflow_filter
+    assert {r["source"] for r in shared["retrieval_evidence"]} == {"ada.txt", "ben.txt"}
+E   AssertionError: assert {'ada.txt'} == {'ada.txt', 'ben.txt'}
+E
+E     Extra items in the right set:
+E     'ben.txt'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+20261024 21:52:33 | MainProcess | MainThread | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-43/test_two_strong_facets_survive1/data/documents.db
+20261024 21:52:33 | MainProcess | MainThread | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 64.8352120006166, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 2, 'completed': 2, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.1165590001619421}}}
+20261024 21:52:33 | MainProcess | MainThread | skill._aexecute_single:535 | INFO: RetrieveSkill (async): 1 docs, 65ms
+=========================== short test summary info ============================
+FAILED tests/unit/test_facet_relative_filter.py::test_two_strong_facets_survive_post_workflow_filter[False]
+FAILED tests/unit/test_facet_relative_filter.py::test_two_strong_facets_survive_post_workflow_filter[True]
+2 failed in 2.01s

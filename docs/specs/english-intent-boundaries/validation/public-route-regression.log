@@ -1,0 +1,17 @@
+ingested 40/280
+ingested 80/280
+ingested 120/280
+ingested 160/280
+ingested 200/280
+ingested 240/280
+ingested 280/280
+completed 1/9: hotpotqa:5ac44629554299194317395d 121.1s
+completed 2/9: hotpotqa:5a85a37d5542997175ce1fe5 130.4s
+completed 3/9: hotpotqa:5ae7a8d35542994a481bbdbb 138.5s
+completed 4/9: hotpotqa:5ac52fc35542994611c8b403 180.0s
+completed 5/9: hotpotqa:5a8841ee5542994846c1ce6b 141.4s
+completed 6/9: hotpotqa:5a7a33205542996a35c1712f 155.8s
+completed 7/9: hotpotqa:5abb189e5542996cc5e49fa4 140.7s
+completed 8/9: hotpotqa:5a79cd665542994bb94570bf 120.1s
+completed 9/9: squad2:5a666b43846392001a1e1c10 57.2s
+/home/outsiderzz/Projects/RAG/data/performance-runs/english-intent-regression-v1/report.json

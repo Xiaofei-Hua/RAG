@@ -283,3 +283,33 @@ def test_default_admission_is_qualified_and_legacy_can_bypass(monkeypatch, bound
         assert len(calls) == 1
     finally:
         queue.release(ticket)
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_expired_grant_is_released_before_transport(monkeypatch, asynchronous):
+    from core import request_budget as work
+    from models.local_model_queue import LocalModelQueue
+
+    queue = LocalModelQueue()
+    budget = work.RequestBudget()
+    monkeypatch.setattr(work, "current_budget", lambda: budget)
+    original = queue.submit
+
+    def expire_on_grant(short, wake):
+        ticket = original(short, wake)
+        budget.stop()
+        return ticket
+
+    monkeypatch.setattr(queue, "submit", expire_on_grant)
+
+    async def run():
+        async with queue.alease():
+            pytest.fail("transport started after cancellation")
+
+    with pytest.raises(work.BudgetExceeded):
+        if asynchronous:
+            asyncio.run(run())
+        else:
+            with queue.lease():
+                pytest.fail("transport started after cancellation")
+    assert queue.active_count == queue.pending == 0

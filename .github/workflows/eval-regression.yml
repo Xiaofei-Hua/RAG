@@ -19,7 +19,17 @@ on:
       use_judge:
         description: "Enable LLM-as-judge (needs Ollama)"
         required: false
-        default: "false"
+        type: boolean
+        default: false
+      baseline_mode:
+        description: "Compare to a trusted run or explicitly initialize a baseline"
+        type: choice
+        options: [compare, initialize]
+        default: compare
+      baseline_run_id:
+        description: "Successful default-branch evaluation workflow run ID (compare mode)"
+        type: string
+        default: ""
   # NOTE: the nightly `schedule` cron is intentionally disabled. The repo has
   # NO registered self-hosted runner, so every scheduled eval run queued for
   # 24h then timed out. To re-enable nightly eval once a self-hosted runner
@@ -30,9 +40,24 @@ on:
 jobs:
   eval:
     # Manual / nightly only — must run where an Ollama endpoint is reachable.
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, rag-models]
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
     env:
-      EVAL_USE_JUDGE: ${{ github.event.inputs.use_judge == 'true' && 'true' || 'false' }}
+      EVAL_USE_JUDGE: ${{ inputs.use_judge }}
+      EVAL_BASELINE_MODE: ${{ inputs.baseline_mode }}
+      EVAL_BASELINE_RUN_ID: ${{ inputs.baseline_run_id }}
+      OPENAI_BASE_URL: ${{ secrets.OLLAMA_BASE_URL }}
+      OPENAI_API_KEY: ${{ secrets.EVAL_API_KEY }}
+      LLM_MODEL: ${{ vars.EVAL_LLM_MODEL }}
+      MILVUS_DB_URI: ${{ vars.EVAL_MILVUS_DB_URI }}
+      EMBEDDING_PROVIDER: local
+      EMBEDDING_MODEL_PATH: ${{ vars.EVAL_EMBEDDING_MODEL_PATH }}
+      RERANKER_MODEL_PATH: ${{ vars.EVAL_RERANKER_MODEL_PATH }}
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -50,32 +75,49 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --frozen --extra dev
+        run: uv sync --frozen --extra dev --extra local-models
 
-      - name: Run evaluation (rule-based, fail on regression)
-        if: env.EVAL_USE_JUDGE != 'true'
-        env:
-          OPENAI_BASE_URL: ${{ secrets.OLLAMA_BASE_URL || 'http://localhost:11434/v1' }}
-          OPENAI_API_KEY: ollama
-          LLM_MODEL: ${{ secrets.EVAL_LLM_MODEL || 'qwen3:14b' }}
+      - name: Model and dataset readiness
         run: |
-          uv run --frozen python scripts/run_eval.py \
-            --tag ci \
-            --no-judge \
-            --fail-on-regression \
-            --concurrency 8
+          uv run --frozen python scripts/run_eval.py --check-readiness
 
-      - name: Run evaluation (with judge, fail on regression)
-        if: env.EVAL_USE_JUDGE == 'true'
+      - name: Verify trusted baseline run
+        if: inputs.baseline_mode == 'compare'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const raw = process.env.EVAL_BASELINE_RUN_ID;
+            if (!/^\d+$/.test(raw)) throw new Error('Explicit baseline run ID required');
+            const { data: run } = await github.rest.actions.getWorkflowRun({
+              ...context.repo, run_id: Number(raw)
+            });
+            if (run.conclusion !== 'success' || run.event !== 'workflow_dispatch' ||
+                run.head_branch !== context.payload.repository.default_branch ||
+                run.path !== '.github/workflows/eval-regression.yml') {
+              throw new Error('Baseline must be a successful evaluation run on the default branch');
+            }
+
+      - name: Download trusted baseline
+        if: inputs.baseline_mode == 'compare'
+        uses: actions/download-artifact@v4
+        with:
+          name: eval-run-${{ inputs.baseline_run_id }}
+          run-id: ${{ inputs.baseline_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .eval-baseline
+
+      - name: Evaluate with explicit baseline policy
         env:
-          OPENAI_BASE_URL: ${{ secrets.OLLAMA_BASE_URL || 'http://localhost:11434/v1' }}
-          OPENAI_API_KEY: ollama
-          LLM_MODEL: ${{ secrets.EVAL_LLM_MODEL || 'qwen3:14b' }}
+          EVAL_TAG: ${{ inputs.use_judge && 'nightly' || 'ci' }}
         run: |
-          uv run --frozen python scripts/run_eval.py \
-            --tag nightly \
-            --fail-on-regression \
-            --concurrency 4
+          args=(--tag "$EVAL_TAG" --concurrency 4)
+          if [[ "$EVAL_USE_JUDGE" != "true" ]]; then args+=(--no-judge); fi
+          if [[ "$EVAL_BASELINE_MODE" == "initialize" ]]; then
+            args+=(--initialize-baseline)
+          else
+            args+=(--fail-on-regression --baseline-file .eval-baseline/summary.json)
+          fi
+          uv run --frozen python scripts/run_eval.py "${args[@]}"
 
       - name: Upload eval run artifact
         if: always()

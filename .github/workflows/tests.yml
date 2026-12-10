@@ -190,7 +190,7 @@ jobs:
         name: Env canary (Ollama + model)
         env:
           OPENAI_BASE_URL: "http://localhost:11434/v1"
-          LLM_MODEL: qwen3:14b
+          LLM_MODEL: qwen3.5:9b
         run: |
           base="${OPENAI_BASE_URL%/v1}"
           curl -sf "$base/api/tags" | grep -qF "$LLM_MODEL" \

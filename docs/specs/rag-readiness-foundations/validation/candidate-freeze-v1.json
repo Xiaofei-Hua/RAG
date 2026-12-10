@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "selected_candidate": "CR4 with typed comparison",
+  "selection_basis": "Independent critic:16/16 comparison+scope; defender:22/22 noncomparison; total38/38. R36/38. No holdout model calls or content read by implementing agent before this freeze.",
+  "model": "qwen3.5:9b",
+  "temperature": 0,
+  "candidate_flags": {
+    "FAST_LLM_NO_THINK_ENABLED": true,
+    "FAST_CITATION_PROMPT_ENABLED": true,
+    "FAST_QUERY_REREAD_ENABLED": true,
+    "FAST_ANSWER_CONTRACT_ENABLED": true,
+    "RETRIEVAL_TYPED_COMPARISON_ENABLED": true
+  },
+  "other_experiment_flags": false,
+  "baseline_flags": {
+    "FAST_LLM_NO_THINK_ENABLED": true,
+    "FAST_CITATION_PROMPT_ENABLED": true
+  },
+  "generation_budget": "Unchanged max_completion_tokens=4096; service ignores this field. Effective budget experiment is separate and OFF here.",
+  "prompt_revision": 4,
+  "condition_reminder_text_file": "contract-v3.txt",
+  "design_revision": "v7",
+  "selection_effect": "allows frozen formal Fast comparison only; no default or step3/4 qualification",
+  "formal_plan": {
+    "old_cases": 18,
+    "fresh_holdout_cases": 12,
+    "arms": [
+      "9F",
+      "CR4"
+    ],
+    "concurrencies": [
+      1,
+      4
+    ],
+    "round_order": [
+      [
+        "9F",
+        "CR4"
+      ],
+      [
+        "CR4",
+        "9F"
+      ],
+      [
+        "9F",
+        "CR4"
+      ]
+    ],
+    "requests": 360,
+    "passes_per_process": 1,
+    "application_cache": "fresh each scenario"
+  },
+  "quality_gate": "All candidate planned samples meet original manual facts/conditions/relations/citation/scope; unknown not pass; no paired item regression. Old18-case language following remains diagnostic. New12-case original frozen manual requirements, including English when explicitly listed, remain hard gates.",
+  "latency_gate": "candidate vs contemporary 9F same30 cases: first checked body P50/P95 no more than10% worse; actual generated subset and extra retrieval/generation cost separate",
+  "holdout_policy": "Open after selection freeze; do not tune against it then claim it remains blind.",
+  "pre_run_clarification": "Before any formal model call, after reading holdout for execution only: correct overly broad prior language-diagnostic summary; do not edit holdout or candidate, and preserve all original new-case requirements.",
+  "language_adjudication": "New English cases judge model substantive prose/headings. Application-fixed Chinese disclaimers and [证据N] notation do not independently fail language. Frozen before first formal request."
+}

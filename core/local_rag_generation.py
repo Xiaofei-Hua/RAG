@@ -109,6 +109,17 @@ def build_generation_request(model, sources, segmented=False, procedure=None):
     return prompt | configured
 
 
+def bounded_inputs(question, context, evidence, rewrite_count=0):
+    """Keep one source slot per numbered passage, including repeated filenames."""
+    return {
+        "question": question,
+        "context": context,
+        "evidence": evidence,
+        "sources": [record["source"] for record in evidence],
+        "rewrite_count": rewrite_count,
+    }
+
+
 def generation_chain(model):
     from core.procedure_generation import prepare_procedure, procedural_question, render_procedure
     from core.segmented_generation import segmented_enabled

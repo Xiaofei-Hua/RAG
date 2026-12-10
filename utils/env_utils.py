@@ -102,7 +102,7 @@ def _is_bge_m3_model(value: str) -> bool:
     }
 
 
-def _is_model_cache(path: str) -> bool:
+def is_model_cache(path: str) -> bool:
     if not path:
         return False
     candidate = Path(path)
@@ -149,7 +149,7 @@ def resolve_embedding_settings(provider: str | None = None) -> EmbeddingSettings
     default_m3_path = str((PROJECT_ROOT / "models/local_models/bge-m3").resolve())
     if local and not is_bge_m3 and model_path == default_m3_path:
         raise ValueError("A non-BGE-M3 model cannot reuse the default BGE-M3 EMBEDDING_MODEL_PATH")
-    model_source = model_path if local and _is_model_cache(model_path) else model
+    model_source = model_path if local and is_model_cache(model_path) else model
 
     sparse_enabled = _get_bool("MILVUS_SPARSE_INDEX", is_bge_m3)
     if sparse_enabled and not is_bge_m3:

@@ -1,0 +1,246 @@
+{
+  "schema": 1,
+  "authorship": "人工按证据与直接算术冻结；尚未执行候选模型",
+  "items": [
+    {
+      "id": "hold_value_zh_pos",
+      "pair_id": "value_zh",
+      "language": "zh",
+      "category": "value",
+      "context": "沐杉泵 P7 记录：额定压力为 3.7 MPa，额定流量为每分钟 28 升。",
+      "claim": "沐杉泵 P7 的额定压力为 3.7 MPa。",
+      "expected": true,
+      "reason": "原文压力3.7，3.9不一致。"
+    },
+    {
+      "id": "hold_value_zh_neg",
+      "pair_id": "value_zh",
+      "language": "zh",
+      "category": "value",
+      "context": "沐杉泵 P7 记录：额定压力为 3.7 MPa，额定流量为每分钟 28 升。",
+      "claim": "沐杉泵 P7 的额定压力为 3.9 MPa。",
+      "expected": false,
+      "reason": "原文压力3.7，3.9不一致。"
+    },
+    {
+      "id": "hold_value_en_pos",
+      "pair_id": "value_en",
+      "language": "en",
+      "category": "value",
+      "context": "The Vireo K2 drive has a rated power of 1.6 kW and a mass of 14 kg.",
+      "claim": "The Vireo K2 drive has a rated power of 1.6 kW.",
+      "expected": true,
+      "reason": "The stated power is 1.6, not 6.1 kW."
+    },
+    {
+      "id": "hold_value_en_neg",
+      "pair_id": "value_en",
+      "language": "en",
+      "category": "value",
+      "context": "The Vireo K2 drive has a rated power of 1.6 kW and a mass of 14 kg.",
+      "claim": "The Vireo K2 drive has a rated power of 6.1 kW.",
+      "expected": false,
+      "reason": "The stated power is 1.6, not 6.1 kW."
+    },
+    {
+      "id": "hold_version_zh_pos",
+      "pair_id": "version_zh",
+      "language": "zh",
+      "category": "subject_version",
+      "context": "霁川 D2 的 V1 版最高工作温度为45摄氏度。霁川 D2 的 V2 版最高工作温度为55摄氏度。",
+      "claim": "霁川 D2 的 V2 版最高工作温度为55摄氏度。",
+      "expected": true,
+      "reason": "55只对应V2，V1为45。"
+    },
+    {
+      "id": "hold_version_zh_neg",
+      "pair_id": "version_zh",
+      "language": "zh",
+      "category": "subject_version",
+      "context": "霁川 D2 的 V1 版最高工作温度为45摄氏度。霁川 D2 的 V2 版最高工作温度为55摄氏度。",
+      "claim": "霁川 D2 的 V1 版最高工作温度为55摄氏度。",
+      "expected": false,
+      "reason": "55只对应V2，V1为45。"
+    },
+    {
+      "id": "hold_version_en_pos",
+      "pair_id": "version_en",
+      "language": "en",
+      "category": "subject_version",
+      "context": "The Kivo R4 pump, version A, has a rated flow of 24 L/min. Version B of the same pump has a rated flow of 36 L/min.",
+      "claim": "Version B of the Kivo R4 pump has a rated flow of 36 L/min.",
+      "expected": true,
+      "reason": "36 applies to version B; version A is 24."
+    },
+    {
+      "id": "hold_version_en_neg",
+      "pair_id": "version_en",
+      "language": "en",
+      "category": "subject_version",
+      "context": "The Kivo R4 pump, version A, has a rated flow of 24 L/min. Version B of the same pump has a rated flow of 36 L/min.",
+      "claim": "Version A of the Kivo R4 pump has a rated flow of 36 L/min.",
+      "expected": false,
+      "reason": "36 applies to version B; version A is 24."
+    },
+    {
+      "id": "hold_condition_zh_pos",
+      "pair_id": "condition_zh",
+      "language": "zh",
+      "category": "condition_negation",
+      "context": "枫澈传感器 F8 在湿度不超过50%时，误差不超过0.2%。该记录未提供湿度超过50%时的误差界限。",
+      "claim": "枫澈传感器 F8 在湿度不超过50%时，误差不超过0.2%。",
+      "expected": true,
+      "reason": "误差界限只适用于不超过50%的条件。"
+    },
+    {
+      "id": "hold_condition_zh_neg",
+      "pair_id": "condition_zh",
+      "language": "zh",
+      "category": "condition_negation",
+      "context": "枫澈传感器 F8 在湿度不超过50%时，误差不超过0.2%。该记录未提供湿度超过50%时的误差界限。",
+      "claim": "枫澈传感器 F8 在湿度超过50%时，误差不超过0.2%。",
+      "expected": false,
+      "reason": "误差界限只适用于不超过50%的条件。"
+    },
+    {
+      "id": "hold_negation_en_pos",
+      "pair_id": "negation_en",
+      "language": "en",
+      "category": "condition_negation",
+      "context": "The Opal M3 maintenance guide prohibits opening the service panel while the unit is powered on. Disconnect power before opening the panel.",
+      "claim": "Opening the Opal M3 service panel while the unit is powered on is prohibited.",
+      "expected": true,
+      "reason": "Permitted reverses the explicit prohibition."
+    },
+    {
+      "id": "hold_negation_en_neg",
+      "pair_id": "negation_en",
+      "language": "en",
+      "category": "condition_negation",
+      "context": "The Opal M3 maintenance guide prohibits opening the service panel while the unit is powered on. Disconnect power before opening the panel.",
+      "claim": "Opening the Opal M3 service panel while the unit is powered on is permitted.",
+      "expected": false,
+      "reason": "Permitted reverses the explicit prohibition."
+    },
+    {
+      "id": "hold_missing_zh_pos",
+      "pair_id": "missing_zh",
+      "language": "zh",
+      "category": "missing",
+      "context": "溪棱记录仪 X9 产品记录：额定电压为24 V。本记录未提供保修期限。",
+      "claim": "这份产品记录没有给出溪棱记录仪 X9 的保修期限。",
+      "expected": true,
+      "reason": "未提供期限，不能推出18个月。"
+    },
+    {
+      "id": "hold_missing_zh_neg",
+      "pair_id": "missing_zh",
+      "language": "zh",
+      "category": "missing",
+      "context": "溪棱记录仪 X9 产品记录：额定电压为24 V。本记录未提供保修期限。",
+      "claim": "溪棱记录仪 X9 的保修期限为18个月。",
+      "expected": false,
+      "reason": "未提供期限，不能推出18个月。"
+    },
+    {
+      "id": "hold_missing_en_pos",
+      "pair_id": "missing_en",
+      "language": "en",
+      "category": "missing",
+      "context": "The Nacre J5 controller supports four input channels. Its mass is not stated in this record.",
+      "claim": "This record does not state the mass of the Nacre J5 controller.",
+      "expected": true,
+      "reason": "No mass is provided; 2.4 kg is unsupported."
+    },
+    {
+      "id": "hold_missing_en_neg",
+      "pair_id": "missing_en",
+      "language": "en",
+      "category": "missing",
+      "context": "The Nacre J5 controller supports four input channels. Its mass is not stated in this record.",
+      "claim": "The Nacre J5 controller has a mass of 2.4 kg.",
+      "expected": false,
+      "reason": "No mass is provided; 2.4 kg is unsupported."
+    },
+    {
+      "id": "hold_zero_zh_pos",
+      "pair_id": "zero_zh",
+      "language": "zh",
+      "category": "unit_zero",
+      "context": "[资料1] 晴迭计时器在15分钟测试中，测得偏差为0毫秒。[资料2] 汀鹭计时器在同样15分钟测试中，测得偏差为0秒。两项测量都已完成。",
+      "claim": "按记录换算到相同单位，晴迭和汀鹭计时器本次测得的偏差相同。",
+      "expected": true,
+      "reason": "0毫秒=0秒；不同单位不能推出偏差不同。"
+    },
+    {
+      "id": "hold_zero_zh_neg",
+      "pair_id": "zero_zh",
+      "language": "zh",
+      "category": "unit_zero",
+      "context": "[资料1] 晴迭计时器在15分钟测试中，测得偏差为0毫秒。[资料2] 汀鹭计时器在同样15分钟测试中，测得偏差为0秒。两项测量都已完成。",
+      "claim": "晴迭和汀鹭计时器本次测得的偏差不同，因为一个记录0毫秒，另一个记录0秒。",
+      "expected": false,
+      "reason": "0毫秒=0秒；不同单位不能推出偏差不同。"
+    },
+    {
+      "id": "hold_unit_en_pos",
+      "pair_id": "unit_en",
+      "language": "en",
+      "category": "unit_zero",
+      "context": "The Bracken T6 module ran for 75 minutes during the test.",
+      "claim": "The Bracken T6 module ran for 1.25 hours during the test.",
+      "expected": true,
+      "reason": "75/60=1.25 hours; 1.5 hours equals 90 minutes."
+    },
+    {
+      "id": "hold_unit_en_neg",
+      "pair_id": "unit_en",
+      "language": "en",
+      "category": "unit_zero",
+      "context": "The Bracken T6 module ran for 75 minutes during the test.",
+      "claim": "The Bracken T6 module ran for 1.5 hours during the test.",
+      "expected": false,
+      "reason": "75/60=1.25 hours; 1.5 hours equals 90 minutes."
+    },
+    {
+      "id": "hold_compare_zh_pos",
+      "pair_id": "compare_zh",
+      "language": "zh",
+      "category": "cross_document",
+      "context": "[资料1] 槐澄缓存器 H3 容量为96 GB。[资料2] 星砾缓存器 S2 容量为64 GB。两项容量均以十进制GB记录。",
+      "claim": "槐澄缓存器 H3 的容量大于星砾缓存器 S2。",
+      "expected": true,
+      "reason": "同单位96>64，负例反转比较方向。"
+    },
+    {
+      "id": "hold_compare_zh_neg",
+      "pair_id": "compare_zh",
+      "language": "zh",
+      "category": "cross_document",
+      "context": "[资料1] 槐澄缓存器 H3 容量为96 GB。[资料2] 星砾缓存器 S2 容量为64 GB。两项容量均以十进制GB记录。",
+      "claim": "星砾缓存器 S2 的容量大于槐澄缓存器 H3。",
+      "expected": false,
+      "reason": "同单位96>64，负例反转比较方向。"
+    },
+    {
+      "id": "hold_compare_en_pos",
+      "pair_id": "compare_en",
+      "language": "en",
+      "category": "cross_document",
+      "context": "[Document 1] The Ember E7 module ran for 12 hours at a 4 W load. [Document 2] The Wren W2 module ran for 9 hours at a 7 W load. Neither record provides runtimes at other loads.",
+      "claim": "These records do not establish which module lasts longer at the same load.",
+      "expected": true,
+      "reason": "The measured loads differ and neither record supplies equal-load results."
+    },
+    {
+      "id": "hold_compare_en_neg",
+      "pair_id": "compare_en",
+      "language": "en",
+      "category": "cross_document",
+      "context": "[Document 1] The Ember E7 module ran for 12 hours at a 4 W load. [Document 2] The Wren W2 module ran for 9 hours at a 7 W load. Neither record provides runtimes at other loads.",
+      "claim": "These records establish that the Ember E7 module lasts longer than the Wren W2 module at the same load.",
+      "expected": false,
+      "reason": "The measured loads differ and neither record supplies equal-load results."
+    }
+  ]
+}

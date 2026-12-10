@@ -1,0 +1,66 @@
+[
+  {
+    "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+    "entities": [
+      "晨星泵",
+      "暮云泵"
+    ],
+    "attribute": "额定压力"
+  },
+  {
+    "query": "对比白鹭除湿机与松涛除湿机的额定除湿量。",
+    "entities": [
+      "白鹭除湿机",
+      "松涛除湿机"
+    ],
+    "attribute": "额定除湿量"
+  },
+  {
+    "query": "比较霜桥记录仪和星屿记录仪的连续采样频率，并分别给出数值。",
+    "entities": [
+      "霜桥记录仪",
+      "星屿记录仪"
+    ],
+    "attribute": "连续采样频率"
+  },
+  {
+    "query": "比较夜航温控器和石湾温控器的工作温度下限。",
+    "entities": [
+      "夜航温控器",
+      "石湾温控器"
+    ],
+    "attribute": "工作温度下限"
+  },
+  {
+    "query": "将单位统一为立方米每小时，比较澄川风机和青石风机记录的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+    "entities": [
+      "澄川风机",
+      "青石风机"
+    ],
+    "attribute": "标称风量"
+  },
+  {
+    "query": "比较竹影电源和远山电源的满载效率，并列出文档给出的数值。",
+    "entities": [
+      "竹影电源",
+      "远山电源"
+    ],
+    "attribute": "满载效率"
+  },
+  {
+    "query": "Compare the rated storage capacities of the Beacon logger and the Quarry logger, giving each value.",
+    "entities": [
+      "Beacon logger",
+      "Quarry logger"
+    ],
+    "attribute": "rated storage capacities"
+  },
+  {
+    "query": "Compare the rated voltage of Model-X1 and Model-X2.",
+    "entities": [
+      "Model-X1",
+      "Model-X2"
+    ],
+    "attribute": "rated voltage"
+  }
+]

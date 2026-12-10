@@ -4,25 +4,36 @@ Feedback and Escalation API Endpoints
 
 from __future__ import annotations
 
+import asyncio
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from api.routers.admin import require_admin
+from api.routers.corrections import router as corrections_router
 from utils.log_utils import log
 
 router = APIRouter()
+router.include_router(corrections_router)
 
 
 class FeedbackRequest(BaseModel):
-    session_id: str = Field(..., description="Session ID")
-    message_id: str = Field("", description="Message ID being feedbacked on")
+    session_id: str = Field(..., max_length=200, description="Session ID")
+    message_id: str = Field("", max_length=200, description="Message ID being feedbacked on")
     trace_id: str = Field(
-        "", description="Trace ID linking to the captured inference (for the eval flywheel)"
+        "",
+        max_length=200,
+        description="Trace ID linking to the captured inference (for the eval flywheel)",
     )
     feedback_type: str = Field(..., description="THUMBS_UP, THUMBS_DOWN, CORRECTION, FLAG")
-    content: str = Field("", description="Feedback text")
-    original_answer: str = Field("", description="Original answer (for corrections)")
-    corrected_answer: str = Field("", description="Corrected answer (for corrections)")
+    content: str = Field("", max_length=1000, description="Feedback text")
+    original_answer: str = Field(
+        "", max_length=6000, description="Original answer (for corrections)"
+    )
+    corrected_answer: str = Field(
+        "", max_length=6000, description="Corrected answer (for corrections)"
+    )
+    question: str = Field("", max_length=2000)
 
 
 class ResolveEscalationRequest(BaseModel):
@@ -40,8 +51,24 @@ async def submit_feedback(request: FeedbackRequest):
     except ValueError:
         raise HTTPException(400, f"Invalid feedback_type: {request.feedback_type}")
 
-    if ft == FeedbackType.CORRECTION and not request.corrected_answer.strip():
-        raise HTTPException(400, "corrected_answer is required for CORRECTION feedback")
+    if ft == FeedbackType.CORRECTION:
+        if not request.corrected_answer.strip():
+            raise HTTPException(400, "corrected_answer is required for CORRECTION feedback")
+
+        from agent.guardrails.pii import redact_pii
+        from api.routers.corrections import _call, resolve_origin
+
+        def prepare_legacy():
+            resolved = resolve_origin(request.model_dump())
+            resolved.update(
+                {
+                    key: redact_pii(resolved.get(key, ""))
+                    for key in ("question", "original_answer", "corrected_answer", "content")
+                }
+            )
+            return FeedbackRequest.model_validate(resolved)
+
+        request = await _call(prepare_legacy)
 
     collector = get_feedback_collector()
     entry = FeedbackEntry(
@@ -52,25 +79,26 @@ async def submit_feedback(request: FeedbackRequest):
         original_answer=request.original_answer,
         corrected_answer=request.corrected_answer,
     )
-    entry_id = collector.record(entry)
+    entry_id, created = await asyncio.to_thread(collector.record_once, entry)
 
-    # If it's a correction, also store in memory
-    if ft == FeedbackType.CORRECTION and request.corrected_answer:
-        try:
-            from agent.memory.extractor import MemoryExtractor
-            from agent.memory.store import get_memory_store
+    correction = None
+    if ft == FeedbackType.CORRECTION and request.question.strip():
 
-            extractor = MemoryExtractor()
-            mem = extractor.extract_correction(request.original_answer, request.corrected_answer)
-            get_memory_store().store(mem)
-        except Exception as e:
-            log.warning(f"Failed to store correction in memory: {e}")
+        def propose_legacy():
+            from agent.feedback.corrections import get_correction_store
+            from core.prompts.domain_profile import get_active_profile
+
+            return get_correction_store().create(
+                request.model_dump(), profile=get_active_profile().name
+            )
+
+        correction = await _call(propose_legacy)
 
     # Evaluation flywheel: on negative feedback, promote the inference to the
     # candidate pool, re-evaluate it with the judge, and record retrieval
     # misses. Best-effort — never blocks feedback submission.
     NEGATIVE = {FeedbackType.THUMBS_DOWN, FeedbackType.CORRECTION, FeedbackType.FLAG}
-    if ft in NEGATIVE:
+    if created and ft in NEGATIVE:
         try:
             from agent.eval.flywheel import on_negative_feedback
 
@@ -80,10 +108,13 @@ async def submit_feedback(request: FeedbackRequest):
                 feedback_type=ft.value,
                 corrected_answer=request.corrected_answer,
             )
-        except Exception as e:
-            log.debug(f"Flywheel trigger skipped: {e}")
+        except Exception as exc:
+            log.debug("Flywheel trigger skipped: {}", type(exc).__name__)
 
-    return {"status": "ok", "id": entry_id}
+    response = {"status": "ok", "id": entry_id}
+    if ft == FeedbackType.CORRECTION:
+        response["correction_status"] = correction["status"] if correction else "needs_question"
+    return response
 
 
 @router.get("/stats/summary")

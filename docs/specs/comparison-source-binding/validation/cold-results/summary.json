@@ -1,0 +1,14 @@
+{
+  "B": {
+    "completed": 3,
+    "whole_question_pass": 0,
+    "mean_completion_ms": 5261.93153766629,
+    "median_first_model_content_ms": 176.34906000057526
+  },
+  "M": {
+    "completed": 3,
+    "whole_question_pass": 0,
+    "mean_completion_ms": 4769.462313666736,
+    "median_first_model_content_ms": 251.83800000013434
+  }
+}

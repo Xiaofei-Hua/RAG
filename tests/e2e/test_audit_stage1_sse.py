@@ -76,9 +76,55 @@ def test_b3_stream_error_does_not_leak_internal_text(client, monkeypatch):
     msg = error_frames[0].get("message", "")
     assert INTERNAL_LEAK not in msg, f"SSE error frame leaked internal exception text:\n{msg!r}"
     # And the generic message should be present (non-empty, not the raw str(e)).
-    assert msg and "internal detail" not in msg, (
-        f"error message is still the raw exception: {msg!r}"
+    assert (
+        msg and "internal detail" not in msg
+    ), f"error message is still the raw exception: {msg!r}"
+
+
+@pytest.mark.parametrize("mode", ["fast", "thinking"])
+@pytest.mark.parametrize(
+    ("chunks", "snapshot", "expected_tokens"),
+    [
+        (["<think>内部</think>前"], "前", ["前"]),
+        (["前", "<t"], "前<t后", ["前", "<t", "后"]),
+        ([], "回答", ["回答"]),
+        (["前"], "冲突", None),
+    ],
+)
+def test_stream_reconciles_snapshot_before_persisting(
+    client, monkeypatch, fake_harness, fake_session_memory, mode, chunks, snapshot, expected_tokens
+):
+    import asyncio
+
+    from langchain_core.messages import AIMessage
+
+    async def fast_stream(*args, **kwargs):
+        for chunk in chunks:
+            yield {"type": "token", "content": chunk}
+        yield {"type": "done", "full_response": snapshot}
+
+    async def graph_stream(*args, **kwargs):
+        for chunk in chunks:
+            yield "custom", {"type": "token", "content": chunk}
+        yield "updates", {"generate": {"messages": [AIMessage(content=snapshot)]}}
+
+    monkeypatch.setattr("core.fast_mode.fast_generate_stream", fast_stream)
+    monkeypatch.setattr(fake_harness, "astream", graph_stream)
+    session = "stream-merge"
+    frames = _read_stream(
+        client, {"message": "git 合并冲突如何解决？", "mode": mode, "session_id": session}
     )
+    tokens = [frame["content"] for frame in frames if frame["type"] == "token"]
+    history = asyncio.run(fake_session_memory.get_messages(session))
+    if expected_tokens is None:
+        assert tokens == ["前"]
+        assert frames[-1] == {"type": "error", "message": "回答内容不一致，请重试"}
+        assert not history
+    else:
+        assert tokens == expected_tokens
+        assert frames[-1]["type"] == "done"
+        assert frames[-1]["full_response"] == snapshot
+        assert [msg.content for msg in history if msg.type == "ai"] == [snapshot]
 
 
 if __name__ == "__main__":

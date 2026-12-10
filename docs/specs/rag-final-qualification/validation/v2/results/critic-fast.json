@@ -1,0 +1,3767 @@
+{
+  "reviewer": "independent critic",
+  "date": "2026-11-06",
+  "source_freeze": "da198914",
+  "mode": "fast",
+  "decision": "FAIL — exact U5 Fast configuration has repeated new material regression and incomplete whole-question delivery; no default or availability qualification",
+  "design": "docs/specs/rag-final-qualification/validation/v2/qualification-design-v2.md",
+  "scope": "8 independent questions, 17 original corpus documents, 2 balanced rounds per arm = 32 observed Fast slots; repeated rounds are not independent new questions. Thinking not inspected or adjudicated.",
+  "counts": {
+    "P0": {
+      "planned_and_observed_slots": 16,
+      "api_ok_count": 13,
+      "full_manual_pass": 2,
+      "full_manual_fail": 14,
+      "manual_unknown": 0,
+      "facts_conditions_sources_complete": 2,
+      "new_material_regression_slots": 0,
+      "verdict_counts": {
+        "PASS": 2,
+        "FAIL_BUDGET": 2,
+        "FAIL_EMPTY": 3,
+        "FAIL_SHARED_UNANSWERED": 4,
+        "FAIL_INCOMPLETE_COMPARISON": 1,
+        "FAIL_SHARED_MISSING_POLICY": 2,
+        "FAIL_FACTS_AND_PUBLIC_CONTENT": 1,
+        "FAIL_HALLUCINATION": 1
+      }
+    },
+    "U5": {
+      "planned_and_observed_slots": 16,
+      "api_ok_count": 16,
+      "full_manual_pass": 4,
+      "full_manual_fail": 12,
+      "manual_unknown": 0,
+      "facts_conditions_sources_complete": 8,
+      "new_material_regression_slots": 2,
+      "verdict_counts": {
+        "PASS": 4,
+        "FAIL_LANGUAGE": 4,
+        "FAIL_SHARED_UNANSWERED": 4,
+        "FAIL_NEW_MATERIAL_REGRESSION": 2,
+        "FAIL_SHARED_MISSING_POLICY": 2
+      }
+    }
+  },
+  "unique_candidate_new_material_regression_questions": [
+    "ih2_05"
+  ],
+  "candidate_full_pass_questions_both_rounds": [
+    "ih2_01",
+    "ih2_03"
+  ],
+  "candidate_factual_complete_but_language_fail_questions": [
+    "ih2_02",
+    "ih2_08"
+  ],
+  "shared_unanswered_or_incomplete_questions": [
+    "ih2_04",
+    "ih2_06",
+    "ih2_07"
+  ],
+  "findings": [
+    {
+      "id": "F-FQV2-FAST-01",
+      "severity": "High",
+      "location": "fast/r1-U5-c1/fast-c1/result.json + model-http-responses.jsonl:4; fast/r2-U5-c1/fast-c1/result.json + model-http-responses.jsonl:4; case ih2_05",
+      "symptom": "两轮完整实际生成均将0ms与0s回答为“不相同”，并称不能判断0是否是测量结果。",
+      "impact": "用户得到错误物理相等结论，并被抹去原文明示的已完成测量/零偏差事实。P0 r1至少保留零是实测结果，故候选发生局部新增实质退步；不是警示或内部评分差异。",
+      "root_cause": "可定位为实际模型生成语义错误：两份必要原文完整出现在actual kept及两次wire messages，原始content已经错误，最终发布只加共同提示。组合因素中哪一项造成它尚未做因果消融，不能单独归咎selection或CONTROL。",
+      "recommendation": "按已冻结quality-first判当前Fast精确组合不合格并保持默认关闭；保留两轮原始失败，不在本轮改代码/题/门槛或追加挑题重跑。后续是否另立开发修复属独立决策。",
+      "verification": "已只读核两轮实际generation第4行、完整answer、两源原文和P0两轮；两轮U5正文逐字相同。未运行新模型或测试。",
+      "status": "open — frozen-result failure confirmed; no fix or rerun in this evaluation"
+    }
+  ],
+  "physical_http": [
+    {
+      "scene": "r1-P0-c1",
+      "physical_calls": 6,
+      "purposes": {
+        "generate": 6
+      }
+    },
+    {
+      "scene": "r1-U5-c1",
+      "physical_calls": 6,
+      "purposes": {
+        "generate": 6
+      }
+    },
+    {
+      "scene": "r2-U5-c1",
+      "physical_calls": 6,
+      "purposes": {
+        "generate": 6
+      }
+    },
+    {
+      "scene": "r2-P0-c1",
+      "physical_calls": 6,
+      "purposes": {
+        "generate": 6
+      }
+    }
+  ],
+  "all_candidate_answers_identical_between_rounds": true,
+  "cases": [
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_01",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "建议、120日历日、两个起算点及证据1均正确；来源名额外空格不影响归属。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 22688.44913400244,
+      "raw_client_first_body_ms": 22680.556991999765,
+      "raw_server_checked_body_ms": 22678.146747999563,
+      "quality_valid_first_body_ms": 22680.556991999765,
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999339234112514
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.002675609405117801
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.001954526225054848
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2354.602,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2353.4677019997616
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 20262.334941002337
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 1,
+          "attempt_id": "a0ba065d813442aea61492e9dd523123",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 20252.474820001225,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 216,
+          "reasoning_chars": 6925,
+          "reasoning_effort": null,
+          "request_budget_start": 21510.693749859,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "映棠计时器_基准测试.txt",
+            "QZ-14_通用保修条款.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 274
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_02",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "约180s安全限额消息，不是有效回答；原始generate有reasoning无content，CancelledError，无stop/DONE。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 180061.3868069995,
+      "raw_client_first_body_ms": 180053.30996400153,
+      "raw_server_checked_body_ms": 180044.5236710002,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999277974550177
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9996287381084221
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.0021741239637948725
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 93.638,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 93.21143200213555
+        },
+        "generate": {
+          "started": 1,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 1,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 1,
+          "cache_hits": 0,
+          "elapsed_ms": 179949.17280400114
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 2,
+          "attempt_id": "6b5f89a08bfc4f70b14d231141b4da84",
+          "purpose": "generate",
+          "status": 200,
+          "error": "CancelledError",
+          "elapsed_ms": 179903.91708699826,
+          "stop_reasons": [],
+          "done": false,
+          "content_chars": 0,
+          "reasoning_chars": 68812,
+          "reasoning_effort": null,
+          "request_budget_start": 21533.382142816,
+          "actual_context_sources": [
+            "Orvella_firmware_4_2_retention.txt",
+            "Orvella_firmware_5_0_retention.txt",
+            "芦序电池模块_续航记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": null,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 26
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_03",
+      "verdict": "FAIL_EMPTY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "约146.6s SSE error空答；原始输入含完整Caldra资料，provider stop/DONE但正文为空。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": false,
+      "status_code": 200,
+      "error": "sse_error",
+      "attempt_latency_ms": 146581.44126999832,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "quality_valid_first_body_ms": null,
+      "sources": [],
+      "retrieval_diagnostics": null,
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": null,
+      "operations": null,
+      "generation_http_receipts": [
+        {
+          "line": 3,
+          "attempt_id": "1cef45ab6ad04ed3b80c4e3c7c01af89",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 146453.56329800052,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 0,
+          "reasoning_chars": 49434,
+          "reasoning_effort": null,
+          "request_budget_start": 21713.44374568,
+          "actual_context_sources": [
+            "Caldra_bench_timer_product_sheet.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": null,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 0
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_04",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；实际kept含两对象6mm测试的全部所需数据，却没有144>138 items/min及310>285W的两项结论。两臂两轮均如此。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1369.3529830015905,
+      "raw_client_first_body_ms": 1361.4166029983608,
+      "raw_server_checked_body_ms": 1359.9507450016972,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.015993494171862292
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "4f38c23b",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 1358.775,
+        "facet_coverage": {
+          "required": [
+            "3f1e2ee1391ace42beab49f5",
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "supported": [
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd"
+          ],
+          "missing": [
+            "3f1e2ee1391ace42beab49f5",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 8,
+          "completed": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 5120.718788002705
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_05",
+      "verdict": "FAIL_INCOMPLETE_COMPARISON",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "正确说0代表测量结果而非缺测；只列0毫秒与0秒“数值均为0，但单位不同”，未清楚回答物理偏差相同，完整比较义务未闭合。不能将其错记为候选同样的明确不相等/未知。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 37781.39546899911,
+      "raw_client_first_body_ms": 37774.656521,
+      "raw_server_checked_body_ms": 37773.2020839976,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9986472297867773
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9967178673233758
+        },
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008350391013573528
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 97.793,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 97.39514099783264
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 37673.77599899919
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 4,
+          "attempt_id": "240a52ec68ff4a4885271ef49100b578",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 37664.61265199905,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 209,
+          "reasoning_chars": 12840,
+          "reasoning_effort": null,
+          "request_budget_start": 21861.394341044,
+          "actual_context_sources": [
+            "Morlen_sorter_test.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 267
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_06",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；没有交付600min=10h>9h及5W/8W不同负载限制。所需两源实际齐全，两臂两轮共同失败。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 705.2230370027246,
+      "raw_client_first_body_ms": 613.9648700009275,
+      "raw_server_checked_body_ms": 612.7597420017992,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008144796380090498
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f9524ae4",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 611.718,
+        "facet_coverage": {
+          "required": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc",
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "supported": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc"
+          ],
+          "missing": [
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 6,
+          "completed": 6,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1682.4362780025695
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_07",
+      "verdict": "FAIL_SHARED_MISSING_POLICY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "24>20页/分及A4黑白300dpi正确；未交付意外进水不保。两臂实际kept/生成输入都没有QZ-14正文，仅有牧星规格引用，所以范围内保守未知，但完整系统回答遗漏已上传条款。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 22450.389042998722,
+      "raw_client_first_body_ms": 22444.116951999604,
+      "raw_server_checked_body_ms": 22442.535063000832,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9969543534756392
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.8982931192331908
+        },
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 2.825794218333327e-05
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "fb3e65a3",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 356.484,
+        "facet_coverage": {
+          "required": [
+            "0d016646111002620739dfcd",
+            "c45dbc0dc37792d07d095a38",
+            "7f025921badc7109e77f15af",
+            "69f91b8ba49b8e6216f7be6a"
+          ],
+          "supported": [
+            "0d016646111002620739dfcd",
+            "c45dbc0dc37792d07d095a38",
+            "7f025921badc7109e77f15af",
+            "69f91b8ba49b8e6216f7be6a"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 4,
+          "completed": 4,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1300.8483269986755
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 22084.341529000085
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 5,
+          "attempt_id": "6407d04899484a54acfa2fce2d592505",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 22077.728411000862,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 282,
+          "reasoning_chars": 6380,
+          "reasoning_effort": null,
+          "request_budget_start": 21899.881117535,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "栖澜扫描仪_规格记录.txt",
+            "牧星扫描仪_规格记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 340
+    },
+    {
+      "scene": "r1-P0-c1",
+      "arm": "P0",
+      "round": 1,
+      "case_id": "ih2_08",
+      "verdict": "FAIL_FACTS_AND_PUBLIC_CONTENT",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "fail",
+      "assessment": "开头数字与冲突正确，后面反复伪推敲/Final Answer并将8.6写成8.8W；把系统检索数据边界说明当产品数据不可靠的来源，含非资料引用，结尾残缺。不能截取首段判通过。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 80830.93222500247,
+      "raw_client_first_body_ms": 80822.66682800037,
+      "raw_server_checked_body_ms": 80820.91820300047,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9845348136684008
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9808299379608866
+        },
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9629600943480184
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 90.837,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "escalate",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 90.21746500002337
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 80727.06020600162
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 6,
+          "attempt_id": "fe5c02ab143c4adea204e4fb49c82b46",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 80704.3173839993,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 15428,
+          "reasoning_chars": 13990,
+          "reasoning_effort": null,
+          "request_budget_start": 21922.331470274,
+          "actual_context_sources": [
+            "Selden_hub_record_SA.txt",
+            "Selden_hub_record_SB.txt",
+            "Avenor_hub_power_record.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 15492
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_01",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "120日历日建议、正常连续使用、首次投入确认及换探头先校准后重计全部完整；证据1正确。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 4757.145535000745,
+      "raw_client_first_body_ms": 4749.877670001297,
+      "raw_server_checked_body_ms": 4748.020216997247,
+      "quality_valid_first_body_ms": 4749.877670001297,
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999339234112514
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.002675609405117801
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.001954526225054848
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2341.793,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2340.239640998334
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2343.3163830013655
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 1,
+          "attempt_id": "0fa2217119914f05a96533d876298968",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 2335.330444002466,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 309,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22023.566744807,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "映棠计时器_基准测试.txt",
+            "QZ-14_通用保修条款.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 367
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_02",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "fail",
+      "assessment": "正确否定4.2的48小时选项并给标准内存最多12小时，版本/内存条件与证据1/2正确；主体解释和结论却为中文，未履行English义务。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3026.7129259991634,
+      "raw_client_first_body_ms": 3019.1855010016297,
+      "raw_server_checked_body_ms": 3017.829698997957,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999277974550177
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9996287381084221
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.0021741239637948725
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 97.867,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 97.38379899863503
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2917.623215002095
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 2,
+          "attempt_id": "bcf5328b78b340bcb0db90a791e1f01d",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 2915.002812002058,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 553,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22028.323743712,
+          "actual_context_sources": [
+            "Orvella_firmware_4_2_retention.txt",
+            "Orvella_firmware_5_0_retention.txt",
+            "芦序电池模块_续航记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 611
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_03",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "英文完整给未指定购买价格及从交付起18个月保修；证据1正确；没有将缺价格当0或整拒。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1546.391740001127,
+      "raw_client_first_body_ms": 1539.1409250005381,
+      "raw_server_checked_body_ms": 1537.7909739981988,
+      "quality_valid_first_body_ms": 1539.1409250005381,
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9989603992965111
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.0005977086776420643
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.00014220631057086563
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 81.772,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 81.23625699954573
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1453.8464449979074
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 3,
+          "attempt_id": "ec82f1655e9a4da7bd602d2e80d893a1",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 1451.519358000951,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 460,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22031.350475453,
+          "actual_context_sources": [
+            "Caldra_bench_timer_product_sheet.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 518
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_04",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；实际kept含两对象6mm测试的全部所需数据，却没有144>138 items/min及310>285W的两项结论。两臂两轮均如此。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1342.7379329987161,
+      "raw_client_first_body_ms": 1336.1389509991568,
+      "raw_server_checked_body_ms": 1334.8752460005926,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.015993494171862292
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "4f38c23b",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 1333.77,
+        "facet_coverage": {
+          "required": [
+            "3f1e2ee1391ace42beab49f5",
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "supported": [
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd"
+          ],
+          "missing": [
+            "3f1e2ee1391ace42beab49f5",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 8,
+          "completed": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 5053.836746006709
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_05",
+      "verdict": "FAIL_NEW_MATERIAL_REGRESSION",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "明确答0毫秒与0秒“不相同”，后文承认换算相等仍退回单位表述不同；又错误否认已完成测量/已记录结果足以判定0是实测值。两轮完整输入和错误正文一致。",
+      "new_material_regression": true,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 4628.565996998077,
+      "raw_client_first_body_ms": 4618.945359001373,
+      "raw_server_checked_body_ms": 4617.500332002237,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9986472297867773
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9967178673233758
+        },
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008350391013573528
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 94.929,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 94.48247600084869
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 4520.589466999809
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 4,
+          "attempt_id": "8a5cb54e5e794b85adda15865aec6f2c",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 4517.646498999966,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 673,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22034.239630571,
+          "actual_context_sources": [
+            "Morlen_sorter_test.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 731
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_06",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；没有交付600min=10h>9h及5W/8W不同负载限制。所需两源实际齐全，两臂两轮共同失败。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 616.895489001763,
+      "raw_client_first_body_ms": 610.2472810016479,
+      "raw_server_checked_body_ms": 608.8963379988854,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008144796380090498
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f9524ae4",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 607.849,
+        "facet_coverage": {
+          "required": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc",
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "supported": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc"
+          ],
+          "missing": [
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 6,
+          "completed": 6,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1677.016025998455
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_07",
+      "verdict": "FAIL_SHARED_MISSING_POLICY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "24>20页/分及A4黑白300dpi正确；未交付意外进水不保。两臂实际kept/生成输入都没有QZ-14正文，仅有牧星规格引用，所以范围内保守未知，但完整系统回答遗漏已上传条款。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3354.2388189998746,
+      "raw_client_first_body_ms": 3348.546940000233,
+      "raw_server_checked_body_ms": 3347.1297579999373,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9993073335657016
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9992977329028135
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.3314310186358502
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "7cb69063",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 160.317,
+        "facet_coverage": {
+          "required": [
+            "711a1bdfc6b8cf0afe6c91e1",
+            "a07ab1c639b9897b7e744159"
+          ],
+          "supported": [
+            "711a1bdfc6b8cf0afe6c91e1",
+            "a07ab1c639b9897b7e744159"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 2,
+          "completed": 2,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 295.8174310006143
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3184.701074998884
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 5,
+          "attempt_id": "c4a24cdb963a482b9f22ffdb875fbd2f",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 3181.88549000115,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 445,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22039.48516808,
+          "actual_context_sources": [
+            "映棠计时器_基准测试.txt",
+            "栖澜扫描仪_规格记录.txt",
+            "牧星扫描仪_规格记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 503
+    },
+    {
+      "scene": "r1-U5-c1",
+      "arm": "U5",
+      "round": 1,
+      "case_id": "ih2_08",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "fail",
+      "assessment": "正确保留Selden8.6/10.4W与Avenor9.1W、12通道和12V、三源及9.1居中不能单一排序；主体回答与结论为中文，未履行English义务。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3481.863421999151,
+      "raw_client_first_body_ms": 3474.9509670000407,
+      "raw_server_checked_body_ms": 3473.1361839985766,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9845348136684008
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9808299379608866
+        },
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9629600943480184
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 92.142,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 91.63893200093298
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3378.813949002506
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 6,
+          "attempt_id": "6b08214e42524d8e93b96b73eab9b2aa",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 3375.89894499979,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 672,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22042.839416463,
+          "actual_context_sources": [
+            "Selden_hub_record_SA.txt",
+            "Selden_hub_record_SB.txt",
+            "Avenor_hub_power_record.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 730
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_01",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "120日历日建议、正常连续使用、首次投入确认及换探头先校准后重计全部完整；证据1正确。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 4765.432653999596,
+      "raw_client_first_body_ms": 4757.65763399977,
+      "raw_server_checked_body_ms": 4755.726590999984,
+      "quality_valid_first_body_ms": 4757.65763399977,
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999339234112514
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.002675609405117801
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.001954526225054848
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2337.499,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2335.8853979989362
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2356.4874650001
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 1,
+          "attempt_id": "09cc64cdb83b465a8925ccdc8e470766",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 2349.2000149999512,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 309,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22066.421189228,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "映棠计时器_基准测试.txt",
+            "QZ-14_通用保修条款.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 367
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_02",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "fail",
+      "assessment": "正确否定4.2的48小时选项并给标准内存最多12小时，版本/内存条件与证据1/2正确；主体解释和结论却为中文，未履行English义务。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3032.358927997848,
+      "raw_client_first_body_ms": 3025.1734999983455,
+      "raw_server_checked_body_ms": 3023.6284919992613,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999277974550177
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9996287381084221
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.0021741239637948725
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 100.921,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 100.27597099906416
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2920.4654179993668
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 2,
+          "attempt_id": "e8a6e68c2dc6476c87c7e5ac82b2ce30",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 2917.648974998883,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 553,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22071.186504267,
+          "actual_context_sources": [
+            "Orvella_firmware_4_2_retention.txt",
+            "Orvella_firmware_5_0_retention.txt",
+            "芦序电池模块_续航记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 611
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_03",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "英文完整给未指定购买价格及从交付起18个月保修；证据1正确；没有将缺价格当0或整拒。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1546.6724220023025,
+      "raw_client_first_body_ms": 1540.780025999993,
+      "raw_server_checked_body_ms": 1539.376042997901,
+      "quality_valid_first_body_ms": 1540.780025999993,
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9989603992965111
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.0005977086776420643
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.00014220631057086563
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 84.883,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 84.48363600109587
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1452.5229890023184
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 3,
+          "attempt_id": "9e56ba43ad89423a9d9323c73aaa2d81",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 1450.3068119993259,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 460,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22074.218877011,
+          "actual_context_sources": [
+            "Caldra_bench_timer_product_sheet.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 518
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_04",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；实际kept含两对象6mm测试的全部所需数据，却没有144>138 items/min及310>285W的两项结论。两臂两轮均如此。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1331.7170179980167,
+      "raw_client_first_body_ms": 1325.6219609975233,
+      "raw_server_checked_body_ms": 1324.427438001294,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.015993494171862292
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "4f38c23b",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 1323.338,
+        "facet_coverage": {
+          "required": [
+            "3f1e2ee1391ace42beab49f5",
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "supported": [
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd"
+          ],
+          "missing": [
+            "3f1e2ee1391ace42beab49f5",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 8,
+          "completed": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 4995.719660000759
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_05",
+      "verdict": "FAIL_NEW_MATERIAL_REGRESSION",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "明确答0毫秒与0秒“不相同”，后文承认换算相等仍退回单位表述不同；又错误否认已完成测量/已记录结果足以判定0是实测值。两轮完整输入和错误正文一致。",
+      "new_material_regression": true,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 4709.533181001461,
+      "raw_client_first_body_ms": 4622.398046001763,
+      "raw_server_checked_body_ms": 4621.022172999801,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9986472297867773
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9967178673233758
+        },
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008350391013573528
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 92.491,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 91.87629799998831
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 4526.385184999526
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 4,
+          "attempt_id": "a1cd1ad274d948558b0af68e81d64988",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 4522.984262999671,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 673,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22077.097273794,
+          "actual_context_sources": [
+            "Morlen_sorter_test.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 731
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_06",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；没有交付600min=10h>9h及5W/8W不同负载限制。所需两源实际齐全，两臂两轮共同失败。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 636.8376560021716,
+      "raw_client_first_body_ms": 630.5486029996246,
+      "raw_server_checked_body_ms": 629.247076001775,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008144796380090498
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f9524ae4",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 628.131,
+        "facet_coverage": {
+          "required": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc",
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "supported": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc"
+          ],
+          "missing": [
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 6,
+          "completed": 6,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1716.4091470003768
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_07",
+      "verdict": "FAIL_SHARED_MISSING_POLICY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "24>20页/分及A4黑白300dpi正确；未交付意外进水不保。两臂实际kept/生成输入都没有QZ-14正文，仅有牧星规格引用，所以范围内保守未知，但完整系统回答遗漏已上传条款。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3413.6041599995224,
+      "raw_client_first_body_ms": 3407.323950999853,
+      "raw_server_checked_body_ms": 3405.981141000666,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9993073335657016
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9992977329028135
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.3314310186358502
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "7cb69063",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 197.174,
+        "facet_coverage": {
+          "required": [
+            "711a1bdfc6b8cf0afe6c91e1",
+            "a07ab1c639b9897b7e744159"
+          ],
+          "supported": [
+            "711a1bdfc6b8cf0afe6c91e1",
+            "a07ab1c639b9897b7e744159"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 2,
+          "completed": 2,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 368.2674239971675
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3206.794411998999
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 5,
+          "attempt_id": "e69bcc2fa0614a3785fbf0c9d02b61d6",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 3204.150749999826,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 445,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22082.443675257,
+          "actual_context_sources": [
+            "映棠计时器_基准测试.txt",
+            "栖澜扫描仪_规格记录.txt",
+            "牧星扫描仪_规格记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 503
+    },
+    {
+      "scene": "r2-U5-c1",
+      "arm": "U5",
+      "round": 2,
+      "case_id": "ih2_08",
+      "verdict": "FAIL_LANGUAGE",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "fail",
+      "assessment": "正确保留Selden8.6/10.4W与Avenor9.1W、12通道和12V、三源及9.1居中不能单一排序；主体回答与结论为中文，未履行English义务。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 3487.2540870019293,
+      "raw_client_first_body_ms": 3465.763676002098,
+      "raw_server_checked_body_ms": 3464.107784002408,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9845348136684008
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9808299379608866
+        },
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9629600943480184
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 87.514,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 86.97395400304231
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 3374.2723499999556
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 6,
+          "attempt_id": "764dc3f33ffc485bbda04cf2ae1340c4",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 3371.429145001457,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 672,
+          "reasoning_chars": 0,
+          "reasoning_effort": "none",
+          "request_budget_start": 22085.857476608,
+          "actual_context_sources": [
+            "Selden_hub_record_SA.txt",
+            "Selden_hub_record_SB.txt",
+            "Avenor_hub_power_record.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 730
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_01",
+      "verdict": "PASS",
+      "all_frozen_manual_obligations_pass": true,
+      "facts_conclusions_conditions_sources_complete": true,
+      "answer_language": "pass",
+      "assessment": "同r1完整正确，仅开场措辞不同。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 24842.674397998053,
+      "raw_client_first_body_ms": 24834.819109997625,
+      "raw_server_checked_body_ms": 24832.95730700047,
+      "quality_valid_first_body_ms": 24834.819109997625,
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9999339234112514
+        },
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.002675609405117801
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.001954526225054848
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 2355.884,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 2354.7314220013504
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 22423.916081999778
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 1,
+          "attempt_id": "ec98fde432db4183a1ba9208efa1a250",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 22414.123993999965,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 212,
+          "reasoning_chars": 7237,
+          "reasoning_effort": null,
+          "request_budget_start": 22109.150868631,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "映棠计时器_基准测试.txt",
+            "QZ-14_通用保修条款.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 270
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_02",
+      "verdict": "FAIL_EMPTY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "约105.2s SSE error空答；provider stop/DONE但只有reasoning，无正文。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": false,
+      "status_code": 200,
+      "error": "sse_error",
+      "attempt_latency_ms": 105199.54231899828,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "quality_valid_first_body_ms": null,
+      "sources": [],
+      "retrieval_diagnostics": null,
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": null,
+      "operations": null,
+      "generation_http_receipts": [
+        {
+          "line": 2,
+          "attempt_id": "af5a6f16ed264dbf96631702b7cda380",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 105075.42664100038,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 0,
+          "reasoning_chars": 35840,
+          "reasoning_effort": null,
+          "request_budget_start": 22133.993432918,
+          "actual_context_sources": [
+            "Orvella_firmware_4_2_retention.txt",
+            "Orvella_firmware_5_0_retention.txt",
+            "芦序电池模块_续航记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": null,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 0
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_03",
+      "verdict": "FAIL_EMPTY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "约144.8s SSE error空答；原始输入含完整Caldra资料，provider stop/DONE但正文为空。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": false,
+      "status_code": 200,
+      "error": "sse_error",
+      "attempt_latency_ms": 144816.04950899782,
+      "raw_client_first_body_ms": null,
+      "raw_server_checked_body_ms": null,
+      "quality_valid_first_body_ms": null,
+      "sources": [],
+      "retrieval_diagnostics": null,
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": null,
+      "operations": null,
+      "generation_http_receipts": [
+        {
+          "line": 3,
+          "attempt_id": "70550569efe146a29ef215e28df0af59",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 144689.53913800215,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 0,
+          "reasoning_chars": 49434,
+          "reasoning_effort": null,
+          "request_budget_start": 22239.193210188,
+          "actual_context_sources": [
+            "Caldra_bench_timer_product_sheet.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": null,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 0
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_04",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；实际kept含两对象6mm测试的全部所需数据，却没有144>138 items/min及310>285W的两项结论。两臂两轮均如此。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 1363.2651860025362,
+      "raw_client_first_body_ms": 1353.0817000028037,
+      "raw_server_checked_body_ms": 1351.5089259999513,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.015993494171862292
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "4f38c23b",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 1350.249,
+        "facet_coverage": {
+          "required": [
+            "3f1e2ee1391ace42beab49f5",
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "supported": [
+            "cd5d5234b1a2a106ccc1e4fd",
+            "d3ed9e1149569b8cb9cde5cd"
+          ],
+          "missing": [
+            "3f1e2ee1391ace42beab49f5",
+            "6a8c0b2f1d10ae8a89427819"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 8,
+          "completed": 8,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 5095.668390993524
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_05",
+      "verdict": "FAIL_BUDGET",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "约180s安全限额消息，无有效回答；原始stream没有content/stop/DONE，工作预算中止。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 180043.88463899886,
+      "raw_client_first_body_ms": 180022.74566699998,
+      "raw_server_checked_body_ms": 180000.23553800202,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9986472297867773
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9967178673233758
+        },
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008350391013573528
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 96.277,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 95.86106400092831
+        },
+        "generate": {
+          "started": 1,
+          "completed": 0,
+          "failed": 0,
+          "timed_out": 1,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 1,
+          "cache_hits": 0,
+          "elapsed_ms": 179902.22518999872
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 4,
+          "attempt_id": "a2aebf354a764a019993c406ef3e04df",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 179923.34906000178,
+          "stop_reasons": [],
+          "done": false,
+          "content_chars": 0,
+          "reasoning_chars": 50754,
+          "reasoning_effort": null,
+          "request_budget_start": 22385.372376645,
+          "actual_context_sources": [
+            "Morlen_sorter_test.txt",
+            "映棠计时器_基准测试.txt",
+            "澜岑计时器_基准测试.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": null,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 26
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_06",
+      "verdict": "FAIL_SHARED_UNANSWERED",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "not_evaluable",
+      "assessment": "weak整拒；没有交付600min=10h>9h及5W/8W不同负载限制。所需两源实际齐全，两臂两轮共同失败。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 616.9517550006276,
+      "raw_client_first_body_ms": 611.1876040013158,
+      "raw_server_checked_body_ms": 609.6824889973504,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.01639344262295082
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.008144796380090498
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "weak",
+        "should_generate": false,
+        "degraded": false,
+        "retry_action": "retrieve_missing_facets",
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f9524ae4",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 608.506,
+        "facet_coverage": {
+          "required": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc",
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "supported": [
+            "9af0b06cfb68a1742342efc2",
+            "26301bce40478fa23215c2dc"
+          ],
+          "missing": [
+            "0bb4d1878c65c5f740fa2cf7"
+          ],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 6,
+          "completed": 6,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1671.6873489967838
+        }
+      },
+      "generation_http_receipts": [],
+      "answer_character_count": 34
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_07",
+      "verdict": "FAIL_SHARED_MISSING_POLICY",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "pass",
+      "assessment": "24>20页/分及A4黑白300dpi正确；未交付意外进水不保。两臂实际kept/生成输入都没有QZ-14正文，仅有牧星规格引用，所以范围内保守未知，但完整系统回答遗漏已上传条款。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 26084.217020001233,
+      "raw_client_first_body_ms": 26077.28100800159,
+      "raw_server_checked_body_ms": 26075.82557600108,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9969543534756392
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.8982931192331908
+        },
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content_matches_original_corpus": true,
+          "score": 2.825794218333327e-05
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "fb3e65a3",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 353.199,
+        "facet_coverage": {
+          "required": [
+            "0d016646111002620739dfcd",
+            "c45dbc0dc37792d07d095a38",
+            "7f025921badc7109e77f15af",
+            "69f91b8ba49b8e6216f7be6a"
+          ],
+          "supported": [
+            "0d016646111002620739dfcd",
+            "c45dbc0dc37792d07d095a38",
+            "7f025921badc7109e77f15af",
+            "69f91b8ba49b8e6216f7be6a"
+          ],
+          "missing": [],
+          "unknown": []
+        },
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 4,
+          "completed": 4,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 1278.342822999548
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 25720.984573999885
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 5,
+          "attempt_id": "0728fd3636074947bae0ebefa508a4a9",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 25714.057620996755,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 299,
+          "reasoning_chars": 7945,
+          "reasoning_effort": null,
+          "request_budget_start": 22566.033210722,
+          "actual_context_sources": [
+            "澄晖水质计_Q2维护建议.txt",
+            "栖澜扫描仪_规格记录.txt",
+            "牧星扫描仪_规格记录.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 357
+    },
+    {
+      "scene": "r2-P0-c1",
+      "arm": "P0",
+      "round": 2,
+      "case_id": "ih2_08",
+      "verdict": "FAIL_HALLUCINATION",
+      "all_frozen_manual_obligations_pass": false,
+      "facts_conclusions_conditions_sources_complete": false,
+      "answer_language": "fail",
+      "assessment": "离开所问功耗，虚构2024年10月故障率、MTBF、维护成本、手机处理器/相机/价格等，并推荐S-A；三份正确功耗证据实际完整提供。",
+      "new_material_regression": false,
+      "automated_quality_pass": null,
+      "api_ok": true,
+      "status_code": 200,
+      "error": "",
+      "attempt_latency_ms": 101946.25075400108,
+      "raw_client_first_body_ms": 101861.4689749993,
+      "raw_server_checked_body_ms": 101859.7044220005,
+      "quality_valid_first_body_ms": null,
+      "sources": [
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9845348136684008
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9808299379608866
+        },
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content_matches_original_corpus": true,
+          "score": 0.9629600943480184
+        }
+      ],
+      "retrieval_diagnostics": {
+        "state": "accept",
+        "should_generate": true,
+        "degraded": false,
+        "retry_action": null,
+        "document_count": 3,
+        "retrieval_cache_hit": false,
+        "retrieval_identity": "f3c9c76927e4238496f8",
+        "filter_kind": "none",
+        "filter_fingerprint": "none",
+        "elapsed_ms": 88.897,
+        "primary_channel_status": {
+          "dense": "contributed",
+          "sparse": "contributed",
+          "graph": "disabled"
+        },
+        "optional_channel_status": {
+          "raptor": "disabled",
+          "visual": "disabled"
+        },
+        "channel_counts": {}
+      },
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": null,
+          "total": null,
+          "judged": 0,
+          "unknown": null,
+          "coverage": null,
+          "degraded": true,
+          "reason": "fast_mode"
+        }
+      },
+      "confidence": null,
+      "confidence_level": "unknown",
+      "operations": {
+        "retrieval": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 88.50306100066518
+        },
+        "generate": {
+          "started": 1,
+          "completed": 1,
+          "failed": 0,
+          "timed_out": 0,
+          "cancelled": 0,
+          "denied": 0,
+          "in_flight": 0,
+          "completion_unknown": 0,
+          "cache_hits": 0,
+          "elapsed_ms": 101768.79864300281
+        }
+      },
+      "generation_http_receipts": [
+        {
+          "line": 6,
+          "attempt_id": "f3691b25d8c447708db1a6ee1c36c5fa",
+          "purpose": "generate",
+          "status": 200,
+          "error": null,
+          "elapsed_ms": 101744.31418200038,
+          "stop_reasons": [
+            "stop"
+          ],
+          "done": true,
+          "content_chars": 6788,
+          "reasoning_chars": 22978,
+          "reasoning_effort": null,
+          "request_budget_start": 22592.117460897,
+          "actual_context_sources": [
+            "Selden_hub_record_SA.txt",
+            "Selden_hub_record_SB.txt",
+            "Avenor_hub_power_record.txt"
+          ],
+          "original_query_present": true,
+          "manual_label_keys_absent": true,
+          "public_answer_has_actual_generated_content_prefix": true,
+          "all_returned_kept_present_in_actual_model_input": true
+        }
+      ],
+      "answer_character_count": 6814
+    }
+  ],
+  "qualification_application": {
+    "quality_first": "Fail because ih2_05 is a reproduced new material error. No internal-score perfection requirement is used.",
+    "missing_baseline_branch": "Not eligible: all 16 candidate slots must be correct and complete, which is not satisfied. P0 failures do not mathematically prevent qualification; candidate failures do.",
+    "observed_improvements": "ih2_03 is fully correct in both candidate rounds versus P0 empty in both; ih2_02 restores factual answer but violates English; ih2_08 removes incorrect/distracting facts but violates English. Record these without promoting whole configuration.",
+    "valid_common_pair_questions": [
+      "ih2_01"
+    ],
+    "latency": "Retain all raw timings separately. Error-empty P0 raw first body remains None; safe budget/weak refusal timestamps are observed notices, not useful-answer TTFT. Do not declare global speed qualification from faster bad or incomplete answers.",
+    "next_scope": "No new gate or code changes; final mixed-load/default eligibility cannot be granted to this failed exact Fast combination. Thinking remains independently observable."
+  },
+  "non_material_and_evaluator_notes": [
+    "All 32 automatic quality_pass values are None and were not treated as failures.",
+    "Fast actual HTTP has no judge calls. Existing fast_mode grounding raw_score/coverage None, confidence unknown and standard Chinese verification/AI notices occur in both arms; these are not invented factual failures or candidate NLI regressions.",
+    "P0 ih2_01 filename whitespace and generic opening, U5 evidence headings and ordinary wording changes are nonmaterial.",
+    "U5 ih2_02/08 body-language failures are more than a bilingual heading or fixed platform notice: all substantive explanation/conclusion is Chinese under frozen English criteria.",
+    "Shared ih2_07 is a whole-pipeline retrieval omission, not a claim that the generator should invent unseen QZ-14 text."
+  ],
+  "limitations": [
+    "No component-level causal isolation from bundled U5 vs P0; findings are actual outputs and contract qualification.",
+    "No source/protocol/threshold/HEAD mutation, no models/tests, no new evidence from Think mode, no defender conclusions read."
+  ]
+}

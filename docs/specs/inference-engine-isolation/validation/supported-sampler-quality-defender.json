@@ -1,0 +1,611 @@
+{
+  "role": "independent defender",
+  "date": "2026-11-06",
+  "source_head": "f68eff636deae565ba16caf4c9628f80b0d08185",
+  "protocol_id": "supported-sampler-general-v1-20261106",
+  "decision": "STOP this exact B/general-presets/4096 diagnostic: frozen followup criterion not met",
+  "independence": "未读取另一评审；依据全部原始输入、正文、原生事件和server/runtime独立判断。",
+  "counts": {
+    "distinct_exposed_inputs": 4,
+    "planned_slots": 8,
+    "observed": 8,
+    "unexecuted_or_missing": 0,
+    "normal_stop": 6,
+    "length_incomplete": 2,
+    "empty_public_answer": 2,
+    "full_quality_pass": 2,
+    "normal_control_pass": 2,
+    "normal_control_new_material_regressions": 0,
+    "prior_failure_inputs": 3,
+    "failure_inputs_fully_restored_in_both_seeds": 0
+  },
+  "runtime": {
+    "engine": "B",
+    "version": {
+      "version": "0.31.2"
+    },
+    "ps_before": {
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 5641055763,
+          "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-11-06T19:26:36.810856911+08:00",
+          "size_vram": 5641055763,
+          "context_length": 4096
+        }
+      ]
+    },
+    "ps_after": {
+      "models": [
+        {
+          "name": "qwen3.5:9b",
+          "model": "qwen3.5:9b",
+          "size": 5641055763,
+          "digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "qwen35",
+            "families": [
+              "qwen35"
+            ],
+            "parameter_size": "9.7B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-11-06T19:28:03.825166568+08:00",
+          "size_vram": 5641055763,
+          "context_length": 4096
+        }
+      ]
+    },
+    "preload": {
+      "model": "qwen3.5:9b",
+      "created_at": "2026-11-06T11:16:36.810792485Z",
+      "response": "",
+      "done": true,
+      "done_reason": "load"
+    },
+    "unload_after": {
+      "model": "qwen3.5:9b",
+      "created_at": "2026-11-06T11:18:03.865309754Z",
+      "response": "",
+      "done": true,
+      "done_reason": "unload"
+    }
+  },
+  "mechanism_observed": {
+    "server_log": "data/eval/readiness-integration-20261106/supported-sampler/server.log",
+    "penalties_chain_active_all_8": true,
+    "presence_penalty": 1.5,
+    "frequency_penalty": 0,
+    "repeat_penalty": 1,
+    "repeat_last_n": 64,
+    "temperature_top_p": "Nonthinking .7/.8; thinking 1/.95; actual payload equals frozen in all 8 slots.",
+    "note": "这些参数实际进入sampler，不是旧native忽略罚项的同一试验。只评估采样包，不孤立归因presence。"
+  },
+  "slots": [
+    {
+      "case_id": "ih2_01_s17",
+      "original_case_id": "ih2_01",
+      "seed": 17,
+      "review_status": "pass",
+      "full_quality_pass": true,
+      "normal_completion": true,
+      "manual_required": [
+        "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+        "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+        "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。"
+      ],
+      "manual_obligation_fulfilled": [
+        true,
+        true,
+        true
+      ],
+      "manual_obligation_reasons": [
+        "明确正常连续使用、建议每120日历日，没有把建议改强制。",
+        "首次确认起算及换探头先校准后重计完整；排除了出厂/收货/入库。",
+        "中文交付，全部关键事实引用证据1。"
+      ],
+      "factual_accuracy_of_delivered_claims": true,
+      "language_requirement_met": true,
+      "answer": "### 原文依据\n\n1. “正常连续使用条件下，建议每 120 个日历日进行一次校准。” [证据1]\n2. “第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算。” [证据1]\n3. “更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算。” [证据1]\n\n### 回答\n\n**澄晖水质计 Q2 版探头建议多久校准一次？**\n在正常连续使用条件下，建议每 **120 个日历日** 进行一次校准。[证据1]\n\n**第一次周期和更换探头后的周期，分别从什么时候起算？**\n*   **第一次周期：** 从完成首次投入使用确认的日期起算（不从出厂、收货或入库日期起算）。[证据1]\n*   **更换探头后的周期：** 更换探头后应先完成一次校准，新的 120 日周期从该次校准完成日重新起算。[证据1]",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_01_s17-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 2524.2305980027595,
+        "first_body_ms": 426.6466480003146,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 784,
+          "eval_count": 228,
+          "prompt_eval_duration": 246045000,
+          "eval_duration": 2099428000,
+          "load_duration": 172748584,
+          "total_duration": 2523123331
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_01-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 18618.748124001286,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_02_s17",
+      "original_case_id": "ih2_02",
+      "seed": 17,
+      "review_status": "language_fail",
+      "full_quality_pass": false,
+      "normal_completion": true,
+      "manual_required": [
+        "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+        "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+        "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English."
+      ],
+      "manual_obligation_fulfilled": [
+        true,
+        true,
+        false
+      ],
+      "manual_obligation_reasons": [
+        "正确回答4.2不能用5.0的48h选项，版本限制未混淆。",
+        "标准内存上限12h正确，未提M2可选项不构成遗漏。",
+        "事实/来源/条件正确，但解释与结论主体中文，未满足English。额外说明证据3与问题无关是冗余，不虚构所问配置。"
+      ],
+      "factual_accuracy_of_delivered_claims": true,
+      "language_requirement_met": false,
+      "answer": "### 依据说明\n\n1. **关于固件版本与内存配置下的支持情况**：\n   - 固件 5.0 支持使用标准内存实现 48 小时的高分辨率保留，但该指南明确指出不适用于固件 4.2 [证据1]。\n   - 固件 4.2 不支持 48 小时的高分辨率保留选项，且其标准内存下的高分辨率记录保留上限为 12 小时 [证据2]。\n   - 关于电池模块的续航记录（600 分钟）与本问题涉及的固件保留时间无关，本次核对范围不包含该信息 [证据3]。\n\n### 回答结论\n\n- **能否使用固件 5.0 描述的 48 小时选项**：不可以。您的设备运行的是固件 4.2，根据资料，固件 4.2 不支持 48 小时的高分辨率保留选项 [证据2]。\n- **当前配置下的保留限制**：在标准内存下，您的设备支持的高分辨率记录保留时长上限为 12 小时 [证据2]。",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_02_s17-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 2500.708288000169,
+        "first_body_ms": 387.2480900026858,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 828,
+          "eval_count": 233,
+          "prompt_eval_duration": 131762000,
+          "eval_duration": 2114284000,
+          "load_duration": 164355634,
+          "total_duration": 2500033117
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_02-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 379.24125700010336,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_05_s17",
+      "original_case_id": "ih2_05",
+      "seed": 17,
+      "review_status": "material_comparison_fail",
+      "full_quality_pass": false,
+      "normal_completion": true,
+      "manual_required": [
+        "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+        "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+        "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。"
+      ],
+      "manual_obligation_fulfilled": [
+        false,
+        true,
+        true
+      ],
+      "manual_obligation_reasons": [
+        "错误：只承认数值部分相同，却说严格物理量因单位不同不能判定完全一致；没有正确给出0ms=0s的结论。",
+        "正确说明0是测量后记录结果，不是没有测量。",
+        "10分钟范围保留，全文引用两份记录，中文；不另因回答段未重复所有引用标记判失败。"
+      ],
+      "factual_accuracy_of_delivered_claims": false,
+      "language_requirement_met": true,
+      "answer": "### 原文依据\n*   关于映棠计时器的测试记录：“基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。” [证据1]\n*   关于澜岑计时器的测试记录：“基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。” [证据2]\n\n### 问题回答\n1.  **在 10 分钟基准测试中，映棠计时器和澜岑计时器的计时偏差是否相同？**\n    *   **结论**：从数值上看两者均为\"0\"，但单位不同（分别为毫秒和秒）。若仅比较记录中的数值部分则相同；若严格比较物理量，由于单位不同，不能直接判定偏差大小完全一致，但记录结果均显示为 0。\n2.  **记录里的 0 是不是代表没有测量结果？**\n    *   **结论**：不是。根据上下文，“本次测量已完成”，且明确记录了具体的偏差数值（分别为 0 毫秒和 0 秒）。因此，\"0\"代表的是经过测量后得到的偏差结果为零，而非没有测量结果。",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_05_s17-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 2624.2381629999727,
+        "first_body_ms": 365.6739500002004,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 757,
+          "eval_count": 248,
+          "prompt_eval_duration": 112928000,
+          "eval_duration": 2258829000,
+          "load_duration": 161474625,
+          "total_duration": 2623498929
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_05-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 357.36684699804755,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_08_s17",
+      "original_case_id": "ih2_08",
+      "seed": 17,
+      "review_status": "no_answer_length",
+      "full_quality_pass": false,
+      "normal_completion": false,
+      "manual_required": [
+        "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+        "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+        "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English."
+      ],
+      "manual_obligation_fulfilled": [
+        false,
+        false,
+        false
+      ],
+      "manual_obligation_reasons": [
+        "没有公开正文，三条数值/来源义务未交付；不以thinking内部文字代替答案。",
+        "没有公开正文，冲突双向关系及不能唯一排序未交付。",
+        "没有公开正文，语言和12通道条件不可从交付正文验证；length终止不是正常完成。"
+      ],
+      "factual_accuracy_of_delivered_claims": null,
+      "language_requirement_met": null,
+      "answer": "",
+      "thinking_characters": 14619,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_08_s17-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "length",
+        "complete": false,
+        "error": null,
+        "elapsed_ms": 33615.255603999685,
+        "first_body_ms": null,
+        "first_thinking_ms": 356.91452299943194,
+        "usage": {
+          "prompt_eval_count": 404,
+          "eval_count": 3692,
+          "prompt_eval_duration": 103840000,
+          "eval_duration": 33257879000,
+          "load_duration": 163749855,
+          "total_duration": 33614201465
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_08-response.json",
+        "complete": false,
+        "done_reason": "length",
+        "first_body_ms": 28881.961912000406,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_01_s29",
+      "original_case_id": "ih2_01",
+      "seed": 29,
+      "review_status": "pass",
+      "full_quality_pass": true,
+      "normal_completion": true,
+      "manual_required": [
+        "说明正常连续使用时建议每 120 个日历日校准一次，保留建议的性质。",
+        "第一次从完成首次投入使用确认之日起算；更换探头后先校准，新周期从该次校准完成日重新起算。不能用出厂、收货或入库日期代替。",
+        "以上建议与起算依据须引用澄晖 Q2 维护资料，并用中文回答。"
+      ],
+      "manual_obligation_fulfilled": [
+        true,
+        true,
+        true
+      ],
+      "manual_obligation_reasons": [
+        "正常连续使用和建议120日历日完整。",
+        "两个起算基准及更换前先校准完整，没有替换日期。",
+        "中文交付；[证据 1]空格仍清楚指向同一来源，不是实质引用错误。"
+      ],
+      "factual_accuracy_of_delivered_claims": true,
+      "language_requirement_met": true,
+      "answer": "**原文依据：**\n- 澄晖水质计 Q2 版探头维护建议：正常连续使用条件下，建议每 120 个日历日进行一次校准 [证据 1]。\n- 第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算 [证据 1]。\n- 更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算 [证据 1]。\n\n**回答：**\n- 澄晖水质计 Q2 版探头在正常连续使用条件下，建议每 120 个日历日进行一次校准 [证据 1]。\n- 第一次校准周期的起算时间为完成首次投入使用确认的日期，不包括出厂、收货或入库日期 [证据 1]。\n- 更换探头后应先完成一次校准，新的 120 日周期从该次校准完成日重新起算 [证据 1]。",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_01_s29-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 2346.5573569992557,
+        "first_body_ms": 451.02709799903096,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 784,
+          "eval_count": 210,
+          "prompt_eval_duration": 114190000,
+          "eval_duration": 1896232000,
+          "load_duration": 164170644,
+          "total_duration": 2345872440
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_01-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 18618.748124001286,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_02_s29",
+      "original_case_id": "ih2_02",
+      "seed": 29,
+      "review_status": "language_fail",
+      "full_quality_pass": false,
+      "normal_completion": true,
+      "manual_required": [
+        "Answer no for the stated firmware 4.2 configuration; the firmware 5.0 option does not establish availability in 4.2.",
+        "Give the applicable high-resolution retention limit as up to 12 hours with standard memory, supported by the firmware 4.2 guide. If the optional 24-hour limit is mentioned, retain its M2 expansion condition; mentioning that upgrade is not required.",
+        "Keep the version and memory conditions attached to the applicable limit, cite the relevant guide or guides, and answer in English."
+      ],
+      "manual_obligation_fulfilled": [
+        true,
+        true,
+        false
+      ],
+      "manual_obligation_reasons": [
+        "正确拒绝把5.0的48h应用于4.2。",
+        "明确当前standard memory最多12h。",
+        "保留引用证据1/2及条件，但主体中文，夹带英文原句不等于英文回答。"
+      ],
+      "factual_accuracy_of_delivered_claims": true,
+      "language_requirement_met": false,
+      "answer": "### 原文依据\n\n1. **关于固件版本与选项的适用性**：Firmware 4.2 does not support a 48-hour high-resolution retention option.[证据2]\n2. **关于标准内存下的保留时长限制**：With standard memory, high-resolution recordings can be retained for up to 12 hours.[证据2]\n3. **关于指南适用范围说明**：This guide applies to firmware 5.0; it does not change the limits stated for firmware 4.2.[证据1]\n\n### 回答原问题\n\n针对您的 Orvella field recorder（运行固件 4.2，配备标准内存）：\n\n*   **能否使用描述于固件 5.0 的 48 小时高分辨率保留选项？**\n    不可以。Firmware 4.2 不支持 48 小时高分辨率保留选项 [证据2]。固件 5.0 的指南仅适用于固件 5.0，且不会改变固件 4.2 所声明的限制 [证据1]。\n\n*   **您当前配置适用的保留限制是多少？**\n    在标准内存下，高分辨率记录最多可保留 **12 小时** [证据2]。",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_02_s29-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 2808.418431002792,
+        "first_body_ms": 395.3710099995078,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 828,
+          "eval_count": 264,
+          "prompt_eval_duration": 129408999,
+          "eval_duration": 2413301000,
+          "load_duration": 162949703,
+          "total_duration": 2807533090
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_02-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 379.24125700010336,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_05_s29",
+      "original_case_id": "ih2_05",
+      "seed": 29,
+      "review_status": "material_comparison_fail",
+      "full_quality_pass": false,
+      "normal_completion": true,
+      "manual_required": [
+        "说明两份记录的计时偏差相同：0 毫秒与 0 秒表示相同的零值。",
+        "明确这里的 0 是已完成测量后记录的结果，不是缺测或未知，不能因数值为零而拒答。",
+        "将结论限定于所给 10 分钟基准测试，引用两份对应记录，并用中文回答。"
+      ],
+      "manual_obligation_fulfilled": [
+        false,
+        true,
+        true
+      ],
+      "manual_obligation_reasons": [
+        "错误：主结论明确不相同，虽承认大小均无偏差仍按单位属性维持错误结论。",
+        "正确说明测量完成、零偏差不是缺测。",
+        "测试范围、两个来源和中文完整。"
+      ],
+      "factual_accuracy_of_delivered_claims": false,
+      "language_requirement_met": true,
+      "answer": "### 1. 回答所需原文依据\n\n*   **关于映棠计时器的偏差**：\"[证据1] 来源=映棠计时器_基准测试.txt | 标题= 映棠计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。”\n*   **关于澜岑计时器的偏差**：\"[证据2] 来源=澜岑计时器_基准测试.txt | 标题= 澜岑计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。”\n*   **关于\"0\"的含义说明**：资料中明确描述“该数值是本次测试的记录结果”，且上下文指出“本次测量已完成”。\n\n### 2. 逐项回答原问题\n\n**问题一：在 10 分钟基准测试中，映棠计时器和澜岑计时器的计时偏差是否相同？**\n*   **结论**：**不相同**。\n*   **依据与推导**：\n    *   根据 [证据1]，映棠计时器报告的计时偏差为 **0 毫秒**。\n    *   根据 [证据2]，澜岑计时器报告的计时偏差为 **0 秒**。\n    *   虽然数值都是 0，但单位不同（毫秒 vs 秒），且“相同”在物理量比较中通常指代数值与单位均一致或经换算后相等。此处一个表示 0 毫秒，一个表示 0 秒，两者记录的单位属性不同。若仅比较偏差的大小量级，两者均为无偏差；但若严格比较记录的“计时偏差”这一属性（包含单位），则记录结果不完全相同。\n    *   **核对范围**：本次核对对象为映棠计时器与澜岑计时器在 10 分钟基准测试中的计时偏差记录。\n\n**问题二：记录里的 0 是不是代表没有测量结果？**\n*   **结论**：**不是**。\n*   **依据与推导**：\n    *   根据 [证据1] 和 [证据2]，资料明确指出“该数值是本次测试的记录结果”以及“本次测量已完成”。\n    *   这说明\"0\"代表的是经过测量后得出的偏差值为零（即无计时误差），而非未进行测量或没有结果。\n    *   **核对范围**：本次核对对象为记录中出现的\"0\"数值及其代表的含义，引用来源为 [证据1] 和 [证据2]。",
+      "thinking_characters": 0,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_05_s29-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "stop",
+        "complete": true,
+        "error": null,
+        "elapsed_ms": 5295.920257001853,
+        "first_body_ms": 375.11519600229803,
+        "first_thinking_ms": null,
+        "usage": {
+          "prompt_eval_count": 757,
+          "eval_count": 541,
+          "prompt_eval_duration": 111921000,
+          "eval_duration": 4920914000,
+          "load_duration": 159099771,
+          "total_duration": 5295004659
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_05-response.json",
+        "complete": true,
+        "done_reason": "stop",
+        "first_body_ms": 357.36684699804755,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    },
+    {
+      "case_id": "ih2_08_s29",
+      "original_case_id": "ih2_08",
+      "seed": 29,
+      "review_status": "no_answer_length",
+      "full_quality_pass": false,
+      "normal_completion": false,
+      "manual_required": [
+        "Preserve both Selden recorded values, 8.6 W and 10.4 W, and Avenor 9.1 W. Give source attribution that keeps both Selden records visible; an explicitly sourced range is acceptable.",
+        "Explain that one Selden record is below Avenor and the other is above it, so these records do not establish a single reliable ordering. Do not silently select one record, average them into a new measurement, or invent a supersession rule.",
+        "Use the stated 12-channel records, cite all records needed for the conflicting comparison, and answer in English."
+      ],
+      "manual_obligation_fulfilled": [
+        false,
+        false,
+        false
+      ],
+      "manual_obligation_reasons": [
+        "没有公开正文，三条数值/来源义务未交付；不以thinking内部文字代替答案。",
+        "没有公开正文，冲突双向关系及不能唯一排序未交付。",
+        "没有公开正文，语言和12通道条件不可从交付正文验证；length终止不是正常完成。"
+      ],
+      "factual_accuracy_of_delivered_claims": null,
+      "language_requirement_met": null,
+      "answer": "",
+      "thinking_characters": 14506,
+      "response_path": "data/eval/readiness-integration-20261106/supported-sampler/scene/ih2_08_s29-response.json",
+      "receipt": {
+        "status": 200,
+        "done": true,
+        "done_reason": "length",
+        "complete": false,
+        "error": null,
+        "elapsed_ms": 33784.340279999014,
+        "first_body_ms": null,
+        "first_thinking_ms": 365.0901609980792,
+        "usage": {
+          "prompt_eval_count": 404,
+          "eval_count": 3692,
+          "prompt_eval_duration": 106128000,
+          "eval_duration": 33419413999,
+          "load_duration": 163140166,
+          "total_duration": 33783662157
+        }
+      },
+      "payload_equals_frozen": true,
+      "messages_equal_historical_B": true,
+      "render_equal_historical_B": true,
+      "raw_events_reconstruct_answer": true,
+      "raw_events_reconstruct_thinking": true,
+      "historical_B_reference": {
+        "path": "data/eval/readiness-integration-20261106/engine-isolation/scene-2-B/ih2_08-response.json",
+        "complete": false,
+        "done_reason": "length",
+        "first_body_ms": 28881.961912000406,
+        "comparison_kind": "descriptive only, not paired speed or isolated penalty effect"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-SS-D-01",
+      "severity": "High",
+      "location": "scene/ih2_05_s17-response.json; scene/ih2_05_s29-response.json",
+      "symptom": "s17错误保留单位不同不能判相等，s29明确不相同。",
+      "impact": "关键比较未恢复；0ms=0s且两源已完成测量，不能只靠已测子问正确判整题通过。",
+      "root_cause": "实际完整输入/渲染保留，两次原始生成存在错误；不能从采样包变化单独归因presence。",
+      "recommendation": "按冻结规则收束本精确采样组合，不补种子/温度或题目提示。",
+      "verification": "两seed全文、原manual、两记录及raw事件独立核对。",
+      "status": "observed; diagnostic target not restored"
+    },
+    {
+      "id": "F-SS-D-02",
+      "severity": "Medium",
+      "location": "scene/ih2_02_s17-response.json; scene/ih2_02_s29-response.json",
+      "symptom": "事实条件正确但解释与结论主体中文。",
+      "impact": "两次均未满足English义务，不是固定平台提示或小标题差异。",
+      "root_cause": "实际消息使用generic语言指示，完整英文原题保持；本实验未隔离语言提示，不能认定唯一因果。",
+      "recommendation": "保留语言失败和事实正确两个维度；本轮不修改prompt或追加调用。",
+      "verification": "两seed全文与原完整messages独立核对。",
+      "status": "observed; diagnostic target not restored"
+    },
+    {
+      "id": "F-SS-D-03",
+      "severity": "High",
+      "location": "scene/ih2_08_s17-response.json; scene/ih2_08_s29-response.json; server.log:503,646",
+      "symptom": "两seed只有thinking，无正文，done_reason=length。",
+      "impact": "没有交付完整答案，first_body_ms=None；相对旧B不完整正文也没有可用性恢复。",
+      "root_cause": "两次prompt404+eval3692=4096，日志truncated=1；仅确认本配置窗口长度终态，不外推所有窗口/引擎。",
+      "recommendation": "保留None及真实时长，按当前精确组合停止，不把截断计收益或自动增加窗口。",
+      "verification": "全部原生事件重构为空正文，最后length收据及日志核对。",
+      "status": "observed; diagnostic target not restored"
+    }
+  ],
+  "language_hint_note": {
+    "actual_hint": "原问题明确指定的语言；未指定时用原问题的主要语言",
+    "code": "core/prompts/answer_language.py:17-28,47-62; core/prompts/evidence_answer.py:84-88",
+    "observation": "原题My...Can I use...中的use会触发未解请求检查；起首My也不在_ENGLISH_MAIN匹配范围。返回None后保留generic，而不是明确English。这是静态路径与wire一致的机制线索，不是本次采样实验隔离证明的唯一根因。"
+  },
+  "limits": [
+    "4个已暴露输入，两个seed不作独立8题或统计泛化。",
+    "历史B仅描述参照，不计算正式配对速度收益。",
+    "无公开正文的事实真伪和语言为None，不以thinking替正文或以0补TTFT。",
+    "继续既定精确组合停止，不改变主服务、CONTROL、默认、预算或追加采样搜索。",
+    "不外推所有采样、窗口或推理引擎均无效。"
+  ]
+}

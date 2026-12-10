@@ -115,7 +115,7 @@ class TestTransformDegradation:
         """When multi_query LLM fails, it returns [original] (never empty)."""
         from core.retrieval import query_transform
 
-        monkeypatch.setattr(query_transform, "_llm_invoke", lambda p: None)
+        monkeypatch.setattr(query_transform, "_llm_invoke", lambda p, policy="": None)
         result = query_transform.multi_query_expand("振动异常")
         assert result == ["振动异常"]
 
@@ -156,6 +156,64 @@ class TestLRUCache:
         result = query_transform._llm_invoke("fail-prompt")
         assert result is None
         assert len(query_transform._LLM_CACHE) == 0
+
+
+@pytest.mark.anyio
+async def test_multi_query_uses_personal_rewrite_only_for_eligible_local_expansion(monkeypatch):
+    from types import SimpleNamespace
+
+    from core.prompts.domain_profile import reset_active_profile
+    from core.retrieval import query_transform as qt
+    from models import llm_models
+    from utils import env_utils
+
+    calls = []
+
+    class Model:
+        def __init__(self, short):
+            self.short = short
+
+        def invoke(self, messages):
+            calls.append((self.short, messages[0].content))
+            if self.short:
+                return SimpleNamespace(
+                    content="1. Lotus ledger before 8 pm\n2. Lotus ledger after 8 pm"
+                )
+            return SimpleNamespace(content="Lotus ledger legacy terms")
+
+        async def ainvoke(self, messages):
+            return self.invoke(messages)
+
+    def bind(model, purpose, *, source):
+        assert source is model and purpose == "rewrite"
+        return Model(True)
+
+    monkeypatch.setattr(llm_models, "create_custom_llm", lambda *, temperature: Model(False))
+    monkeypatch.setattr(llm_models, "bind_task_policy", bind)
+    monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", "http://127.0.0.1:11434/v1")
+    monkeypatch.setenv("DOMAIN_PROFILE", "general")
+    reset_active_profile()
+    monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "false")
+    qt._LLM_CACHE.clear()
+    query = "When may Lotus return the ledger? Only use the original notebook."
+    try:
+        assert qt.multi_query_expand(query, 2) == [query, "Lotus ledger legacy terms"]
+        monkeypatch.setenv("PERSONAL_RAG_CONTROL_ENABLED", "true")
+        expected = [query, "Lotus ledger before 8 pm", "Lotus ledger after 8 pm"]
+        assert await qt.amulti_query_expand(query, 2) == expected
+        assert qt.multi_query_expand(query, 2) == expected
+        assert [flag for flag, _ in calls] == [False, True]
+        assert calls[0][1] == calls[1][1]
+        assert query in calls[1][1]
+        assert qt.hyde(query) == "Lotus ledger legacy terms"
+        monkeypatch.setattr(env_utils, "OPENAI_BASE_URL", "https://example.com/v1")
+        assert await qt.amulti_query_expand(query + " More details.", 2) == [
+            query + " More details.",
+            "Lotus ledger legacy terms",
+        ]
+    finally:
+        qt._LLM_CACHE.clear()
+        reset_active_profile()
 
 
 if __name__ == "__main__":

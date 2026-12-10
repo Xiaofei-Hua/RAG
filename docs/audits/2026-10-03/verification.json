@@ -1,0 +1,78 @@
+{
+  "audit_date": "2026-10-03",
+  "timezone": "Asia/Shanghai",
+  "source_head": "cfeb8c0",
+  "source_includes_existing_uncommitted_changes": true,
+  "snapshot_path": "/tmp/rag-audit-20261003-dy8ylghh",
+  "snapshot_files": 588,
+  "snapshot_python_files": 282,
+  "implementation_changed": false,
+  "source_preservation": {
+    "comparison": "SHA-256 against audit-start manifest",
+    "files_checked": 588,
+    "modified_files": [],
+    "missing_files": []
+  },
+  "findings": {
+    "canonical_count": 25,
+    "critical": 1,
+    "high": 18,
+    "medium": 6,
+    "all_status_open": true,
+    "defender_count": 26,
+    "consolidation": "DEF-21 and DEF-22 are combined as AUD-08"
+  },
+  "pytest": {
+    "collected": 1216,
+    "selected": 1210,
+    "deselected_live_backend_cases": 6,
+    "full_run_passed": 1202,
+    "full_run_failed": 8,
+    "full_run_seconds": 114.90,
+    "environment_failure_causes": {"uv_missing_from_child_path": 7, "snapshot_missing_git_metadata": 1},
+    "targeted_recheck_passed": 17,
+    "targeted_recheck_failed": 0,
+    "targeted_recheck_seconds": 14.20,
+    "all_eight_failures_rechecked": true,
+    "single_full_green_run_claimed": false,
+    "full_log": "audit-pytest-ci-env.log",
+    "recheck_log": "audit-pytest-targeted-env-recheck.log"
+  },
+  "frontend": {
+    "node_version": "20.20.2",
+    "typecheck_and_build_passed": true,
+    "playwright_passed": 21,
+    "playwright_skipped": 1,
+    "playwright_seconds": 8.0,
+    "skipped_scope": "Nginx prefixed deployment",
+    "uses_fake_backend": true,
+    "log": "audit-playwright-ready.log"
+  },
+  "coverage": {
+    "combined_percent": 72.76660862223629,
+    "statement_percent": 75.50117331545424,
+    "branch_percent": 62.661050545094156,
+    "covered_statements": 11261,
+    "total_statements": 14915,
+    "covered_branches": 2529,
+    "total_branches": 4036,
+    "configured_fail_under": 60
+  },
+  "npm_production_audit": {
+    "exit_code": 1,
+    "counts": {"high": 1, "moderate": 1, "critical": 0},
+    "packages": [
+      {"name": "dompurify", "locked_version": "3.4.12", "patched_version": "3.4.13", "advisory": "GHSA-55q2-fjhq-7xh7", "application_exploit_reproduced": false},
+      {"name": "nanoid", "locked_version": "3.3.16", "patched_version": "3.3.18", "advisory": "GHSA-2v37-7h3g-55p8", "application_exploit_reproduced": false}
+    ],
+    "log": "audit-npm-production.json"
+  },
+  "root_probe_results": {
+    "eval_two_chunks": {"reported_sources": 1, "reported_contexts": 1, "matching_raw_chunk_ids": 0},
+    "eval_partial_failure": {"before_passed": 2, "after_failed": 1, "before_average": 0.8, "after_average": 0.8, "regression_gate_passed": true},
+    "eval_judge_disappears": {"before_faithfulness": 0.95, "after_faithfulness": null, "regression_gate_passed": true},
+    "eval_no_baseline_all_cases_error": {"cli_exit_code": 0},
+    "pytest_resource_warning": {"effective_error_raised": false, "recorded_warning_count": 1}
+  },
+  "not_verified": ["live model quality", "production databases", "GPU or OCR performance", "Nginx prefixed browser deployment", "production multi-worker behavior", "exhaustive vulnerability absence"]
+}

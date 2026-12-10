@@ -127,3 +127,31 @@ def test_image_only_pdf_can_use_ocr_fallback(monkeypatch, tmp_path):
     assert docs[0].metadata["content_type"] == "ocr_text"
     assert docs[0].metadata["pdf_parser"] == "ocr"
     assert docs[0].metadata["ocr_confidence"] == 0.88
+
+
+def test_unreadable_pdfium_page_falls_back_and_parses_each_page_once(monkeypatch):
+    from documents import pdf_parser as parser
+
+    text = "stable paragraph with enough characters"
+    first = parser.PDFPageContent(1, text, "pdfium")
+    fallback = parser.PDFPageContent(2, "A | B\nC | D", "pypdf")
+    monkeypatch.setattr(parser, "PDF_OCR_MIN_TEXT_CHARS", 5)
+    monkeypatch.setattr(parser, "PDF_EXTRACT_TABLES", True)
+    monkeypatch.setattr(parser, "_extract_pages_with_pdfium", lambda _: ([first, None], 1))
+    monkeypatch.setattr(parser, "_extract_pages_with_pypdf", lambda _: ([None, fallback], 0))
+    visits = []
+    extract = parser._blocks_from_page_text
+
+    def counted(text, page, **kwargs):
+        visits.append(page)
+        return extract(text, page, **kwargs)
+
+    monkeypatch.setattr(parser, "_blocks_from_page_text", counted)
+    docs = parser.parse_pdf_to_documents("fixture.pdf", "fixture.pdf")
+
+    assert visits == [1, 2]
+    assert [(d.metadata["pdf_parser"], d.metadata["content_type"]) for d in docs] == [
+        ("pdfium", "text"),
+        ("pypdf", "table"),
+    ]
+    assert all(d.metadata["pdf_table_count"] == 1 for d in docs)

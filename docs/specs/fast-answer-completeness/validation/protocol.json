@@ -1,0 +1,35 @@
+{
+  "baseline_model": "qwen3:14b",
+  "legacy_model": "qwen3:14b",
+  "development_cases": 6,
+  "holdout_cases": 12,
+  "main_attempts": 216,
+  "concurrencies": [
+    1,
+    4
+  ],
+  "pairs": [
+    [
+      "A",
+      "candidate"
+    ],
+    [
+      "candidate",
+      "A"
+    ],
+    [
+      "A",
+      "candidate"
+    ]
+  ],
+  "passes_per_run": 1,
+  "candidate_selection": "9F passed all six development semantics/citations; C/R/CR skipped. Change before any holdout call.",
+  "defaults": "All optimization flags remain false; model default changes independently.",
+  "compatibility": "control intent/grade A, one real Thinking tool/retrieval loop, F raw response none verification; separate from main timings.",
+  "version": 4,
+  "candidate_model": "qwen3.5:9b",
+  "candidate": "F: fast_no_think + fast_citation_prompt",
+  "attribution": "Deployment combination migration, not pure model or prompt causal estimate.",
+  "budget": "Requested max_completion_tokens=4096; max_tokens absent, effective provider cap unverified.",
+  "setup": "Sequential upload, indexed/original checks, per-document cleanup identity barrier; then unchanged warmup and c1/c4 query measurement."
+}

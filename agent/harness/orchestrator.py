@@ -1,14 +1,4 @@
-"""
-Agent Harness (Orchestrator)
-
-Main orchestrator that:
-- Registers skills
-- Builds a LangGraph StateGraph with identical topology to the existing graph
-- Provides invoke(), stream() for thinking mode
-- Provides invoke_fast() for fast mode (retrieve -> generate)
-- Handles SQLite checkpointing
-- Integrates lifecycle hooks, observability, and planning
-"""
+"""Build and execute RAG skill graphs with request-owned tracing and SQLite checkpoints."""
 
 from __future__ import annotations
 
@@ -17,23 +7,30 @@ import contextvars
 import sqlite3
 import uuid
 from collections.abc import AsyncIterator
+from contextlib import aclosing, closing, contextmanager, nullcontext
 from dataclasses import dataclass, field
+from functools import partial
 from typing import Any
+from weakref import WeakValueDictionary
 
 from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AIMessage, HumanMessage
-from langchain_core.runnables import RunnableLambda
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.runnables import RunnableConfig, RunnableLambda
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.constants import END, START
 from langgraph.graph import StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from agent.context.state import AgentState
+from agent.guardrails.manager import GuardrailBlockError, GuardrailManager
 from agent.harness.lifecycle import LifecycleManager
 from agent.harness.observability import TraceCollector
 from agent.harness.planner import Planner, PlanType
 from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
 from agent.skills.registry import SkillRegistry
+from core import request_budget as work
+from core.request_scope import budget_lock, request_scope, sync_budget_lock
+from core.workflow_steps import adrive, drive
 from models.local_model_queue import BUSY_ANSWER, ModelBusyError
 from utils.log_utils import log
 
@@ -47,23 +44,10 @@ DEFAULT_CHECKPOINT_PATH = "./data/checkpoints.db"
 
 
 def _enable_strict_msgpack_deserialization() -> None:
-    """Force langgraph-checkpoint into strict msgpack deserialization.
+    """Enable the trusted msgpack type list for persistent checkpoints.
 
-    Background: langgraph-checkpoint >= 3.0 fixed CVE-2025-64439 (json-mode
-    deserialisation RCE) via a json allow-list and removal of the unsafe json
-    mode. Separately, its ``JsonPlusSerializer`` exposes a *msgpack* deserialiser
-    whose default is **permissive** (``allowed_msgpack_modules=True`` = any type
-    instantiated) unless ``LANGGRAPH_STRICT_MSGPACK=true``. Because checkpoints
-    land on disk as plaintext blobs, a permissive msgpack path is an RCE surface
-    for anyone able to write the checkpoint DB. A security-fix PR must not ship
-    with that path open, so we force strict here.
-
-    The env var is read once at module import; to be robust against other
-    modules importing langgraph.checkpoint before us, we also set the resolved
-    flag directly on the internal module (idempotent). Strict mode only blocks
-    *unregistered* custom types — normal graph state (dicts/messages/scalars)
-    are SAFE_MSGPACK_TYPES and round-trip unaffected (verified in
-    test_strict_msgpack_allows_normal_checkpoint_round_trip).
+    The serializer reads its environment at import time. If another module already
+    imported it, update the resolved flag as well.
     """
     import os
 
@@ -81,12 +65,6 @@ def _enable_strict_msgpack_deserialization() -> None:
 _enable_strict_msgpack_deserialization()
 
 
-# Sentinel SkillResult used by `_skill_to_conditional._assert_no_state_lost` to
-# run the before-hook state-leak check without a real result yet (channel 2 is
-# checked again after the skill executes with the actual result).
-_EMPTY_SKILLRESULT = SkillResult()
-
-
 # Per-run trace collector. Each invoke()/ainvoke() call installs a fresh
 # TraceCollector here so that concurrent runs on the singleton harness never
 # share/overwrite each other's traces (begin_run()/_traces.clear() isolation).
@@ -94,72 +72,130 @@ _run_trace_ctx: contextvars.ContextVar[TraceCollector | None] = contextvars.Cont
     "agent_run_trace", default=None
 )
 
-_PRODUCER_OWNED_REQUEST_KEYS = frozenset(
-    {
-        "retrieval_evidence",
-        "generation_evidence",
-        "generation_outcome",
-        "model_queue_outcome",
-        "retrieval_relevance",
-        "relevance_scores",
-        "retrieved_contexts",
-        "sources",
-        "relevant_memories",
-        "grounding_faithfulness",
-        "max_rerank_prob",
-        "fallback_general_chat",
-        "conversation_history",
-    }
-)
-
 
 def _build_request_shared_state(
     shared_state: dict[str, Any] | None = None,
     history: list | None = None,
+    question: str | None = None,
 ) -> dict[str, Any]:
     """Build a fresh request scratchpad that overwrites stale checkpoint keys."""
-    state: dict[str, Any] = {
+    controls = dict.fromkeys(
+        (
+            "filter_expr",
+            "query_transform",
+            "expand_parents",
+            "intent",
+            "intent_confidence",
+            "intent_retrieval_only",
+            "intent_retrieval_query",
+        )
+    )
+    controls.update(shared_state or {})
+    from agent.guardrails.pii import redact_pii
+
+    # 生产者的整键重置优先于调用方输入，包括旧检查点恢复的内容。
+    return {
+        **controls,
         "retrieval_evidence": [],
+        "retrieval_checked_source": None,
+        "retrieval_diagnostics": None,
         "generation_evidence": [],
+        "generation_coverage": None,
         "generation_outcome": None,
         "model_queue_outcome": None,
+        "request_cost": None,
+        "rewrite_route": None,
+        "tool_evidence": [],
+        "document_action": None,
+        "grounding_assessment": None,
+        "answer_validation": None,
         "retrieval_relevance": None,
         "relevance_scores": [],
         "retrieved_contexts": [],
         "sources": [],
         "relevant_memories": [],
-        "conversation_history": [],
+        "correction_original_question": redact_pii(question) if question is not None else None,
+        "conversation_history": list(history or []),
         "grounding_faithfulness": None,
         "max_rerank_prob": None,
-        "filter_expr": None,
-        "query_transform": None,
-        "expand_parents": None,
-        "intent": None,
-        "intent_confidence": None,
         "fallback_general_chat": False,
     }
-    for key, value in (shared_state or {}).items():
-        if key not in _PRODUCER_OWNED_REQUEST_KEYS:
-            state[key] = value
-    if history is not None:
-        state["conversation_history"] = list(history)
-    return state
 
 
-def _busy_state(exc):
-    state = _build_request_shared_state()
-    state["model_queue_outcome"] = exc.outcome()
-    return {"messages": [AIMessage(content=BUSY_ANSWER)], "shared_state": state}
+def _blocked_result(question: str, degraded: bool = False) -> dict[str, Any]:
+    shared = _build_request_shared_state()
+    shared["answer_validation"] = {"action": "block", "degraded": degraded, "grounding": None}
+    return {
+        "messages": [
+            HumanMessage(content=question),
+            AIMessage(content="请求被安全策略拦截，请重新描述您的问题。"),
+        ],
+        "shared_state": shared,
+    }
 
 
-def _busy_events(exc, stream_mode):
-    state = _busy_state(exc)
-    modes = stream_mode if isinstance(stream_mode, list) else [stream_mode]
+def _busy_result(exc):
+    shared = _build_request_shared_state()
+    shared["model_queue_outcome"] = exc.outcome()
+    return {"messages": [AIMessage(content=BUSY_ANSWER)], "shared_state": shared}
+
+
+def _budget_result(question):
+    result = _blocked_result(question, degraded=True)
+    result["messages"][-1].content = work.SAFE_BUDGET_MESSAGE
+    result["shared_state"]["request_cost"] = work.snapshot()
+    return result
+
+
+def _validate_stream_mode(stream_mode) -> None:
+    modes = [stream_mode] if isinstance(stream_mode, str) else stream_mode
+    if (
+        not isinstance(modes, list)
+        or not modes
+        or any(mode not in ("values", "updates", "custom") for mode in modes)
+    ):
+        raise ValueError("Public streams support only values, updates and custom")
+
+
+def _blocked_events(result, stream_mode):
+    modes = [stream_mode] if isinstance(stream_mode, str) else stream_mode
     for mode in modes:
-        if mode in {"values", "updates"}:
-            payload = state if mode == "values" else {"generate": state}
-            yield (mode, payload) if isinstance(stream_mode, list) else payload
-            return
+        event = result if mode == "values" else {"generate": result}
+        if mode == "custom":
+            event = {"type": "token", "content": result["messages"][-1].content, "node": "generate"}
+        yield event if isinstance(stream_mode, str) else (mode, event)
+
+
+def _terminal_events(result, mode):
+    return (result,) if mode is None else _blocked_events(result, mode)
+
+
+def _block_unavailable_guardrail(*_args):
+    raise GuardrailBlockError("guardrail_unavailable", degraded=True)
+
+
+def _cancelled_tools(messages):
+    pending = {}
+    for message in messages:
+        if isinstance(message, AIMessage):
+            pending.update({call["id"]: call for call in message.tool_calls})
+        elif isinstance(message, ToolMessage):
+            pending.pop(message.tool_call_id, None)
+    return [
+        ToolMessage(
+            content="请求被策略中止，工具结果不可用。", tool_call_id=call_id, status="error"
+        )
+        for call_id in pending
+    ]
+
+
+def _blocked_checkpoint_update(snapshot, result):
+    # 条件边失败时 snapshot 可能包含尚未提交的工具消息；按原 ID 保留，避免丢失配对。
+    messages = snapshot.values.get("messages", [])
+    return {
+        "messages": messages + _cancelled_tools(messages) + [result["messages"][-1]],
+        "shared_state": result["shared_state"],
+    }
 
 
 @dataclass
@@ -194,31 +230,7 @@ class HarnessConfig:
 
 
 class AgentHarness:
-    """
-    Agent orchestrator that builds and executes the RAG pipeline.
-
-    The harness:
-    1. Registers skills via register_skill()
-    2. Builds a LangGraph StateGraph with the same topology as graph/graph.py
-    3. Provides invoke() / stream() for thinking mode
-    4. Provides invoke_fast() for fast mode
-    5. Integrates lifecycle hooks and observability
-
-    Graph topology (thinking mode, identical to existing):
-        START -> agent -> [tools_condition]
-                              |
-                           retrieve -> grade -> [generate | rewrite]
-                              |                       |
-                           (end)                 rewrite -> agent (loop)
-
-    Fast mode (no graph, direct):
-        retrieve -> generate
-
-    Example:
-        >>> harness = AgentHarness()
-        >>> harness.register_defaults()
-        >>> result = harness.invoke("git 合并冲突如何解决?")
-    """
+    """Own the registry, hooks and graph for Thinking, and the direct retrieval path for Fast."""
 
     def __init__(
         self,
@@ -229,6 +241,14 @@ class AgentHarness:
         self._config = config or HarnessConfig()
         self._registry = SkillRegistry()
         self._lifecycle = LifecycleManager()
+        try:
+            self._guardrails = GuardrailManager()
+            input_hook = self._guardrails.create_before_hook()
+        except Exception as exc:
+            log.warning("Guardrail initialization failed: {}", type(exc).__name__)
+            self._guardrails = None
+            input_hook = _block_unavailable_guardrail
+        self._lifecycle.on_before_skill(input_hook, name="guardrail_input", priority=1)
         # Default collector for non-graph/legacy callers. Concurrent runs use
         # a per-run collector stored in _run_trace_ctx (a contextvar) so that
         # begin_run()/_traces.clear() on one run never interleaves with another.
@@ -246,6 +266,7 @@ class AgentHarness:
         # Guards the async checkpoint init (astart) so concurrent first-calls
         # do not double-build the graph.
         self._async_init_lock = asyncio.Lock()
+        self._async_thread_locks = WeakValueDictionary()
         # Serializes the SYNC invoke()/stream() graph calls. The sync SQLite
         # checkpointer uses check_same_thread=False on a shared connection with
         # no internal locking, so concurrent sync invocations across threads
@@ -305,14 +326,7 @@ class AgentHarness:
         return self
 
     def register_defaults(self) -> AgentHarness:
-        """
-        Register all default skills.
-
-        Creates instances of all 5 skills with the current LLM. The AgentSkill
-        is wired to an MCPClient aggregating all registered MCP servers (retrieval
-        + any custom tools), so the agent can call multiple tools, not just
-        retrieval.
-        """
+        """Build the default skills with the current LLM and MCP tool client."""
         from agent.skills.agent.skill import AgentSkill
         from agent.skills.generate.skill import GenerateSkill
         from agent.skills.grade.skill import GradeSkill
@@ -335,14 +349,7 @@ class AgentHarness:
         return self
 
     def _build_mcp_client(self):
-        """
-        Build the MCPClient aggregating all tool servers.
-
-        Always includes the retrieval server; additional servers can be
-        registered via the module-level ``register_mcp_server`` hook or
-        environment configuration. Failures are non-fatal: if MCP assembly
-        fails, the AgentSkill falls back to the standalone retriever tool.
-        """
+        """Combine retrieval with configured and registered tools and fall back to the retriever on failure."""
         try:
             from agent.mcp.client import MCPClient
             from agent.mcp.retrieval_server import MCPRetrievalServer
@@ -369,67 +376,73 @@ class AgentHarness:
     # ------------------------------------------------------------------
 
     def build_graph(self) -> StateGraph:
-        """
-        Build the LangGraph StateGraph from registered skills.
-
-        Produces a graph with identical topology to graph/graph.py:
-            START -> agent -> [tools_condition]
-                                  |
-                               retrieve -> grade -> [generate | rewrite]
-                                  |                       |
-                               END                   agent (loop)
-
-        Returns:
-            Compiled StateGraph
-        """
+        """Compile ordinary-tool dispatch, retrieval, grading and bounded rewrite into a StateGraph."""
         log.info("AgentHarness: building graph...")
 
         workflow = StateGraph(AgentState)
 
-        # Get skills
-        agent_skill = self._registry.get("agent")
-        rewrite_skill = self._registry.get("rewrite")
-        generate_skill = self._registry.get("generate")
-        grade_skill = self._registry.get("grade")
+        for name in ("agent", "retrieve", "rewrite", "generate"):
+            skill = self._registry.get(name)
+            if skill is not None:
+                workflow.add_node(name, self._skill_to_node(name, skill))
+
         retrieve_skill = self._registry.get("retrieve")
-
-        # Add skill-based nodes
-        if agent_skill is not None:
-            workflow.add_node("agent", self._skill_to_node("agent", agent_skill))
-
+        completion_node = "complete_document_tool"
+        grade_routes = ["generate", "rewrite"]
         if retrieve_skill is not None:
-            workflow.add_node("retrieve", self._skill_to_node("retrieve", retrieve_skill))
+            from agent.mcp.tool_calls import RETRIEVAL_TOOL_NAMES, current_tool_calls
+            from agent.skills.tools.skill import ToolsSkill
+
+            tools = self._get_retrieve_tools()
+            workflow.add_node("tools", self._skill_to_node("tools", ToolsSkill(tools)))
+            planner = self._registry.get("agent")
+            if planner is not None:
+                completion = ToolsSkill(tools, planner=planner)
+                workflow.add_node(completion_node, self._skill_to_node(completion_node, completion))
+                workflow.add_edge(completion_node, "generate")
+                grade_routes.append(completion_node)
+
+            def after_tools(state):
+                calls = current_tool_calls(state.get("messages", []))
+                return (
+                    "retrieve"
+                    if any(call["name"] in RETRIEVAL_TOOL_NAMES for call in calls)
+                    else "generate"
+                )
+
+            workflow.add_conditional_edges("tools", after_tools, ["retrieve", "generate"])
         else:
-            retrieve_tools = self._get_retrieve_tools()
-            workflow.add_node("retrieve", ToolNode(retrieve_tools))
+            workflow.add_node("retrieve", ToolNode(self._get_retrieve_tools()))
 
-        if rewrite_skill is not None:
-            workflow.add_node("rewrite", self._skill_to_node("rewrite", rewrite_skill))
-
-        if generate_skill is not None:
-            workflow.add_node("generate", self._skill_to_node("generate", generate_skill))
-
-        # Edges (identical to existing graph.py)
+        # 技能执行和循环边界
         workflow.add_edge(START, "agent")
 
         # Conditional edge from agent: tools or END
         workflow.add_conditional_edges(
             "agent",
             tools_condition,
-            {"tools": "retrieve", END: END},
+            {"tools": "tools" if retrieve_skill is not None else "retrieve", END: END},
         )
 
         # Conditional edge from retrieve: grade -> generate or rewrite
+        grade_skill = self._registry.get("grade")
         if grade_skill is not None:
             grade_fn = self._skill_to_conditional("grade", grade_skill)
             workflow.add_conditional_edges(
                 "retrieve",
                 grade_fn,
-                {"generate": "generate", "rewrite": "rewrite"},
+                grade_routes,
             )
 
-        # Rewrite loops back to agent
-        workflow.add_edge("rewrite", "agent")
+        workflow.add_conditional_edges(
+            "rewrite",
+            lambda state: (
+                "agent"
+                if state.get("shared_state", {}).get("rewrite_route") == "agent"
+                else "generate"
+            ),
+            {"agent": "agent", "generate": "generate"},
+        )
 
         # Generate ends the flow
         workflow.add_edge("generate", END)
@@ -438,12 +451,7 @@ class AgentHarness:
         if self._config.use_memory and self._memory is None:
             self._setup_checkpointing()
 
-        # Compile
-        if self._memory is not None:
-            self._graph = workflow.compile(checkpointer=self._memory)
-        else:
-            self._graph = workflow.compile()
-
+        self._graph = workflow.compile(checkpointer=self._memory)
         log.info("AgentHarness: graph built successfully")
         return self._graph
 
@@ -452,15 +460,7 @@ class AgentHarness:
         result: SkillResult,
         before_increments: dict[str, Any],
     ) -> dict[str, Any]:
-        """
-        Build the node's state-update dict from a SkillResult plus any
-        ``shared_state`` increments returned by before-skill hooks.
-
-        Before-hook increments are merged *under* the skill's own
-        ``shared_state`` writes so a skill can never accidentally clobber a
-        hook's contribution (and vice-versa) — per-key, the skill's explicit
-        output wins, but untouched hook keys are preserved.
-        """
+        """Merge hook increments under explicit skill outputs, including shallow shared-state updates."""
         update = result.to_state_update()
         if before_increments:
             hook_shared = before_increments.get("shared_state")
@@ -475,190 +475,178 @@ class AgentHarness:
                 if key == "shared_state":
                     continue
                 update.setdefault(key, value)
+        if work.current_budget() is not None:
+            update.setdefault("shared_state", {})["request_cost"] = work.snapshot()
+        if result.skill_name == "rewrite":
+            update["shared_state"]["rewrite_route"] = (
+                "budget"
+                if result.error == "work_budget_exhausted"
+                else result.next_action or "agent"
+            )
         return update
 
+    def _skill_context(self, state: AgentState, config: RunnableConfig | None) -> SkillContext:
+        thread_id = ((config or {}).get("configurable") or {}).get("thread_id")
+        return SkillContext.from_agent_state(
+            state,
+            session_id=thread_id or self._config.session_id or "",
+            thread_id=thread_id or self._config.thread_id or "",
+        )
+
+    def _validate_generated_result(self, skill_name, context, result) -> None:
+        if skill_name != "generate" or not result.messages or not result.messages[-1].content:
+            return
+        result.state_updates.setdefault("shared_state", {}).pop("answer_validation", None)
+        try:
+            work.check_active()
+            self._guardrails.create_after_hook()(skill_name, context, result)
+            work.check_active()
+        except work.BudgetExceeded:
+            GuardrailManager.fail_closed(result)
+            result.messages[-1].content = work.SAFE_BUDGET_MESSAGE
+            result.metadata.update(confidence=None, confidence_degraded=True)
+            result.state_updates.setdefault("shared_state", {})["answer_validation"] = {
+                "action": "sanitize",
+                "degraded": True,
+                "grounding": None,
+            }
+        except Exception as exc:
+            log.warning("Mandatory output check failed: {}", type(exc).__name__)
+        receipt = result.state_updates.get("shared_state", {}).get("answer_validation")
+        if (
+            not isinstance(receipt, dict)
+            or not {"action", "degraded", "grounding"} <= receipt.keys()
+        ):
+            GuardrailManager.fail_closed(result)
+
+    @staticmethod
+    def _publish_generated_result(skill_name, result) -> None:
+        if skill_name == "generate" and result.messages and result.messages[-1].content:
+            try:
+                work.check_active()
+            except work.BudgetExceeded:
+                GuardrailManager.fail_closed(result)
+                result.messages[-1].content = work.SAFE_BUDGET_MESSAGE
+                result.metadata.update(confidence=None, confidence_degraded=True)
+            work.mark_checked_body()
+            from langgraph.config import get_stream_writer
+
+            try:
+                writer = get_stream_writer()
+            except (RuntimeError, KeyError):
+                return
+            writer({"type": "token", "content": result.messages[-1].content, "node": "generate"})
+
+    def _traced_skill(self, skill_name, skill, context):
+        trace = self.traces.begin(skill_name)
+        result = skill._timed_execute(context)
+
+        trace.finish(
+            status=result.status.value,
+            error=result.error,
+            metadata=result.metadata,
+        )
+        return result
+
+    async def _atraced_skill(self, skill_name, skill, context):
+        trace = self.traces.begin(skill_name)
+        from core.tracing import trace_context
+
+        with trace_context(
+            f"agent.skill.{skill_name}",
+            **{"agent.skill.name": skill_name},
+        ) as span:
+            result = await skill._timed_aexecute(context)
+            span.set_attribute("agent.skill.status", result.status.value)
+            for key, value in result.metadata.items():
+                if isinstance(value, str | bool | int | float):
+                    span.set_attribute(f"agent.skill.{key}", value)
+            if result.error:
+                span.record_exception(Exception(result.error))
+
+        trace.finish(
+            status=result.status.value,
+            error=result.error,
+            metadata=result.metadata,
+        )
+        return result
+
     def _skill_to_node(self, skill_name: str, skill: BaseSkill):
-        harness = self
-
-        def node_fn(state: AgentState) -> dict[str, Any]:
-            context = SkillContext.from_agent_state(
-                state,
-                session_id=harness._config.session_id or "",
-                thread_id=harness._config.thread_id or "",
-            )
-
-            # Fire before hooks (guardrails may raise GuardrailBlockError).
-            # Hooks may return shared_state increments that must propagate to
-            # downstream nodes; merge them into the node's state update.
-            try:
-                before_increments = harness._lifecycle.fire_before_skill(skill_name, context)
-            except Exception as guardrail_err:
-                from agent.skills.base import SkillResult, SkillStatus
-
-                log.warning(f"Skill '{skill_name}' blocked: {guardrail_err}")
-                return SkillResult(
-                    status=SkillStatus.FAILURE,
-                    skill_name=skill_name,
-                    error=str(guardrail_err),
-                    messages=[AIMessage(content="请求被安全策略拦截，请重新描述您的问题。")],
-                ).to_state_update()
-
-            # Execute with tracing
-            trace = harness.traces.begin(skill_name)
-            result = skill._timed_execute(context)
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
-
-            # Fire after hooks
-            harness._lifecycle.fire_after_skill(skill_name, context, result)
-
-            return harness._merge_state_update(result, before_increments)
-
-        async def async_node_fn(state: AgentState) -> dict[str, Any]:
-            context = SkillContext.from_agent_state(
-                state,
-                session_id=harness._config.session_id or "",
-                thread_id=harness._config.thread_id or "",
-            )
-
-            try:
-                before_increments = harness._lifecycle.fire_before_skill(skill_name, context)
-            except Exception as guardrail_err:
-                log.warning(f"Skill '{skill_name}' blocked: {guardrail_err}")
-                return SkillResult(
-                    status=SkillStatus.FAILURE,
-                    skill_name=skill_name,
-                    error=str(guardrail_err),
-                    messages=[AIMessage(content="请求被安全策略拦截，请重新描述您的问题。")],
-                ).to_state_update()
-
-            trace = harness.traces.begin(skill_name)
-            from core.tracing import trace_context
-
-            with trace_context(
-                f"agent.skill.{skill_name}",
-                **{"agent.skill.name": skill_name},
-            ) as span:
-                result = await skill._timed_aexecute(context)
-                span.set_attribute("agent.skill.status", result.status.value)
-                for key, value in result.metadata.items():
-                    if isinstance(value, (str, bool, int, float)):
-                        span.set_attribute(f"agent.skill.{key}", value)
-                if result.error:
-                    span.record_exception(Exception(result.error))
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
-            harness._lifecycle.fire_after_skill(skill_name, context, result)
-            return harness._merge_state_update(result, before_increments)
-
-        return RunnableLambda(node_fn, afunc=async_node_fn)
+        return self._skill_runnable(skill_name, skill, conditional=False)
 
     def _skill_to_conditional(self, skill_name: str, skill: BaseSkill):
-        """
-        Convert a skill to a LangGraph conditional edge function.
+        return self._skill_runnable(skill_name, skill, conditional=True)
 
-        Used for the grade skill which returns "generate" or "rewrite".
-
-        Conditional-edge functions can only return a routing key — they cannot
-        emit a state update. That means state writes are silently lost here along
-        TWO channels: (1) any ``shared_state`` increment returned by a before-hook,
-        and (2) the skill's own ``SkillResult.state_updates``/``shared_state``.
-        ``_assert_no_state_lost`` guards both and logs an error (never raises) if
-        either channel carries state — so a future developer who adds a grade
-        before-hook or who puts ``state_updates`` on GradeSkill gets a loud signal
-        instead of a silent drop. The real fix if grade ever needs to write state
-        is to convert it from a conditional edge into a real node.
-        """
-
-        def _assert_no_state_lost(before_increments, result):
-            leaked = []
-            if before_increments:
-                if before_increments.get("shared_state"):
-                    leaked.append("before-hook shared_state")
-                else:
-                    leaked.append(f"before-hook fields: {list(before_increments)}")
-            su = result.state_updates or {}
-            if su.get("shared_state"):
-                leaked.append("skill state_updates.shared_state")
-            elif su:
-                leaked.append(f"skill state_updates keys: {list(su)}")
-            if leaked:
+    def _skill_runnable(self, name, skill, *, conditional):
+        def warn_dropped(source, value):
+            if value:
                 log.error(
-                    f"[conditional-edge-guard] skill '{skill_name}' is wired as a "
-                    f"conditional edge and cannot persist state, but it produced: "
-                    f"{leaked}. The state was dropped. If '{skill_name}' needs to "
-                    f"write state, convert it from a conditional edge into a real node."
+                    "[conditional-edge-guard] skill '{}' cannot persist {}: {}",
+                    name,
+                    source,
+                    list(value),
                 )
 
-        harness = self
+        def steps(context, before, execute, after, validate):
+            try:
+                increments = yield partial(before, name, context)
+            except (GuardrailBlockError, work.BudgetExceeded):
+                raise
+            except Exception as exc:
+                if conditional:
+                    raise
+                log.warning("Skill '{}' blocked: {}", name, exc)
+                return SkillResult(
+                    status=SkillStatus.FAILURE,
+                    skill_name=name,
+                    error=str(exc),
+                    messages=[AIMessage(content="请求被安全策略拦截，请重新描述您的问题。")],
+                ).to_state_update()
+            if conditional:
+                warn_dropped("before-hook", increments)
+            result = yield partial(execute, name, skill, context)
+            if name == "generate" and not conditional:
+                yield partial(validate, name, context, result)
+            yield partial(after, name, context, result)
+            if conditional:
+                warn_dropped("skill state_updates", result.state_updates)
+                destination = result.next_action or "generate"
+                if (
+                    name == "grade"
+                    and destination == "generate"
+                    and context.shared_state.get("document_action")
+                ):
+                    from agent.mcp.tool_calls import needs_document_tool
 
-        def conditional_fn(state: AgentState):
-            context = SkillContext.from_agent_state(
-                state,
-                session_id=harness._config.session_id or "",
-                thread_id=harness._config.thread_id or "",
+                    if needs_document_tool(context):
+                        return "complete_document_tool"
+                return destination
+            self._publish_generated_result(name, result)
+            return self._merge_state_update(result, increments)
+
+        def node(state: AgentState, config: RunnableConfig = None):
+            program = steps(
+                self._skill_context(state, config),
+                self.lifecycle.fire_before_skill,
+                self._traced_skill,
+                self.lifecycle.fire_after_skill,
+                self._validate_generated_result,
             )
+            return drive(program, lambda call: call())
 
-            before_increments = harness._lifecycle.fire_before_skill(skill_name, context)
-            _assert_no_state_lost(before_increments, _EMPTY_SKILLRESULT)
+        async def anode(state: AgentState, config: RunnableConfig = None):
+            from core.async_work import await_owned
 
-            trace = harness.traces.begin(skill_name)
-            result = skill._timed_execute(context)
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
+            program = steps(
+                self._skill_context(state, config),
+                self.lifecycle.afire_before_skill,
+                self._atraced_skill,
+                self.lifecycle.afire_after_skill,
+                partial(await_owned, self._validate_generated_result, check_budget=False),
             )
+            return await adrive(program, lambda call: call())
 
-            harness._lifecycle.fire_after_skill(skill_name, context, result)
-            _assert_no_state_lost(None, result)
-
-            # Return the routing decision
-            return result.next_action or "generate"
-
-        async def async_conditional_fn(state: AgentState):
-            context = SkillContext.from_agent_state(
-                state,
-                session_id=harness._config.session_id or "",
-                thread_id=harness._config.thread_id or "",
-            )
-            before_increments = harness._lifecycle.fire_before_skill(skill_name, context)
-            _assert_no_state_lost(before_increments, _EMPTY_SKILLRESULT)
-            trace = harness.traces.begin(skill_name)
-
-            from core.tracing import trace_context
-
-            with trace_context(
-                f"agent.skill.{skill_name}",
-                **{"agent.skill.name": skill_name},
-            ) as span:
-                result = await skill._timed_aexecute(context)
-                span.set_attribute("agent.skill.status", result.status.value)
-                for key, value in result.metadata.items():
-                    if isinstance(value, (str, bool, int, float)):
-                        span.set_attribute(f"agent.skill.{key}", value)
-                if result.error:
-                    span.record_exception(Exception(result.error))
-
-            trace.finish(
-                status=result.status.value,
-                error=result.error,
-                metadata=result.metadata,
-            )
-            harness._lifecycle.fire_after_skill(skill_name, context, result)
-            _assert_no_state_lost(None, result)
-            return result.next_action or "generate"
-
-        return RunnableLambda(conditional_fn, afunc=async_conditional_fn)
+        return RunnableLambda(node, afunc=anode)
 
     def _get_retrieve_tools(self):
         """
@@ -683,18 +671,19 @@ class AgentHarness:
     # ------------------------------------------------------------------
 
     def _begin_run(self) -> TraceCollector:
-        """Install a fresh per-run TraceCollector and start it.
-
-        The collector is stored in a contextvar so that node functions (which
-        may run as asyncio tasks spawned by LangGraph) inherit it via the
-        standard contextvar copy-on-task semantics. This isolates traces and
-        begin_run()/_traces.clear() across concurrent runs on the singleton
-        harness.
-        """
+        """Install a fresh trace collector that child graph tasks inherit from the request context."""
         collector = TraceCollector()
         _run_trace_ctx.set(collector)
         collector.begin_run()
         return collector
+
+    @contextmanager
+    def _run_trace(self):
+        collector = self._begin_run()
+        try:
+            yield
+        finally:
+            self._end_run(collector)
 
     def _end_run(self, collector: TraceCollector) -> None:
         """Finalise a run's trace and log the summary, then clear the var."""
@@ -762,6 +751,111 @@ class AgentHarness:
     # Invocation
     # ------------------------------------------------------------------
 
+    def _checkpoint_steps(self, config, blocked=None, *, asynchronous=False):
+        """Complete outstanding work before another turn can use this checkpoint."""
+        try:
+            if not getattr(self.graph, "checkpointer", None):
+                return
+            read = self.graph.aget_state if asynchronous else self.graph.get_state
+            snapshot = yield partial(read, config)
+            if not snapshot.values:
+                return
+            if blocked is None and not (
+                snapshot.next or _cancelled_tools(snapshot.values.get("messages", []))
+            ):
+                return
+            update = _blocked_checkpoint_update(snapshot, blocked or _blocked_result("", True))
+            write = self.graph.aupdate_state if asynchronous else self.graph.update_state
+            yield partial(write, snapshot.config, update, as_node="generate")
+        except Exception as exc:
+            log.warning("Checkpoint recovery failed: {}", type(exc).__name__)
+            if blocked is None:
+                raise GuardrailBlockError("checkpoint_unavailable", degraded=True) from None
+            blocked["shared_state"]["answer_validation"]["degraded"] = True
+
+    def _graph_request(self, question, thread_id, max_rewrites, shared_state, history):
+        config = {"configurable": {"thread_id": thread_id or self._config.thread_id}}
+        inputs = {
+            "messages": [HumanMessage(content=question)],
+            "rewrite_count": 0,
+            "max_rewrites": max_rewrites or self._config.max_rewrites,
+            "shared_state": _build_request_shared_state(shared_state, history, question),
+        }
+        return inputs, config
+
+    def _session_lock(self, config):
+        thread_id = config["configurable"]["thread_id"]
+        return budget_lock(self._async_thread_locks.setdefault(thread_id, asyncio.Lock()))
+
+    def _graph_outputs(self, question, thread_id, max_rewrites, shared_state, history, mode):
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
+        with self._run_trace():
+            try:
+                with sync_budget_lock(self._sync_invoke_lock):
+                    try:
+                        drive(self._checkpoint_steps(config), lambda call: call())
+                        if mode is None:
+                            yield self.graph.invoke(inputs, config=config)
+                        else:
+                            yield from self.graph.stream(inputs, config=config, stream_mode=mode)
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        drive(self._checkpoint_steps(config, result), lambda call: call())
+                        yield from _terminal_events(result, mode)
+            except ModelBusyError as exc:
+                yield from _terminal_events(_busy_result(exc), mode)
+            except work.BudgetExceeded:
+                yield from _terminal_events(_budget_result(question), mode)
+
+    async def _agraph_outputs(self, question, thread_id, max_rewrites, shared_state, history, mode):
+        await self.astart()
+        inputs, config = self._graph_request(
+            question, thread_id, max_rewrites, shared_state, history
+        )
+        with self._run_trace():
+            try:
+                async with self._session_lock(config):
+                    try:
+                        await adrive(
+                            self._checkpoint_steps(config, asynchronous=True), lambda call: call()
+                        )
+                        if mode is None:
+                            yield await self.graph.ainvoke(inputs, config=config)
+                        else:
+                            events = self.graph.astream(inputs, config=config, stream_mode=mode)
+                            reader = (
+                                aclosing(events)
+                                if callable(getattr(events, "aclose", None))
+                                else nullcontext()
+                            )
+                            async with reader:
+                                async for event in events:
+                                    yield event
+                    except GuardrailBlockError as exc:
+                        result = _blocked_result(question, exc.degraded)
+                        await adrive(
+                            self._checkpoint_steps(config, result, asynchronous=True),
+                            lambda call: call(),
+                        )
+                        for event in _terminal_events(result, mode):
+                            yield event
+            except ModelBusyError as exc:
+                for event in _terminal_events(_busy_result(exc), mode):
+                    yield event
+            except work.BudgetExceeded:
+                for event in _terminal_events(_budget_result(question), mode):
+                    yield event
+
+    @staticmethod
+    def _snapshot(result):
+        return {
+            **result,
+            "shared_state": {**result.get("shared_state", {}), "request_cost": work.snapshot()},
+        }
+
+    @request_scope
     def invoke(
         self,
         question: str,
@@ -771,55 +865,17 @@ class AgentHarness:
         shared_state: dict[str, Any] | None = None,
         history: list | None = None,
     ) -> dict[str, Any]:
-        """
-        Invoke the agent with a question (thinking mode by default).
-
-        Args:
-            question: User's question
-            thread_id: Optional thread ID for session continuity
-            max_rewrites: Max rewrite attempts (default from config)
-            mode: Execution mode override ('thinking', 'fast')
-            shared_state: Optional seed for the cross-node scratchpad (Bug2 Layer
-                ②/⑤: chat router injects intent_confidence for the A/B shunt)
-
-        Returns:
-            Final agent state after execution
-        """
-        # Determine execution plan
-        plan = self._planner.plan(query=question, mode=mode)
-
-        if plan.plan_type == PlanType.FAST:
+        """Run one isolated turn with the native synchronous graph or Fast path."""
+        if self._planner.plan(query=question, mode=mode).plan_type == PlanType.FAST:
             return self.invoke_fast(question, thread_id=thread_id)
+        outputs = self._graph_outputs(
+            question, thread_id, max_rewrites, shared_state, history, None
+        )
+        with closing(outputs):
+            result = next(outputs)
+        return self._snapshot(result)
 
-        # Thinking mode: use the full graph
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-
-        config = {
-            "configurable": {
-                "thread_id": thread_id,
-            }
-        }
-
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history),
-        }
-
-        run_collector = self._begin_run()
-        try:
-            # Serialize sync graph invocations — the shared sync SQLite
-            # checkpointer connection is not safe for concurrent writes.
-            with self._sync_invoke_lock:
-                result = self.graph.invoke(inputs, config=config)
-        except ModelBusyError as exc:
-            result = _busy_state(exc)
-        finally:
-            self._end_run(run_collector)
-        return result
-
+    @request_scope
     def stream(
         self,
         question: str,
@@ -829,47 +885,13 @@ class AgentHarness:
         shared_state: dict[str, Any] | None = None,
         history: list | None = None,
     ):
-        """
-        Stream the graph execution.
+        """Stream allowed graph events while owning the synchronous checkpoint lock."""
+        _validate_stream_mode(stream_mode)
+        yield from self._graph_outputs(
+            question, thread_id, max_rewrites, shared_state, history, stream_mode
+        )
 
-        Args:
-            question: User's question
-            thread_id: Thread ID for session continuity
-            stream_mode: "values" or "updates"
-            max_rewrites: Max rewrite attempts
-            shared_state: Request-scoped caller controls
-            history: Conversation history; an explicit empty list clears stale history
-
-        Yields:
-            State updates during execution
-        """
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-
-        config = {
-            "configurable": {
-                "thread_id": thread_id,
-            }
-        }
-
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history),
-        }
-
-        run_collector = self._begin_run()
-        try:
-            # Serialize sync graph streams — checkpoints are written throughout
-            # streaming, so the lock spans the whole generator.
-            with self._sync_invoke_lock:
-                yield from self.graph.stream(inputs, config=config, stream_mode=stream_mode)
-        except ModelBusyError as exc:
-            yield from _busy_events(exc, stream_mode)
-        finally:
-            self._end_run(run_collector)
-
+    @request_scope
     async def ainvoke(
         self,
         question: str,
@@ -879,54 +901,19 @@ class AgentHarness:
         shared_state: dict[str, Any] | None = None,
         history: list | None = None,
     ) -> dict[str, Any]:
-        """Invoke the graph through its native asynchronous execution path.
-
-        ``shared_state`` seeds the graph's cross-node scratchpad (merged via the
-        ``merge_shared_state`` reducer). Bug2 Layer ②/⑤: the chat router injects
-        ``intent_confidence`` here so GenerateSkill's A/B shunt can read it.
-
-        ``history`` (REQ-CR-002): conversation history for multi-turn RAG. Injected
-        into ``shared_state["conversation_history"]`` (read-only, harness-owned) so
-        rewrite/generate skills can resolve coreferences — NOT into AgentState.messages
-        (avoids add_messages reducer + checkpointer double-counting).
-        """
-        plan = self._planner.plan(query=question, mode=mode)
-        if plan.plan_type == PlanType.FAST:
+        """Run one isolated turn through native asynchronous I/O."""
+        if self._planner.plan(query=question, mode=mode).plan_type == PlanType.FAST:
             from core.fast_mode import fast_generate_async
 
-            result = await fast_generate_async(question, top_k=3)
-            return {
-                "messages": [
-                    HumanMessage(content=question),
-                    AIMessage(content=result.answer),
-                ],
-                "_fast_mode": True,
-                "_sources": result.sources,
-                "_retrieval_time_ms": result.retrieval_time_ms,
-                "_generation_time_ms": result.generation_time_ms,
-                "shared_state": {"generation_outcome": result.generation_outcome},
-            }
+            return self._fast_result(question, await fast_generate_async(question, top_k=3))
+        outputs = self._agraph_outputs(
+            question, thread_id, max_rewrites, shared_state, history, None
+        )
+        async with aclosing(outputs):
+            result = await anext(outputs)
+        return self._snapshot(result)
 
-        await self.astart()
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-        inputs: dict[str, Any] = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history),
-        }
-        config = {"configurable": {"thread_id": thread_id}}
-
-        run_collector = self._begin_run()
-        try:
-            result = await self.graph.ainvoke(inputs, config=config)
-        except ModelBusyError as exc:
-            result = _busy_state(exc)
-        finally:
-            self._end_run(run_collector)
-        return result
-
+    @request_scope
     async def astream(
         self,
         question: str,
@@ -936,75 +923,44 @@ class AgentHarness:
         shared_state: dict[str, Any] | None = None,
         history: list | None = None,
     ) -> AsyncIterator[Any]:
-        """Stream graph updates and custom token events natively through asyncio.
-
-        ``shared_state`` seeds the cross-node scratchpad (Bug2 Layer ②/⑤).
-        ``history`` (REQ-CR-002): conversation history for multi-turn RAG."""
-        await self.astart()
-        thread_id = thread_id or self._config.thread_id
-        max_rewrites = max_rewrites or self._config.max_rewrites
-        inputs = {
-            "messages": [HumanMessage(content=question)],
-            "rewrite_count": 0,
-            "max_rewrites": max_rewrites,
-            "shared_state": _build_request_shared_state(shared_state, history),
-        }
-        config = {"configurable": {"thread_id": thread_id}}
-
-        run_collector = self._begin_run()
-        try:
-            async for event in self.graph.astream(
-                inputs,
-                config=config,
-                stream_mode=stream_mode,
-            ):
+        """Stream allowed graph events while owning this thread's asynchronous lock."""
+        _validate_stream_mode(stream_mode)
+        outputs = self._agraph_outputs(
+            question, thread_id, max_rewrites, shared_state, history, stream_mode
+        )
+        async with aclosing(outputs):
+            async for event in outputs:
                 yield event
-        except ModelBusyError as exc:
-            for event in _busy_events(exc, stream_mode):
-                yield event
-        finally:
-            # Align with invoke/ainvoke/invoke_fast: reset the per-run
-            # contextvar (so traces never bleed into a subsequent run on the
-            # same task) and emit the run summary. The prior code only called
-            # end_run() directly, leaving _run_trace_ctx pointing at the
-            # finished collector and skipping log_summary() — see B1.
-            self._end_run(run_collector)
 
-    def invoke_fast(self, query: str, thread_id: str | None = None) -> dict[str, Any]:
-        """
-        Fast mode: direct retrieve + generate without the full graph.
-
-        Skips agent, grade, and rewrite. Uses /no_think for Qwen3
-        to suppress reasoning and minimize latency.
-
-        Args:
-            query: User's question
-            thread_id: Unused in fast mode (no checkpointing)
-
-        Returns:
-            Dict with answer, sources, and timing
-        """
-        from core.fast_mode import fast_generate
-
-        run_collector = self._begin_run()
-        try:
-            result = fast_generate(query, top_k=3)
-        finally:
-            self._end_run(run_collector)
-
-        # Convert FastModeResult to a state-like dict
-        ai_message = AIMessage(content=result.answer)
+    @staticmethod
+    def _fast_result(question, result):
         return {
-            "messages": [HumanMessage(content=query), ai_message],
-            "rewrite_count": 0,
-            "max_rewrites": self._config.max_rewrites,
+            "messages": [HumanMessage(content=question), AIMessage(content=result.answer)],
             "_fast_mode": True,
             "_sources": result.sources,
             "_retrieval_time_ms": result.retrieval_time_ms,
             "_generation_time_ms": result.generation_time_ms,
-            "shared_state": {"generation_outcome": result.generation_outcome},
+            "shared_state": {
+                "generation_outcome": getattr(result, "generation_outcome", None),
+                "answer_validation": getattr(result, "answer_validation", None),
+                "request_cost": work.snapshot(),
+            },
         }
 
+    @request_scope
+    def invoke_fast(self, query: str, thread_id: str | None = None) -> dict[str, Any]:
+        """Retrieve and generate directly without a checkpoint."""
+        from core.fast_mode import fast_generate
+
+        with self._run_trace():
+            result = fast_generate(query, top_k=3)
+        return {
+            **self._fast_result(query, result),
+            "rewrite_count": 0,
+            "max_rewrites": self._config.max_rewrites,
+        }
+
+    @request_scope
     async def ainvoke_fast(self, query: str, top_k: int = 3) -> AsyncIterator[dict[str, Any]]:
         """
         Fast mode with streaming.
@@ -1013,12 +969,9 @@ class AgentHarness:
         """
         from core.fast_mode import fast_generate_stream
 
-        run_collector = self._begin_run()
-        try:
+        with self._run_trace():
             async for event in fast_generate_stream(query, top_k=top_k):
                 yield event
-        finally:
-            self._end_run(run_collector)
 
     # ------------------------------------------------------------------
     # Session management

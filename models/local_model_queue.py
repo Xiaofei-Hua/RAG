@@ -8,6 +8,8 @@ from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 
+from core import request_budget as work
+
 BUSY_ANSWER = "模型当前繁忙，请稍后重试。"
 
 
@@ -144,14 +146,20 @@ class LocalModelQueue:
         if stats is not None:
             stats.add((started - ticket.queued_at) * 1000, (self.clock() - started) * 1000)
 
+    def _wait_limit(self):
+        budget = work.current_budget()
+        return min(self.wait_timeout, budget.remaining()) if budget else self.wait_timeout
+
     @contextmanager
     def lease(self, short=False):
         ready = threading.Event()
         ticket = self.submit(short, ready.set)
         started = None
         try:
-            if ticket.granted_at is None and not ready.wait(self.wait_timeout):
+            if ticket.granted_at is None and not ready.wait(self._wait_limit()):
+                work.check_active()
                 raise ModelBusyError("queue_timeout")
+            work.check_active()
             started = self.clock()
             yield ticket
         finally:
@@ -178,11 +186,13 @@ class LocalModelQueue:
         started = None
         try:
             if ticket.granted_at is None:
-                await asyncio.wait_for(ready, self.wait_timeout)
+                await asyncio.wait_for(ready, self._wait_limit())
+            work.check_active()
             started = self.clock()
             yield ticket
         except asyncio.TimeoutError as exc:
             if started is None:
+                work.check_active()
                 raise ModelBusyError("queue_timeout") from exc
             raise
         finally:

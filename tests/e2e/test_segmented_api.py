@@ -193,9 +193,7 @@ def test_general_fallback_does_not_save_old_generation_failure(
         yield "updates", {"generate": state}
 
     monkeypatch.setattr(fake_harness, "astream", stream)
-    monkeypatch.setattr(
-        chat, "_run_general_chat", AsyncMock(return_value=("通用回答", [], None, False, ""))
-    )
+    monkeypatch.setattr(chat, "_run_general_chat", AsyncMock(return_value="通用回答"))
     response = client.post(
         "/api/chat/stream" if streaming else "/api/chat",
         json={"message": "普通的技术说明", "session_id": "fallback-outcome"},

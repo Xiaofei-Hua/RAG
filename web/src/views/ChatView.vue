@@ -1,63 +1,49 @@
 <template>
   <div class="chat-view">
-    <!-- Main Chat Container -->
-    <div class="chat-container">
-      <!-- Chat Header -->
-      <div class="chat-header">
-        <div class="header-left">
+    <div class="flex-column chat-container">
+      <div class="flex-row chat-header">
+        <div class="flex-row header-left">
           <h2>智能问答</h2>
         </div>
-        <div class="header-actions">
+        <div class="flex-row header-actions">
           <div class="mode-toggle">
             <button
-              :class="['mode-btn', { active: chatStore.mode === 'thinking' }]"
+              :class="['flex-row mode-btn', { active: chatStore.mode === 'thinking' }]"
               @click="chatStore.mode = 'thinking'"
               title="深度思考模式：完整意图分析 + 文档评估 + 诊断回答"
               data-testid="mode-thinking"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <AppIcon :size="14">
                 <path d="M12 2a8 8 0 0 1 8 8c0 3.4-2.1 6.3-5 7.5V20h-6v-2.5C6.1 16.3 4 13.4 4 10a8 8 0 0 1 8-8z"/>
                 <path d="M10 22h4"/>
-              </svg>
+              </AppIcon>
               <span>深度</span>
             </button>
             <button
-              :class="['mode-btn', { active: chatStore.mode === 'fast' }]"
+              :class="['flex-row mode-btn', { active: chatStore.mode === 'fast' }]"
               @click="chatStore.mode = 'fast'"
               title="快速模式：直接检索 + 生成回答"
               data-testid="mode-fast"
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-              </svg>
+              <AppIcon name="bolt" :size="14" />
               <span>快速</span>
             </button>
           </div>
-          <button class="btn-icon" @click="toggleStreamMode" :title="useStream ? '流式输出已开启' : '流式输出已关闭'" data-testid="stream-toggle">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
-            </svg>
+          <button class="flex-center btn-icon" @click="useStream = !useStream" :title="useStream ? '流式输出已开启' : '流式输出已关闭'" data-testid="stream-toggle">
+            <AppIcon name="bolt" :size="20" />
             <span class="stream-indicator" :class="{ active: useStream }"></span>
           </button>
-          <button class="btn-new-session" @click="handleNewSession" title="新建会话" data-testid="new-session">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
+          <button class="flex-row btn-new-session" @click="handleNewSession" title="新建会话" data-testid="new-session">
+            <AppIcon name="plus" :size="16" />
             <span>新对话</span>
           </button>
         </div>
       </div>
 
-      <!-- Messages Area -->
       <div class="messages-area" ref="messagesRef">
-        <!-- Welcome Message -->
-        <div v-if="chatStore.messages.length === 0" class="welcome-message" data-testid="welcome">
-          <div class="welcome-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-              <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
-              <path d="M2 17L12 22L22 17"/>
-              <path d="M2 12L12 17L22 12"/>
-            </svg>
+        <div v-if="chatStore.messages.length === 0" class="flex-center welcome-message" data-testid="welcome">
+          <div class="flex-center welcome-icon">
+            <AppIcon stroke-width="1.5" name="layers" :size="36" />
           </div>
           <h3>欢迎使用智能知识问答系统</h3>
           <p>基于已上传知识库的智能检索与问答，支持多种文档格式。</p>
@@ -68,7 +54,6 @@
           </div>
         </div>
 
-        <!-- Message List -->
         <div
           v-for="(msg, index) in chatStore.messages"
           :key="index"
@@ -76,40 +61,31 @@
           data-testid="message"
         >
           <div class="message-avatar">
-            <div class="avatar-icon" :class="msg.role">
-              <svg v-if="msg.role === 'user'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <div class="flex-center avatar-icon" :class="msg.role">
+              <AppIcon v-if="msg.role === 'user'" :size="16">
                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
                 <circle cx="12" cy="7" r="4"/>
-              </svg>
-              <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
-                <path d="M2 17L12 22L22 17"/>
-                <path d="M2 12L12 17L22 12"/>
-              </svg>
+              </AppIcon>
+              <AppIcon v-else name="layers" :size="16" />
             </div>
           </div>
           <div class="message-body">
-            <div class="message-header">
+            <div class="flex-row message-header">
               <span class="message-role">{{ msg.role === 'user' ? '用户' : 'AI助手' }}</span>
               <span class="message-time" v-if="msg.timestamp">{{ formatTime(msg.timestamp) }}</span>
             </div>
-            <!-- Hide empty content bubble during streaming, show status instead -->
-            <template v-if="msg.isStreaming && !msg.content">
-              <div class="stream-status">
-                <div class="status-dot"></div>
-                <span>{{ getStatusText() }}</span>
-              </div>
-            </template>
-            <template v-else-if="msg.content">
-              <div class="message-content markdown-content" v-html="renderMarkdown(msg.content)"></div>
-            </template>
+            <div v-if="msg.isStreaming && !msg.content" class="stream-status">
+              <div class="status-dot"></div>
+              <span>{{ getStatusText() }}</span>
+            </div>
+            <div v-else-if="msg.content" class="message-content markdown-content" v-html="renderMarkdown(msg.content)"></div>
             <p v-if="msg.role === 'assistant' && !msg.isStreaming && msg.metadata?.generation_complete === false"
               class="completion-notice" data-testid="generation-incomplete" role="status">
-              {{ msg.metadata?.status === 'busy' ? '模型繁忙，可稍后重试。' : msg.metadata?.reason === 'cancelled' ? '已停止，保留已显示内容。' : '回答未完成，可重试或补充资料。' }}
+              {{ msg.metadata.status === 'busy' ? '模型繁忙，可稍后重试。' : msg.metadata.reason === 'cancelled' ? '已停止，保留已显示内容。' : '回答未完成，可重试或补充资料。' }}
             </p>
             <div
               v-if="msg.role === 'assistant' && !msg.isStreaming && shouldShowModeCard(msg)"
-              class="mode-card"
+              class="flex-row mode-card"
             >
               <p v-if="getIntentLabel(msg.intent)"><strong>对话类型：</strong>{{ getIntentLabel(msg.intent) }}</p>
               <p v-if="getProfileLabel(msg.metadata?.prompt_profile)"><strong>回答模式：</strong>{{ getProfileLabel(msg.metadata?.prompt_profile) }}</p>
@@ -137,77 +113,39 @@
             <div class="message-footer" v-if="msg.role === 'assistant' && !msg.isStreaming && msg.processingTime">
               <span class="processing-time">{{ msg.processingTime.toFixed(0) }}ms</span>
             </div>
-            <!-- Feedback row: thumbs up / down / correction. trace_id + message_id
-                 ride in metadata and drive the eval flywheel on negative feedback. -->
             <div
               v-if="msg.role === 'assistant' && !msg.isStreaming"
-              class="feedback-row"
+              class="flex-row feedback-row"
               data-testid="feedback-row"
             >
-              <template v-if="msg.feedbackSubmitted">
-                <span class="feedback-done" data-testid="feedback-done">已反馈</span>
-              </template>
+              <span v-if="msg.feedbackSubmitted" class="feedback-done" data-testid="feedback-done">已反馈</span>
               <template v-else>
                 <button
-                  class="feedback-btn"
-                  title="有帮助"
-                  data-testid="feedback-up"
-                  @click="submitFeedback(msg, 'THUMBS_UP')"
+                  v-for="option in feedbackOptions" :key="option.type"
+                  class="feedback-btn" :title="option.label" :data-testid="'feedback-' + option.id"
+                  @click="submitFeedback(msg, option.type)"
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
-                  </svg>
-                </button>
-                <button
-                  class="feedback-btn"
-                  title="无帮助"
-                  data-testid="feedback-down"
-                  @click="submitFeedback(msg, 'THUMBS_DOWN')"
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/>
-                  </svg>
-                </button>
-                <button
-                  class="feedback-btn feedback-correct-btn"
-                  title="提交纠正"
-                  data-testid="feedback-correct-open"
-                  @click="openCorrection(msg)"
-                >
-                  纠错
+                  <AppIcon :name="'thumbs-' + option.id" :size="14" />
                 </button>
               </template>
+              <button class="feedback-btn feedback-correct-btn" title="提交纠正" data-testid="feedback-correct-open" @click="openCorrection(msg)">纠错</button>
+              <span v-if="msg.correctionStatus" data-testid="correction-status">
+                <span :data-testid="!msg.feedbackSubmitted ? 'feedback-done' : undefined">{{ msg.correctionStatus === 'active' ? '纠错已生效' : msg.correctionStatus === 'disabled' ? '纠错已停用' : '纠错待审核' }}</span>
+              </span>
             </div>
-            <!-- Inline correction input -->
-            <div
+            <CorrectionForm
               v-if="msg.role === 'assistant' && !msg.isStreaming && correctingMessage === msg"
-              class="correction-box"
-              data-testid="correction-box"
-            >
-              <textarea
-                v-model="correctionText"
-                class="correction-input"
-                placeholder="请输入正确的回答内容..."
-                rows="3"
-                data-testid="correction-input"
-              ></textarea>
-              <div class="correction-actions">
-                <button class="correction-submit" data-testid="correction-submit" @click="submitCorrection(msg)">提交</button>
-                <button class="correction-cancel" data-testid="correction-cancel" @click="cancelCorrection">取消</button>
-              </div>
-            </div>
+              :question="correctionQuestion" :original-answer="msg.content" :session-id="chatStore.sessionId"
+              :message-id="msg.metadata?.message_id || ''" :trace-id="msg.metadata?.trace_id || ''"
+              @cancel="correctingMessage = null" @saved="record => correctionSaved(msg, record)"
+            />
           </div>
         </div>
 
-        <!-- Typing Indicator (only for non-stream loading) -->
         <div v-if="chatStore.isLoading && !chatStore.isStreaming" class="message assistant typing">
           <div class="message-avatar">
-            <div class="avatar-icon assistant">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 2L2 7L12 12L22 7L12 2Z"/>
-                <path d="M2 17L12 22L22 17"/>
-                <path d="M2 12L12 17L22 12"/>
-              </svg>
+            <div class="flex-center avatar-icon assistant">
+              <AppIcon name="layers" :size="16" />
             </div>
           </div>
           <div class="message-body">
@@ -218,7 +156,6 @@
         </div>
       </div>
 
-      <!-- Input Area -->
       <div class="input-area">
         <div class="input-wrapper">
           <textarea
@@ -227,26 +164,26 @@
             :placeholder="uploadStore.isUploading ? '文档上传中，请稍候...' : '输入您的问题，按 Enter 发送...'"
             rows="1"
             ref="textareaRef"
-            :disabled="chatStore.isLoading || chatStore.isStreaming || uploadStore.isUploading"
+            :disabled="busy"
             maxlength="2000"
             data-testid="chat-input"
           ></textarea>
-          <div class="input-actions">
+          <div class="flex-row input-actions">
             <div class="left-actions">
               <span class="char-count">{{ inputText.length }} / 2000</span>
             </div>
             <div class="right-actions">
-              <button v-if="chatStore.isStreaming" class="btn-send" @click="chatStore.stopStreaming()" data-testid="chat-stop">停止</button>
+              <button v-if="chatStore.isStreaming" class="flex-row btn-send" @click="chatStore.stopStreaming()" data-testid="chat-stop">停止</button>
               <button v-else
-                class="btn-send"
+                class="flex-row btn-send"
                 @click="handleSend"
-                :disabled="!inputText.trim() || chatStore.isLoading || chatStore.isStreaming || uploadStore.isUploading"
+                :disabled="!inputText.trim() || busy"
                 data-testid="chat-send"
               >
                 <span>发送</span>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <AppIcon :size="15">
                   <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
-                </svg>
+                </AppIcon>
               </button>
             </div>
           </div>
@@ -254,31 +191,42 @@
       </div>
     </div>
 
-    <!-- Sources Panel -->
     <transition name="slide">
-      <div v-if="showSources && sources.length > 0" class="sources-panel" data-testid="sources-panel">
-        <div class="sources-header">
+      <div v-if="showSources && sources.length > 0" class="flex-column sources-panel" data-testid="sources-panel">
+        <div class="flex-row sources-header">
           <h3>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-              <polyline points="14 2 14 8 20 8"/>
-            </svg>
+            <AppIcon name="file" :size="18" />
             参考来源
           </h3>
-          <button class="btn-close" @click="showSources = false">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <button class="flex-center btn-icon-sm btn-close" @click="showSources = false">
+            <AppIcon :size="16">
               <path d="M18 6L6 18M6 6l12 12"/>
-            </svg>
+            </AppIcon>
           </button>
         </div>
         <div class="source-list">
+          <label v-if="downloadNeedsKey" class="source-auth">
+            管理员密钥
+            <input v-model="sourceAdminKey" type="password" autocomplete="off" data-testid="source-admin-key" placeholder="用于下载原件" />
+          </label>
+          <p v-if="downloadError" class="source-error" role="alert" data-testid="source-download-error">{{ downloadError }}</p>
           <div v-for="(source, i) in sources" :key="i" class="source-item" data-testid="source-item">
-            <div class="source-header">
-              <span class="source-number">{{ i + 1 }}</span>
+            <div class="flex-row source-header">
+              <span class="flex-center source-number">{{ i + 1 }}</span>
               <span class="source-title">{{ source.title || '知识库文档' }}</span>
             </div>
+            <span v-if="source.source?.startsWith('correction:')" class="source-correction" data-testid="correction-source">参考了人工纠错 · {{ source.source }}</span>
+            <p v-else class="source-filename">{{ source.source || '来源未记录' }}</p>
+            <div class="source-location" data-testid="source-location">
+              <span v-if="source.page">第 {{ source.page }} 页</span>
+              <span v-if="source.section">{{ source.section }}</span>
+              <span v-if="source.chunk_id">片段 {{ source.chunk_id }}</span>
+              <span v-if="source.file_hash" :title="source.file_hash">内容版本 {{ source.file_hash.slice(0, 12) }}</span>
+            </div>
             <div class="source-content">{{ truncateText(source.content, 150) }}</div>
-            <div class="source-meta" v-if="source.score != null" data-testid="source-score">
+            <details class="source-excerpt"><summary data-testid="source-expand">{{ source.source?.startsWith('correction:') ? '查看纠错依据' : '展开证据摘录' }}</summary><p data-testid="source-excerpt">{{ source.content }}</p></details>
+            <button v-if="source.original_available && source.document_id && source.file_hash" class="source-toggle-btn" data-testid="source-download" :disabled="downloadBusy !== null" @click="downloadOriginal(source, i)">{{ downloadBusy === i ? '下载中…' : '下载引用版本原件' }}</button>
+            <div class="flex-row source-meta" v-if="source.score != null" data-testid="source-score">
               <span class="relevance-score">相关度: {{ formatSourceScore(source.score) }}</span>
             </div>
           </div>
@@ -289,26 +237,75 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch, onMounted } from 'vue'
+import AppIcon from '@/components/AppIcon.vue'
+import { ref, computed, nextTick, watch, onMounted } from 'vue'
 import { useChatStore, type SourceDocument, type ChatMessage } from '@/stores/chat'
 import { useUploadStore } from '@/stores/upload'
 import { useToast } from '@/stores/toast'
 import { marked } from 'marked'
 import DOMPurify from 'dompurify'
+import CorrectionForm from '@/components/CorrectionForm.vue'
+import { apiUrl } from '@/utils/api'
 
 const chatStore = useChatStore()
 const uploadStore = useUploadStore()
 const toast = useToast()
+const busy = computed(() => chatStore.isLoading || chatStore.isStreaming || uploadStore.isUploading)
 
 const inputText = ref('')
 const messagesRef = ref<HTMLElement | null>(null)
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const showSources = ref(false)
 const sources = ref<SourceDocument[]>([])
+const sourceAdminKey = ref('')
+const downloadNeedsKey = ref(false)
+const downloadError = ref('')
+const downloadBusy = ref<number | null>(null)
+
+watch(showSources, (visible) => {
+  if (!visible) {
+    sourceAdminKey.value = ''
+    downloadNeedsKey.value = false
+    downloadError.value = ''
+  }
+})
+
+async function downloadOriginal(source: SourceDocument, index: number) {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(source.document_id || '') || !/^[a-f0-9]{64}$/.test(source.file_hash || '')) return
+  downloadBusy.value = index
+  downloadError.value = ''
+  try {
+    const response = await fetch(apiUrl(`api/documents/${encodeURIComponent(source.document_id!)}/original?file_hash=${encodeURIComponent(source.file_hash!)}`), {
+      headers: sourceAdminKey.value ? { 'X-Admin-Key': sourceAdminKey.value } : {},
+    })
+    if (response.status === 401 || response.status === 403) {
+      downloadNeedsKey.value = true
+      downloadError.value = '下载原件需要有效的管理员密钥，请输入后重试。'
+      return
+    }
+    if (!response.ok) {
+      downloadError.value = response.status === 409 ? '原件与引用版本不一致，无法下载。' : response.status === 404 ? '该引用的原件已不可用。' : '原件暂时无法下载，请稍后重试。'
+      return
+    }
+    const url = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = url
+    link.download = source.source?.split(/[\\/]/).pop() || 'original'
+    link.click()
+    URL.revokeObjectURL(url)
+  } catch {
+    downloadError.value = '原件暂时无法下载，请稍后重试。'
+  } finally {
+    downloadBusy.value = null
+  }
+}
 const useStream = ref(true)
-// Feedback UI state: which message has its correction box open + draft text.
+const feedbackOptions = [
+  { id: 'up', label: '有帮助', type: 'THUMBS_UP' },
+  { id: 'down', label: '无帮助', type: 'THUMBS_DOWN' },
+] as const
 const correctingMessage = ref<ChatMessage | null>(null)
-const correctionText = ref('')
+const correctionQuestion = ref('')
 
 // Markdown render cache
 const mdCache = new Map<string, string>()
@@ -319,9 +316,7 @@ marked.setOptions({
   gfm: true,
 })
 
-onMounted(() => {
-  autoResizeTextarea()
-})
+onMounted(autoResizeTextarea)
 
 function renderMarkdown(text: string): string {
   if (!text) return ''
@@ -338,7 +333,6 @@ function renderMarkdown(text: string): string {
       ALLOWED_ATTR: ['href', 'target', 'rel']
     })
     mdCache.set(text, result)
-    // Prevent memory leak: limit cache size
     if (mdCache.size > 200) {
       const firstKey = mdCache.keys().next().value
       if (firstKey) mdCache.delete(firstKey)
@@ -400,13 +394,11 @@ function autoResizeTextarea() {
   }
 }
 
-watch(inputText, () => {
-  autoResizeTextarea()
-})
+watch(inputText, autoResizeTextarea)
 
 async function handleSend() {
   const text = inputText.value.trim()
-  if (!text || chatStore.isLoading || chatStore.isStreaming || uploadStore.isUploading) return
+  if (!text || busy.value) return
 
   inputText.value = ''
   autoResizeTextarea()
@@ -420,8 +412,7 @@ async function handleSend() {
     } else {
       const response = await chatStore.sendMessage(text)
       if (response?.sources?.length) {
-        sources.value = response.sources
-        showSources.value = true
+        openSources(response.sources)
       }
     }
   } catch (e) {
@@ -438,36 +429,19 @@ function askQuestion(question: string) {
 }
 
 function hasStructuredAnswer(msg: ChatMessage): boolean {
-  return Boolean(
-    msg.structuredAnswer &&
-    (
-      msg.structuredAnswer.summary ||
-      msg.structuredAnswer.details?.length ||
-      msg.structuredAnswer.steps?.length ||
-      msg.structuredAnswer.notes ||
-      msg.structuredAnswer.sources?.length ||
-      msg.structuredAnswer.gaps
-    )
-  )
+  const answer = msg.structuredAnswer
+  return Boolean(answer && (
+    answer.summary || answer.notes || answer.gaps ||
+    answer.details?.length || answer.steps?.length || answer.sources?.length
+  ))
 }
 
-/**
- * Caption for a positional StructuredAnswer slot, sourced from the active
- * domain profile's section_template (carried in metadata.section_labels).
- * Keeps the UI domain-neutral: an aviation profile renders its own captions
- * (e.g. "风险与安全提示" for slot 3) without this view hardcoding any domain
- * text. Falls back to a neutral generic label when no profile label is present
- * (e.g. older cached messages). [domain-generalization F-C1]
- */
+// 老会话可能没有领域配置返回的栏目标题。
+const neutralSections: Record<number, string> = { 0: '摘要', 3: '补充说明', 5: '信息缺口' }
+
 function sectionLabel(msg: ChatMessage, index: number): string {
-  const labels = msg.metadata?.section_labels as string[] | undefined
-  if (labels && Array.isArray(labels) && index < labels.length) {
-    return labels[index]
-  }
-  const neutral = ['摘要', '补充说明', '信息缺口']
-  const map = [0, 3, 5]
-  const pos = map.indexOf(index)
-  return pos >= 0 ? neutral[pos] : ''
+  const labels = msg.metadata?.section_labels
+  return Array.isArray(labels) && index < labels.length ? labels[index] : neutralSections[index] || ''
 }
 
 function getIntentLabel(intent?: string): string {
@@ -480,15 +454,9 @@ function getIntentLabel(intent?: string): string {
 
 function getProfileLabel(profile?: string): string {
   if (!profile) return ''
-  // Domain-neutral labels derived from the profile label embedded in the tag.
-  // Works for any domain (general_v1, <domain>_<suffix>_v1, etc.) without
-  // hardcoding any domain-specific strings.
   if (profile.endsWith('_identity_v1')) return '身份介绍'
   if (profile.endsWith('_general_v1')) return '通用咨询'
   if (profile.endsWith('_fast_v1')) return '快速检索模式'
-  // Generate-style tags carry the domain-specific suffix (e.g. a profile may
-  // set a structured-output suffix; general uses the plain _v1) — surface a
-  // domain-neutral label.
   return '知识库问答'
 }
 
@@ -507,12 +475,8 @@ function openSources(list: SourceDocument[]) {
 }
 
 function syncSourcesFromLatestAssistant() {
-  const reversed = [...chatStore.messages].reverse()
-  const lastAssistant = reversed.find((m) => m.role === 'assistant')
-  if (lastAssistant?.sources?.length) {
-    sources.value = lastAssistant.sources
-    showSources.value = true
-  }
+  const lastAssistant = [...chatStore.messages].reverse().find(m => m.role === 'assistant')
+  if (lastAssistant?.sources?.length) openSources(lastAssistant.sources)
 }
 
 function handleNewSession() {
@@ -521,23 +485,15 @@ function handleNewSession() {
   showSources.value = false
 }
 
-function toggleStreamMode() {
-  useStream.value = !useStream.value
-}
-
 function scrollToBottom() {
   if (messagesRef.value) {
     messagesRef.value.scrollTop = messagesRef.value.scrollHeight
   }
 }
 
-// --- Feedback handlers -------------------------------------------------
-// Submit a simple thumbs up/down/flag. trace_id/message_id ride in the message
-// metadata (set by the backend) and drive the eval flywheel on negative types.
 async function submitFeedback(msg: ChatMessage, type: 'THUMBS_UP' | 'THUMBS_DOWN' | 'FLAG') {
   if (msg.feedbackSubmitted) return
-  const ok = await chatStore.submitFeedback(msg, type)
-  if (ok) {
+  if (await chatStore.submitFeedback(msg, type)) {
     toast.show('反馈已提交', 'success')
   } else {
     toast.show('反馈提交失败，请重试', 'error')
@@ -545,36 +501,22 @@ async function submitFeedback(msg: ChatMessage, type: 'THUMBS_UP' | 'THUMBS_DOWN
 }
 
 function openCorrection(msg: ChatMessage) {
-  if (msg.feedbackSubmitted) return
+  const index = chatStore.messages.indexOf(msg)
+  correctionQuestion.value = chatStore.messages.slice(0, index).reverse().find(item => item.role === 'user')?.content || ''
   correctingMessage.value = msg
-  correctionText.value = ''
 }
 
-function cancelCorrection() {
+function correctionSaved(msg: ChatMessage, record: { id: string; status: string }) {
+  msg.correctionStatus = record.status
   correctingMessage.value = null
-  correctionText.value = ''
-}
-
-async function submitCorrection(msg: ChatMessage) {
-  const trimmed = correctionText.value.trim()
-  if (!trimmed) {
-    toast.show('请填写纠正内容', 'error')
-    return
-  }
-  const ok = await chatStore.submitFeedback(msg, 'CORRECTION', trimmed)
-  if (ok) {
-    cancelCorrection()
-    toast.show('纠错已提交', 'success')
-  } else {
-    toast.show('纠错提交失败，请重试', 'error')
-  }
+  toast.show(record.status === 'active' ? '纠错已生效，后续匹配问题将参考此示例' : '纠错已保存，等待管理员审核', 'success')
 }
 
 // Auto scroll when messages change or content streams
 watch(
   () => ({
-    len: chatStore.messages.length,
-    lastContent: chatStore.messages[chatStore.messages.length - 1]?.content,
+    len: chatStore.messageCount,
+    lastContent: chatStore.lastMessage?.content,
   }),
   () => {
     nextTick(scrollToBottom)
@@ -583,34 +525,40 @@ watch(
 </script>
 
 <style scoped>
+.source-auth { display: grid; gap: 6px; margin-bottom: 12px; font-size: 13px; }
+.source-auth input { min-width: 0; padding: 8px; border: 1px solid var(--border-color); border-radius: 6px; }
+.source-error { color: #b42318; font-size: 13px; overflow-wrap: anywhere; }
+.source-filename, .source-location { color: var(--text-secondary); font-size: 12px; overflow-wrap: anywhere; }
+.source-location { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-bottom: 10px; }
+.source-excerpt { margin: 10px 0; font-size: 13px; }
+.source-excerpt summary { cursor: pointer; color: var(--primary-color); }
+.source-excerpt p { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; overflow-y: auto; line-height: 1.7; }
+.source-correction { display: block; overflow-wrap: anywhere; font-size: 12px; }
+
 .chat-view {
   display: flex;
   height: 100%;
   gap: 0;
 }
 
-/* Chat Container */
 .chat-container {
   flex: 1;
-  display: flex;
-  flex-direction: column;
   background: var(--neutral-50);
   overflow: hidden;
 }
 
-/* Chat Header */
-.chat-header {
-  display: flex;
-  align-items: center;
+.chat-header,
+.sources-header {
   justify-content: space-between;
   padding: var(--spacing-md) var(--spacing-lg);
   border-bottom: 1px solid var(--neutral-200);
+}
+
+.chat-header {
   background: var(--neutral-50);
 }
 
 .header-left {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-md);
 }
 
@@ -621,12 +569,9 @@ watch(
 }
 
 .header-actions {
-  display: flex;
   gap: var(--spacing-sm);
-  align-items: center;
 }
 
-/* Mode Toggle */
 .mode-toggle {
   display: flex;
   border: 1px solid var(--neutral-200);
@@ -636,8 +581,6 @@ watch(
 }
 
 .mode-btn {
-  display: flex;
-  align-items: center;
   gap: 4px;
   padding: 4px 10px;
   border: none;
@@ -646,12 +589,6 @@ watch(
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.mode-btn svg {
-  width: 14px;
-  height: 14px;
 }
 
 .mode-btn:hover {
@@ -674,21 +611,12 @@ watch(
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--neutral-600);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: relative;
-  transition: all var(--transition-fast);
 }
 
 .btn-icon:hover {
   background: var(--neutral-100);
   color: var(--neutral-900);
-}
-
-.btn-icon svg {
-  width: 20px;
-  height: 20px;
 }
 
 .stream-indicator {
@@ -708,8 +636,6 @@ watch(
 }
 
 .btn-new-session {
-  display: flex;
-  align-items: center;
   gap: 4px;
   padding: 4px 12px;
   border-radius: var(--radius-md);
@@ -718,7 +644,6 @@ watch(
   font-size: 12px;
   font-weight: 500;
   border: 1px solid var(--neutral-200);
-  transition: all var(--transition-fast);
 }
 
 .btn-new-session:hover {
@@ -727,24 +652,14 @@ watch(
   color: var(--primary-600);
 }
 
-.btn-new-session svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* Messages Area */
 .messages-area {
   flex: 1;
   overflow-y: auto;
   padding: var(--spacing-lg);
 }
 
-/* Welcome Message */
 .welcome-message {
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   height: 100%;
   text-align: center;
   padding: var(--spacing-2xl);
@@ -755,16 +670,11 @@ watch(
   height: 72px;
   background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
   border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   margin-bottom: var(--spacing-lg);
   box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
 }
 
 .welcome-icon svg {
-  width: 36px;
-  height: 36px;
   color: var(--primary-500);
 }
 
@@ -795,7 +705,6 @@ watch(
   border-radius: 999px;
   color: var(--neutral-700);
   font-size: 13px;
-  transition: all var(--transition-fast);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -806,7 +715,6 @@ watch(
   box-shadow: 0 2px 6px rgba(99, 102, 241, 0.12);
 }
 
-/* Message */
 .message {
   display: flex;
   gap: 10px;
@@ -838,9 +746,6 @@ watch(
   width: 32px;
   height: 32px;
   border-radius: var(--radius-lg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
 
@@ -854,11 +759,6 @@ watch(
   color: var(--primary-500);
 }
 
-.avatar-icon svg {
-  width: 16px;
-  height: 16px;
-}
-
 .message-body {
   max-width: 75%;
   min-width: 0;
@@ -869,8 +769,6 @@ watch(
 }
 
 .message-header {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-sm);
   margin-bottom: 4px;
 }
@@ -924,8 +822,6 @@ watch(
   border-radius: 8px;
   border: 1px solid var(--neutral-200);
   background: var(--neutral-100);
-  display: flex;
-  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
@@ -952,7 +848,6 @@ watch(
   background: var(--neutral-50);
   color: var(--primary-600);
   border: 1px solid var(--primary-200);
-  transition: all var(--transition-fast);
 }
 
 .source-toggle-btn:hover {
@@ -960,10 +855,7 @@ watch(
   border-color: var(--primary-300);
 }
 
-/* Feedback row (thumbs up/down/correction) */
 .feedback-row {
-  display: flex;
-  align-items: center;
   gap: 6px;
   margin-top: 8px;
 }
@@ -980,12 +872,6 @@ watch(
   color: var(--neutral-500);
   border: 1px solid var(--neutral-200);
   cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.feedback-btn svg {
-  width: 14px;
-  height: 14px;
 }
 
 .feedback-btn:hover {
@@ -1010,59 +896,6 @@ watch(
   border-radius: 8px;
   border: 1px solid var(--primary-200);
   background: var(--primary-50);
-}
-
-.correction-input {
-  width: 100%;
-  font-size: 13px;
-  padding: 8px;
-  border-radius: 6px;
-  border: 1px solid var(--neutral-200);
-  resize: vertical;
-  font-family: inherit;
-  box-sizing: border-box;
-}
-
-.correction-input:focus {
-  outline: none;
-  border-color: var(--primary-400);
-}
-
-.correction-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  justify-content: flex-end;
-}
-
-.correction-submit {
-  font-size: 12px;
-  padding: 4px 14px;
-  border-radius: 6px;
-  background: var(--primary-500);
-  color: white;
-  border: none;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.correction-submit:hover {
-  background: var(--primary-600);
-}
-
-.correction-cancel {
-  font-size: 12px;
-  padding: 4px 14px;
-  border-radius: 6px;
-  background: var(--neutral-100);
-  color: var(--neutral-600);
-  border: none;
-  cursor: pointer;
-  transition: background var(--transition-fast);
-}
-
-.correction-cancel:hover {
-  background: var(--neutral-200);
 }
 
 .structured-answer-card {
@@ -1099,7 +932,6 @@ watch(
   color: var(--neutral-400);
 }
 
-/* Typing Indicator */
 .typing-indicator {
   display: flex;
   gap: 5px;
@@ -1154,7 +986,6 @@ watch(
   50% { opacity: 0.3; }
 }
 
-/* Input Area */
 .input-area {
   padding: 12px 20px 20px;
   border-top: 1px solid var(--neutral-200);
@@ -1189,9 +1020,7 @@ textarea {
 }
 
 .input-actions {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
   padding: 6px 12px 10px;
 }
 
@@ -1201,8 +1030,6 @@ textarea {
 }
 
 .btn-send {
-  display: flex;
-  align-items: center;
   gap: 6px;
   padding: 8px 16px;
   background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
@@ -1210,7 +1037,6 @@ textarea {
   border-radius: 10px;
   font-weight: 500;
   font-size: 13px;
-  transition: all var(--transition-fast);
   box-shadow: 0 1px 3px rgba(59, 130, 246, 0.2);
 }
 
@@ -1228,27 +1054,11 @@ textarea {
   cursor: not-allowed;
 }
 
-.btn-send svg {
-  width: 15px;
-  height: 15px;
-}
-
-/* Sources Panel */
 .sources-panel {
   width: 320px;
   background: var(--neutral-50);
   border-left: 1px solid var(--neutral-200);
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
-}
-
-.sources-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-md) var(--spacing-lg);
-  border-bottom: 1px solid var(--neutral-200);
 }
 
 .sources-header h3 {
@@ -1261,28 +1071,11 @@ textarea {
 }
 
 .sources-header h3 svg {
-  width: 18px;
-  height: 18px;
   color: var(--neutral-500);
-}
-
-.btn-close {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  color: var(--neutral-500);
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .btn-close:hover {
   background: var(--neutral-100);
-}
-
-.btn-close svg {
-  width: 16px;
-  height: 16px;
 }
 
 .source-list {
@@ -1300,8 +1093,6 @@ textarea {
 }
 
 .source-header {
-  display: flex;
-  align-items: center;
   gap: var(--spacing-sm);
   margin-bottom: var(--spacing-sm);
 }
@@ -1312,9 +1103,6 @@ textarea {
   background: var(--primary-100);
   color: var(--primary-600);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: 12px;
   font-weight: 600;
 }
@@ -1332,17 +1120,11 @@ textarea {
   margin-bottom: var(--spacing-sm);
 }
 
-.source-meta {
-  display: flex;
-  align-items: center;
-}
-
 .relevance-score {
   font-size: 11px;
   color: var(--neutral-500);
 }
 
-/* Transitions */
 .slide-enter-active,
 .slide-leave-active {
   transition: all var(--transition-normal);
@@ -1354,7 +1136,6 @@ textarea {
   opacity: 0;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .sources-panel {
     position: fixed;

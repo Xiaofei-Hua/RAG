@@ -1,0 +1,70 @@
+            else:
+                body = response.json()
+            assert body["metadata"]["route"] == "rag"
+            assert [e[1] for e in events if e[0] == "before"] == [
+                "agent",
+                "tools",
+                "retrieve",
+                "grade",
+                "generate",
+            ]
+>           assert sum(e[0] == "grade" for e in events) == 1
+E           assert 0 == 1
+E            +  where 0 = sum(<generator object test_direct_route_keeps_grade_grounding_and_output_receipt.<locals>.<genexpr> at 0x718fd3970d40>)
+
+tests/e2e/test_direct_retrieval_e2e.py:123: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:170 | INFO: ==================================================
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:171 | INFO: Enterprise RAG Platform Starting...
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:172 | INFO: ==================================================
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:175 | INFO: Deployment environment: test
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:188 | INFO: LLM Circuit: closed
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:189 | INFO: Retriever Circuit: closed
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:204 | INFO: Domain Profile: general (label=general_v1, sig=f40c98f79a00)
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:210 | INFO: Runtime Config: 58073acd151c
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:224 | INFO: Startup complete!
+----------------------------- Captured stdout call -----------------------------
+20261024 23:05:58 | MainProcess | MainThread | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261024 23:05:58 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261024 23:05:58 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261024 23:05:58 | MainProcess | MainThread | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261024 23:05:58 | MainProcess | MainThread | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261024 23:05:58 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261024 23:05:58 | MainProcess | MainThread | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261024 23:05:58 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: agent
+20261024 23:05:58 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: retrieve
+20261024 23:05:58 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: grade
+20261024 23:05:58 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: rewrite
+20261024 23:05:58 | MainProcess | MainThread | registry.register:32 | INFO: Skill registered: generate
+20261024 23:05:58 | MainProcess | MainThread | orchestrator.register_defaults:412 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | tracing.dispatch:63 | INFO: [65f901bc-c0ce-47] POST /api/chat/stream - 200 (0.9ms)
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | orchestrator.build_graph:459 | INFO: AgentHarness: building graph...
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | orchestrator.build_graph:546 | INFO: AgentHarness: graph built successfully
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | document_registry.__init__:76 | INFO: Document registry initialized: /tmp/pytest-of-outsiderzz/pytest-50/test_direct_route_keeps_grade_7/data/documents.db
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | skill._aexecute_single:537 | INFO: RetrieveSkill (async): 1 docs, 65ms
+20261024 23:05:58 | MainProcess | asyncio_0 | output_guardrails.validate:354 | INFO: OutputGuardrail: sanitize - 缺少安全免责声明
+20261024 23:05:58 | MainProcess | asyncio_0 | manager._after_hook:236 | INFO: GuardrailManager: sanitizing output
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:163 | INFO: Trace summary: 5 skills, 76ms total, success=True
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:169 | DEBUG:   retrieve: 65ms, status=success
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | observability.log_summary:169 | DEBUG:   generate: 0ms, status=partial
+20261024 23:05:58 | MainProcess | asyncio_1 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=23106c3e-8cd... route=rag
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 160.0302400001965, 'model_operations': 0, 'first_checked_body_ms': 76.7895339995448, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 2, 'completed': 2, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.09708099969429895}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:229 | INFO: Shutting down...
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 23:05:58 | MainProcess | asyncio-portal-718fd3013f00 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/unit/test_facet_relative_filter.py::test_overlapping_facets_keep_their_best_scoring_provenance[False-False]
+FAILED tests/unit/test_facet_relative_filter.py::test_overlapping_facets_keep_their_best_scoring_provenance[False-True]
+FAILED tests/unit/test_facet_relative_filter.py::test_overlapping_facets_keep_their_best_scoring_provenance[True-False]
+FAILED tests/unit/test_facet_relative_filter.py::test_overlapping_facets_keep_their_best_scoring_provenance[True-True]
+FAILED tests/unit/test_facet_relative_filter.py::test_merge_keeps_known_score_and_separate_support_without_mutation[scores0]
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[True-False-True]
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[True-True-True]
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[None-False-True]
+FAILED tests/e2e/test_direct_retrieval_e2e.py::test_direct_route_keeps_grade_grounding_and_output_receipt[None-True-True]
+9 failed, 16 passed in 3.98s

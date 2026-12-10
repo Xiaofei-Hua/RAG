@@ -1,0 +1,9 @@
+[
+  {"name":"supported","verdicts":[true,true],"raw_score":1.0,"judged":2,"unknown":0,"coverage":1.0,"degraded":false,"effective":1.0,"action":"allow"},
+  {"name":"partial_none","verdicts":[true,null],"raw_score":1.0,"judged":1,"unknown":1,"coverage":0.5,"degraded":true,"effective":null,"action":"sanitize"},
+  {"name":"partial_error","verdicts":[true,"error"],"raw_score":1.0,"judged":1,"unknown":1,"coverage":0.5,"degraded":true,"effective":null,"action":"sanitize"},
+  {"name":"unsupported_partial","verdicts":[false,null],"raw_score":0.0,"judged":1,"unknown":1,"coverage":0.5,"degraded":true,"effective":null,"action":"escalate"},
+  {"name":"unavailable","verdicts":[null,null],"raw_score":null,"judged":0,"unknown":2,"coverage":0.0,"degraded":true,"effective":null,"action":"sanitize"},
+  {"name":"no_verifiable_claims","answer":"谢谢。","total":0,"verdicts":[],"raw_score":null,"judged":0,"unknown":0,"coverage":null,"degraded":true,"effective":null,"action":"sanitize"},
+  {"name":"general_fact","answer":"北京是中国的首都。","total":1,"verdicts":[false],"raw_score":0.0,"judged":1,"unknown":0,"coverage":1.0,"degraded":false,"effective":0.0,"action":"escalate"}
+]

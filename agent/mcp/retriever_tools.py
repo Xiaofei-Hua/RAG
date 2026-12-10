@@ -1,15 +1,4 @@
-"""
-RAG Retriever Tools - Optimized for Low-Resource Servers
-
-Features:
-    - Lazy initialization (resources loaded only when needed)
-    - Memory-efficient design for 4GB RAM servers
-    - Configurable search parameters
-    - Connection pooling and reuse
-    - Proper error handling and retry logic
-    - Context manager support for resource cleanup
-    - Simple caching to reduce repeated queries
-"""
+"""LangChain retrieval tools backed by lazy Milvus and hybrid retrievers."""
 
 from __future__ import annotations
 
@@ -37,11 +26,7 @@ __all__ = [
 
 @dataclass
 class RetrieverConfig:
-    """
-    Configuration for retriever optimized for low-resource servers.
-
-    Default values are conservative for 4GB RAM, 4-core CPU servers.
-    """
+    """Retrieval, retry and tool settings for local deployments."""
 
     # Milvus connection
     milvus_uri: str = MILVUS_URI
@@ -68,15 +53,7 @@ class RetrieverConfig:
 
 
 class RetrieverManager:
-    """
-    Retriever manager with lazy initialization and resource management.
-
-    Designed for low-resource servers:
-    - Lazy loads embedding model and Milvus connection
-    - Supports context manager for proper cleanup
-    - Optional caching to reduce repeated queries
-    - Memory-efficient operations
-    """
+    """Lazily connect to Milvus and release its resources on context exit."""
 
     def __init__(self, config: RetrieverConfig | None = None) -> None:
         self.config = config or RetrieverConfig()
@@ -107,33 +84,17 @@ class RetrieverManager:
         query: str,
         top_k: int | None = None,
     ) -> list[Document]:
-        """
-        Search for similar documents.
-
-        Args:
-            query: Search query string
-            top_k: Number of results to return (default from config)
-
-        Returns:
-            List of Document objects with similarity scores
-        """
+        """Return up to top_k documents that meet the configured score threshold."""
         top_k = top_k or self.config.top_k
 
         for attempt in range(self.config.max_retries + 1):
             try:
                 self._ensure_initialized()
 
-                results = self.manager.search(
-                    query=query,
-                    top_k=top_k,
-                )
-
-                # Convert SearchResult to Document with score filtering
-                documents = []
-                for result in results:
-                    if result.score >= self.config.score_threshold:
-                        documents.append(result.to_document())
-
+                results = self.manager.search(query=query, top_k=top_k)
+                documents = [
+                    r.to_document() for r in results if r.score >= self.config.score_threshold
+                ]
                 log.debug(
                     f"Search returned {len(documents)} documents (threshold={self.config.score_threshold})"
                 )
@@ -156,7 +117,6 @@ class RetrieverManager:
             self._manager = None
             self._initialized = False
 
-        # Force garbage collection
         gc.collect()
         log.debug("RetrieverManager resources released")
 
@@ -175,10 +135,8 @@ class MilvusRetriever(BaseRetriever):
     based on configuration.
     """
 
-    # Pydantic V2 config
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    # Configuration fields that shouldn't be included in serialization
     config: RetrieverConfig = field(default_factory=RetrieverConfig)
     _manager: RetrieverManager | None = None
     _hybrid_retriever = None
@@ -202,12 +160,9 @@ class MilvusRetriever(BaseRetriever):
         if self._hybrid_retriever is None:
             from core.retrieval.hybrid_retriever import HybridRetriever, HybridRetrieverConfig
 
-            hybrid_config = HybridRetrieverConfig(
-                final_top_k=self.config.top_k,
-            )
             self._hybrid_retriever = HybridRetriever(
                 dense_manager=self.manager.manager,
-                config=hybrid_config,
+                config=HybridRetrieverConfig(final_top_k=self.config.top_k),
             )
         return self._hybrid_retriever
 
@@ -232,33 +187,16 @@ class MilvusRetriever(BaseRetriever):
             self._manager = None
 
 
-# =============================================================================
-# Module-level helpers with lazy initialization
-# =============================================================================
-
-# Global instances (lazy loaded)
 _retriever_manager: RetrieverManager | None = None
 _retriever: MilvusRetriever | None = None
 _retriever_tool = None
 
 
 def get_retriever_manager(config: RetrieverConfig | None = None) -> RetrieverManager:
-    """
-    Get or create a RetrieverManager instance.
-
-    Uses a global instance for efficiency, but creates new one
-    if different config is provided.
-
-    Args:
-        config: Retriever configuration (uses defaults if not provided)
-
-    Returns:
-        RetrieverManager instance
-    """
+    """Reuse the global manager, closing it when the caller requests a different configuration."""
     global _retriever_manager
 
     if _retriever_manager is None or (config is not None and config != _retriever_manager.config):
-        # Clean up old instance
         if _retriever_manager is not None:
             _retriever_manager.close()
 
@@ -269,17 +207,7 @@ def get_retriever_manager(config: RetrieverConfig | None = None) -> RetrieverMan
 
 
 def get_retriever(config: RetrieverConfig | None = None) -> MilvusRetriever:
-    """
-    Get or create a LangChain-compatible retriever.
-
-    Uses a global instance for efficiency.
-
-    Args:
-        config: Retriever configuration (uses defaults if not provided)
-
-    Returns:
-        MilvusRetriever instance
-    """
+    """Reuse the default retriever or construct one with the supplied configuration."""
     global _retriever
 
     if _retriever is None or (config is not None):
@@ -293,24 +221,7 @@ def get_retriever_tool(
     config: RetrieverConfig | None = None,
     force_new: bool = False,
 ):
-    """
-    Get or create a retriever tool for use with LangChain agents.
-
-    This is the main entry point for creating retriever tools.
-    Uses lazy initialization to avoid loading resources until needed.
-
-    Args:
-        config: Retriever configuration (uses defaults if not provided)
-        force_new: Force creation of new tool instance
-
-    Returns:
-        LangChain retriever tool
-
-    Example:
-        >>> tool = get_retriever_tool()
-        >>> # Use with agent
-        >>> agent = create_tool_calling_agent(llm, [tool], prompt)
-    """
+    """Return the cached LangChain tool, rebuilding it on the first call or when force_new is set."""
     global _retriever_tool
 
     if _retriever_tool is None or force_new:
@@ -326,12 +237,7 @@ def get_retriever_tool(
 
 
 def cleanup_retriever_resources() -> None:
-    """
-    Clean up all retriever-related resources.
-
-    Call this when experiencing memory issues or when done
-    using the retriever tools.
-    """
+    """Release the process-wide manager, retriever and tool."""
     global _retriever_manager, _retriever, _retriever_tool
 
     if _retriever_manager is not None:
@@ -347,10 +253,6 @@ def cleanup_retriever_resources() -> None:
     gc.collect()
     log.info("Retriever resources cleaned up")
 
-
-# =============================================================================
-# CLI for testing
-# =============================================================================
 
 if __name__ == "__main__":
     import argparse
@@ -384,7 +286,6 @@ if __name__ == "__main__":
     print(f"{'=' * 60}\n")
 
     try:
-        # Use context manager for proper cleanup
         config = RetrieverConfig(top_k=args.top_k)
 
         with RetrieverManager(config) as manager:

@@ -82,57 +82,48 @@ def require_admin(
     )
 
 
-@router.get("/health")
-async def health_check():
-    """Detailed health check."""
+def circuits():
     from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
 
-    llm_circuit = get_llm_circuit()
-    retriever_circuit = get_retriever_circuit()
+    return {"llm": get_llm_circuit(), "retriever": get_retriever_circuit()}
 
-    # Check services
-    services = {
-        "llm": {
-            "status": "healthy" if llm_circuit.state.value == "closed" else "degraded",
-            "circuit": llm_circuit.state.value,
-            "stats": llm_circuit.stats,
-        },
-        "retriever": {
-            "status": "healthy" if retriever_circuit.state.value == "closed" else "degraded",
-            "circuit": retriever_circuit.state.value,
-            "stats": retriever_circuit.stats,
-        },
-    }
 
-    # Check vector database
+def vector_health():
     manager = None
     try:
         from documents.milvus_db import get_milvus_manager
 
         manager = get_milvus_manager()
-        health = manager.health_check()
-        milvus_status = (
-            "unhealthy"
-            if not health.get("connected")
-            else "degraded"
-            if health.get("embedding_compatible") is False
-            else "healthy"
-        )
-        services["milvus"] = {
-            "status": milvus_status,
-            "details": health,
-        }
-    except Exception as e:
-        services["milvus"] = {
-            "status": "unhealthy",
-            "error": str(e),
-        }
+        details = manager.health_check()
+        if not details.get("connected"):
+            status = "unhealthy"
+        elif details.get("embedding_compatible") is False:
+            status = "degraded"
+        else:
+            status = "healthy"
+        return {"status": status, "details": details}
+    except Exception as exc:
+        return {"status": "unhealthy", "error": str(exc)}
     finally:
         if manager is not None:
             try:
                 manager.close()
             except Exception:
                 pass
+
+
+@router.get("/health")
+async def health_check():
+    """Detailed health check."""
+    services = {
+        name: {
+            "status": "healthy" if circuit.state.value == "closed" else "degraded",
+            "circuit": circuit.state.value,
+            "stats": circuit.stats,
+        }
+        for name, circuit in circuits().items()
+    }
+    services["milvus"] = vector_health()
 
     from utils.env_utils import RERANKER_ENABLED
 
@@ -201,18 +192,10 @@ async def get_metrics():
 
     # GC stats - with error handling
     try:
-        gc_stats_list = gc.get_stats()
-        if gc_stats_list:
-            result["gc"] = {
-                f"gen_{i}": {
-                    "collections": stat[0],
-                    "collected": stat[1],
-                    "uncollectable": stat[2],
-                }
-                for i, stat in enumerate(gc_stats_list)
-            }
-        else:
-            result["gc"] = {"info": "no stats available"}
+        result["gc"] = {
+            f"gen_{i}": {key: counts[key] for key in ("collections", "collected", "uncollectable")}
+            for i, counts in enumerate(gc.get_stats())
+        } or {"info": "no stats available"}
     except Exception as e:
         result["gc"] = {"error": str(e)}
 
@@ -222,12 +205,7 @@ async def get_metrics():
 @router.get("/circuit-breakers")
 async def get_circuit_breakers():
     """Get circuit breaker status."""
-    from core.fallback.circuit_breaker import get_llm_circuit, get_retriever_circuit
-
-    return {
-        "llm": get_llm_circuit().stats,
-        "retriever": get_retriever_circuit().stats,
-    }
+    return {name: breaker.stats for name, breaker in circuits().items()}
 
 
 @router.post("/circuit-breakers/{name}/reset")
@@ -271,94 +249,60 @@ async def set_degradation_mode(
 @router.get("/config")
 async def get_config(_: None = Depends(require_admin)):
     """Get current configuration."""
-    from utils.env_utils import (
-        COLLECTION_NAME,
-        DASHSCOPE_BASE_URL,
-        EMBEDDING_BATCH_SIZE,
-        EMBEDDING_DEVICE,
-        EMBEDDING_NORMALIZE,
-        LLM_MAX_RETRIES,
-        LLM_MAX_TOKENS,
-        LLM_MODEL,
-        LLM_TEMPERATURE,
-        LLM_TIMEOUT,
-        MILVUS_URI,
-        OTEL_CONSOLE_EXPORTER,
-        OTEL_ENABLED,
-        OTEL_EXPORTER_OTLP_ENDPOINT,
-        OTEL_SAMPLE_RATE,
-        OTEL_SERVICE_NAME,
-        PDF_ASSET_DIR,
-        PDF_EXTRACT_TABLES,
-        PDF_OCR_DPI,
-        PDF_OCR_ENABLED,
-        PDF_OCR_ENGINE,
-        PDF_OCR_LANG,
-        PDF_OCR_MIN_TEXT_CHARS,
-        RERANKER_BATCH_SIZE,
-        RERANKER_CANDIDATE_TOP_K,
-        RERANKER_DEVICE,
-        RERANKER_ENABLED,
-        RERANKER_MODEL,
-        RERANKER_MODEL_PATH,
-        RERANKER_TOP_K,
-        RERANKER_WARMUP,
-        resolve_embedding_settings,
-        runtime_config_fingerprint,
-    )
+    from utils import env_utils as settings
 
-    embedding_settings = resolve_embedding_settings()
+    embedding_settings = settings.resolve_embedding_settings()
+
+    def configured(prefix, *names):
+        return {name: getattr(settings, prefix + name.upper()) for name in names}
 
     return {
-        "runtime_config": runtime_config_fingerprint(),
-        "llm": {
-            "model": LLM_MODEL,
-            "temperature": LLM_TEMPERATURE,
-            "max_tokens": LLM_MAX_TOKENS,
-            "timeout": LLM_TIMEOUT,
-            "max_retries": LLM_MAX_RETRIES,
-        },
+        "runtime_config": settings.runtime_config_fingerprint(),
+        "llm": configured("LLM_", "model", "temperature", "max_tokens", "timeout", "max_retries"),
         "embedding": {
             "model": embedding_settings.model,
             "model_source": embedding_settings.model_source,
             "provider": embedding_settings.provider,
             "local_path": embedding_settings.model_path,
             "dimension": embedding_settings.dimension,
-            "device": EMBEDDING_DEVICE,
-            "normalize": EMBEDDING_NORMALIZE,
-            "batch_size": EMBEDDING_BATCH_SIZE,
-            "api_base_url": (DASHSCOPE_BASE_URL if embedding_settings.provider == "api" else None),
+            "device": settings.EMBEDDING_DEVICE,
+            "normalize": settings.EMBEDDING_NORMALIZE,
+            "batch_size": settings.EMBEDDING_BATCH_SIZE,
+            "api_base_url": (
+                settings.DASHSCOPE_BASE_URL if embedding_settings.provider == "api" else None
+            ),
         },
         "reranker": {
-            "enabled": RERANKER_ENABLED,
-            "model": RERANKER_MODEL,
-            "local_path": RERANKER_MODEL_PATH,
-            "device": RERANKER_DEVICE,
-            "warmup": RERANKER_WARMUP,
-            "candidate_top_k": RERANKER_CANDIDATE_TOP_K,
-            "top_k": RERANKER_TOP_K,
-            "batch_size": RERANKER_BATCH_SIZE,
+            "enabled": settings.RERANKER_ENABLED,
+            "model": settings.RERANKER_MODEL,
+            "local_path": settings.RERANKER_MODEL_PATH,
+            "device": settings.RERANKER_DEVICE,
+            "warmup": settings.RERANKER_WARMUP,
+            "candidate_top_k": settings.RERANKER_CANDIDATE_TOP_K,
+            "top_k": settings.RERANKER_TOP_K,
+            "batch_size": settings.RERANKER_BATCH_SIZE,
         },
         "opentelemetry": {
-            "enabled": OTEL_ENABLED,
-            "service_name": OTEL_SERVICE_NAME,
-            "endpoint": OTEL_EXPORTER_OTLP_ENDPOINT,
-            "sample_rate": OTEL_SAMPLE_RATE,
-            "console_exporter": OTEL_CONSOLE_EXPORTER,
+            "enabled": settings.OTEL_ENABLED,
+            "service_name": settings.OTEL_SERVICE_NAME,
+            "endpoint": settings.OTEL_EXPORTER_OTLP_ENDPOINT,
+            "sample_rate": settings.OTEL_SAMPLE_RATE,
+            "console_exporter": settings.OTEL_CONSOLE_EXPORTER,
         },
         "milvus": {
-            "uri": MILVUS_URI,
-            "collection": COLLECTION_NAME,
+            "uri": settings.MILVUS_URI,
+            "collection": settings.COLLECTION_NAME,
         },
-        "pdf_ingestion": {
-            "extract_tables": PDF_EXTRACT_TABLES,
-            "ocr_enabled": PDF_OCR_ENABLED,
-            "ocr_engine": PDF_OCR_ENGINE,
-            "ocr_lang": PDF_OCR_LANG,
-            "ocr_dpi": PDF_OCR_DPI,
-            "ocr_min_text_chars": PDF_OCR_MIN_TEXT_CHARS,
-            "asset_dir": PDF_ASSET_DIR,
-        },
+        "pdf_ingestion": configured(
+            "PDF_",
+            "extract_tables",
+            "ocr_enabled",
+            "ocr_engine",
+            "ocr_lang",
+            "ocr_dpi",
+            "ocr_min_text_chars",
+            "asset_dir",
+        ),
         "session": {
             "ttl": 3600,
             "max_messages": 50,
@@ -404,6 +348,10 @@ async def eval_run_detail(run_id: str, _: None = Depends(require_admin)):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _record_fields(record, *names):
+    return {name: getattr(record, name) for name in names}
+
+
 @router.get("/eval/candidates")
 async def eval_candidates(_: None = Depends(require_admin)):
     """List candidates promoted from production feedback (awaiting golden promotion)."""
@@ -414,10 +362,7 @@ async def eval_candidates(_: None = Depends(require_admin)):
         "total": len(cands),
         "candidates": [
             {
-                "candidate_id": c.candidate_id,
-                "feedback_type": c.feedback_type,
-                "source": c.source,
-                "query": c.query,
+                **_record_fields(c, "candidate_id", "feedback_type", "source", "query"),
                 "has_correction": bool(c.corrected_answer.strip()),
                 "created_at": c.created_at,
             }
@@ -438,12 +383,9 @@ async def inferences(limit: int = 50, offset: int = 0, _: None = Depends(require
         "stats": stats,
         "inferences": [
             {
-                "trace_id": r.trace_id,
-                "message_id": r.message_id,
-                "session_id": r.session_id,
+                **_record_fields(r, "trace_id", "message_id", "session_id"),
                 "query": r.query[:200],
-                "route": r.route,
-                "intent": r.intent,
+                **_record_fields(r, "route", "intent"),
                 "source_count": len(r.retrieved_docs),
                 "latency_ms": r.latency_ms,
                 "created_at": r.created_at,
@@ -463,22 +405,23 @@ async def inference_detail(trace_id: str, _: None = Depends(require_admin)):
     rec = get_inference_store().get(trace_id)
     if rec is None:
         raise HTTPException(404, f"Inference not found: {trace_id}")
-    return {
-        "trace_id": rec.trace_id,
-        "message_id": rec.message_id,
-        "session_id": rec.session_id,
-        "query": rec.query,
-        "retrieved_docs": rec.retrieved_docs,
-        "answer": rec.answer,
-        "reasoning": rec.reasoning,
-        "route": rec.route,
-        "prompt_profile": rec.prompt_profile,
-        "intent": rec.intent,
-        "latency_ms": rec.latency_ms,
-        "token_usage": rec.token_usage,
-        "git_commit": rec.git_commit,
-        "created_at": rec.created_at,
-    }
+    fields = (
+        "trace_id",
+        "message_id",
+        "session_id",
+        "query",
+        "retrieved_docs",
+        "answer",
+        "reasoning",
+        "route",
+        "prompt_profile",
+        "intent",
+        "latency_ms",
+        "token_usage",
+        "git_commit",
+        "created_at",
+    )
+    return _record_fields(rec, *fields)
 
 
 @router.get("/retrieval-misses")

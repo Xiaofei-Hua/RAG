@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_memory_failure_and_timeout_are_retained_in_final_gate __________
+
+tmp_path = PosixPath('/tmp/pytest-of-outsiderzz/pytest-108/test_memory_failure_and_timeou0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x72e26b156650>
+
+    def test_memory_failure_and_timeout_are_retained_in_final_gate(tmp_path, monkeypatch):
+        from types import SimpleNamespace
+        from scripts import run_acceptance
+>       from scripts.acceptance_support import validate_memory_report
+E       ImportError: cannot import name 'validate_memory_report' from 'scripts.acceptance_support' (/home/outsiderzz/Projects/RAG/scripts/acceptance_support.py)
+
+tests/unit/test_acceptance_contracts.py:173: ImportError
+---------------------------- Captured stdout setup -----------------------------
+20261022 22:13:50 | MainProcess | MainThread | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_acceptance_contracts.py::test_memory_failure_and_timeout_are_retained_in_final_gate
+1 failed in 1.76s

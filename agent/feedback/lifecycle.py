@@ -40,8 +40,8 @@ def create_escalation_hook() -> Callable:
 
                     last_msg = result.messages[-1]
                     if isinstance(last_msg, AIMessage):
-                        result.messages[-1] = AIMessage(content=last_msg.content + warning)
+                        last_msg.content += warning
         except Exception as e:
-            log.warning(f"Escalation hook failed: {e}")
+            log.warning("Escalation hook failed: {}", type(e).__name__)
 
     return after_generate

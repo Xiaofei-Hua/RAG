@@ -1,0 +1,188 @@
+{
+  "status": "incomplete_under_original_protocol; descriptive_observed_only",
+  "independent_questions": 6,
+  "observed_requests_per_arm": 12,
+  "unobserved_third_round_per_arm": 6,
+  "candidate_old_full_quality": "12of12 observed passed; remaining6None",
+  "baseline_old_full_contract": "9of12 observed; not equivalent to answer accuracy",
+  "metrics": {
+    "D0": {
+      "observed_p50_ms": 50463.209453500895,
+      "observed_p95_ms": 178660.7312351509
+    },
+    "D2": {
+      "observed_p50_ms": 23773.811277998902,
+      "observed_p95_ms": 35793.68259934854
+    }
+  },
+  "samples": [
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "fact",
+      "ttft_ms": 39202.260440004466,
+      "latency_ms": 39225.729492005485
+    },
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "comparison",
+      "ttft_ms": 50795.77966799843,
+      "latency_ms": 50816.154398002254
+    },
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "unanswerable",
+      "ttft_ms": 22997.12009299401,
+      "latency_ms": 23088.581163996423
+    },
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "multi_claim",
+      "ttft_ms": 177548.71039299906,
+      "latency_ms": 177567.41643099667
+    },
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "negation",
+      "ttft_ms": 58255.124187002366,
+      "latency_ms": 58272.490500996355
+    },
+    {
+      "round": 1,
+      "arm": "D0",
+      "case_id": "holdout_multisource",
+      "ttft_ms": 50190.68577399594,
+      "latency_ms": 50210.375536000356
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "fact",
+      "ttft_ms": 22644.225365998864,
+      "latency_ms": 22662.469210998097
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "comparison",
+      "ttft_ms": 23390.647917003662,
+      "latency_ms": 23408.38847800478
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "unanswerable",
+      "ttft_ms": 10973.165431998495,
+      "latency_ms": 10989.115404001495
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "multi_claim",
+      "ttft_ms": 35740.21180699492,
+      "latency_ms": 35757.86295600119
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "negation",
+      "ttft_ms": 24108.42318199866,
+      "latency_ms": 24127.40152200422
+    },
+    {
+      "round": 1,
+      "arm": "D2",
+      "case_id": "holdout_multisource",
+      "ttft_ms": 31751.15754899889,
+      "latency_ms": 31767.18692600116
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "fact",
+      "ttft_ms": 38914.13490600098,
+      "latency_ms": 38933.43033400015
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "comparison",
+      "ttft_ms": 50735.73313300585,
+      "latency_ms": 50755.84089500626
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "unanswerable",
+      "ttft_ms": 22930.777018002118,
+      "latency_ms": 22946.782927996537
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "multi_claim",
+      "ttft_ms": 180019.86782000313,
+      "latency_ms": 180025.45133900276
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "negation",
+      "ttft_ms": 60971.942156000296,
+      "latency_ms": 60992.33886600268
+    },
+    {
+      "round": 2,
+      "arm": "D0",
+      "case_id": "holdout_multisource",
+      "ttft_ms": 43077.66597299633,
+      "latency_ms": 43096.40848699928
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "fact",
+      "ttft_ms": 22438.601642999856,
+      "latency_ms": 22456.794726997032
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "comparison",
+      "ttft_ms": 23439.199373999145,
+      "latency_ms": 23534.591256000567
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "unanswerable",
+      "ttft_ms": 11025.216490001185,
+      "latency_ms": 11038.712379995559
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "multi_claim",
+      "ttft_ms": 35859.03579000296,
+      "latency_ms": 35875.26201499713
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "negation",
+      "ttft_ms": 24122.44363899663,
+      "latency_ms": 24140.266021997377
+    },
+    {
+      "round": 2,
+      "arm": "D2",
+      "case_id": "holdout_multisource",
+      "ttft_ms": 31797.249669005396,
+      "latency_ms": 31831.371489002777
+    }
+  ]
+}

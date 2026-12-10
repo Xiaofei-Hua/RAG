@@ -1,0 +1,66 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+__________ test_system_failure_is_not_correct_unanswerable[metadata0] __________
+
+metadata = {'degradation_code': 'publication_unavailable', 'refused': True}
+
+    @pytest.mark.parametrize("metadata", [
+        {"refused": True, "degradation_code": "publication_unavailable"},
+        {"refused": True, "request_cost": {"stopped": True}},
+        {"refused": True, "retrieval_diagnostics": {"publication": {"available": False}}},
+    ])
+    def test_system_failure_is_not_correct_unanswerable(metadata):
+        from scripts.run_acceptance import quality
+        from scripts.load_test import Sample
+    
+        sample = Sample(True, 200, 10, 5, 1, answer="无法回答", metadata=metadata)
+>       assert quality({"unanswerable": True}, sample) is None
+E       AssertionError: assert True is None
+E        +  where True = <function quality at 0x7ae531d81260>({'unanswerable': True}, Sample(ok=True, status_code=200, latency_ms=10, ttft_ms=5, token_events=1, error='', answer='无法回答', sources=[], metadata={'refused': True, 'degradation_code': 'publication_unavailable'}))
+
+tests/unit/test_acceptance_contracts.py:196: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 22:16:32 | MainProcess | MainThread | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+__________ test_system_failure_is_not_correct_unanswerable[metadata1] __________
+
+metadata = {'refused': True, 'request_cost': {'stopped': True}}
+
+    @pytest.mark.parametrize("metadata", [
+        {"refused": True, "degradation_code": "publication_unavailable"},
+        {"refused": True, "request_cost": {"stopped": True}},
+        {"refused": True, "retrieval_diagnostics": {"publication": {"available": False}}},
+    ])
+    def test_system_failure_is_not_correct_unanswerable(metadata):
+        from scripts.run_acceptance import quality
+        from scripts.load_test import Sample
+    
+        sample = Sample(True, 200, 10, 5, 1, answer="无法回答", metadata=metadata)
+>       assert quality({"unanswerable": True}, sample) is None
+E       AssertionError: assert True is None
+E        +  where True = <function quality at 0x7ae531d81260>({'unanswerable': True}, Sample(ok=True, status_code=200, latency_ms=10, ttft_ms=5, token_events=1, error='', answer='无法回答', sources=[], metadata={'refused': True, 'request_cost': {'stopped': True}}))
+
+tests/unit/test_acceptance_contracts.py:196: AssertionError
+__________ test_system_failure_is_not_correct_unanswerable[metadata2] __________
+
+metadata = {'refused': True, 'retrieval_diagnostics': {'publication': {'available': False}}}
+
+    @pytest.mark.parametrize("metadata", [
+        {"refused": True, "degradation_code": "publication_unavailable"},
+        {"refused": True, "request_cost": {"stopped": True}},
+        {"refused": True, "retrieval_diagnostics": {"publication": {"available": False}}},
+    ])
+    def test_system_failure_is_not_correct_unanswerable(metadata):
+        from scripts.run_acceptance import quality
+        from scripts.load_test import Sample
+    
+        sample = Sample(True, 200, 10, 5, 1, answer="无法回答", metadata=metadata)
+>       assert quality({"unanswerable": True}, sample) is None
+E       AssertionError: assert True is None
+E        +  where True = <function quality at 0x7ae531d81260>({'unanswerable': True}, Sample(ok=True, status_code=200, latency_ms=10, ttft_ms=5, token_events=1, error='', answer='无法回答', sources=[], metadata={'refused': True, 'retrieval_diagnostics': {'publication': {'available': False}}}))
+
+tests/unit/test_acceptance_contracts.py:196: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_acceptance_contracts.py::test_system_failure_is_not_correct_unanswerable[metadata0]
+FAILED tests/unit/test_acceptance_contracts.py::test_system_failure_is_not_correct_unanswerable[metadata1]
+FAILED tests/unit/test_acceptance_contracts.py::test_system_failure_is_not_correct_unanswerable[metadata2]
+3 failed, 20 deselected in 1.75s

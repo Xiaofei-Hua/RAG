@@ -1,0 +1,19 @@
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_all_batch_sizes_rotate_through_measurement_positions ___________
+
+    def test_all_batch_sizes_rotate_through_measurement_positions():
+        positions = {size: Counter() for size in (1, 4, 2)}
+        for index in range(8):
+            for iteration in range(2):
+                for position, size in enumerate(batch_order([1, 4, 2], index, iteration)):
+                    positions[size][position] += 1
+        assert all(set(counts) == {0, 1, 2} for counts in positions.values())
+>       assert all(max(counts.values()) - min(counts.values()) <= 1 for counts in positions.values())
+E       assert False
+E        +  where False = all(<generator object test_all_batch_sizes_rotate_through_measurement_positions.<locals>.<genexpr> at 0x72815e9ac820>)
+
+tests/unit/test_grounding_ab_controls.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/test_grounding_ab_controls.py::test_all_batch_sizes_rotate_through_measurement_positions
+1 failed, 1 passed in 1.54s

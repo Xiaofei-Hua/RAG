@@ -12,7 +12,8 @@ import asyncio
 import json
 import math
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from uuid import uuid4
 
 import httpx
 
@@ -22,14 +23,17 @@ class Sample:
     ok: bool
     status_code: int
     latency_ms: float
-    ttft_ms: float
+    ttft_ms: float | None
     token_events: int
     error: str = ""
+    answer: str = ""
+    sources: list[dict] = field(default_factory=list)
+    metadata: dict = field(default_factory=dict)
 
 
-def percentile(values: list[float], percent: float) -> float:
+def percentile(values: list[float], percent: float) -> float | None:
     if not values:
-        return 0.0
+        return None
     ordered = sorted(values)
     index = min(len(ordered) - 1, math.ceil(percent * len(ordered)) - 1)
     return ordered[index]
@@ -41,17 +45,22 @@ async def run_one(
     url: str,
     message: str,
     mode: str,
+    *,
+    session_id: str | None = None,
 ) -> Sample:
     async with semaphore:
         start = time.perf_counter()
         first_token_at: float | None = None
         token_events = 0
         status_code = 0
+        body = ""
+        done_events = []
+        error = ""
         try:
             async with client.stream(
                 "POST",
                 url,
-                json={"message": message, "mode": mode, "stream": True},
+                json={"message": message, "mode": mode, "session_id": session_id or uuid4().hex},
             ) as response:
                 status_code = response.status_code
                 async for line in response.aiter_lines():
@@ -59,27 +68,39 @@ async def run_one(
                         continue
                     event = json.loads(line[6:])
                     if event.get("type") == "token":
-                        token_events += 1
-                        first_token_at = first_token_at or time.perf_counter()
-
-            end = time.perf_counter()
-            return Sample(
-                ok=status_code == 200 and token_events > 0,
-                status_code=status_code,
-                latency_ms=(end - start) * 1000,
-                ttft_ms=((first_token_at or end) - start) * 1000,
-                token_events=token_events,
-            )
+                        content = event.get("content", "")
+                        if not isinstance(content, str):
+                            raise ValueError("invalid token")
+                        body += content
+                        if content.strip():
+                            token_events += 1
+                            first_token_at = first_token_at or time.perf_counter()
+                        if done_events:
+                            error = "token_after_done"
+                    elif event.get("type") == "done":
+                        done_events.append(event)
+                    elif event.get("type") == "error":
+                        error = "sse_error"
         except Exception as exc:
-            end = time.perf_counter()
-            return Sample(
-                ok=False,
-                status_code=status_code,
-                latency_ms=(end - start) * 1000,
-                ttft_ms=0.0,
-                token_events=token_events,
-                error=str(exc),
-            )
+            error = type(exc).__name__
+        terminal = done_events[-1] if done_events else {}
+        if not error and status_code != 200:
+            error = "http_failure"
+        if not error and (len(done_events) != 1 or not body.strip()):
+            error = "incomplete_stream"
+        if not error and terminal.get("full_response") != body:
+            error = "body_mismatch"
+        return Sample(
+            ok=not error,
+            status_code=status_code,
+            latency_ms=(time.perf_counter() - start) * 1000,
+            ttft_ms=(first_token_at - start) * 1000 if first_token_at is not None else None,
+            token_events=token_events,
+            error=error,
+            answer=body,
+            sources=terminal.get("sources", []),
+            metadata=terminal.get("metadata", {}),
+        )
 
 
 async def main_async(args: argparse.Namespace) -> int:
@@ -101,6 +122,11 @@ async def main_async(args: argparse.Namespace) -> int:
     latencies = [sample.latency_ms for sample in successful]
     ttfts = [sample.ttft_ms for sample in successful]
     token_events = [sample.token_events for sample in successful]
+
+    def quantile(values, proportion):
+        value = percentile(values, proportion)
+        return round(value, 2) if value is not None else None
+
     report = {
         "requests": args.requests,
         "concurrency": args.concurrency,
@@ -108,16 +134,16 @@ async def main_async(args: argparse.Namespace) -> int:
         "failed": len(samples) - len(successful),
         "requests_per_second": round(args.requests / elapsed, 2),
         "latency_ms": {
-            "avg": round(sum(latencies) / len(latencies), 2) if latencies else 0,
-            "p50": round(percentile(latencies, 0.50), 2),
-            "p95": round(percentile(latencies, 0.95), 2),
-            "p99": round(percentile(latencies, 0.99), 2),
+            "avg": round(sum(latencies) / len(latencies), 2) if latencies else None,
+            "p50": quantile(latencies, 0.50),
+            "p95": quantile(latencies, 0.95),
+            "p99": quantile(latencies, 0.99),
         },
         "ttft_ms": {
-            "avg": round(sum(ttfts) / len(ttfts), 2) if ttfts else 0,
-            "p50": round(percentile(ttfts, 0.50), 2),
-            "p95": round(percentile(ttfts, 0.95), 2),
-            "p99": round(percentile(ttfts, 0.99), 2),
+            "avg": round(sum(ttfts) / len(ttfts), 2) if ttfts else None,
+            "p50": quantile(ttfts, 0.50),
+            "p95": quantile(ttfts, 0.95),
+            "p99": quantile(ttfts, 0.99),
         },
         "token_events": {
             "avg": round(sum(token_events) / len(token_events), 2) if token_events else 0,

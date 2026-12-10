@@ -1,0 +1,90 @@
+{
+  "baseline": {
+    "http_attempts": 186,
+    "by_kind": {
+      "intent": 24,
+      "agent": 26,
+      "grade": 24,
+      "generate": 22,
+      "rewrite": 2,
+      "judge": 85,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "direct": {
+    "http_attempts": 159,
+    "by_kind": {
+      "intent": 24,
+      "grade": 22,
+      "generate": 22,
+      "judge": 87,
+      "agent": 1,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "comparison": {
+    "http_attempts": 120,
+    "by_kind": {
+      "intent": 39,
+      "agent": 1,
+      "grade": 21,
+      "generate": 12,
+      "judge": 44,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "scoped": {
+    "http_attempts": 109,
+    "by_kind": {
+      "intent": 41,
+      "grade": 18,
+      "generate": 11,
+      "judge": 35,
+      "agent": 1,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "coherent-cpu": {
+    "http_attempts": 166,
+    "by_kind": {
+      "intent": 24,
+      "grade": 23,
+      "rewrite": 3,
+      "agent": 8,
+      "generate": 21,
+      "judge": 84,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "baseline-cpu": {
+    "http_attempts": 180,
+    "by_kind": {
+      "intent": 24,
+      "agent": 25,
+      "grade": 23,
+      "generate": 21,
+      "judge": 83,
+      "transform": 3,
+      "rewrite": 1
+    },
+    "note": "captured before httpx.send; includes retries, not proof of server completion; native warmup excluded"
+  },
+  "provenance-cpu": {
+    "http_attempts": 170,
+    "by_kind": {
+      "intent": 24,
+      "grade": 24,
+      "rewrite": 3,
+      "agent": 6,
+      "generate": 22,
+      "judge": 88,
+      "transform": 3
+    },
+    "note": "captured before httpx.send; retries included, not proof of server completion; warmup excluded"
+  }
+}

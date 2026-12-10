@@ -230,3 +230,31 @@ class TestRetrievePerDocScoringGate:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_batch_shares_prompt_binding_and_keeps_individual_grades(asynchronous):
+    import asyncio
+
+    from langchain_core.runnables import RunnableLambda
+
+    from agent.skills.grade.per_doc_scoring import ascore_documents, score_documents
+
+    class Model:
+        bindings = 0
+
+        def with_structured_output(self, *_args, **_options):
+            self.bindings += 1
+            return RunnableLambda(
+                lambda prompt: {"relevant": "relevant-document" in prompt.to_string()}
+            )
+
+    model = Model()
+    docs = [Document(page_content=text) for text in ("first", "relevant-document", "third")]
+    answers = (
+        asyncio.run(ascore_documents("question", docs, model))
+        if asynchronous
+        else score_documents("question", docs, model)
+    )
+    assert [doc.page_content for doc in answers] == ["relevant-document"]
+    assert model.bindings == 1

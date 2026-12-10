@@ -1,0 +1,52 @@
+[
+  {
+    "id": "calc",
+    "query": "计算 12 * (8 + 2) 的结果。",
+    "retrieval_only": false
+  },
+  {
+    "id": "convert",
+    "query": "把 100 摄氏度换算成华氏度。",
+    "retrieval_only": false
+  },
+  {
+    "id": "mixed_cost",
+    "query": "查询手册中的单台设备保养费用，再计算八台设备的总费用。",
+    "retrieval_only": false
+  },
+  {
+    "id": "mixed_pressure",
+    "query": "Find the rated pressure in the manual and convert it from MPa to psi.",
+    "retrieval_only": false
+  },
+  {
+    "id": "difference",
+    "query": "Look up the founding dates of both companies and calculate the exact difference in days.",
+    "retrieval_only": false
+  },
+  {
+    "id": "ratio",
+    "query": "查询两台发动机的功率，计算功率之比。",
+    "retrieval_only": false
+  },
+  {
+    "id": "fact_zh",
+    "query": "文档中记录的第一任负责人是谁？",
+    "retrieval_only": true
+  },
+  {
+    "id": "fact_en",
+    "query": "Which organization founded the institute according to the documents?",
+    "retrieval_only": true
+  },
+  {
+    "id": "comparison",
+    "query": "Who was born earlier, Ada Vale or Ben Rowe?",
+    "retrieval_only": true
+  },
+  {
+    "id": "bridge",
+    "query": "Who founded the organization that published the Delta report?",
+    "retrieval_only": true
+  }
+]

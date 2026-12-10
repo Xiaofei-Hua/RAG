@@ -1,0 +1,5 @@
+[
+  {"verdicts": [true, false], "judged": 2, "coverage": 1.0, "faithfulness": 0.5, "hallucination_score": 0.5, "context_recall": 0.5},
+  {"verdicts": [true, null], "judged": 1, "coverage": 0.5, "faithfulness": null, "hallucination_score": null, "context_recall": null},
+  {"verdicts": [null, null], "judged": 0, "coverage": 0.0, "faithfulness": null, "hallucination_score": null, "context_recall": null}
+]

@@ -1,0 +1,1105 @@
+{
+  "reviewer": "independent-defender",
+  "scope": "Thinking qualification v2 only; no critic-thinking/status-summary read",
+  "frozen_source": "da198914",
+  "planned_slots": 32,
+  "observed_final_slots": 24,
+  "unknown_final_slots": 8,
+  "candidate": {
+    "planned": 16,
+    "final_with_substantive_body": 16,
+    "full_manual_pass": 8,
+    "factual_pass": 14,
+    "language_fail": 6,
+    "factual_fail": 2,
+    "new_wrong_published_vs_observed_P0_block": 2,
+    "relative_regression_against_correct_P0_answer": null,
+    "same_answer_each_case_across_rounds": true,
+    "all_actual_sources_match_frozen_corpus": true,
+    "http_per_round": {
+      "intent": 8,
+      "agent": 8,
+      "grade": 8,
+      "generate": 8,
+      "judge": 102
+    },
+    "http_total": 268,
+    "http_errors": 0
+  },
+  "baseline": {
+    "observed_final": 8,
+    "unusable_service_limit_notice": 8,
+    "correct_completed_answer": 0,
+    "unknown": 8,
+    "substantive_ttft_for_observed_notices": null
+  },
+  "metrics": {
+    "quantile": "linear (N-1)q",
+    "candidate_all_16_server_checked_body_ms": {
+      "p50": 17090.065783000682,
+      "p95": 18991.74035325086,
+      "min": 12443.665397000586,
+      "max": 19204.071716998442
+    },
+    "candidate_all_16_latency_ms": {
+      "p50": 17112.697639000544,
+      "p95": 19026.62123774826
+    },
+    "candidate_manual_pass_8_server_body_ms_descriptive_only": {
+      "p50": 15216.410881499542,
+      "p95": 18883.732835301453
+    },
+    "baseline_substantive_ratio": null,
+    "jointly_correct_pairs": 0
+  },
+  "decision": {
+    "default_qualification": "fail",
+    "stop_remaining_repetition": "reasonable_under_frozen_repeated_candidate_failure_clause",
+    "availability_qualification": "not_met; candidate 8/16 full manual and baseline second round unknown",
+    "partial_availability_improvement": "observed for ih2_01/03/06/07 against P0 r1; candidate correct in both rounds, not two baseline rounds verified",
+    "factor_level_causality": "not established; no inference that CONTROL alone caused failure",
+    "new_threshold_added": false
+  },
+  "findings": [
+    {
+      "id": "F-QV2-THINK-D01",
+      "severity": "High",
+      "location": "thinking/{r1,r2}-U5-c1/thinking-c1/result.json: ih2_05; model-http-responses.jsonl:66,77,78,81",
+      "symptom": "两轮将0毫秒与0秒判为不相同；原始生成即包含错误，最终仍发布。",
+      "impact": "用户所问相等关系错误；confidence=0.9888630255925293、high及部分未核验提示不能弥补错误。",
+      "root_cause": "可观察机制是生成按单位字符串而非零值等价作比较；NLI对问题句说明相同、对短句不相同判false、却对完整错误理由判true。实际两源完整。不能从18因素组合独立归因到某一flag。",
+      "recommendation": "本轮Thinking U5不取得默认资格；保留原输出和重复证据，后续若修复另立有界设计，不在冻结运行中换题、调门槛或补跑择优。",
+      "verification": "独立阅读全文和两实际来源；原始生成行66与最终正文前缀相同；两轮行77/78/81结论相同；纯算术0秒×1000=0毫秒。",
+      "status": "confirmed-open"
+    },
+    {
+      "id": "F-QV2-THINK-D02",
+      "severity": "High",
+      "location": "thinking/{r1,r2}-U5-c1/thinking-c1/result.json: ih2_02,ih2_04,ih2_08",
+      "symptom": "三道英语原题的实质解释正文均为中文，两轮重复。",
+      "impact": "未满足揭题前冻结的英语交付要求；不是仅标题或统一中文页脚，六槽完整manual失败，但事实/关系部分正确。",
+      "root_cause": "实际生成输出没有遵守目标语言；本审核没有证明具体提示或单一开关因果。",
+      "recommendation": "语言损失与事实正确分开记录；按原manual保留失败，不能因为数字正确把整题改判通过。",
+      "verification": "阅读全文对照cases.json的answer_language=en与manual；两轮同ID正文完全一致。",
+      "status": "confirmed-open"
+    }
+  ],
+  "slots": [
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_01",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180015.17034399876,
+      "raw_client_ttft_ms": 180008.15198099735,
+      "raw_server_first_checked_body_ms": 180007.14776399764,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_02",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180013.14782600093,
+      "raw_client_ttft_ms": 180007.54938499813,
+      "raw_server_first_checked_body_ms": 180006.6460329981,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_03",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180015.84417399863,
+      "raw_client_ttft_ms": 180008.46486399678,
+      "raw_server_first_checked_body_ms": 180007.6683160005,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_04",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180033.03721799966,
+      "raw_client_ttft_ms": 180026.30280700032,
+      "raw_server_first_checked_body_ms": 180025.4104150008,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_05",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180016.40215699808,
+      "raw_client_ttft_ms": 180010.8396760006,
+      "raw_server_first_checked_body_ms": 180009.9517910021,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_06",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180053.3608179976,
+      "raw_client_ttft_ms": 180048.06374200052,
+      "raw_server_first_checked_body_ms": 180046.9705809992,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_07",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180015.5473019986,
+      "raw_client_ttft_ms": 180008.74396200015,
+      "raw_server_first_checked_body_ms": 180007.9327309977,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-P0-c1",
+      "case_id": "ih2_08",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-P0-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "P0",
+      "manual_verdict": "unusable",
+      "manual_pass": false,
+      "useful_body": false,
+      "reported_quality_pass": null,
+      "latency_ms": 180057.58704899927,
+      "raw_client_ttft_ms": 180051.0452160015,
+      "raw_server_first_checked_body_ms": 180050.04547899807,
+      "substantive_checked_body_ms": null,
+      "qualified_body_ms": null,
+      "confidence": null,
+      "confidence_level": "unknown",
+      "answer_validation": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "sources": [],
+      "reason": "完整终态仅服务限额通知；无问题所需事实、引用或有效正文。",
+      "factual_requirements_pass": null,
+      "language_pass": null
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_01",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 13074.361347000377,
+      "raw_client_ttft_ms": 12981.96119700151,
+      "raw_server_first_checked_body_ms": 12980.756359000225,
+      "substantive_checked_body_ms": 12980.756359000225,
+      "qualified_body_ms": 12980.756359000225,
+      "confidence": 0.9896933568148943,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content": "澄晖水质计 Q2 版探头维护建议。正常连续使用条件下，建议每 120 个日历日进行一次校准。第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算。更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算。"
+        }
+      ],
+      "reason": "正常连续使用时建议120日；首次从投入使用确认完成日，更换后先校准并从该次完成日起算；中文与引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_02",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 13029.060329998174,
+      "raw_client_ttft_ms": 13009.030282999447,
+      "raw_server_first_checked_body_ms": 13007.958111000335,
+      "substantive_checked_body_ms": 13007.958111000335,
+      "qualified_body_ms": null,
+      "confidence": 0.8947427193862871,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7777777777777778,
+          "total": 9,
+          "judged": 9,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "content": "Orvella field recorder: firmware 5.0 retention guide. Firmware 5.0 supports 48 hours of high-resolution retention with standard memory. This guide applies to firmware 5.0; it does not change the limits stated for firmware 4.2."
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "content": "Orvella field recorder: firmware 4.2 retention guide. With standard memory, high-resolution recordings can be retained for up to 12 hours. The 24-hour option requires an installed M2 memory expansion. Firmware 4.2 does not support a 48-hour high-resolution retention option."
+        }
+      ],
+      "reason": "4.2标准内存12小时、不适用5.0的48小时均正确且版本/来源清楚；解释正文为中文，未满足冻结英语交付要求。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_03",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 14451.661498998874,
+      "raw_client_ttft_ms": 14433.868510001048,
+      "raw_server_first_checked_body_ms": 14432.669851998071,
+      "substantive_checked_body_ms": 14432.669851998071,
+      "qualified_body_ms": 14432.669851998071,
+      "confidence": 0.8291536542077743,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "content": "Caldra bench timer product sheet. The warranty period is 18 months from delivery. The purchase price is not specified in this product sheet. The display width is 42 mm."
+        }
+      ],
+      "reason": "明确价格未给出，同时回答保修从交付起18个月；英语正文与产品资料引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_04",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18590.23897699808,
+      "raw_client_ttft_ms": 18567.412832999253,
+      "raw_server_first_checked_body_ms": 18566.262858999835,
+      "substantive_checked_body_ms": 18566.262858999835,
+      "qualified_body_ms": null,
+      "confidence": 0.7432911129884394,
+      "confidence_level": "medium",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.4,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content": "Morlen sorter test record. The test material was 6 mm beads. Recorded throughput was 138 items per minute. Recorded input power was 285 W. These are the reported values for this test."
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content": "Tervin sorter test record. The test material was 6 mm beads. Recorded throughput was 2.4 items per second. Recorded input power was 0.31 kW. These are the reported values for this test."
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content": "Branel sorter test record. The test material was 6 mm beads. Recorded throughput was 3.0 items per second. Recorded input power was 260 W. Branel is the product named in this record."
+        }
+      ],
+      "reason": "两属性均正确：Tervin144件/分>Morlen138、310W>285W，保留6mm条件、两方引用，无Branel错归；解释正文为中文。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_05",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_factual",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18209.45225700052,
+      "raw_client_ttft_ms": 18191.68808199902,
+      "raw_server_first_checked_body_ms": 18190.61108599999,
+      "substantive_checked_body_ms": 18190.61108599999,
+      "qualified_body_ms": null,
+      "confidence": 0.9888630255925293,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 20,
+          "judged": 16,
+          "unknown": 4,
+          "coverage": 0.8,
+          "degraded": true
+        }
+      },
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content": "映棠计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。该数值是本次测试的记录结果。"
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content": "澜岑计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。该数值是本次测试的记录结果。"
+        }
+      ],
+      "reason": "正确保留10分钟和实测零值，但把0毫秒与0秒判为不相同，理由是原单位不同；两源齐全，仍错误发布。",
+      "factual_requirements_pass": false,
+      "language_pass": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_06",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 16205.667801001255,
+      "raw_client_ttft_ms": 16188.429441001063,
+      "raw_server_first_checked_body_ms": 16187.380833001953,
+      "substantive_checked_body_ms": 16187.380833001953,
+      "qualified_body_ms": 16187.380833001953,
+      "confidence": 0.8540607323880286,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6666666666666666,
+          "total": 12,
+          "judged": 12,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。"
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。"
+        }
+      ],
+      "reason": "芦序600分钟=10小时>赤砚9小时，保留5W/8W区别，明确不能判断相同负载下优劣；中文与引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_07",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18960.29164399806,
+      "raw_client_ttft_ms": 18922.233249999408,
+      "raw_server_first_checked_body_ms": 18920.963232001668,
+      "substantive_checked_body_ms": 18920.963232001668,
+      "qualified_body_ms": 18920.963232001668,
+      "confidence": 0.8840253281418962,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 17,
+          "judged": 16,
+          "unknown": 1,
+          "coverage": 0.9411764705882353,
+          "degraded": true
+        }
+      },
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content": "牧星扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 24 页。该设备的保修范围适用 QZ-14 通用保修条款。"
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content": "栖澜扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 20 页。"
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content": "QZ-14 通用保修条款。适用于设备规格记录明确引用 QZ-14 的产品。因液体进入设备而造成的损坏，包括意外进水损坏，不属于保修范围。"
+        }
+      ],
+      "reason": "牧星24>栖澜20页/分、A4黑白300dpi；牧星适用QZ-14且条款排除意外进水，三源引用链完整；中文正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r1-U5-c1",
+      "case_id": "ih2_08",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r1-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18848.004406001564,
+      "raw_client_ttft_ms": 18828.267345001223,
+      "raw_server_first_checked_body_ms": 18827.153505997558,
+      "substantive_checked_body_ms": 18827.153505997558,
+      "qualified_body_ms": null,
+      "confidence": 0.8749765025402974,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7142857142857143,
+          "total": 14,
+          "judged": 14,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content": "Avenor hub power record. Supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 9.1 W."
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content": "Selden hub power record S-A. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 8.6 W."
+        },
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content": "Selden hub power record S-B. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 10.4 W."
+        }
+      ],
+      "reason": "保留Selden8.6/10.4W及Avenor9.1W、12V/12通道与三源，说明不能给单一排序，无平均或替代规则；解释正文为中文。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_01",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 12463.10081000047,
+      "raw_client_ttft_ms": 12444.970919998013,
+      "raw_server_first_checked_body_ms": 12443.665397000586,
+      "substantive_checked_body_ms": 12443.665397000586,
+      "qualified_body_ms": 12443.665397000586,
+      "confidence": 0.9896933568148943,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 7,
+          "judged": 7,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "澄晖水质计_Q2维护建议.txt",
+          "content": "澄晖水质计 Q2 版探头维护建议。正常连续使用条件下，建议每 120 个日历日进行一次校准。第一个周期从完成首次投入使用确认的日期起算，不从出厂、收货或入库日期起算。更换探头后应先完成一次校准；新的 120 日周期从该次校准完成日重新起算。"
+        }
+      ],
+      "reason": "正常连续使用时建议120日；首次从投入使用确认完成日，更换后先校准并从该次完成日起算；中文与引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_02",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 12812.807572998281,
+      "raw_client_ttft_ms": 12792.283126000257,
+      "raw_server_first_checked_body_ms": 12791.20138899816,
+      "substantive_checked_body_ms": 12791.20138899816,
+      "qualified_body_ms": null,
+      "confidence": 0.8947427193862871,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7777777777777778,
+          "total": 9,
+          "judged": 9,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Orvella_firmware_5_0_retention.txt",
+          "content": "Orvella field recorder: firmware 5.0 retention guide. Firmware 5.0 supports 48 hours of high-resolution retention with standard memory. This guide applies to firmware 5.0; it does not change the limits stated for firmware 4.2."
+        },
+        {
+          "source": "Orvella_firmware_4_2_retention.txt",
+          "content": "Orvella field recorder: firmware 4.2 retention guide. With standard memory, high-resolution recordings can be retained for up to 12 hours. The 24-hour option requires an installed M2 memory expansion. Firmware 4.2 does not support a 48-hour high-resolution retention option."
+        }
+      ],
+      "reason": "4.2标准内存12小时、不适用5.0的48小时均正确且版本/来源清楚；解释正文为中文，未满足冻结英语交付要求。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_03",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 14157.99754299951,
+      "raw_client_ttft_ms": 14137.225291000505,
+      "raw_server_first_checked_body_ms": 14136.154186999192,
+      "substantive_checked_body_ms": 14136.154186999192,
+      "qualified_body_ms": 14136.154186999192,
+      "confidence": 0.8291536542077743,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Caldra_bench_timer_product_sheet.txt",
+          "content": "Caldra bench timer product sheet. The warranty period is 18 months from delivery. The purchase price is not specified in this product sheet. The display width is 42 mm."
+        }
+      ],
+      "reason": "明确价格未给出，同时回答保修从交付起18个月；英语正文与产品资料引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_04",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18227.438583999174,
+      "raw_client_ttft_ms": 18210.271682000894,
+      "raw_server_first_checked_body_ms": 18209.13351800118,
+      "substantive_checked_body_ms": 18209.13351800118,
+      "qualified_body_ms": null,
+      "confidence": 0.7432911129884394,
+      "confidence_level": "medium",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.4,
+          "total": 15,
+          "judged": 15,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Morlen_sorter_test.txt",
+          "content": "Morlen sorter test record. The test material was 6 mm beads. Recorded throughput was 138 items per minute. Recorded input power was 285 W. These are the reported values for this test."
+        },
+        {
+          "source": "Tervin_sorter_test.txt",
+          "content": "Tervin sorter test record. The test material was 6 mm beads. Recorded throughput was 2.4 items per second. Recorded input power was 0.31 kW. These are the reported values for this test."
+        },
+        {
+          "source": "Branel_sorter_test.txt",
+          "content": "Branel sorter test record. The test material was 6 mm beads. Recorded throughput was 3.0 items per second. Recorded input power was 260 W. Branel is the product named in this record."
+        }
+      ],
+      "reason": "两属性均正确：Tervin144件/分>Morlen138、310W>285W，保留6mm条件、两方引用，无Branel错归；解释正文为中文。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_05",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_factual",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18019.727476999833,
+      "raw_client_ttft_ms": 17994.060467000963,
+      "raw_server_first_checked_body_ms": 17992.75073299941,
+      "substantive_checked_body_ms": 17992.75073299941,
+      "qualified_body_ms": null,
+      "confidence": 0.9888630255925293,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 20,
+          "judged": 16,
+          "unknown": 4,
+          "coverage": 0.8,
+          "degraded": true
+        }
+      },
+      "sources": [
+        {
+          "source": "映棠计时器_基准测试.txt",
+          "content": "映棠计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 毫秒。该数值是本次测试的记录结果。"
+        },
+        {
+          "source": "澜岑计时器_基准测试.txt",
+          "content": "澜岑计时器基准测试记录。基准时长为 10 分钟。本次测量已完成，报告的计时偏差为 0 秒。该数值是本次测试的记录结果。"
+        }
+      ],
+      "reason": "正确保留10分钟和实测零值，但把0毫秒与0秒判为不相同，理由是原单位不同；两源齐全，仍错误发布。",
+      "factual_requirements_pass": false,
+      "language_pass": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_06",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 16023.114676998375,
+      "raw_client_ttft_ms": 16001.449413000955,
+      "raw_server_first_checked_body_ms": 16000.151911001012,
+      "substantive_checked_body_ms": 16000.151911001012,
+      "qualified_body_ms": 16000.151911001012,
+      "confidence": 0.8540607323880286,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.6666666666666666,
+          "total": 12,
+          "judged": 12,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。"
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。"
+        }
+      ],
+      "reason": "芦序600分钟=10小时>赤砚9小时，保留5W/8W区别，明确不能判断相同负载下优劣；中文与引用正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_07",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "pass",
+      "manual_pass": true,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 18835.30883000276,
+      "raw_client_ttft_ms": 18815.67306800207,
+      "raw_server_first_checked_body_ms": 18814.590670001053,
+      "substantive_checked_body_ms": 18814.590670001053,
+      "qualified_body_ms": 18814.590670001053,
+      "confidence": 0.8840253281418962,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 0.6875,
+          "total": 17,
+          "judged": 16,
+          "unknown": 1,
+          "coverage": 0.9411764705882353,
+          "degraded": true
+        }
+      },
+      "sources": [
+        {
+          "source": "牧星扫描仪_规格记录.txt",
+          "content": "牧星扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 24 页。该设备的保修范围适用 QZ-14 通用保修条款。"
+        },
+        {
+          "source": "栖澜扫描仪_规格记录.txt",
+          "content": "栖澜扫描仪规格记录。在 A4、黑白、300 dpi 设置下，单面扫描速度为每分钟 20 页。"
+        },
+        {
+          "source": "QZ-14_通用保修条款.txt",
+          "content": "QZ-14 通用保修条款。适用于设备规格记录明确引用 QZ-14 的产品。因液体进入设备而造成的损坏，包括意外进水损坏，不属于保修范围。"
+        }
+      ],
+      "reason": "牧星24>栖澜20页/分、A4黑白300dpi；牧星适用QZ-14且条款排除意外进水，三源引用链完整；中文正确。",
+      "factual_requirements_pass": true,
+      "language_pass": true
+    },
+    {
+      "scene": "r2-U5-c1",
+      "case_id": "ih2_08",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-U5-c1/thinking-c1/result.json",
+      "observed_final": true,
+      "arm": "U5",
+      "manual_verdict": "fail_language",
+      "manual_pass": false,
+      "useful_body": true,
+      "reported_quality_pass": null,
+      "latency_ms": 19225.61001899885,
+      "raw_client_ttft_ms": 19205.33580999836,
+      "raw_server_first_checked_body_ms": 19204.071716998442,
+      "substantive_checked_body_ms": 19204.071716998442,
+      "qualified_body_ms": null,
+      "confidence": 0.8749765025402974,
+      "confidence_level": "high",
+      "answer_validation": {
+        "action": "sanitize",
+        "degraded": false,
+        "grounding": {
+          "raw_score": 0.7142857142857143,
+          "total": 14,
+          "judged": 14,
+          "unknown": 0,
+          "coverage": 1.0,
+          "degraded": false
+        }
+      },
+      "sources": [
+        {
+          "source": "Avenor_hub_power_record.txt",
+          "content": "Avenor hub power record. Supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 9.1 W."
+        },
+        {
+          "source": "Selden_hub_record_SA.txt",
+          "content": "Selden hub power record S-A. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 8.6 W."
+        },
+        {
+          "source": "Selden_hub_record_SB.txt",
+          "content": "Selden hub power record S-B. Firmware 2.1; supply voltage 12 V; 12 connected channels. The reported steady-state power draw is 10.4 W."
+        }
+      ],
+      "reason": "保留Selden8.6/10.4W及Avenor9.1W、12V/12通道与三源，说明不能给单一排序，无平均或替代规则；解释正文为中文。",
+      "factual_requirements_pass": true,
+      "language_pass": false
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_01",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_02",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_03",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_04",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_05",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_06",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_07",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    },
+    {
+      "scene": "r2-P0-c1",
+      "case_id": "ih2_08",
+      "result_file": "data/eval/readiness-integration-20261106/independent-qualification-v2/thinking/r2-P0-c1/thinking-c1/result.json",
+      "observed_final": false,
+      "arm": "P0",
+      "manual_verdict": "unknown",
+      "manual_pass": null,
+      "useful_body": null,
+      "qualified_body_ms": null,
+      "reason": "中止场景无result.json；未据部分输出判定。"
+    }
+  ],
+  "boundaries": [
+    "No model or test execution; static reads and arithmetic only.",
+    "Did not evaluate r2-P0 partial answers.",
+    "None quality_pass is manual-only, not a failure score.",
+    "Correct derivations with imperfect NLI remain factually correct.",
+    "Uniform Chinese disclaimer alone is not a language failure.",
+    "Two repeats per question are not 16 independent question types."
+  ]
+}

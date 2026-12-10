@@ -1,38 +1,23 @@
-"""
-Online inference store.
-
-Captures the joined tuple (query, retrieved contexts, answer, trace_id) for a
-sample of production requests, so they can be:
-  - re-evaluated by the LLM-as-judge (flywheel),
-  - promoted into the golden dataset (candidates),
-  - joined to user feedback via trace_id / message_id.
-
-This is the missing "first-class production-conversation log": previously the
-retrieved context only survived inside LangGraph checkpoint msgpack blobs that
-are not queryable for evaluation.
-
-Storage: SQLite at ``data/inferences.db``. The single shared connection is
-guarded by a threading.RLock (the FeedbackCollector in the same project has
-the same shape but lacks the lock — we do not repeat that mistake here).
-"""
+"""Capture production queries, retrieved evidence and answers for evaluation and feedback."""
 
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 import threading
 import time
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
+from documents.sqlite_store import SQLiteStore
 from utils.log_utils import log
 
 __all__ = [
     "InferenceRecord",
     "InferenceStore",
     "get_inference_store",
+    "reset_inference_store",
 ]
 
 DEFAULT_DB_PATH = "./data/inferences.db"
@@ -59,15 +44,11 @@ class InferenceRecord:
     created_at: float = field(default_factory=time.time)
 
 
-class InferenceStore:
+class InferenceStore(SQLiteStore):
     """Thread-safe SQLite store for inference records."""
 
-    def __init__(self, db_path: str = DEFAULT_DB_PATH):
-        self._db_path = db_path
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+    def __init__(self, db_path: str | None = None):
+        super().__init__(db_path or DEFAULT_DB_PATH)
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -113,82 +94,64 @@ class InferenceStore:
         if not rec.message_id:
             rec.message_id = uuid.uuid4().hex
         with self._lock:
+            parameters = {f.name: getattr(rec, f.name) for f in fields(InferenceRecord)}
+            parameters.update(
+                retrieved_docs=json.dumps(rec.retrieved_docs, ensure_ascii=False),
+                token_usage=json.dumps(rec.token_usage, ensure_ascii=False),
+                sampled=int(bool(rec.sampled)),
+            )
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO inference
                 (trace_id, message_id, session_id, query, retrieved_docs,
                  answer, reasoning, route, prompt_profile, intent,
                  latency_ms, token_usage, git_commit, sampled, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (:trace_id, :message_id, :session_id, :query, :retrieved_docs,
+                        :answer, :reasoning, :route, :prompt_profile, :intent,
+                        :latency_ms, :token_usage, :git_commit, :sampled, :created_at)
                 """,
-                (
-                    rec.trace_id,
-                    rec.message_id,
-                    rec.session_id,
-                    rec.query,
-                    json.dumps(rec.retrieved_docs, ensure_ascii=False),
-                    rec.answer,
-                    rec.reasoning,
-                    rec.route,
-                    rec.prompt_profile,
-                    rec.intent,
-                    rec.latency_ms,
-                    json.dumps(rec.token_usage, ensure_ascii=False),
-                    rec.git_commit,
-                    1 if rec.sampled else 0,
-                    rec.created_at,
-                ),
+                parameters,
             )
             self._conn.commit()
         log.debug(f"InferenceStore: recorded trace={rec.trace_id[:12]}... route={rec.route}")
         return rec.trace_id
 
     def get(self, trace_id: str) -> InferenceRecord | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM inference WHERE trace_id = ?",
-                (trace_id,),
-            ).fetchone()
+        row = self._row("SELECT * FROM inference WHERE trace_id = ?", (trace_id,))
         return self._row_to_record(row) if row else None
 
     def get_by_message(self, message_id: str) -> InferenceRecord | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM inference WHERE message_id = ? ORDER BY created_at DESC LIMIT 1",
-                (message_id,),
-            ).fetchone()
+        row = self._row(
+            "SELECT * FROM inference WHERE message_id = ? ORDER BY created_at DESC LIMIT 1",
+            (message_id,),
+        )
         return self._row_to_record(row) if row else None
 
     def get_by_session(self, session_id: str, limit: int = 50) -> list[InferenceRecord]:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM inference WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
-                (session_id, limit),
-            ).fetchall()
+        rows = self._rows(
+            "SELECT * FROM inference WHERE session_id = ? ORDER BY created_at DESC LIMIT ?",
+            (session_id, limit),
+        )
         return [self._row_to_record(r) for r in rows]
 
     def list_sampled(self, limit: int = 100, offset: int = 0) -> list[InferenceRecord]:
         """Sampled candidates for review / promotion to golden."""
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT * FROM inference WHERE sampled = 1 "
-                "ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                (limit, offset),
-            ).fetchall()
+        rows = self._rows(
+            "SELECT * FROM inference WHERE sampled = 1 ORDER BY created_at DESC LIMIT ? OFFSET ?",
+            (limit, offset),
+        )
         return [self._row_to_record(r) for r in rows]
 
     def stats(self) -> dict[str, Any]:
-        with self._lock:
-            total = self._conn.execute("SELECT COUNT(*) FROM inference").fetchone()[0]
-            sampled = self._conn.execute(
-                "SELECT COUNT(*) FROM inference WHERE sampled = 1"
-            ).fetchone()[0]
-            by_route: dict[str, int] = {}
-            for row in self._conn.execute(
-                "SELECT route, COUNT(*) AS c FROM inference GROUP BY route"
-            ).fetchall():
-                by_route[row["route"] or "unknown"] = row["c"]
-        return {"total": total, "sampled": sampled, "by_route": by_route}
+        rows = self._rows(
+            "SELECT route, count(*) AS n, count(CASE WHEN sampled=1 THEN 1 END) AS sampled "
+            "FROM inference GROUP BY route"
+        )
+        return {
+            "total": sum(row["n"] for row in rows),
+            "sampled": sum(row["sampled"] for row in rows),
+            "by_route": {row["route"] or "unknown": row["n"] for row in rows},
+        }
 
     def _row_to_record(self, row: sqlite3.Row) -> InferenceRecord:
         return InferenceRecord(
@@ -211,7 +174,11 @@ class InferenceStore:
 
     def close(self) -> None:
         with self._lock:
-            self._conn.close()
+            conn = getattr(self, "_conn", None)
+            if conn is None:
+                return
+            self._conn = None
+            conn.close()
 
 
 _store: InferenceStore | None = None
@@ -226,3 +193,11 @@ def get_inference_store() -> InferenceStore:
             if _store is None:
                 _store = InferenceStore()
     return _store
+
+
+def reset_inference_store() -> None:
+    """Close and clear the process-wide inference store singleton."""
+    global _store
+    if _store is not None:
+        _store.close()
+    _store = None

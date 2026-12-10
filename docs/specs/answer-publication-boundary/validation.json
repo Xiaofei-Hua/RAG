@@ -1,0 +1,371 @@
+{
+  "date": "2026-10-03",
+  "scope": "REQ-AP-001..007",
+  "implementation_status": "implemented and independently verified; uncommitted",
+  "test_workspace": "/tmp/rag-publication-20261003-sfai2v6d",
+  "baseline_source_files": 627,
+  "new_permanent_regressions": 72,
+  "backend": {
+    "passed": 1443,
+    "deselected": 6,
+    "warnings": 3,
+    "duration_seconds": 108.24,
+    "exit_code": 0
+  },
+  "ui": {
+    "passed": 25,
+    "skipped": 1,
+    "duration_seconds": 8.0,
+    "exit_code": 0,
+    "skip_reason": "separate Nginx /rag deployment harness not provisioned",
+    "owned_server_stopped": true
+  },
+  "coverage": {
+    "percent": 77.37385776718315,
+    "prior_percent": 76.52152026176692,
+    "ci_threshold": 60,
+    "ci_pass": true,
+    "agents_target": 80,
+    "agents_target_met": false,
+    "branch_enabled": true
+  },
+  "lint": {
+    "version": "ruff 0.6.9",
+    "changed_python_files": [
+      "agent/guardrails/manager.py",
+      "agent/guardrails/output_guardrails.py",
+      "agent/feedback/lifecycle.py",
+      "agent/harness/lifecycle.py",
+      "agent/harness/orchestrator.py",
+      "agent/harness/__init__.py",
+      "agent/skills/generate/skill.py",
+      "core/fast_mode.py",
+      "api/routers/chat.py",
+      "tests/unit/test_answer_publication.py",
+      "tests/unit/test_answer_publication_harness.py",
+      "tests/unit/test_answer_publication_checkpoint.py",
+      "tests/e2e/test_answer_publication_api.py",
+      "tests/unit/test_public_answer_sanitizer.py",
+      "tests/unit/test_retrieval_optimization.py",
+      "tests/unit/test_audit_tool_evidence_repairs.py"
+    ],
+    "check_exit": 0,
+    "format_check_exit": 0
+  },
+  "build_exit": 0,
+  "diff_check_exit": 0,
+  "real_model_validation": false,
+  "cross_worker_same_session_validation": false,
+  "remote_ci_executed": false,
+  "committed": false,
+  "deployed": false,
+  "unchanged_dependency_manifests": [
+    "pyproject.toml",
+    "uv.lock",
+    "package.json",
+    "package-lock.json",
+    "web/package.json"
+  ],
+  "review": {
+    "remaining_critical_high_implementation_blockers": 0,
+    "formal_commit_closure": "pending",
+    "critic_regression_passed": 70,
+    "defender_primary_passed": 66,
+    "defender_primary_sqlite_deselected": 4,
+    "defender_wrapper_passed": 2
+  },
+  "evidence": [
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-red.log",
+      "sha256": "75830f01f06516ffd168f5e09997241e2dee5709d04e08d567013434ba119e82"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-api-red.log",
+      "sha256": "6400ba06a10b2454fce8053c16772c5f6cb8b533f174936d21a4f1a95423238d"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-constructor-red.log",
+      "sha256": "e27fa99631f1b5b0707089799522745ec911f34477db665a7c1656522d5de714"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-checkpoint-red.log",
+      "sha256": "711c741a0bb7f55aef936e71bfe8b53022bb9b13a25385ced563c6cc7537a540"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-checkpoint-green.log",
+      "sha256": "433352ee47d1a1b30c3fc450b93f4850c4118def2a416e4b0cb33a27a1ffd792"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-sqlite-concurrency-green.log",
+      "sha256": "026dbc90d1501c8bfe19b2ae380529a11ce2e067c79d60f845794d8f00bdb345"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-wrapper-red.log",
+      "sha256": "e966342462d726372d1ba9fb5e8de9b86722e20e9e8e8b3448b3490de0e5b1ae"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-wrapper-green.log",
+      "sha256": "393085b9e12cfa8226063defc2a68da382b313734061205220bd4839b05bca46"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-full-matrix.log",
+      "sha256": "c9eba87d073a9a370fac3598dacf2920334c05c16588c761d36f35ff11e29325"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-final-matrix.log",
+      "sha256": "79eeb139b3a24d00662c23aa56e40c00fece5ea6143968aeb1e08e717d322cfe"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-web-build.log",
+      "sha256": "eeac103eb3a82f6ba6f81426d5bc726bd1d0fc0c82a3e64521a52aaa119c6316"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-playwright-final.log",
+      "sha256": "ea00f1a24a1eab4cea0671e4cef008480d897047b637eb2ec278d956e05232e7"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-browser-run.json",
+      "sha256": "c4498b38f5c15c749bd1c93c8e9afde65dae82f2cc9f6efb4a3494fc7e2b3557"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-coverage-final.log",
+      "sha256": "aa7083b773b4156186d149ff437996a2651cbaac1cd403001b27a6fef0bd2e6f"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-coverage-final.json",
+      "sha256": "e84a36ad39569168d4570d3922998bc6f3678a3c0a2a056c4a298a1900a81139"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-ruff-final.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-format-final.log",
+      "sha256": "7ff2df5e4a19c344d6ea2dfc25c25d2370159894cbac570f392753b22180e09c"
+    },
+    {
+      "path": "/tmp/rag-publication-20261003-sfai2v6d/publication-diff-check.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/tmp/rag-ap-critic-checkpoint-final.log",
+      "sha256": "a0f43e8ba3830f162dd64b42673d2d90f80a93a6ba1f4553ba1e5c238794c173"
+    },
+    {
+      "path": "/tmp/rag-ap-implementation-critic-final-tests.log",
+      "sha256": "392da654c7f4012bc5b3b13174cf44536f72f69e893a5cb9533eb3d0f2969214"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-constructor-green.log",
+      "sha256": "761e90375b17f0327cf293711bfcbb730e1aaa2d8483852324ab1917288b7c6b"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-fast-green.log",
+      "sha256": "3c638a2d176a9327bb3af22a2d6438748a115f2171259119bb119d092576d258"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-checkpoint-green.log",
+      "sha256": "db3c44f1f1427bf1e57c9188132efd4cf7d1bbe0a4c7c073678c70fce4afd59d"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-concurrency-green.log",
+      "sha256": "692f709bdc444ee4bea1958f12f69ffcd20988161a5219cba0f9c5e43ca18447"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-final-tests.log",
+      "sha256": "400b79592dec79b9a42e5b8197265215b3fd9a7c255251aeb359dc6af76fb62e"
+    },
+    {
+      "path": "/tmp/rag-publication-defender-wrapper-green.log",
+      "sha256": "3935ecebdaba7773bb843d6083f6c463d524a6fef63b899733e1c1e9f5c05dd8"
+    }
+  ],
+  "verified_changes": [
+    {
+      "path": "CHANGELOG.md",
+      "baseline_sha256": "a80465a5cfb9ff77c8a47157a90ff72b4ad85772bc473164e2b2364908afe822",
+      "current_sha256": "7fbcb1f30bb3c84a0480ea9237eb17724633756a2f21097f52bf54ca89c4e07b",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/AGENTS.md",
+      "baseline_sha256": "551eea03041e00de670416f4b3ebc87289458ca399f967af7ab1798af31a41ec",
+      "current_sha256": "cc9a582d812ba6b2fd22646416312a8373008abf53058fca1782da9ab9985d71",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/feedback/lifecycle.py",
+      "baseline_sha256": "854da8cc970badd10592c7d455f448b9fd8db59bfaf442c4a87b3385b3e0792b",
+      "current_sha256": "06fab28ec20039c0dccd886f54380ee93d9cd45b85922cf10f452fc7c91a57d8",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/guardrails/manager.py",
+      "baseline_sha256": "e368f699e7cde6a5622a74b0c66d87ace887b754b051a20f48b506d8a8550605",
+      "current_sha256": "ec74aee74d35a8f39d5e7e3db15b5a5795b6a23ea5baf01714e8c3322769239f",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/guardrails/output_guardrails.py",
+      "baseline_sha256": "69edf774372aaff549141ce676dce2b16db402d01556c9ea0b9a6a77918b610f",
+      "current_sha256": "d8f79e822e9a09ef8b6c08fa86e4ef14a7508272b6765ffa52ee30fa3c95cccb",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/harness/__init__.py",
+      "baseline_sha256": "72f3de651963687735860c52edcd78ef241f333cfc04409d55a7b500f1ba00c3",
+      "current_sha256": "c8ea836a828d925dddbd2530b8a908fc93dbe43c036f6e1554390e507eeca3d9",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/harness/lifecycle.py",
+      "baseline_sha256": "e4db85f372279d8ed632f77db77f01db9c3d61f213cb0e0053779bddec8ede73",
+      "current_sha256": "cfc0b9678bf417f96c1ad9ba6645e741f761bd477be7eab51932e34e586b7682",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/harness/orchestrator.py",
+      "baseline_sha256": "d3aea541b186b2009c4f0510b6a020a9e02c9bc14f331005d74b1e3949e683bd",
+      "current_sha256": "25b94d0f18dde4829c0000a1d11f97e8ce1e986cd0df823b9463a15228151068",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "agent/skills/generate/skill.py",
+      "baseline_sha256": "b2ffc1107832b06f7a3ebdf3b06741c4516f5d18ea9c5f46f2ee08e1a3c4dd5f",
+      "current_sha256": "017d5932bdb6e4e1697477b149b45c3692f76c28f5d90d92564118ee1650c469",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "api/routers/chat.py",
+      "baseline_sha256": "1fca07a0f6c80b6ca9ba05e86c5f2ec44c31ec05ba81f441c728db95cd23fd31",
+      "current_sha256": "1dfb188c24671e82f13050f453a8d5e1a278adec7137ff8f1330c898152571c9",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "core/AGENTS.md",
+      "baseline_sha256": "f0272b29fd98f712341f635fe3526614d6a5b38de91f6b10a2c9cf23e2fe4db9",
+      "current_sha256": "38866f788c4d7f4ecd874ea6b6ba41b83a1d56003fec3c95cb66ae9e2f7e2b42",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "core/fast_mode.py",
+      "baseline_sha256": "549d6e75b71a4e88373beb6eabb7f261a45cf175f19afcd39b1175f25e6751c2",
+      "current_sha256": "960d86de45ea37b16ccb515df8134b7e6f3021208cbd8d50450a74d741348e2b",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "docs/API.md",
+      "baseline_sha256": "23a87541d8869d01d50564a198367357466ca0cd9834bb1c26228c29f8b1005f",
+      "current_sha256": "5f52f98cf0f0b248358fb2196fe0dea44a9062a86db9c3478406867fbe2d47d3",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/design.md",
+      "baseline_sha256": "16598ee1cb6393c4b1c8117a9b86899d9d685464e2d6c719e110bed5ddf74f7e",
+      "current_sha256": "dffe7917d38fd0d6c6fd13e5cf6d61e36dddfb95bbeba91c0185b27a14dc64bc",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/requirements.md",
+      "baseline_sha256": "bb7964d05214e84d0f153e6c7d7c236ebb4a51d6502e4aedb76237f640ec3457",
+      "current_sha256": "89ce5370fb2e9774de1359a0648a8d336d8b3d93d8e0d57e98b58b58fb3bdf10",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/review/critic.md",
+      "baseline_sha256": null,
+      "current_sha256": "b20a2174fad3f432a675f8bcf3fdebd4883234c8e4ed70ad700a2c0e39a57b0f",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/review/defender.md",
+      "baseline_sha256": null,
+      "current_sha256": "3cef3dd1476674597fb6e78b246a8d10649e0b47352ae3acbbf113b233af1e48",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/review/implementation-critic.md",
+      "baseline_sha256": null,
+      "current_sha256": "09f34f6c000aadf3f85f3cc6266a4e9542e4cdefd74a93be7b842f1a2790597c",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/review/implementation-defender.md",
+      "baseline_sha256": null,
+      "current_sha256": "5994b30c8b093b57e0f74a1047b72c6086197e56b4a3b52846dd37ab444acf23",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/review/tracking.md",
+      "baseline_sha256": null,
+      "current_sha256": "97343fe0e08c5b1180d00827b6282c8f308f9247f649502c79f07b6809d6347f",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/tasks.md",
+      "baseline_sha256": "a7b40784084f42b5b002603d54d7e3830385bbdbe6556d30c326947f6c1a6287",
+      "current_sha256": "43f14f1d645eab8c7f7afc4be4620c7a1ff81f21ba96e529e2bf7a8a6e1d1505",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "docs/specs/answer-publication-boundary/validation.md",
+      "baseline_sha256": null,
+      "current_sha256": "a4fe12942f0a5ef6a615817363368b7c069321f7916b011a2eb093883535e4d6",
+      "matches_test_snapshot": false
+    },
+    {
+      "path": "tests/e2e/test_answer_publication_api.py",
+      "baseline_sha256": null,
+      "current_sha256": "0e7c1045e06a95aee3db35ce35da6ebf55d8a17532b41ac58e1e083157247916",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/fixtures/answer_publication.json",
+      "baseline_sha256": null,
+      "current_sha256": "b33cf3b86c25897010792b3b82d4e9b50425682e8211bb6755c1ac2c21ed844a",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/fixtures/audit_grounding_cases.json",
+      "baseline_sha256": "87badfe823ceab3056fcfb811048c6f5d9d023290a6d8982ae895a86c93a3321",
+      "current_sha256": "4e14acdc66760e69a33b93508fd65c43baf68c11feaf2c0997aeaaa800872aa7",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_answer_publication.py",
+      "baseline_sha256": null,
+      "current_sha256": "b4137244e335619824473a9709f0ad42812be8aca920880e97a8b2ca6029f279",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_answer_publication_checkpoint.py",
+      "baseline_sha256": null,
+      "current_sha256": "b72ebe6d2ad5ad327cfbc6c7a027a81afa793a91db5532a164dba90319544f32",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_answer_publication_harness.py",
+      "baseline_sha256": null,
+      "current_sha256": "3c8522e273908fbfdf33521a8e7a3b89daccfc32bf8c0fad0d05351990e28bd8",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_audit_tool_evidence_repairs.py",
+      "baseline_sha256": "628d6b53c6ca9274d260f5ae2b1aea49beff2b87ae737b0245a825f73f4c93d5",
+      "current_sha256": "50cd2bc51f03c401f36592b27b809cfa625504c8c1a62c360395cb355480b4a3",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_public_answer_sanitizer.py",
+      "baseline_sha256": "b07786f9aa39b8d36cb9df8a138b1eed38d4d81da87096a3d0562273661c3ec7",
+      "current_sha256": "eb724a1f7ffafa25ea511ac81105dabf85227eac48c98cd179a908ef0811164e",
+      "matches_test_snapshot": true
+    },
+    {
+      "path": "tests/unit/test_retrieval_optimization.py",
+      "baseline_sha256": "4f9bc587af90e4073e55fa15b1ab8b2fc624b9ed8348457927b0705079e4b1fb",
+      "current_sha256": "08bbf8786dca4f0ccf624841bd3ef0f7c1a9cd515b3c5c7574b895217303a505",
+      "matches_test_snapshot": true
+    }
+  ]
+}

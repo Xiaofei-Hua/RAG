@@ -1,0 +1,23 @@
+
+> rag-platform@1.0.0 build
+> npm run build --workspace web
+
+
+> rag-platform-web@1.0.0 build
+> vue-tsc && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 56 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                           0.42 kB │ gzip:  0.32 kB
+dist/assets/SessionsView-BoZkMWWP.css     4.75 kB │ gzip:  1.07 kB
+dist/assets/DocumentsView-Csq15nUL.css    6.83 kB │ gzip:  1.43 kB
+dist/assets/AdminView-Cl_9Bk2C.css        9.03 kB │ gzip:  1.77 kB
+dist/assets/index-CX-76C8U.css           27.52 kB │ gzip:  5.51 kB
+dist/assets/SessionsView-CqG5jJWA.js      4.99 kB │ gzip:  2.10 kB
+dist/assets/DocumentsView-0V2KN7ee.js     8.82 kB │ gzip:  3.83 kB
+dist/assets/AdminView-Bd2fPf0a.js        18.01 kB │ gzip:  6.28 kB
+dist/assets/index-DEMk_yF2.js           205.66 kB │ gzip: 75.35 kB
+✓ built in 646ms

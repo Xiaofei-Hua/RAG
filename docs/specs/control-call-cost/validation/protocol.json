@@ -1,0 +1,54 @@
+{
+  "baseline": "78dc9df",
+  "selected_case_ids": [
+    "cmrc2018:DEV_1927_QUERY_1",
+    "cmrc2018:DEV_580_QUERY_4",
+    "cmrc2018:DEV_529_QUERY_0",
+    "hotpotqa:5a8a38135542996c9b8d5e59",
+    "hotpotqa:5a7a33205542996a35c1712f",
+    "hotpotqa:5ae13bf1554299422ee99634",
+    "hotpotqa:5a7be2595542997c3ec972ac",
+    "hotpotqa:5ae058e855429945ae959331",
+    "hotpotqa:5a79cd665542994bb94570bf",
+    "squad2:57107932a58dae1900cd69cc",
+    "squad2:5a2eccc9a83784001a7d24a0",
+    "squad2:5acfed5277cf76001a68652e"
+  ],
+  "source": "data/performance-runs/reasoning-cost-development-bundle.json",
+  "corpus_documents": 280,
+  "selection": "preimplementation fixed regressions; previously observed public development, not blind",
+  "variants": {
+    "A": {},
+    "P": {
+      "RAG_QUERY_PLANNING_ENABLED": "true"
+    },
+    "C": {
+      "CONTROL_LLM_NO_THINK_ENABLED": "true"
+    },
+    "F": {
+      "FAST_LLM_NO_THINK_ENABLED": "true"
+    },
+    "T": {
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": "true"
+    }
+  },
+  "defaults": "all four flags false; original direct dispatch and comparison facets false",
+  "generation_temperature": 0,
+  "grounding_batch_size": 1,
+  "concurrency": [
+    1,
+    4
+  ],
+  "promotion": "no new substantive quality regression; significant descriptive latency target and stable paired repetitions required; otherwise off",
+  "pilot_stop": "failed candidates keep off; no repeated prompt tuning on holdout",
+  "device": "same cuda reranker and embedding; no shared Ollama reconfiguration",
+  "repetitions_if_pass": 3,
+  "token_limit_ablation": "T separate from C/F; P keeps legacy effective token budget",
+  "fast_scope": "separate identical local acceptance corpus for A_fast/F, not public ScopedHarness",
+  "latency_gate": {
+    "deep_p50_reduction_min": 0.25,
+    "fast_p50_reduction_min": 0.2,
+    "p95_regression_max": 0.05,
+    "note": "all point estimates reported; small samples not statistical significance; repeat every passed factor"
+  }
+}

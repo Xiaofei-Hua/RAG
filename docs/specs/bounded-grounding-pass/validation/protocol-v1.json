@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "status": "frozen before first inference",
+  "model": "qwen3.5:9b",
+  "model_digest": "6488c96fa5faab64bb65cbd30d4289e20e6130ef535a93ef9a49f42eda893ea7",
+  "runtime": "0.24.0-format-backport",
+  "namespace": "rag-ready-20261106",
+  "context": 4096,
+  "dtype": "existing Q4_K_M full GPU",
+  "temperature": 0,
+  "max_tokens": 4096,
+  "reasoning_effort": "none",
+  "timeout": 60,
+  "max_retries": 0,
+  "group_deadline": 180,
+  "round_orders": [
+    [
+      "A",
+      "B",
+      "C"
+    ],
+    [
+      "B",
+      "C",
+      "A"
+    ],
+    [
+      "C",
+      "A",
+      "B"
+    ]
+  ],
+  "holdout_orders": [
+    [
+      "A",
+      "C"
+    ],
+    [
+      "C",
+      "A"
+    ],
+    [
+      "A",
+      "C"
+    ]
+  ],
+  "arms": {
+    "A": "existing production B4 contract, max_concurrency2, single tail",
+    "B": "one dynamic array schema call for1-16 claims; original full context and claims",
+    "C": "B + duration ledger, no direct verdict override"
+  },
+  "arithmetic": {
+    "units": {
+      "毫秒": "0.001",
+      "ms": "0.001",
+      "millisecond": "0.001",
+      "milliseconds": "0.001",
+      "秒": "1",
+      "s": "1",
+      "sec": "1",
+      "secs": "1",
+      "second": "1",
+      "seconds": "1",
+      "分钟": "60",
+      "min": "60",
+      "mins": "60",
+      "minute": "60",
+      "minutes": "60",
+      "小时": "3600",
+      "h": "3600",
+      "hr": "3600",
+      "hrs": "3600",
+      "hour": "3600",
+      "hours": "3600"
+    },
+    "max_numeric_digits": 18,
+    "max_fraction_digits": 9,
+    "decimal_precision": 40,
+    "max_context_items": 16,
+    "max_claim_items": 2,
+    "max_total_items": 32,
+    "policy": "original text remains complete; anchors are exact input character offsets and literal strings; no scientific/thousands/partial compound formats; signs/zero retained; entries are arithmetic aids, not evidence or truth labels",
+    "case_policy": "中文原单位与英文缩写精确区分大小写；英文完整单位名称可忽略大小写，MS/S/H不当毫秒/秒/小时"
+  },
+  "input_policy": "26 original claims,15 hard/11 manual-only; 16 fresh holdout hard8positive8negative; full text preserved",
+  "development_max_calls": 51,
+  "holdout_max_calls": 24,
+  "preload": "one zero-output preload per arm-round; all physical requests recorded separately; no question warmup",
+  "stopping": "no model/parameter retries; frozen one trial; failed development stops before holdout; no promotion from a subset"
+}

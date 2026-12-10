@@ -25,6 +25,9 @@ core/
   head 不可用时，sparse 腿回退到 `core/retrieval/bm25_retriever.py`。BM25 单例仍是兼容与降级路径。
 - 可选 **Cross-encoder reranker**、**MMR**、**time-decay**、**query_transform**（HyDE/multi_query）和
   默认关闭的 **ColBERT / RAPTOR / Graph PPR / ColPali**。
+- Cross-Encoder 的 `rerank_score` 是有限 raw logit，模型显式使用 Identity，概率消费者只转换一次。
+  `RERANKER_SCORE_CACHE_SIZE=0` 默认关闭精确评分复用与批内去重；上界 16384，仅缓存 query/实际输入文本/模型代际的摘要与 scalar。
+  原地更新模型权重、tokenizer、激活或 adapter 后必须调用 `clear_score_cache()` 或重建实例；完整结果缓存同时随代际失效。
 - Thinking `RetrieveSkill`、Fast 和 MCP `rag_retrieve` 使用共享 workflow；低层 HTTP
   `POST /api/retrieval` 保持直接 `HybridRetriever` 契约，供显式检索与 baseline 对照。
 - `RETRIEVAL_CANDIDATE_FUNNEL_ENABLED` 与 `CONTEXTUAL_INDEX_ENABLED` 未通过稳定收益门禁，默认关闭；
@@ -50,10 +53,11 @@ core/
 | GraphRAG 抽取（摄入期） | LLM 不可用/熔断/JSON 解析失败 | 跳过该 chunk 或整文档的图谱构建、log warning、不阻断主摄入（文档仍进 Milvus/BM25） | `documents/graph_extractor.py`、`api/routers/documents.py` `_extract_graph_if_enabled` |
 | GraphRAG 检索 leg（查询期） | 空图/embedding 失败/SQL 异常/指纹漂移 | 返 `[]`、`degraded=True`；graph 腿空时 RRF 自动退化为 dense+sparse | `core/retrieval/graph_retriever.py` |
 | Graph PPR/path | 空图、收敛/SQL/指纹失败 | 不贡献 PPR/path，保留 one-hop 或 dense+sparse | `core/retrieval/graph_ppr.py`、`graph_retriever.py` |
-| Cross-encoder reranker | 未启用/OOM/抛错 | 保持 RRF 顺序 `documents[:top_k]`，`rerank_applied=false` | `core/retrieval/hybrid_retriever.py`、`reranker.py` |
+| Cross-encoder reranker | 未启用/OOM/抛错/非有限或不完整批次 | 保持 RRF 顺序 `documents[:top_k]`，`rerank_applied=false`，清旧重排分数；失败结果不入评分或完整结果缓存 | `core/retrieval/hybrid_retriever.py`、`reranker.py` |
 | ColBERT MaxSim | 训练 head/模型不可用、OOM、token budget 超限 | 保持 Cross-Encoder 或 RRF 顺序，不写 ColBERT 分数 | `core/retrieval/colbert_reranker.py` |
 | Evidence selector/MMR | 向量、facet/parent 选择异常 | authority/relevance 顺序 + bounded backfill；不伪造 0 | `core/retrieval/selector.py`、`mmr.py` |
 | Corrective evaluator | relevance 信号全部不可用 | `weak + degraded=True`，最多一次纠正后拒答；`max_relevance=None` | `core/retrieval/corrective.py` |
+| API-only support grade | 开关默认关闭、无可核实判词、服务或预算不可用 | 缺分保留 `None`。显式启用 `RETRIEVAL_SUPPORT_GRADE_ENABLED` 后每请求至多一次判别、最多三段，保留同原文的已测分数 | `core/retrieval/support_grade.py` |
 | Authority/version metadata | 缺失、格式非法 | 不施加年龄/权威惩罚，回到相关性顺序 | `core/retrieval/authority.py` |
 | Contextual indexing（摄入期） | metadata/context 生成异常 | 使用原始 `page_content` 作为 index/display text；主摄入继续 | `core/retrieval/contextual_text.py`、`api/routers/documents.py` |
 | RAPTOR build（摄入期） | embedding/SQLite/构建失败 | 不发布半成品 generation；Milvus/BM25 主摄入继续 | `core/retrieval/raptor_store.py`、`api/routers/documents.py` |
@@ -63,11 +67,15 @@ core/
 | time-decay | 抛错 | 原样返回 | `core/retrieval/time_decay.py`、`hybrid_retriever.py` |
 | 检索结果/查询向量缓存 | 读/写抛错或 identity 不兼容 | 跳过缓存，落到实时检索；模型/collection/head 指纹变化产生新命名空间 | `core/retrieval/cache.py`、`query_representation.py` |
 | 在线 grounding | 任何失败 | 返回 `degraded=True`，**永不抛** | `agent/guardrails/grounding_guardrail.py` |
+| 输出护栏 / 构造 | 检查异常、构造失败或缺少本次检查结果 | 在发布和持久化钩子前替换为固定安全正文；`answer_validation.degraded=True`，不泄露草稿/异常 | `agent/guardrails/manager.py`、`agent/harness/orchestrator.py`、`core/fast_mode.py` |
+| Fast 语义核验 | 按模式预算未执行 judge | 本地输出检查仍必经；raw_score/total/unknown/coverage 为 `None`、judged=0、degraded=true、reason=fast_mode，展示未完全核验提示 | `core/fast_mode.py` |
+| 被阻断检查点收尾 | 读取/写入失败 | 当前回答安全降级；下一轮先恢复，失败则在模型前阻断，不消费悬空工具调用历史 | `agent/harness/orchestrator.py` |
 | LLM judge | 连续 N 次失败 | 熔断 → `available=False` → 指标变 `None` → 规则评分兜底 | `agent/eval/judge.py` |
 | 复合置信度 | grounding 为 `None` | 把 grounding 权重重分配给 retrieval，标记 `degraded=True` | `agent/skills/generate/skill.py` `_compute_confidence` |
 | generate LLM 调用 | OpenAI SDK 抛错 | 重试退避 → LangChain 兜底 → 固定错误文案 | 同上 |
 | MCP 组装 | 抛错 | AgentSkill 回退到独立 retriever 工具 | `agent/harness/orchestrator.py` `_build_mcp_client` |
 | 会话存储 | Redis 不可达 | 自动降级到 SQLite | `core/memory` |
+| 人工纠错示例 | SQLite/匹配不可用 | `available=false/degraded=true/score=None`，回到原 RAG；近似匹配不得单独解除 empty/weak/conflict；写入失败明确返回 503 | `core/retrieval/corrections.py`、`agent/feedback/corrections.py` |
 
 **违规修复**：若某热路径组件缺失降级分支，新增组件时必须补上；测试必须有「不可用≠0 分」+「降级路径」断言（根 AGENTS.md §7）。
 
@@ -82,8 +90,8 @@ core/
 ## 5. Prompt 单一来源
 
 - `core/prompts/domain_profile.py` 的 `DomainProfile` + `data/profiles/<name>.yaml` 是事实来源；`core/prompts/profile_prompts.py` 为向后兼容入口（从 active profile 派生常量）；技能级 `prompts.py` 仅 re-export。
-- `api/main.py` 启动时记录 prompt sha1 签名用于行为可追溯。
-- 改 prompt 后必须重算 sha1 并更新签名表（影响 golden/snapshot test）。
+- Prompt 改动优先通过行为回归与效果评测验证，关注检索/生成质量及推理成本。
+- `api/main.py` 现有启动签名仅作辅助诊断；遵循根 `AGENTS.md` §0.1，不要求手工重算哈希或维护签名对照表，也不为此新增校验门禁。
 
 ## Local Admission and Segmented Generation
 

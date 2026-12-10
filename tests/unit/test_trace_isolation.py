@@ -82,5 +82,26 @@ class TestTraceIsolation:
         h.close()
 
 
+def test_failed_trace_summary_serializes_once_and_keeps_independent_records(monkeypatch):
+    from agent.harness.observability import TraceCollector
+
+    collector = TraceCollector()
+    trace = collector.begin("retrieve")
+    trace.finish("failure", "timeout", {"degraded": True})
+    calls = []
+    as_dict = trace.to_dict
+
+    def observe():
+        calls.append(trace)
+        return as_dict()
+
+    monkeypatch.setattr(trace, "to_dict", observe)
+    result = collector.summary()
+    assert calls == [trace]
+    assert result["skills"] == result["errors"]
+    result["errors"][0]["error"] = "inspected"
+    assert result["skills"][0]["error"] == "timeout"
+
+
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])

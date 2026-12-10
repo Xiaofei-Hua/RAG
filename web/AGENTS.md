@@ -141,6 +141,7 @@ cd web && NODE_PATH=$(pwd)/node_modules node <一次性脚本.cjs>
   `trace_id`+`message_id`（后端在 chat 响应 metadata 与流式 `done` payload 中暴露），负反馈触发
   eval 飞轮（`on_negative_feedback` → 推理进候选池 → judge 重评）。流式路径也已补 `_capture()`，
   使流式回答进入 inference store 可被重评。E2E 覆盖三种反馈类型。
+- **纠错示例**：纠错入口独立于点赞/点踩的提交锁，`CorrectionForm` 提交完整问题与答案到 `/api/feedback/corrections`（pending），显式管理员发布使用 `/publish`。`CorrectionManager` 复用内存中的管理凭据，支持审核/修改/停用/历史；编辑草稿固定使用打开时的 revision 做 CAS。来源 `correction:<id>@<revision>` 标为人工纠错，分数不可用时不展示百分比。
 - spec 文件头**禁止**谎称覆盖未实现的功能；功能新增/移除时同步更新本清单。
 
 ## 4. 约定

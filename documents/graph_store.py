@@ -34,9 +34,12 @@ import hashlib
 import os
 import re
 import sqlite3
+import struct
 import threading
 import time
 from dataclasses import dataclass, field
+
+from documents.sqlite_store import SQLiteStore
 
 __all__ = [
     "Entity",
@@ -179,7 +182,7 @@ def restore_graph_v1_backup(
         source.close()
 
 
-class GraphStore:
+class GraphStore(SQLiteStore):
     """Thread-safe SQLite store of entities / relations / entity-chunk refs."""
 
     def __init__(
@@ -188,14 +191,10 @@ class GraphStore:
         v1_backup_path: str | None = None,
     ):
         db_path = db_path or DEFAULT_DB_PATH
-        self._db_path = db_path
         self._v1_backup_path = v1_backup_path or (
             DEFAULT_V1_BACKUP_PATH if db_path == DEFAULT_DB_PATH else f"{db_path}.v1.backup"
         )
-        self._lock = threading.RLock()
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
+        super().__init__(db_path)
         try:
             self._backup_v1_if_needed()
             self._create_tables()
@@ -203,14 +202,17 @@ class GraphStore:
             self._conn.close()
             raise
 
+    def _relation_primary_key(self):
+        rows = self._conn.execute("PRAGMA table_info(relations)")
+        return {row["name"]: row["pk"] for row in rows if row["pk"]}
+
     def _backup_v1_if_needed(self) -> None:
         table = self._conn.execute(
             "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'relations'"
         ).fetchone()
         if table is None:
             return
-        columns = self._conn.execute("PRAGMA table_info(relations)").fetchall()
-        primary_key = {row["name"]: row["pk"] for row in columns if row["pk"]}
+        primary_key = self._relation_primary_key()
         if primary_key != {"id": 1} or os.path.isfile(self._v1_backup_path):
             return
 
@@ -291,16 +293,14 @@ class GraphStore:
             self._migrate_relations_v2()
 
     def _migrate_relations_v2(self) -> None:
-        columns = self._conn.execute("PRAGMA table_info(relations)").fetchall()
-        primary_key = {row["name"]: row["pk"] for row in columns if row["pk"]}
+        primary_key = self._relation_primary_key()
         if primary_key == {"id": 1, "source": 2}:
             self._conn.execute("PRAGMA user_version = 2")
             self._conn.commit()
             return
         try:
             self._conn.execute("BEGIN IMMEDIATE")
-            columns = self._conn.execute("PRAGMA table_info(relations)").fetchall()
-            primary_key = {row["name"]: row["pk"] for row in columns if row["pk"]}
+            primary_key = self._relation_primary_key()
             if primary_key == {"id": 1, "source": 2}:
                 self._conn.execute("PRAGMA user_version = 2")
                 self._conn.commit()
@@ -362,105 +362,61 @@ class GraphStore:
 
         Returns the number of entities written.
         """
-        import struct
-
         if not entities and not relations:
             return 0
-
         now = time.time()
-        # F-07: file_hash degrades to '' so the idempotency key stays on source.
-        fh = file_hash or ""
-        rows_written = 0
-
-        with self._lock:
-            # The `with self._conn:` context is an explicit transaction: it
-            # commits on clean exit, rolls back on exception (F-10).
-            with self._conn:
-                self._remove_source_rows(source)
-
-                for ent in entities:
-                    eid = ent.id
-                    blob = None
-                    if ent.embedding:
-                        # Pack float32 little-endian — matches numpy float32
-                        # reinterpretation on little-endian hosts (x86/ARM LE).
-                        blob = struct.pack(f"<{len(ent.embedding)}f", *ent.embedding)
-                    desc = _sanitize_description(ent.description)
-                    ent_source = source or ent.source
-                    # ON CONFLICT merge: the same entity (id, source) can be
-                    # surfaced by multiple chunks in one document — accumulate
-                    # mention_count and keep the latest non-empty description.
-                    # Without this the second occurrence raised UNIQUE violation
-                    # and aborted the whole batch (real bug found in live ingest).
-                    self._conn.execute(
-                        """
-                        INSERT INTO entities
-                            (id, name, type, description, embedding, source,
-                             file_hash, created_at, mention_count)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
-                        ON CONFLICT(id, source) DO UPDATE SET
-                            mention_count = entities.mention_count + 1,
-                            description = CASE WHEN excluded.description != ''
-                                              THEN excluded.description
-                                              ELSE entities.description END,
-                            embedding = COALESCE(excluded.embedding, entities.embedding)
-                        """,
-                        (eid, ent.name, ent.type, desc, blob, ent_source, fh, now),
+        with self._lock, self._conn:
+            self._remove_source_rows(source)
+            self._conn.executemany(
+                """INSERT INTO entities (id, name, type, description, embedding, source, file_hash, created_at, mention_count)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1) ON CONFLICT(id, source) DO UPDATE SET
+                   mention_count = entities.mention_count + 1,
+                   description = CASE WHEN excluded.description != '' THEN excluded.description ELSE entities.description END,
+                   embedding = COALESCE(excluded.embedding, entities.embedding)""",
+                (
+                    (
+                        e.id,
+                        e.name,
+                        e.type,
+                        _sanitize_description(e.description),
+                        _pack(e.embedding),
+                        source or e.source,
+                        file_hash or "",
+                        now,
                     )
-                    rows_written += 1
-                    if ent.chunk_text:
-                        # entity_chunks: one row per (entity, chunk) so multiple
-                        # chunks backing the same entity coexist. Dedup on
-                        # (entity_id, source, chunk_text) via OR IGNORE.
-                        self._conn.execute(
-                            """
-                            INSERT OR IGNORE INTO entity_chunks
-                                (entity_id, chunk_text, parent_id, source)
-                            VALUES (?, ?, ?, ?)
-                            """,
-                            (eid, ent.chunk_text, ent.parent_id or "", ent_source),
-                        )
-
-                for rel in relations:
-                    rid = rel.id
-                    self._conn.execute(
-                        """
-                        INSERT INTO relations
-                            (id, src_entity, tgt_entity, relation_type,
-                             description, source, weight)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(id, source) DO UPDATE SET
-                            description = excluded.description,
-                            weight = excluded.weight
-                        """,
-                        (
-                            rid,
-                            rel.src,
-                            rel.tgt,
-                            rel.relation_type,
-                            _sanitize_description(rel.description),
-                            source or rel.source,
-                            float(rel.weight),
-                        ),
+                    for e in entities
+                ),
+            )
+            self._conn.executemany(
+                "INSERT OR IGNORE INTO entity_chunks (entity_id, chunk_text, parent_id, source) VALUES (?, ?, ?, ?)",
+                (
+                    (e.id, e.chunk_text, e.parent_id or "", source or e.source)
+                    for e in entities
+                    if e.chunk_text
+                ),
+            )
+            self._conn.executemany(
+                """INSERT INTO relations (id, src_entity, tgt_entity, relation_type, description, source, weight)
+                   VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id, source) DO UPDATE SET
+                   description = excluded.description, weight = excluded.weight""",
+                (
+                    (
+                        r.id,
+                        r.src,
+                        r.tgt,
+                        r.relation_type,
+                        _sanitize_description(r.description),
+                        source or r.source,
+                        float(r.weight),
                     )
-
-                # F-09: record the embedding fingerprint so a later model swap
-                # is detectable instead of silently corrupting cosine scores.
-                if embedding_model:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_model", embedding_model),
-                    )
-                if embedding_dim:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_dim", str(int(embedding_dim))),
-                    )
-                self._conn.execute(
-                    "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                    ("built_at", str(now)),
-                )
-        return rows_written
+                    for r in relations
+                ),
+            )
+            self._record_embedding_metadata(embedding_model, embedding_dim)
+            self._conn.execute(
+                "INSERT OR REPLACE INTO graph_meta (key, value) VALUES ('built_at', ?)", (str(now),)
+            )
+        return len(entities)
 
     def remove_by_source(self, source: str) -> int:
         """Delete every row tied to ``source`` across all three tables.
@@ -492,41 +448,19 @@ class GraphStore:
         Used by :class:`GraphRetriever` on cold start (F-05) and after writes.
         Embeddings are unpacked to ``list[float]``; empty vectors are skipped.
         """
-        import struct
-
-        rows: list[GraphRow] = []
-        with self._lock:
-            cur = self._conn.execute(
-                """
-                SELECT e.id AS eid, e.name, e.type, e.source, e.embedding,
-                       ec.chunk_text, ec.parent_id
-                FROM entities e
-                LEFT JOIN entity_chunks ec
-                  ON ec.entity_id = e.id AND ec.source = e.source
-                ORDER BY e.id
-                """
+        rows = self._rows("""SELECT e.id, e.name, e.type, e.source, e.embedding, ec.chunk_text, ec.parent_id
+                             FROM entities e LEFT JOIN entity_chunks ec ON ec.entity_id = e.id AND ec.source = e.source
+                             ORDER BY e.id""")
+        result = []
+        for identity, name, kind, source, blob, text, parent in rows:
+            try:
+                embedding = list(struct.unpack(f"<{len(blob) // 4}f", blob)) if blob else []
+            except struct.error:
+                continue
+            result.append(
+                GraphRow(identity, name, kind, source, parent or "", text or "", embedding)
             )
-            for r in cur.fetchall():
-                blob = r["embedding"]
-                vec: list[float] = []
-                if blob:
-                    n = len(blob) // 4
-                    try:
-                        vec = list(struct.unpack(f"<{n}f", blob))
-                    except struct.error:
-                        continue
-                rows.append(
-                    GraphRow(
-                        entity_id=r["eid"],
-                        name=r["name"],
-                        type=r["type"],
-                        source=r["source"],
-                        parent_id=r["parent_id"] or "",
-                        chunk_text=r["chunk_text"] or "",
-                        embedding=vec,
-                    )
-                )
-        return rows
+        return result
 
     def update_embeddings(
         self,
@@ -534,62 +468,29 @@ class GraphStore:
         embedding_model: str | None = None,
         embedding_dim: int | None = None,
     ) -> int:
-        """Batch-update entity embedding BLOBs (F-03 forced migration).
-
-        Re-packs each entity's embedding as float32 BLOB and updates the row.
-        Used by scripts/rebuild_graph_embeddings.py to migrate 512d → 1024d
-        when the embedding model changes (docs/specs/retrieval-backend-modernization).
-
-        Args:
-            embeddings: ``{entity_id: new_embedding_vector}``. Only entities in
-                this dict are updated; others keep their old (now-stale) vectors.
-            embedding_model: if given, updates graph_meta.embedding_model.
-            embedding_dim: if given, updates graph_meta.embedding_dim.
-
-        Returns the number of entities updated.
-        """
-        import struct
-
+        """Update the stored float32 vectors and their model identity in one transaction."""
         if not embeddings:
             return 0
-        updated = 0
-        with self._lock:
-            with self._conn:
-                for eid, vec in embeddings.items():
-                    if not vec:
-                        continue
-                    blob = struct.pack(f"<{len(vec)}f", *vec)
-                    self._conn.execute(
-                        "UPDATE entities SET embedding = ? WHERE id = ?",
-                        (blob, eid),
-                    )
-                    updated += 1
-                if embedding_model:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_model", embedding_model),
-                    )
-                if embedding_dim:
-                    self._conn.execute(
-                        "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)",
-                        ("embedding_dim", str(int(embedding_dim))),
-                    )
-        return updated
+        rows = [(_pack(vector), entity) for entity, vector in embeddings.items() if vector]
+        with self._lock, self._conn:
+            self._conn.executemany("UPDATE entities SET embedding = ? WHERE id = ?", rows)
+            self._record_embedding_metadata(embedding_model, embedding_dim)
+        return len(rows)
+
+    def _record_embedding_metadata(self, model: str | None, dimension: int | None) -> None:
+        statement = "INSERT OR REPLACE INTO graph_meta (key, value) VALUES (?, ?)"
+        if model:
+            self._conn.execute(statement, ("embedding_model", model))
+        if dimension:
+            self._conn.execute(statement, ("embedding_dim", str(int(dimension))))
 
     def all_entity_names(self) -> list[tuple[str, str]]:
         """Load all ``(entity_id, name)`` pairs for batch re-embedding (F-03)."""
-        rows: list[tuple[str, str]] = []
-        with self._lock:
-            cur = self._conn.execute("SELECT id, name FROM entities ORDER BY id")
-            rows = [(r["id"], r["name"]) for r in cur.fetchall()]
-        return rows
+        return [tuple(row) for row in self._rows("SELECT id, name FROM entities ORDER BY id")]
 
     def get_meta(self, key: str) -> str | None:
-        """Read a graph_meta value (e.g. embedding_dim for migration checks)."""
-        with self._lock:
-            cur = self._conn.execute("SELECT value FROM graph_meta WHERE key = ?", (key,))
-            row = cur.fetchone()
-            return row["value"] if row else None
+        row = self._row("SELECT value FROM graph_meta WHERE key = ?", (key,))
+        return row[0] if row else None
 
     def neighbors(
         self,
@@ -606,14 +507,8 @@ class GraphStore:
         if not entity_ids:
             return []
         placeholders = ",".join("?" for _ in entity_ids)
-        source_clause = ""
-        source_params: tuple[str, ...] = ()
-        if allowed_sources is not None:
-            if not allowed_sources:
-                return []
-            source_placeholders = ",".join("?" for _ in allowed_sources)
-            source_clause = f" AND source IN ({source_placeholders})"
-            source_params = tuple(sorted(allowed_sources))
+        predicate, source_params = _source_filter(allowed_sources)
+        source_clause = f" AND {predicate}"
         out: dict[str, tuple[str, float]] = {}
         with self._lock:
             cur = self._conn.execute(
@@ -639,14 +534,8 @@ class GraphStore:
     ) -> dict[str, dict[str, float]]:
         """Load a source-filtered weighted adjacency snapshot for bounded PPR."""
         with self._lock:
-            if allowed_sources is not None and not allowed_sources:
-                return {}
-            params: tuple[str, ...] = ()
-            source_clause = ""
-            if allowed_sources is not None:
-                placeholders = ",".join("?" for _ in allowed_sources)
-                source_clause = f" WHERE source IN ({placeholders})"
-                params = tuple(sorted(allowed_sources))
+            predicate, params = _source_filter(allowed_sources)
+            source_clause = f" WHERE {predicate}"
             entity_rows = self._conn.execute(
                 f"SELECT DISTINCT id FROM entities{source_clause}",
                 params,
@@ -677,72 +566,51 @@ class GraphStore:
         high-level leg can fan out and let F-01 filtering pick the allowed
         source(s) at the Document level.
         """
-        out: list[tuple[str, str, str]] = []
-        with self._lock:
-            if allowed_sources is None:
-                cur = self._conn.execute(
-                    "SELECT source, chunk_text, parent_id FROM entity_chunks WHERE entity_id = ?",
-                    (entity_id,),
-                )
-            elif allowed_sources:
-                placeholders = ",".join("?" for _ in allowed_sources)
-                cur = self._conn.execute(
-                    "SELECT source, chunk_text, parent_id FROM entity_chunks "
-                    f"WHERE entity_id = ? AND source IN ({placeholders})",
-                    (entity_id, *sorted(allowed_sources)),
-                )
-            else:
-                return []
-            for r in cur.fetchall():
-                out.append((r["source"], r["chunk_text"] or "", r["parent_id"] or ""))
-        return out
+        predicate, params = _source_filter(allowed_sources)
+        rows = self._rows(
+            f"SELECT source, chunk_text, parent_id FROM entity_chunks WHERE entity_id = ? AND {predicate}",
+            (entity_id, *params),
+        )
+        return [(source, text or "", parent or "") for source, text, parent in rows]
 
     def chunk_text_for(self, keys: list[tuple[str, str]]) -> dict[tuple[str, str], tuple[str, str]]:
-        """Fetch ``(chunk_text, parent_id)`` per (entity_id, source) pair.
-
-        Keyed by the (entity_id, source) tuple because the same concept surfaced
-        in two manuals is two entity rows (PK is id+source) with two distinct
-        backing chunks — a source-scoped lookup keeps F-01 filtering precise.
-        """
-        if not keys:
-            return {}
-        out: dict[tuple[str, str], tuple[str, str]] = {}
+        """Look up the original first chunk for each distinct (entity, source) pair."""
+        distinct = list(dict.fromkeys(keys))
+        found = {}
         with self._lock:
-            for eid, source in keys:
-                row = self._conn.execute(
-                    """
-                    SELECT chunk_text, parent_id FROM entity_chunks
-                    WHERE entity_id = ? AND source = ?
-                    """,
-                    (eid, source),
-                ).fetchone()
-                if row:
-                    out[(eid, source)] = (row["chunk_text"] or "", row["parent_id"] or "")
-        return out
+            for offset in range(0, len(distinct), 400):
+                batch = distinct[offset : offset + 400]
+                placeholders = ",".join("(?, ?)" for _ in batch)
+                rows = self._conn.execute(
+                    f"""
+                    WITH requested(entity_id, source) AS (VALUES {placeholders})
+                    SELECT r.entity_id, r.source, c.chunk_text, c.parent_id FROM requested r
+                    JOIN entity_chunks c ON c.rowid = (
+                        SELECT rowid FROM entity_chunks WHERE entity_id = r.entity_id AND source = r.source LIMIT 1
+                    )""",
+                    tuple(value for pair in batch for value in pair),
+                )
+                for eid, source, text, parent in rows:
+                    found[eid, source] = (text or "", parent or "")
+        return found
 
     def meta(self, key: str, default: str = "") -> str:
         """Read a ``graph_meta`` value (F-09 fingerprint)."""
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT value FROM graph_meta WHERE key = ?", (key,)
-            ).fetchone()
-        return row["value"] if row else default
+        value = self.get_meta(key)
+        return default if value is None else value
 
     def count(self) -> int:
-        with self._lock:
-            row = self._conn.execute("SELECT COUNT(*) AS c FROM entities").fetchone()
-        return row["c"] if row else 0
+        return self._row("SELECT COUNT(*) FROM entities")[0]
 
-    def close(self) -> None:
-        with self._lock:
-            conn = getattr(self, "_conn", None)
-            if conn is None:
-                return
-            self._conn = None
-            try:
-                conn.close()
-            except Exception:  # noqa: BLE001
-                pass
+
+def _pack(vector):
+    return struct.pack(f"<{len(vector)}f", *vector) if vector else None
+
+
+def _source_filter(sources):
+    if sources is None:
+        return "1", ()
+    return f"source IN ({','.join('?' for _ in sources)})", tuple(sorted(sources))
 
 
 # ---------------------------------------------------------------------------

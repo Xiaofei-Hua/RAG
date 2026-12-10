@@ -62,28 +62,22 @@ def _build_response(query: str, results, elapsed_ms: float) -> RetrievalResponse
             content = r.page_content
             meta = getattr(r, "metadata", {})
             score = meta.get("score", 0.0)
-            source = meta.get("source", "")
-            title = meta.get("title", "")
         elif hasattr(r, "text"):
             content = r.text
             score = getattr(r, "score", 0.0)
             meta = getattr(r, "metadata", {})
-            source = meta.get("source", "")
-            title = meta.get("title", "")
         elif hasattr(r, "document"):
             doc = r.document
             content = doc.page_content
             score = r.score
             meta = doc.metadata
-            source = meta.get("source", "")
-            title = meta.get("title", "")
         else:
             continue
         docs.append(
             RetrievedDocument(
                 content=content,
-                source=source,
-                title=title,
+                source=meta.get("source", ""),
+                title=meta.get("title", ""),
                 score=score,
                 retrieval_score=meta.get("retrieval_score"),
                 rerank_score=meta.get("rerank_score"),
@@ -96,6 +90,16 @@ def _build_response(query: str, results, elapsed_ms: float) -> RetrievalResponse
         total=len(docs),
         retrieval_time_ms=elapsed_ms,
     )
+
+
+async def _retrieve(req, operation, failure):
+    started = time.perf_counter()
+    try:
+        results = await operation()
+    except Exception:
+        log.exception("Retrieval failed: {}", failure)
+        raise HTTPException(500, failure)
+    return _build_response(req.query, results, (time.perf_counter() - started) * 1000)
 
 
 # =============================================================================
@@ -113,14 +117,9 @@ async def hybrid_retrieve(req: RetrievalRequest):
     from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
     retriever = get_hybrid_retriever()
-    start = time.perf_counter()
-    try:
-        results = await retriever.aretrieve(req.query, top_k=req.top_k)
-    except Exception:
-        log.exception("Hybrid retrieval failed")
-        raise HTTPException(500, "检索失败，请稍后重试")
-    elapsed = (time.perf_counter() - start) * 1000
-    return _build_response(req.query, results, elapsed)
+    return await _retrieve(
+        req, lambda: retriever.aretrieve(req.query, top_k=req.top_k), "检索失败，请稍后重试"
+    )
 
 
 @router.post("/dense", response_model=RetrievalResponse)
@@ -133,14 +132,11 @@ async def dense_retrieve(req: RetrievalRequest):
     from documents.milvus_db import get_milvus_manager
 
     manager = get_milvus_manager()
-    start = time.perf_counter()
-    try:
-        results = await asyncio.to_thread(manager.search, query=req.query, top_k=req.top_k)
-    except Exception:
-        log.exception("Dense retrieval failed")
-        raise HTTPException(500, "向量检索失败，请稍后重试")
-    elapsed = (time.perf_counter() - start) * 1000
-    return _build_response(req.query, results, elapsed)
+    return await _retrieve(
+        req,
+        lambda: asyncio.to_thread(manager.search, query=req.query, top_k=req.top_k),
+        "向量检索失败，请稍后重试",
+    )
 
 
 @router.post("/sparse", response_model=RetrievalResponse)
@@ -153,14 +149,9 @@ async def sparse_retrieve(req: RetrievalRequest):
     from core.retrieval.hybrid_retriever import get_hybrid_retriever
 
     retriever = get_hybrid_retriever()
-    start = time.perf_counter()
-    try:
-        # 确保通过 worker 线程访问 sparse_retriever 属性，
-        # 避免首次调用时在事件循环上同步触发 Milvus->BM25 索引同步阻塞请求
-        bm25 = await asyncio.to_thread(lambda: retriever.sparse_retriever)
-        results = await asyncio.to_thread(bm25.retrieve, req.query, top_k=req.top_k)
-    except Exception:
-        log.exception("Sparse retrieval failed")
-        raise HTTPException(500, "BM25 检索失败，请稍后重试")
-    elapsed = (time.perf_counter() - start) * 1000
-    return _build_response(req.query, results, elapsed)
+
+    def search():
+        # 首次水合和本次查询在同一工作线程内完成。
+        return retriever.sparse_retriever.retrieve(req.query, top_k=req.top_k)
+
+    return await _retrieve(req, lambda: asyncio.to_thread(search), "BM25 检索失败，请稍后重试")

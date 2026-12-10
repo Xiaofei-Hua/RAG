@@ -1,0 +1,5 @@
+[
+  {"logit": -11.020347595214844, "probability": 0.000016365027650895665, "state": "weak"},
+  {"logit": 0.0, "probability": 0.5, "state": "accept"},
+  {"logit": 8.0, "probability": 0.9996646498695336, "state": "accept"}
+]

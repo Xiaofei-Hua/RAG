@@ -1,0 +1,24 @@
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | skill.aexecute:752 | INFO: GenerateSkill (async stream): 30 chars, 2ms, confidence=0.95 (degraded)
+20261024 23:32:00 | MainProcess | asyncio_0 | output_guardrails._check_hallucination:191 | DEBUG: Grounding check unavailable, falling back to regex: RuntimeError
+20261024 23:32:00 | MainProcess | asyncio_0 | output_guardrails.validate:354 | INFO: OutputGuardrail: sanitize -
+20261024 23:32:00 | MainProcess | asyncio_0 | manager._after_hook:236 | INFO: GuardrailManager: sanitizing output
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:163 | INFO: Trace summary: 5 skills, 109ms total, success=True
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:169 | DEBUG:   agent: 0ms, status=success
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:169 | DEBUG:   tools: 0ms, status=success
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:169 | DEBUG:   retrieve: 97ms, status=success
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:169 | DEBUG:   grade: 0ms, status=success
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | observability.log_summary:169 | DEBUG:   generate: 2ms, status=success
+20261024 23:32:00 | MainProcess | asyncio_0 | inference_store.record:145 | DEBUG: InferenceStore: recorded trace=961ff3f4-fba... route=rag
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 180.92790199807496, 'model_operations': 2, 'first_checked_body_ms': 110.35505499967257, 'body_measurement': 'server_ready', 'operations': {'retrieval': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.03492600080789998}, 'grade': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 0.06563900024048053}, 'generate': {'started': 1, 'completed': 1, 'failed': 0, 'timed_out': 0, 'cancelled': 0, 'denied': 0, 'in_flight': 0, 'completion_unknown': 0, 'cache_hits': 0, 'elapsed_ms': 1.4961659981054254}}}
+--------------------------- Captured stdout teardown ---------------------------
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | main.lifespan:229 | INFO: Shutting down...
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | main.lifespan:256 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261024 23:32:00 | MainProcess | asyncio-portal-76cd5f7e35c0 | main.lifespan:326 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/unit/test_focused_profile.py::test_focused_profile_prompt_and_general_policy_golden
+FAILED tests/e2e/test_focused_generation_e2e.py::test_focused_prompt_preserves_all_claim_checks[True-False]
+FAILED tests/e2e/test_focused_generation_e2e.py::test_focused_prompt_preserves_all_claim_checks[True-True]
+FAILED tests/e2e/test_focused_generation_e2e.py::test_focused_prompt_preserves_all_claim_checks[None-False]
+FAILED tests/e2e/test_focused_generation_e2e.py::test_focused_prompt_preserves_all_claim_checks[None-True]
+5 failed in 2.91s

@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_supplemental_inclusion_recognizes_english_answers_in_chinese_prose ____
+
+    def test_supplemental_inclusion_recognizes_english_answers_in_chinese_prose():
+>       assert answer_scores(
+            "hotpotqa", "根据资料，**My Favorite Martian** 是该电影。", ["My Favorite Martian"]
+        )["answer_included"]
+E       assert False
+
+tests/unit/test_public_qa_benchmark.py:97: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261024 20:13:42 | MainProcess | MainThread | domain_profile.load_domain_profile:295 | INFO: Domain profile loaded: general (label=general)
+=========================== short test summary info ============================
+FAILED tests/unit/test_public_qa_benchmark.py::test_supplemental_inclusion_recognizes_english_answers_in_chinese_prose
+1 failed in 1.81s

@@ -1,21 +1,13 @@
-"""
-MCP Server for Agent Architecture
-
-Provides the Model Context Protocol server with:
-- Base MCPServer: tool registry and execution
-- MCPServer: Extended server with LangChain tool conversion
-- InProcessMCPServer: In-process server for direct tool registration
-
-Protocol: https://modelcontextprotocol.io
-"""
+"""MCP tool discovery, execution and LangChain binding for in-process servers."""
 
 from __future__ import annotations
 
 import asyncio
 import inspect
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_type_hints
 
 from langchain_core.tools import StructuredTool
 from pydantic import create_model
@@ -31,9 +23,7 @@ __all__ = [
 ]
 
 
-# =============================================================================
-# Core data types
-# =============================================================================
+_SCALAR_TYPES = {"integer": int, "number": float, "boolean": bool, "array": list}
 
 
 @dataclass
@@ -54,6 +44,14 @@ class MCPTool:
     input_schema: dict[str, Any]
     handler: Callable
 
+    def description_with_schema(self, schema_key: str) -> dict[str, Any]:
+        return {"name": self.name, "description": self.description, schema_key: self.input_schema}
+
+    async def invoke(self, arguments):
+        if asyncio.iscoroutinefunction(self.handler):
+            return await self.handler(**arguments)
+        return self.handler(**arguments)
+
 
 @dataclass
 class MCPToolResult:
@@ -64,17 +62,8 @@ class MCPToolResult:
     error: str | None = None
 
 
-# =============================================================================
-# Base MCP Server
-# =============================================================================
-
-
-class _BaseMCPServer:
-    """
-    MCP Server base implementation.
-
-    Provides a registry for tools and handles tool execution.
-    """
+class MCPServer:
+    """Register and invoke named tools, and expose the same schemas to model clients."""
 
     def __init__(self, config: MCPServerConfig | None = None):
         self.config = config or MCPServerConfig()
@@ -90,12 +79,7 @@ class _BaseMCPServer:
     ):
         if name in self._tools:
             log.warning(f"Tool '{name}' already registered, overwriting")
-        self._tools[name] = MCPTool(
-            name=name,
-            description=description,
-            input_schema=input_schema,
-            handler=handler,
-        )
+        self._tools[name] = MCPTool(name, description, input_schema, handler)
         log.debug(f"Tool registered: {name}")
 
     def unregister_tool(self, name: str):
@@ -104,38 +88,20 @@ class _BaseMCPServer:
             log.debug(f"Tool unregistered: {name}")
 
     def list_tools(self) -> list[dict[str, Any]]:
-        return [
-            {
-                "name": tool.name,
-                "description": tool.description,
-                "inputSchema": tool.input_schema,
-            }
-            for tool in self._tools.values()
-        ]
+        return [tool.description_with_schema("inputSchema") for tool in self._tools.values()]
 
     async def call_tool(
         self,
         name: str,
         arguments: dict[str, Any],
     ) -> MCPToolResult:
-        if name not in self._tools:
-            return MCPToolResult(
-                success=False,
-                result=None,
-                error=f"Tool '{name}' not found",
-            )
-
-        tool = self._tools[name]
-
+        tool = self._tools.get(name)
+        if tool is None:
+            return MCPToolResult(False, None, f"Tool '{name}' not found")
         try:
             argument_keys = sorted(str(key) for key in arguments)
             log.info(f"Executing tool: {name}, argument_keys={argument_keys}")
-            import asyncio
-
-            if asyncio.iscoroutinefunction(tool.handler):
-                result = await tool.handler(**arguments)
-            else:
-                result = tool.handler(**arguments)
+            result = await self._invoke_handler(tool, arguments)
             return MCPToolResult(success=True, result=result)
         except Exception as exc:
             error_type = type(exc).__name__
@@ -146,46 +112,21 @@ class _BaseMCPServer:
                 error=f"{error_type}: tool execution failed",
             )
 
+    async def _invoke_handler(self, tool, arguments):
+        return await tool.invoke(arguments)
+
     def get_tool_schemas_for_llm(self) -> list[dict[str, Any]]:
-        schemas = []
-        for tool in self._tools.values():
-            schemas.append(
-                {
-                    "type": "function",
-                    "function": {
-                        "name": tool.name,
-                        "description": tool.description,
-                        "parameters": tool.input_schema,
-                    },
-                }
-            )
-        return schemas
+        return [
+            {"type": "function", "function": tool.description_with_schema("parameters")}
+            for tool in self._tools.values()
+        ]
 
     def bind_to_llm(self, llm):
-        schemas = self.get_tool_schemas_for_llm()
-        return llm.bind_tools(schemas)
-
-
-# =============================================================================
-# Extended MCPServer with LangChain integration
-# =============================================================================
-
-
-class MCPServer(_BaseMCPServer):
-    """
-    MCP Server with LangChain tool conversion.
-
-    Adds methods to convert registered MCP tools into LangChain
-    StructuredTool instances so they can be bound to an LLM via
-    llm.bind_tools().
-    """
+        return llm.bind_tools(self.get_tool_schemas_for_llm())
 
     def get_tools_as_langchain(self) -> list[StructuredTool]:
         """Convert all registered MCP tools to LangChain StructuredTool instances."""
-        lc_tools: list[StructuredTool] = []
-        for tool in self._tools.values():
-            lc_tools.append(self._mcp_to_langchain(tool))
-        return lc_tools
+        return [self._mcp_to_langchain(tool) for tool in self._tools.values()]
 
     @staticmethod
     def _mcp_to_langchain(tool: MCPTool) -> StructuredTool:
@@ -196,28 +137,19 @@ class MCPServer(_BaseMCPServer):
 
         field_definitions: dict[str, Any] = {}
         for prop_name, prop_def in properties.items():
-            prop_type = str
-            if isinstance(prop_def, dict):
-                ptype = prop_def.get("type", "string")
-                if ptype == "integer":
-                    prop_type = int
-                elif ptype == "number":
-                    prop_type = float
-                elif ptype == "boolean":
-                    prop_type = bool
-                elif ptype == "array":
-                    prop_type = list
-                elif ptype == "object":
-                    prop_type = dict
-
+            spec = prop_def if isinstance(prop_def, dict) else {}
+            kind = spec.get("type")
+            if kind == "object":
+                prop_type = dict
+            else:
+                prop_type = _SCALAR_TYPES.get(kind, str) if isinstance(kind, str) else str
+            default = spec.get("default")
             if prop_name in required_fields:
                 field_definitions[prop_name] = (prop_type, ...)
+            elif default is None:
+                field_definitions[prop_name] = (prop_type | None, None)
             else:
-                default = prop_def.get("default") if isinstance(prop_def, dict) else None
-                if default is not None:
-                    field_definitions[prop_name] = (prop_type, default)
-                else:
-                    field_definitions[prop_name] = (prop_type | None, None)
+                field_definitions[prop_name] = (prop_type, default)
 
         model_name = f"{tool.name}_Input"
         try:
@@ -227,33 +159,19 @@ class MCPServer(_BaseMCPServer):
 
         handler = tool.handler
 
-        def _make_sync_func(h):
-            def func(**kwargs):
-                import asyncio
-
-                if asyncio.iscoroutinefunction(h):
-                    try:
-                        loop = asyncio.get_running_loop()
-                    except RuntimeError:
-                        loop = None
-                    if loop and loop.is_running():
-                        import concurrent.futures
-
-                        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-                            future = pool.submit(asyncio.run, h(**kwargs))
-                            return future.result()
-                    else:
-                        return asyncio.run(h(**kwargs))
-                return h(**kwargs)
-
-            return func
-
-        sync_func = _make_sync_func(handler)
+        def sync_func(**kwargs):
+            if not asyncio.iscoroutinefunction(handler):
+                return handler(**kwargs)
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(handler(**kwargs))
+            # 同步工具也能从已有事件循环中调用，另起线程运行其协程。
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(asyncio.run, handler(**kwargs)).result()
 
         async def coro_func(**kwargs):
-            if asyncio.iscoroutinefunction(handler):
-                return await handler(**kwargs)
-            return handler(**kwargs)
+            return await tool.invoke(kwargs)
 
         return StructuredTool.from_function(
             func=sync_func,
@@ -262,10 +180,6 @@ class MCPServer(_BaseMCPServer):
             description=tool.description,
             args_schema=InputModel,
         )
-
-    # ------------------------------------------------------------------
-    # Convenience: register from a plain callable
-    # ------------------------------------------------------------------
 
     def register_callable(
         self,
@@ -282,6 +196,10 @@ class MCPServer(_BaseMCPServer):
         description = description or inspect.getdoc(func) or f"Tool: {name}"
 
         sig = inspect.signature(func)
+        try:
+            annotations = get_type_hints(func)
+        except (NameError, TypeError):
+            annotations = {}
         properties: dict[str, Any] = {}
         required: list[str] = []
 
@@ -289,19 +207,9 @@ class MCPServer(_BaseMCPServer):
             if param_name in ("self", "cls"):
                 continue
 
-            prop: dict[str, Any] = {"type": "string"}
-            annotation = param.annotation
-
-            if annotation != inspect.Parameter.empty:
-                if annotation is int:
-                    prop["type"] = "integer"
-                elif annotation is float:
-                    prop["type"] = "number"
-                elif annotation is bool:
-                    prop["type"] = "boolean"
-                elif annotation is list:
-                    prop["type"] = "array"
-
+            annotation = annotations.get(param_name, param.annotation)
+            kind = next((key for key, typ in _SCALAR_TYPES.items() if annotation is typ), "string")
+            prop: dict[str, Any] = {"type": kind}
             properties[param_name] = prop
 
             if param.default is inspect.Parameter.empty:
@@ -317,18 +225,8 @@ class MCPServer(_BaseMCPServer):
         )
 
 
-# =============================================================================
-# In-process MCP Server
-# =============================================================================
-
-
 class InProcessMCPServer(MCPServer):
-    """
-    MCP Server for in-process use (no networking).
-
-    The agent's MCPClient connects to InProcessMCPServer instances
-    directly in memory -- no serialization or transport overhead.
-    """
+    """An in-process server with explicit start and stop hooks."""
 
     def __init__(self, config: MCPServerConfig | None = None):
         super().__init__(config)

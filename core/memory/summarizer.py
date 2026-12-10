@@ -13,6 +13,7 @@ import os
 
 from langchain_core.messages import BaseMessage, SystemMessage
 
+from core import request_budget as work
 from utils.log_utils import log
 
 __all__ = ["compress_history"]
@@ -90,7 +91,7 @@ async def compress_history(
         llm = create_custom_llm(temperature=0.0)
         dialog = _format_dialog(to_summarize)
         prompt = _SUMMARY_PROMPT.format(dialog=dialog[:3000])  # bound input
-        resp = await llm.ainvoke(prompt)
+        resp = await work.await_run("history", llm.ainvoke, prompt)
         summary_text = str(resp.content).strip()
         if not summary_text:
             raise ValueError("empty summary")

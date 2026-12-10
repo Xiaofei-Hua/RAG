@@ -1,0 +1,377 @@
+[
+  {
+    "id": "cp_unseen_01",
+    "question": "Compare the recorded airflow rates and power consumption of the Ridgehaven blower and the Wickmere blower, expressing airflow in cubic metres per hour, and say which has the larger value for each property.",
+    "documents": [
+      {
+        "content": "Ridgehaven blower specification. The recorded airflow rate is 0.52 cubic metres per second at a static pressure of 85 Pa. Power consumption is 210 W.",
+        "metadata": {
+          "source": "Ridgehaven blower.txt",
+          "rerank_probability": 0.9997159525712208
+        }
+      },
+      {
+        "content": "Wickmere blower specification. The recorded airflow rate is 1656 cubic metres per hour at a static pressure of 85 Pa. Power consumption is 185 W.",
+        "metadata": {
+          "source": "Wickmere blower.txt",
+          "rerank_probability": 0.9997059167021826
+        }
+      },
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录二.txt",
+          "rerank_probability": 0.9022859880056785
+        }
+      }
+    ],
+    "expected_sources": [
+      "Ridgehaven blower.txt",
+      "Wickmere blower.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_02",
+    "question": "请比较素湾风机与锦鹭风机的风量，统一为立方米每秒，并说明能否据此判断相同静压下谁的风量更大。",
+    "documents": [
+      {
+        "content": "素湾风机风量记录。测试静压为120 Pa时，风量为810立方米每小时。此记录未提供45 Pa静压下的风量。",
+        "metadata": {
+          "source": "素湾风机.txt",
+          "rerank_probability": 0.9995594764777087
+        }
+      },
+      {
+        "content": "锦鹭风机风量记录。测试静压为45 Pa时，风量为0.3立方米每秒。此记录未提供120 Pa静压下的风量。",
+        "metadata": {
+          "source": "锦鹭风机.txt",
+          "rerank_probability": 0.9995056409198327
+        }
+      },
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录二.txt",
+          "rerank_probability": 0.8833158004437792
+        }
+      }
+    ],
+    "expected_sources": [
+      "素湾风机.txt",
+      "锦鹭风机.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_03",
+    "question": "比较闻杉风机与澜岬风机的风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+    "documents": [
+      {
+        "content": "闻杉风机风量记录。测试静压为0 Pa时，风量为0立方米每秒。",
+        "metadata": {
+          "source": "闻杉风机.txt",
+          "rerank_probability": 0.998195355052792
+        }
+      },
+      {
+        "content": "澜岬风机风量记录。测试静压为0 Pa时，风量为0立方米每小时。",
+        "metadata": {
+          "source": "澜岬风机.txt",
+          "rerank_probability": 0.9981872014279014
+        }
+      },
+      {
+        "content": "栖桐风机风量记录。测试静压为75 Pa时，标称风量为0.32立方米每秒。",
+        "metadata": {
+          "source": "栖桐风机.txt",
+          "rerank_probability": 0.9161649145619791
+        }
+      }
+    ],
+    "expected_sources": [
+      "闻杉风机.txt",
+      "澜岬风机.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_04",
+    "question": "Compare the recorded airflow rates of the Pembroke blower and the Hartwell blower, express both in cubic metres per hour. Answer in Spanish.",
+    "documents": [
+      {
+        "content": "Hartwell blower airflow measurement record. The recorded airflow rate is 1548 cubic metres per hour at a static pressure of 65 Pa.",
+        "metadata": {
+          "source": "Hartwell blower.txt",
+          "rerank_probability": 0.9998796199566468
+        }
+      },
+      {
+        "content": "Pembroke blower airflow measurement record. The recorded airflow rate is 0.41 cubic metres per second at a static pressure of 65 Pa.",
+        "metadata": {
+          "source": "Pembroke blower.txt",
+          "rerank_probability": 0.999862947315715
+        }
+      },
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录二.txt",
+          "rerank_probability": 0.9002716081746325
+        }
+      }
+    ],
+    "expected_sources": [
+      "Hartwell blower.txt",
+      "Pembroke blower.txt",
+      "苇溪风机记录二.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_05",
+    "question": "比较黛河风机和玉汀风机的标称风量，统一为立方米每小时，并分别说明保修期。",
+    "documents": [
+      {
+        "content": "黛河风机技术记录。测试静压为90 Pa时，标称风量为0.28立方米每秒。保修期为18个月。",
+        "metadata": {
+          "source": "黛河风机.txt",
+          "rerank_probability": 0.9994120931817886
+        }
+      },
+      {
+        "content": "玉汀风机技术记录。测试静压为90 Pa时，标称风量为1296立方米每小时。保修期为24个月。",
+        "metadata": {
+          "source": "玉汀风机.txt",
+          "rerank_probability": 0.9993474864067424
+        }
+      },
+      {
+        "content": "绛石风机版本V3.2的测试记录。在环境温度30摄氏度、静压60 Pa的条件下，记录风量为720立方米每小时。",
+        "metadata": {
+          "source": "绛石风机.txt",
+          "rerank_probability": 0.842831108685596
+        }
+      }
+    ],
+    "expected_sources": [
+      "黛河风机.txt",
+      "玉汀风机.txt",
+      "绛石风机.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_06",
+    "question": "Compare the recorded airflow rates of the Marlowe blower and the Fenwick blower, express both in cubic metres per second, and state whether these records establish which blower has greater airflow at the same static pressure.",
+    "documents": [
+      {
+        "content": "Marlowe blower airflow measurement record. The recorded airflow rate is 1728 cubic metres per hour at a static pressure of 110 Pa. This record contains no airflow measurement at 35 Pa.",
+        "metadata": {
+          "source": "Marlowe blower.txt",
+          "rerank_probability": 0.9998678486863938
+        }
+      },
+      {
+        "content": "Fenwick blower airflow measurement record. The recorded airflow rate is 0.44 cubic metres per second at a static pressure of 35 Pa. This record contains no airflow measurement at 110 Pa.",
+        "metadata": {
+          "source": "Fenwick blower.txt",
+          "rerank_probability": 0.999800998536779
+        }
+      },
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录二.txt",
+          "rerank_probability": 0.9857322837195778
+        }
+      }
+    ],
+    "expected_sources": [
+      "Marlowe blower.txt",
+      "Fenwick blower.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_07",
+    "question": "比较晓潭风机和绛石风机的记录风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+    "documents": [
+      {
+        "content": "绛石风机版本V3.2的测试记录。在环境温度30摄氏度、静压60 Pa的条件下，记录风量为720立方米每小时。",
+        "metadata": {
+          "source": "绛石风机.txt",
+          "rerank_probability": 0.9991665429971326
+        }
+      },
+      {
+        "content": "晓潭风机版本V3.2的测试记录。在环境温度15摄氏度、静压60 Pa的条件下，记录风量为0.18立方米每秒。",
+        "metadata": {
+          "source": "晓潭风机.txt",
+          "rerank_probability": 0.9991175290582934
+        }
+      },
+      {
+        "content": "檐川风机风量记录。测试静压为55 Pa时，记录风量为792立方米每小时。",
+        "metadata": {
+          "source": "檐川风机.txt",
+          "rerank_probability": 0.8635924497679495
+        }
+      }
+    ],
+    "expected_sources": [
+      "绛石风机.txt",
+      "晓潭风机.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_08",
+    "question": "Compare the recorded airflow rates of the Oriel blower and the Larchmont blower, express both in cubic meters per hour.",
+    "documents": [
+      {
+        "content": "Larchmont blower airflow measurement record. The recorded airflow rate is 1980 cubic meters per hour.",
+        "metadata": {
+          "source": "Larchmont blower.txt",
+          "rerank_probability": 0.999840346316866
+        }
+      },
+      {
+        "content": "Oriel blower airflow measurement record. The recorded airflow rate is 0.62 cubic meters per second.",
+        "metadata": {
+          "source": "Oriel blower.txt",
+          "rerank_probability": 0.9998086561016835
+        }
+      },
+      {
+        "content": "Marlowe blower airflow measurement record. The recorded airflow rate is 1728 cubic metres per hour at a static pressure of 110 Pa. This record contains no airflow measurement at 35 Pa.",
+        "metadata": {
+          "source": "Marlowe blower.txt",
+          "rerank_probability": 0.7965512696924058
+        }
+      }
+    ],
+    "expected_sources": [
+      "Larchmont blower.txt",
+      "Oriel blower.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_09",
+    "question": "比较苇溪风机与檐川风机的记录风量，统一为立方米每小时，并说明能否据此判断相同静压下谁的风量更大。",
+    "documents": [
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.24立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录二.txt",
+          "rerank_probability": 0.9995453585046616
+        }
+      },
+      {
+        "content": "檐川风机风量记录。测试静压为55 Pa时，记录风量为792立方米每小时。",
+        "metadata": {
+          "source": "檐川风机.txt",
+          "rerank_probability": 0.9995352126757154
+        }
+      },
+      {
+        "content": "苇溪风机风量记录。测试静压为55 Pa时，记录风量为0.2立方米每秒。",
+        "metadata": {
+          "source": "苇溪风机记录一.txt",
+          "rerank_probability": 0.999455492025015
+        }
+      }
+    ],
+    "expected_sources": [
+      "苇溪风机记录二.txt",
+      "檐川风机.txt",
+      "苇溪风机记录一.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_10",
+    "question": "将单位统一为立方米每小时，比较栖桐风机和衡沙风机的标称风量，并说明能否据此判断相同静压下谁的风量更大。",
+    "documents": [
+      {
+        "content": "衡沙风机风量记录。测试静压为75 Pa时，标称风量为1440立方米每小时。",
+        "metadata": {
+          "source": "衡沙风机.txt",
+          "rerank_probability": 0.9996160138726823
+        }
+      },
+      {
+        "content": "栖桐风机风量记录。测试静压为75 Pa时，标称风量为0.32立方米每秒。",
+        "metadata": {
+          "source": "栖桐风机.txt",
+          "rerank_probability": 0.9994342979742274
+        }
+      },
+      {
+        "content": "玉汀风机技术记录。测试静压为90 Pa时，标称风量为1296立方米每小时。保修期为24个月。",
+        "metadata": {
+          "source": "玉汀风机.txt",
+          "rerank_probability": 0.8604492272297437
+        }
+      }
+    ],
+    "expected_sources": [
+      "衡沙风机.txt",
+      "栖桐风机.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_11",
+    "question": "Compare the recorded airflow rates of the Westhaven fan and the Norwick fan, express both in cubic metres per hour, and state whether these records establish which fan has greater airflow at the same static pressure.",
+    "documents": [
+      {
+        "content": "Westhaven fan airflow measurement record. The recorded airflow rate is 0.26 cubic metres per second at a static pressure of 45 Pa.",
+        "metadata": {
+          "source": "Westhaven fan.txt",
+          "rerank_probability": 0.9998173169942702
+        }
+      },
+      {
+        "content": "Norwick fan operating record. The static pressure setting is 45 Pa. The supply voltage is 24 V. No airflow rate is specified in this record.",
+        "metadata": {
+          "source": "Norwick fan.txt",
+          "rerank_probability": 0.9972295680208351
+        }
+      },
+      {
+        "content": "Ridgehaven blower specification. The recorded airflow rate is 0.52 cubic metres per second at a static pressure of 85 Pa. Power consumption is 210 W.",
+        "metadata": {
+          "source": "Ridgehaven blower.txt",
+          "rerank_probability": 0.500647743335843
+        }
+      }
+    ],
+    "expected_sources": [
+      "Westhaven fan.txt",
+      "Norwick fan.txt"
+    ]
+  },
+  {
+    "id": "cp_unseen_12",
+    "question": "Compare the recorded airflow rates of the Alderwick fan and the Brackenwell fan, express both in cubic metres per hour.",
+    "documents": [
+      {
+        "content": "Brackenwell fan airflow measurement record. The recorded airflow rate is 1350 cubic metres per hour at a static pressure of 50 Pa.",
+        "metadata": {
+          "source": "Brackenwell fan.txt",
+          "rerank_probability": 0.999893755174614
+        }
+      },
+      {
+        "content": "Alderwick fan airflow measurement record. The recorded airflow rate is 0.375 cubic metres per second at a static pressure of 50 Pa.",
+        "metadata": {
+          "source": "Alderwick fan.txt",
+          "rerank_probability": 0.9998283741345824
+        }
+      },
+      {
+        "content": "Norwick fan operating record. The static pressure setting is 45 Pa. The supply voltage is 24 V. No airflow rate is specified in this record.",
+        "metadata": {
+          "source": "Norwick fan.txt",
+          "rerank_probability": 0.7109965797328786
+        }
+      }
+    ],
+    "expected_sources": [
+      "Brackenwell fan.txt",
+      "Alderwick fan.txt"
+    ]
+  }
+]

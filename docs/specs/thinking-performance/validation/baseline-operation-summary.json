@@ -1,0 +1,37 @@
+{
+  "intent": {
+    "requests": 39,
+    "median_wall_ms": 36827.67311899988,
+    "sum_wall_ms": 1505132.0950330019
+  },
+  "generate": {
+    "requests": 39,
+    "median_wall_ms": 22377.219747999334,
+    "sum_wall_ms": 886383.091486995
+  },
+  "judge": {
+    "requests": 29,
+    "median_wall_ms": 22722.844271999755,
+    "sum_wall_ms": 722137.0861400018
+  },
+  "retrieval": {
+    "requests": 37,
+    "median_wall_ms": 606.2043759993685,
+    "sum_wall_ms": 34671.23343599629
+  },
+  "grade": {
+    "requests": 34,
+    "median_wall_ms": 31521.756175000064,
+    "sum_wall_ms": 1340148.777187999
+  },
+  "agent": {
+    "requests": 39,
+    "median_wall_ms": 22119.765303999884,
+    "sum_wall_ms": 893139.0268459963
+  },
+  "transform": {
+    "requests": 5,
+    "median_wall_ms": 24419.255208999857,
+    "sum_wall_ms": 115681.96010099929
+  }
+}

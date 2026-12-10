@@ -10,7 +10,7 @@ regression comparison.
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any
 
 # =============================================================================
@@ -44,6 +44,7 @@ class EvalCase:
     # Metadata
     tags: list[str] = field(default_factory=list)
     source: str = "seed"  # seed | feedback | correction | curated
+    answer_assertions: list[dict] = field(default_factory=list)
 
 
 @dataclass
@@ -56,8 +57,8 @@ class EvalScore:
     """
 
     # Legacy rule-based
-    section_coverage: float = 0.0
-    keyword_coverage: float = 0.0
+    section_coverage: float | None = None
+    keyword_coverage: float | None = None
     intent_accuracy: bool = False
     source_count_ok: bool = False
     # Trustworthy metrics (0.0-1.0, or None when not computed)
@@ -67,7 +68,7 @@ class EvalScore:
     context_precision: float | None = None
     context_recall: float | None = None
     # Aggregates
-    overall_score: float = 0.0
+    overall_score: float | None = None
     # Whether the trustworthy metrics were computed via judge (vs degraded to rules)
     judge_used: bool = False
     details: dict[str, Any] = field(default_factory=dict)
@@ -87,6 +88,18 @@ class EvalResult:
     error: str | None = None
 
 
+SUMMARY_METRICS = {
+    "average_score": "overall_score",
+    "avg_faithfulness": "faithfulness",
+    "avg_answer_relevancy": "answer_relevancy",
+    "avg_hallucination": "hallucination_score",
+    "avg_context_precision": "context_precision",
+    "avg_context_recall": "context_recall",
+    "avg_intent_accuracy": "intent_accuracy",
+    "source_count_pass_rate": "source_count_ok",
+}
+
+
 @dataclass
 class EvalReport:
     """Aggregate report for a single eval run (in-memory)."""
@@ -95,7 +108,7 @@ class EvalReport:
     total_cases: int = 0
     passed: int = 0
     failed: int = 0
-    average_score: float = 0.0
+    average_score: float | None = None
     # Per-metric averages (None when not computed)
     avg_faithfulness: float | None = None
     avg_answer_relevancy: float | None = None
@@ -103,6 +116,10 @@ class EvalReport:
     avg_context_precision: float | None = None
     avg_context_recall: float | None = None
     results: list[EvalResult] = field(default_factory=list)
+    judge_requested: bool | None = None
+    unevaluated: int = 0
+    avg_intent_accuracy: float | None = None
+    source_count_pass_rate: float | None = None
 
 
 # =============================================================================
@@ -126,7 +143,7 @@ class EvalRunSummary:
     total_cases: int = 0
     passed: int = 0
     failed: int = 0
-    average_score: float = 0.0
+    average_score: float | None = None
     avg_faithfulness: float | None = None
     avg_answer_relevancy: float | None = None
     avg_hallucination: float | None = None
@@ -135,26 +152,21 @@ class EvalRunSummary:
     judge_used: bool = False
     # Filesystem path to the full per-case detail JSON (same run_id)
     detail_path: str = ""
+    case_ids: list[str] | None = None
+    metric_coverage: dict[str, list[str]] | None = None
+    judge_requested: bool | None = None
+    metric_semantics_version: int = 3
+    unevaluated: int = 0
+    avg_intent_accuracy: float | None = None
+    source_count_pass_rate: float | None = None
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> EvalRunSummary:
+        """Decode historical summaries without relabeling their metric semantics."""
+        return cls(**{"metric_semantics_version": 1, **data})
 
     def to_dict(self) -> dict[str, Any]:
-        return {
-            "run_id": self.run_id,
-            "timestamp": self.timestamp,
-            "git_commit": self.git_commit,
-            "tag": self.tag,
-            "dataset": self.dataset,
-            "total_cases": self.total_cases,
-            "passed": self.passed,
-            "failed": self.failed,
-            "average_score": self.average_score,
-            "avg_faithfulness": self.avg_faithfulness,
-            "avg_answer_relevancy": self.avg_answer_relevancy,
-            "avg_hallucination": self.avg_hallucination,
-            "avg_context_precision": self.avg_context_precision,
-            "avg_context_recall": self.avg_context_recall,
-            "judge_used": self.judge_used,
-            "detail_path": self.detail_path,
-        }
+        return {f.name: getattr(self, f.name) for f in fields(EvalRunSummary)}
 
 
 @dataclass
@@ -185,14 +197,7 @@ class RegressionReport:
             "baseline_run_id": self.baseline_run_id,
             "current_run_id": self.current_run_id,
             "deltas": [
-                {
-                    "metric": d.metric,
-                    "baseline": d.baseline,
-                    "current": d.current,
-                    "delta": d.delta,
-                    "regressed": d.regressed,
-                }
-                for d in self.deltas
+                {f.name: getattr(d, f.name) for f in fields(MetricDelta)} for d in self.deltas
             ],
             "regressions": [d.metric for d in self.regressions],
             "passed": self.passed,

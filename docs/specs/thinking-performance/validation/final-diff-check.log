@@ -1,0 +1,2 @@
+git diff --check 7faddf7: exit 0
+New Python suppression annotations since 7faddf7: 0

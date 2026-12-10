@@ -20,13 +20,13 @@ done
 [[ ${EUID:-$(id -u)} -ne 0 ]] || fail "run Ollama model preparation as its service user, not root"
 command -v ollama >/dev/null 2>&1 || fail "Ollama must be installed from a trusted package before running this script"
 command -v curl >/dev/null 2>&1 || fail "curl is required"
-actual_ollama_version="$(ollama --version | awk '{print $NF}')"
-[[ "$actual_ollama_version" == "$OLLAMA_VERSION" ]] \
+actual_ollama_version="$(ollama --version | awk '$1 == "ollama" && $2 == "version" {print $NF}')"
+[[ "$actual_ollama_version" == "$OLLAMA_VERSION" || "$actual_ollama_version" == "$OLLAMA_VERSION-format-backport" ]] \
   || fail "Ollama $OLLAMA_VERSION is required (found $actual_ollama_version)"
 curl --fail --silent --show-error --max-time 5 http://127.0.0.1:11434/api/tags >/dev/null \
   || fail "Ollama is not reachable on 127.0.0.1:11434"
 
-if [[ "$SKIP_PULL" == false ]]; then
+if [[ "$SKIP_PULL" == false ]] && ! ollama show "$LLM_MODEL" >/dev/null 2>&1; then
   ollama pull "$LLM_MODEL"
 fi
 ollama list | awk 'NR > 1 {print $1}' | grep -Fx -- "$LLM_MODEL" >/dev/null \

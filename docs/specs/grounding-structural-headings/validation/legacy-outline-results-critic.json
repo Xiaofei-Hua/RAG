@@ -1,0 +1,625 @@
+{
+  "scope": "Exposed ih2_06 local delivery result only; no default qualification",
+  "review_date": "2026-11-06",
+  "role": "independent critic",
+  "frozen_commit": "1b82955c2bf4612684f3dcf2b716530aa51bc02",
+  "new_findings": [],
+  "conclusion": "Local useful-answer availability improved from 0/2 to 2/2, with no observed new material answer regression; unknown NLI remains explicit.",
+  "effective_ttft_ratio": null,
+  "scenes": [
+    {
+      "scene": "scene-1-H0",
+      "origin": "data/eval/readiness-integration-20261106/legacy-outline-deep-v1/observed/scene-1-H0/observed/r1-H0-c1/thinking-c1/result.json",
+      "arm": "H0",
+      "manual_delivered_answer_pass": null,
+      "availability": "budget_block",
+      "new_material_regression": null,
+      "latency_ms": 180016.16177699907,
+      "effective_first_body_ms": null,
+      "publication": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "answer": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+      "sources": [],
+      "model_physical_http": 12,
+      "judge_physical_http": 8,
+      "sdk_retries": 0,
+      "judge_sum_ms": 279732.4605850008,
+      "judge_observed_window_ms": 139962.11948200653,
+      "judge_receipts": [
+        {
+          "http_jsonl_line": 5,
+          "claim": "基于提供的上下文，回答如下：",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": false, \"rationale\": \"声明内容为指令性语句而非事实陈述，无法由检索内容证实\"}",
+          "supported": false,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 49637.976805002836,
+          "reported_usage": {
+            "prompt_tokens": 228,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3631,
+            "total_tokens": 3859
+          }
+        },
+        {
+          "http_jsonl_line": 6,
+          "claim": "按记录比较：**",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "",
+          "supported": null,
+          "finish_reason": "length",
+          "error": null,
+          "elapsed_ms": 53209.395261998,
+          "reported_usage": {
+            "prompt_tokens": 225,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3871,
+            "total_tokens": 4096
+          }
+        },
+        {
+          "http_jsonl_line": 7,
+          "claim": "**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段1明确记载了赤砚电池模块在8W负载下运行时长为9小时，与声明内容完全一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 22400.43969000544,
+          "reported_usage": {
+            "prompt_tokens": 251,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1613,
+            "total_tokens": 1864
+          }
+        },
+        {
+          "http_jsonl_line": 8,
+          "claim": "**芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段2明确记载了芦序电池模块在5W负载下运行时长为600分钟，与声明内容一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 19732.41535899433,
+          "reported_usage": {
+            "prompt_tokens": 261,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1422,
+            "total_tokens": 1683
+          }
+        },
+        {
+          "http_jsonl_line": 9,
+          "claim": "**比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容显示芦序电池模块续航为600分钟即10小时，赤砚为9小时，声明中的数值比较与记录一致\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 25383.861139001965,
+          "reported_usage": {
+            "prompt_tokens": 255,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1803,
+            "total_tokens": 2058
+          }
+        },
+        {
+          "http_jsonl_line": 10,
+          "claim": "能否据此判断相同负载下的优劣：**",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": false, \"rationale\": \"检索内容中两款电池测试的负载功率不同（8W vs 5W），且未提供其他负载数据，无法据此判断相同负载下的优劣。\"}",
+          "supported": false,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 50688.67671400221,
+          "reported_usage": {
+            "prompt_tokens": 229,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3470,
+            "total_tokens": 3699
+          }
+        },
+        {
+          "http_jsonl_line": 11,
+          "claim": "**结论**：不能",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": null,
+          "supported": null,
+          "finish_reason": null,
+          "error": "CancelledError",
+          "elapsed_ms": 42435.4422749966,
+          "reported_usage": null
+        },
+        {
+          "http_jsonl_line": 12,
+          "claim": "**原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": null,
+          "supported": null,
+          "finish_reason": null,
+          "error": "CancelledError",
+          "elapsed_ms": 16225.789739000902,
+          "reported_usage": null
+        }
+      ]
+    },
+    {
+      "scene": "scene-2-H1",
+      "origin": "data/eval/readiness-integration-20261106/legacy-outline-deep-v1/observed/scene-2-H1/observed/r1-H1-c1/thinking-c1/result.json",
+      "arm": "H1",
+      "manual_delivered_answer_pass": true,
+      "availability": "delivered_with_unknown_notice",
+      "new_material_regression": false,
+      "latency_ms": 165541.4334359957,
+      "effective_first_body_ms": 165511.16577599896,
+      "publication": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 6,
+          "judged": 5,
+          "unknown": 1,
+          "coverage": 0.8333333333333334,
+          "degraded": true
+        }
+      },
+      "confidence": 0.9715255339555942,
+      "answer": "基于提供的上下文，回答如下：\n\n**1. 按记录比较：**\n*   **赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]。\n*   **芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]。\n*   **比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）。\n\n**2. 能否据此判断相同负载下的优劣：**\n*   **结论**：不能。\n*   **原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]。因此，仅凭当前记录无法推断在相同负载下的性能优劣。\n\n> 提示：部分声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。"
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。"
+        }
+      ],
+      "model_physical_http": 10,
+      "judge_physical_http": 6,
+      "sdk_retries": 0,
+      "judge_sum_ms": 248465.039171002,
+      "judge_observed_window_ms": 128213.84907699394,
+      "judge_receipts": [
+        {
+          "http_jsonl_line": 5,
+          "claim": "**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段1明确记载了赤砚电池模块在8W负载下运行时长为9小时，与声明内容完全一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 33843.17638799985,
+          "reported_usage": {
+            "prompt_tokens": 251,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2187,
+            "total_tokens": 2438
+          }
+        },
+        {
+          "http_jsonl_line": 6,
+          "claim": "**芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段2明确记载了芦序电池模块在5W负载下运行时长为600分钟，与声明内容一致\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 37995.438110003306,
+          "reported_usage": {
+            "prompt_tokens": 261,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2419,
+            "total_tokens": 2680
+          }
+        },
+        {
+          "http_jsonl_line": 7,
+          "claim": "**比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中芦序电池模块运行时长为600分钟即10小时，赤砚为9小时，声明中的数值比较与记录相符。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 49525.83791700454,
+          "reported_usage": {
+            "prompt_tokens": 255,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3500,
+            "total_tokens": 3755
+          }
+        },
+        {
+          "http_jsonl_line": 8,
+          "claim": "**结论**：不能",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "",
+          "supported": null,
+          "finish_reason": "length",
+          "error": null,
+          "elapsed_ms": 53664.2744109995,
+          "reported_usage": {
+            "prompt_tokens": 226,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3870,
+            "total_tokens": 4096
+          }
+        },
+        {
+          "http_jsonl_line": 9,
+          "claim": "**原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中的两个片段分别记录了 8W 和 5W 负载下的续航，且均注明未给出其他负载时长，与声明一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 36934.244119998766,
+          "reported_usage": {
+            "prompt_tokens": 264,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2746,
+            "total_tokens": 3010
+          }
+        },
+        {
+          "http_jsonl_line": 10,
+          "claim": "因此，仅凭当前记录无法推断在相同负载下的性能优劣",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中两个模块的测试负载不同（8W 与 5W），缺乏相同负载下的对比数据，因此无法推断性能优劣。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 36479.49847400014,
+          "reported_usage": {
+            "prompt_tokens": 235,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2808,
+            "total_tokens": 3043
+          }
+        }
+      ]
+    },
+    {
+      "scene": "scene-3-H1",
+      "origin": "data/eval/readiness-integration-20261106/legacy-outline-deep-v1/observed/scene-3-H1/observed/r2-H1-c1/thinking-c1/result.json",
+      "arm": "H1",
+      "manual_delivered_answer_pass": true,
+      "availability": "delivered_with_unknown_notice",
+      "new_material_regression": false,
+      "latency_ms": 161604.50259599747,
+      "effective_first_body_ms": 161583.34104299865,
+      "publication": {
+        "action": "sanitize",
+        "degraded": true,
+        "grounding": {
+          "raw_score": 1.0,
+          "total": 6,
+          "judged": 5,
+          "unknown": 1,
+          "coverage": 0.8333333333333334,
+          "degraded": true
+        }
+      },
+      "confidence": 0.9715255339555942,
+      "answer": "基于提供的上下文，回答如下：\n\n**1. 按记录比较：**\n*   **赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]。\n*   **芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]。\n*   **比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）。\n\n**2. 能否据此判断相同负载下的优劣：**\n*   **结论**：不能。\n*   **原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]。因此，仅凭当前记录无法推断在相同负载下的性能优劣。\n\n> 提示：部分声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+      "sources": [
+        {
+          "source": "赤砚电池模块_续航记录.txt",
+          "content": "赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。"
+        },
+        {
+          "source": "芦序电池模块_续航记录.txt",
+          "content": "芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。"
+        }
+      ],
+      "model_physical_http": 10,
+      "judge_physical_http": 6,
+      "sdk_retries": 0,
+      "judge_sum_ms": 238787.3346780034,
+      "judge_observed_window_ms": 123237.98242900375,
+      "judge_receipts": [
+        {
+          "http_jsonl_line": 5,
+          "claim": "**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段1明确记载了赤砚电池模块在8W负载下运行时长为9小时，与声明内容完全一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 28980.26491500059,
+          "reported_usage": {
+            "prompt_tokens": 251,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2187,
+            "total_tokens": 2438
+          }
+        },
+        {
+          "http_jsonl_line": 6,
+          "claim": "**芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段2明确记载了芦序电池模块在5W负载下运行时长为600分钟，与声明内容一致\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 32442.628044998855,
+          "reported_usage": {
+            "prompt_tokens": 261,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2419,
+            "total_tokens": 2680
+          }
+        },
+        {
+          "http_jsonl_line": 7,
+          "claim": "**比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中芦序电池模块运行时长为600分钟即10小时，赤砚为9小时，声明中的数值比较与记录相符。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 48971.20623400406,
+          "reported_usage": {
+            "prompt_tokens": 255,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3500,
+            "total_tokens": 3755
+          }
+        },
+        {
+          "http_jsonl_line": 8,
+          "claim": "**结论**：不能",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "",
+          "supported": null,
+          "finish_reason": "length",
+          "error": null,
+          "elapsed_ms": 54008.0115699966,
+          "reported_usage": {
+            "prompt_tokens": 226,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3870,
+            "total_tokens": 4096
+          }
+        },
+        {
+          "http_jsonl_line": 9,
+          "claim": "**原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中的两个片段分别记录了 8W 和 5W 负载下的续航，且均注明未给出其他负载时长，与声明一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 37644.56721199531,
+          "reported_usage": {
+            "prompt_tokens": 264,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2746,
+            "total_tokens": 3010
+          }
+        },
+        {
+          "http_jsonl_line": 10,
+          "claim": "因此，仅凭当前记录无法推断在相同负载下的性能优劣",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中两个模块的测试负载不同（8W 与 5W），缺乏相同负载下的对比数据，因此无法推断性能优劣。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 36726.559670001734,
+          "reported_usage": {
+            "prompt_tokens": 235,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2808,
+            "total_tokens": 3043
+          }
+        }
+      ]
+    },
+    {
+      "scene": "scene-4-H0",
+      "origin": "data/eval/readiness-integration-20261106/legacy-outline-deep-v1/observed/scene-4-H0/observed/r2-H0-c1/thinking-c1/result.json",
+      "arm": "H0",
+      "manual_delivered_answer_pass": null,
+      "availability": "budget_block",
+      "new_material_regression": null,
+      "latency_ms": 180021.6547079981,
+      "effective_first_body_ms": null,
+      "publication": {
+        "action": "block",
+        "degraded": true,
+        "grounding": null
+      },
+      "confidence": null,
+      "answer": "本次请求未能在服务限额内完成，请缩小问题范围后重试。",
+      "sources": [],
+      "model_physical_http": 12,
+      "judge_physical_http": 8,
+      "sdk_retries": 0,
+      "judge_sum_ms": 281143.05215500644,
+      "judge_observed_window_ms": 140655.4713700025,
+      "judge_receipts": [
+        {
+          "http_jsonl_line": 5,
+          "claim": "按记录比较：**",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": false, \"rationale\": \"声明内容不完整，仅为指令而非具体事实陈述，无法基于检索内容进行验证。\"}",
+          "supported": false,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 46836.159047001274,
+          "reported_usage": {
+            "prompt_tokens": 225,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3383,
+            "total_tokens": 3608
+          }
+        },
+        {
+          "http_jsonl_line": 6,
+          "claim": "基于提供的上下文，回答如下：",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "",
+          "supported": null,
+          "finish_reason": "length",
+          "error": null,
+          "elapsed_ms": 54664.88735299936,
+          "reported_usage": {
+            "prompt_tokens": 228,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3868,
+            "total_tokens": 4096
+          }
+        },
+        {
+          "http_jsonl_line": 7,
+          "claim": "**赤砚电池模块**：在持续负载功率为 8 W 时，记录的运行时长为 9 小时 [证据1]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段1明确记载了赤砚电池模块在持续负载功率为8W时运行时长为9小时，与声明一致\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 25898.19451099902,
+          "reported_usage": {
+            "prompt_tokens": 251,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1636,
+            "total_tokens": 1887
+          }
+        },
+        {
+          "http_jsonl_line": 8,
+          "claim": "**芦序电池模块**：在持续负载功率为 5 W 时，记录的运行时长为 600 分钟（即 10 小时）[证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容片段2明确记载了芦序电池模块在5W负载下运行时长为600分钟，与声明内容完全一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 26304.44907600031,
+          "reported_usage": {
+            "prompt_tokens": 261,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 1721,
+            "total_tokens": 1982
+          }
+        },
+        {
+          "http_jsonl_line": 9,
+          "claim": "**比较结果**：从记录数值上看，芦序电池模块的续航时间（10 小时）长于赤砚电池模块（9 小时）",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": true, \"rationale\": \"检索内容中芦序电池模块续航为 600 分钟（即 10 小时），赤砚为 9 小时，声明中的比较结论与记录一致。\"}",
+          "supported": true,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 41115.78274900239,
+          "reported_usage": {
+            "prompt_tokens": 255,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 2849,
+            "total_tokens": 3104
+          }
+        },
+        {
+          "http_jsonl_line": 10,
+          "claim": "能否据此判断相同负载下的优劣：**",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": "{\"supported\": false, \"rationale\": \"检索内容中两种电池测试负载不同且未提供其他负载数据，无法据此判断相同负载下的优劣。\"}",
+          "supported": false,
+          "finish_reason": "stop",
+          "error": null,
+          "elapsed_ms": 53257.936476002214,
+          "reported_usage": {
+            "prompt_tokens": 229,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens": 3442,
+            "total_tokens": 3671
+          }
+        },
+        {
+          "http_jsonl_line": 11,
+          "claim": "**结论**：不能",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": null,
+          "supported": null,
+          "finish_reason": null,
+          "error": "CancelledError",
+          "elapsed_ms": 26717.209482994804,
+          "reported_usage": null
+        },
+        {
+          "http_jsonl_line": 12,
+          "claim": "**原因**：两个测试的负载功率不同（分别为 8 W 和 5 W），且两条记录均明确说明“没有给出其他负载下的运行时长”[证据1][证据2]",
+          "context": "[片段1] 赤砚电池模块续航记录。持续负载功率为 8 W 时，记录的运行时长为 9 小时。本记录没有给出其他负载下的运行时长。\n\n[片段2] 芦序电池模块续航记录。持续负载功率为 5 W 时，记录的运行时长为 600 分钟。本记录没有给出其他负载下的运行时长。",
+          "content": null,
+          "supported": null,
+          "finish_reason": null,
+          "error": "CancelledError",
+          "elapsed_ms": 6321.5012999935425,
+          "reported_usage": null
+        }
+      ]
+    }
+  ],
+  "cost_limits": [
+    "H0 stopped at 180 seconds; uncompleted work remains unknown.",
+    "Judge duration sums overlap at concurrency 2 and are not wall time.",
+    "Returned judge completion tokens: H0 32709 plus unknown cancelled work; H1 35060. No total token-reduction claim.",
+    "Four non-question warmups excluded from the 44 model QA HTTP count."
+  ]
+}

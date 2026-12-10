@@ -11,6 +11,8 @@
 项目默认领域无关（`DOMAIN_PROFILE=general`），使用本地 Ollama 与 Qwen3.5:9b 模型，知识库和
 会话数据均可在本机运行，适合内网、离线环境和需要保护技术资料的场景。
 
+个人部署默认采用 LangGraph、Milvus Lite、BGE-M3 混合检索和本地 Ollama Qwen3.5:9b。Fast 和 Thinking 共用证据选择，证据完备的数值比较直接计算，开放问题由模型按保留的证据作答。新部署使用示例环境中的 `RAG_ARCHITECTURE=personal`。现有部署如果省略此项，兼容的本地通用配置自动采用个人策略，并尊重已有单项设置。需要完整恢复原单项配置时设 `RAG_ARCHITECTURE=configured` 后重启。[架构配置](docs/specs/fixed-personal-rag/design.md) · [实测耗时、合格率与已知限制](docs/specs/fixed-personal-rag/validation.md)
+
 ## 核心能力
 
 - **双问答模式**：Thinking 模式执行完整 LangGraph 流程，Fast 模式复用同一检索工作流后直接生成
@@ -144,8 +146,10 @@ chmod +x run.sh stop.sh
 ./run.sh --profile local
 ```
 
-首次启动按 `uv.lock` 与根 npm lock 同步依赖。模型资产由 `deploy.sh` / 专用下载脚本显式准备；
-脚本默认只监听 loopback，不用于公网生产。
+首次启动按 `pyproject.toml`、`uv.lock` 与根 npm lock 同步依赖。本地 BGE-M3 所需的
+FlagEmbedding 会随 `local-models` 自动安装并在后端启动前做轻量完整性检查，不需要也不应单独
+`pip install`。BGE-M3 权重是另一类模型资产，由 `deploy.sh` / 专用下载脚本显式准备；脚本默认只
+监听 loopback，不用于公网生产。
 
 启动完成后访问：
 
@@ -218,7 +222,7 @@ curl -X POST http://localhost:8000/api/chat \
 安装后端与测试依赖：
 
 ```bash
-# 本地推理部署（含 torch/embedding/reranker 本地权重）：
+# 本地推理部署（含 torch、FlagEmbedding 等本地推理依赖；模型权重另行准备）：
 uv sync --frozen --extra dev --extra local-models
 # 或 API-only 部署（零 torch，embedding 走 DashScope API）：
 # uv sync --frozen --extra dev --extra api-only
@@ -275,6 +279,8 @@ Ollama、uv 和 Node 必须预先从受信渠道安装；脚本不会执行远�
 ```
 
 `deploy.sh` 会预热 BGE-M3、Reranker、Ollama 模型、Python 依赖和 `web/dist`。
+`local-models` frozen sync 会自动安装锁定的 FlagEmbedding；随后脚本在任何模型下载、前端构建或
+systemd 操作前验证其版本、payload、`BGEM3FlagModel` 导入和 adapter API 签名。
 其中 Reranker 会保存到 `models/local_models/reranker/...`，避免离线环境依赖
 用户级 Hugging Face cache。BGE-M3 下载器会校验训练好的 sparse/ColBERT heads；
 ColPali 不属于默认部署资产，只有显式运行 `scripts/download_colpali.py` 才会准备。
@@ -297,7 +303,7 @@ ColPali 不属于默认部署资产，只有显式运行 `scripts/download_colpa
 默认生成 `offline_bundle.tar.gz`。包绑定构建机的 OS/版本、架构、Python patch 与 ABI，包含：
 
 - 项目代码与 `web/dist` 前端静态构建产物
-- bundled uv、专用 uv cache、`uv.lock` 与平台 metadata
+- bundled uv、含锁定 FlagEmbedding 闭包的专用 uv cache、`uv.lock` 与平台 metadata
 - `models/local_models/` 下的 Embedding、Reranker、Ollama 模型目录快照
 - `SHA256SUMS` 和 `install_offline.sh`
 
@@ -310,7 +316,8 @@ cd offline_bundle
 ```
 
 目标机仍需预先具备基础系统能力：`python3`、可用的 `ollama` 可执行文件，以及可选的
-系统共享库。安装器会先校验全量 SHA-256 与平台/ABI，再执行 `uv sync --frozen --offline`。
+系统共享库。构建器先在隔离 cache venv 中导入验证 FlagEmbedding；安装器会校验全量 SHA-256 与
+平台/ABI，执行 `uv sync --frozen --offline`，并在目标 venv 再验一次，全程不联网解析。
 升级必须停服并显式增加 `--upgrade`，详细流程见 [Offline deployment](docs/deployment/offline.md)。
 
 启动 Ollama 时请设置：
@@ -402,6 +409,7 @@ location /rag/ {
 | `RERANKER_CANDIDATE_TOP_K` | `10` | Dense 与当前 sparse backend 各自送入 RRF 的候选数 |
 | `RERANKER_TOP_K` | `5` | 调用方未指定 `top_k` 时的最终默认结果数 |
 | `RERANKER_BATCH_SIZE` | `4`（`.env.example`） | 重排序批大小；未设置环境变量时代码回退值为 `8` |
+| `RERANKER_SCORE_CACHE_SIZE` | `0` | 精确问题/模型输入评分复用容量，最大 16384；0 同时关闭缓存和批内去重，2048 供本地评测后按需启用 |
 | `RETRIEVAL_WORKFLOW_ENABLED` | `true` | 统一 Fast/Thinking/MCP 的自适应计划、纠正重试与终止语义；设 `false` 回滚旧检索路径 |
 | `RETRIEVAL_CANDIDATE_FUNNEL_ENABLED` | `false` | 独立 candidate/rerank/selection/final 预算实验；控制实验未过质量门禁，默认关闭 |
 | `CONTEXTUAL_INDEX_ENABLED` | `false` | 使用 bounded `index_text` + 原始 `display_text`；只允许在新 collection 上开启 |
@@ -575,10 +583,14 @@ Cross-Encoder 会增加检索延迟和内存占用，如需关闭设 `RERANKER_E
 启用后（默认），检索 API 会返回：
 
 - `retrieval_score`：RRF 融合后的召回分数
-- `rerank_score`：Cross-Encoder 相关性分数
+- `rerank_score`：Cross-Encoder 原始 logit，可为负数；转换为概率尺度时只应用一次 sigmoid，不能直接当成 0..1 概率
 - `rerank_applied`：本次是否成功应用重排
 
-模型加载失败时系统会保留 RRF 顺序并标记 `rerank_applied=false`，不会中断检索。
+模型加载或预测失败、评分批次不完整或含非有限数时，系统保留 RRF 顺序并标记
+`rerank_applied=false`，清除旧重排分数；未知为 `null`，不会补成 0。瞬时预测故障的结果
+不进入完整缓存，下一请求仍可恢复评分。重排输出保留本次候选 id 和独立元数据。
+精确评分缓存默认关闭，只保存摘要键和有限数值；更换模型实例自动失效，原地修改
+权重、tokenizer、激活或 adapter 后需调用 `clear_score_cache()` 或重建实例。
 运行状态可通过 `/api/admin/health` 查看：`cold` 表示尚未下载，`ready` 表示已缓存但
 尚未加载，`healthy` 表示已加载，`degraded` 表示加载失败。
 
@@ -703,7 +715,11 @@ uv run --frozen python scripts/run_benchmark.py \
 | HotpotQA | 0.917→0.917 | 1.000→1.000 | 0.915→0.919 | 169.5→141.8 | 210→90 |
 | MS MARCO judged | 0.900→0.900 | 0.729→0.758 | 0.773→0.795 | 135.6→105.5 | 140→60 |
 
-AB/BA 的主质量指标完全一致，四个数据集均通过质量损失 `≤0.02`、P95 增幅
+以上为 2026-07-17 的历史实现记录。2026-10-03 修正重排 raw-logit 契约后，旧 weak/accept
+与质量基线须重新生成；不能直接作为当前版本的质量证明。见
+[本轮研究与验证](docs/specs/rerank-quality-performance/validation.md)。
+
+当时 AB/BA 的主质量指标完全一致，四个数据集均通过质量损失 `≤0.02`、P95 增幅
 `≤25%` 的 promotion gate，因此共享 `RetrievalWorkflow` 默认开启。主模型权重没有变化；
 收益来自一次查询表示复用、问题类型计划、authority/reranker 排序保护、filter fail-closed
 和一致的证据选择/拒答边界。
@@ -712,6 +728,16 @@ MS MARCO 只统计 20 个同时具有有效答案和 selected passage 的可评�
 `No Answer Present.` 行的最后一条无关 passage 当作 ground truth，现已由生成器与数据契约测试永久拒绝。
 
 完整隔离实验：
+
+现有本地重排权重可先进行 CPU 组件对照，分别记录模型加载、首次批次、缓存冷/热、候选重叠、
+正文更新和问题更新；输出目录必须是新目录。结果不代表整条 RAG 或 GPU 加速比例：
+
+```bash
+uv run --frozen python scripts/run_reranker_study.py \
+  --model models/local_models/reranker/bge-reranker-v2-m3 \
+  --dataset data/benchmark/builtin_general.yaml \
+  --output /tmp/rag-reranker-study --repeats 2 --threads 2 --top-k 4
+```
 
 ```bash
 uv run --frozen python scripts/run_paired_benchmark.py \
@@ -883,7 +909,7 @@ web/               Vue 3 + Vite + TS + Pinia 前端
 tests/             单元、进程内 E2E、性能、前端 E2E、API 与全链路测试
 docs/              HTTP API、MCP、技术报告、specs/（需求-设计-评审）与评审模板
 scripts/           eval/replay、paired/matrix/public benchmark、负载测试与本地模型准备
-utils/             log_utils / env_utils / print_utils / think_tag_utils
+utils/             log_utils / env_utils / think_tag_utils
 data/              运行时 SQLite、Milvus Lite、RAPTOR/视觉索引与 benchmark/eval 数据
 ```
 

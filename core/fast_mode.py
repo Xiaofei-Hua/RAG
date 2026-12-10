@@ -20,14 +20,20 @@ from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from core.local_rag_generation import UNAVAILABLE_ANSWER, finalize_answer, generation_chain
+from core import request_budget as work
+from core.local_rag_generation import UNAVAILABLE_ANSWER, bounded_inputs, generation_chain
+from core.model_steps import amodel_step, model_step
 from core.prompts.profile_prompts import GENERATE_HUMAN_PROMPT, GENERATE_SYSTEM_PROMPT
-from core.retrieval.evidence import documents_to_evidence
-from core.segmented_generation import generation_outcome, segmented_enabled, stream_answer
+from core.rag_architecture import enabled as rag_enabled
+from core.rag_architecture import model_identity
+from core.request_scope import request_scope
+from core.retrieval.comparison import fast_comparison_plan_enabled
+from core.segmented_generation import generation_outcome
+from core.workflow_steps import adrive, drive
 from models.local_model_queue import BUSY_ANSWER, ModelBusyError
 from models.local_rag_policy import bounded_local_rag
 from utils.log_utils import log
-from utils.think_tag_utils import strip_think_tags
+from utils.think_tag_utils import IncrementalThinkFilter, strip_think_tags
 
 __all__ = [
     "FastModeResult",
@@ -48,57 +54,121 @@ class FastModeResult:
     retrieval_time_ms: float
     generation_time_ms: float
     retrieval_diagnostics: dict[str, Any] | None = None
-    generation_outcome: dict[str, Any] | None = field(
-        default_factory=lambda: generation_outcome(False, "retrieval_terminal")
+    answer_validation: dict[str, Any] | None = None
+    request_cost: dict | None = field(default_factory=work.snapshot)
+    generation_outcome: dict[str, Any] | None = None
+
+    def __post_init__(self):
+        if self.answer:
+            work.mark_checked_body()
+            self.request_cost = work.snapshot("pre_publish")
+
+
+def _finalize_answer(answer, documents):
+    from agent.guardrails.manager import GuardrailManager
+    from core.retrieval.corrections import add_conflict_notice
+    from core.retrieval.evidence import documents_to_evidence
+
+    answer = add_conflict_notice(answer, documents_to_evidence(documents))
+
+    try:
+        work.check_active()
+        verdict = GuardrailManager().finalize_output(
+            answer,
+            sources=[str(doc.metadata.get("source", "")) for doc in documents],
+            numbered_evidence=True,
+            grounding_assessment={
+                "raw_score": None,
+                "total": None,
+                "judged": 0,
+                "unknown": None,
+                "coverage": None,
+                "degraded": True,
+                "reason": "fast_mode",
+            },
+        )
+        work.check_active()
+        return verdict
+    except work.BudgetExceeded:
+        verdict = GuardrailManager.unavailable_output()
+        verdict.sanitized_content = work.SAFE_BUDGET_MESSAGE
+        return verdict
+    except Exception as exc:
+        log.warning("Fast output check unavailable: {}", type(exc).__name__)
+        return GuardrailManager.unavailable_output()
+
+
+def _planned_result(query, documents, kept_documents, diagnostics, retrieval_ms):
+    if not fast_comparison_plan_enabled():
+        return None
+    started = time.perf_counter()
+    try:
+        work.check_active()
+        from core.prompts.domain_profile import get_active_profile
+        from core.retrieval.comparison_plan import (
+            build_comparison_plan,
+            comparison_profile_supported,
+            render_comparison_plan,
+        )
+        from core.retrieval.evidence import documents_to_evidence
+
+        if (
+            not comparison_profile_supported(get_active_profile())
+            or len(documents) != len(kept_documents)
+            or any(a.page_content != b.page_content for a, b in zip(documents, kept_documents))
+        ):
+            return None
+        plan = build_comparison_plan(query, documents_to_evidence(kept_documents))
+        if plan is None:
+            return None
+        answer = render_comparison_plan(plan)
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
+    except Exception as exc:
+        log.warning("Fast comparison delivery unavailable: {}", type(exc).__name__)
+        return None
+    verdict = _finalize_answer(answer, kept_documents)
+    return FastModeResult(
+        answer=verdict.sanitized_content,
+        sources=_docs_to_sources(kept_documents),
+        retrieval_count=len(kept_documents),
+        retrieval_time_ms=retrieval_ms,
+        generation_time_ms=(time.perf_counter() - started) * 1000,
+        answer_validation=verdict.metadata["answer_validation"],
+        retrieval_diagnostics=diagnostics,
     )
 
 
-def _terminal_message(state: str) -> str:
-    if state == "conflict":
-        return "检索到的资料存在无法自动消解的版本冲突，请指定适用版本或权威来源后重试。"
-    if state == "weak":
-        return "现有资料不足以可靠回答该问题，请补充更具体的范围、标识符或相关文档。"
-    from core.prompts.domain_profile import get_active_profile
+def _retrieval_backend(top_k, filter_expr):
+    from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
 
-    return get_active_profile().empty_context_message
+    if retrieval_workflow_enabled():
+        return get_retrieval_workflow(), {"final_k": top_k, "filter_expr": filter_expr}, True
+    from core.retrieval.hybrid_retriever import get_hybrid_retriever
+
+    return get_hybrid_retriever, {"top_k": top_k, "filter_expr": filter_expr}, False
 
 
 def _retrieve_sync(query: str, top_k: int, filter_expr: str | None = None):
-    from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
-
-    if retrieval_workflow_enabled():
-        result = get_retrieval_workflow().retrieve(
-            query,
-            final_k=top_k,
-            filter_expr=filter_expr,
-        )
+    backend, options, workflow = _retrieval_backend(top_k, filter_expr)
+    if workflow:
+        result = backend.retrieve(query, **options)
         return result.documents, result
-    from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-    return get_hybrid_retriever().retrieve(
-        query,
-        top_k=top_k,
-        filter_expr=filter_expr,
-    ), None
+    try:
+        return work.run("retrieval", backend().retrieve, query, **options), None
+    except work.BudgetExceeded:
+        return [], None
 
 
 async def _retrieve_async(query: str, top_k: int, filter_expr: str | None = None):
-    from core.retrieval.workflow import get_retrieval_workflow, retrieval_workflow_enabled
-
-    if retrieval_workflow_enabled():
-        result = await get_retrieval_workflow().aretrieve(
-            query,
-            final_k=top_k,
-            filter_expr=filter_expr,
-        )
+    backend, options, workflow = _retrieval_backend(top_k, filter_expr)
+    if workflow:
+        result = await backend.aretrieve(query, **options)
         return result.documents, result
-    from core.retrieval.hybrid_retriever import get_hybrid_retriever
-
-    return await get_hybrid_retriever().aretrieve(
-        query,
-        top_k=top_k,
-        filter_expr=filter_expr,
-    ), None
+    try:
+        return await work.await_run("retrieval", backend().aretrieve, query, **options), None
+    except work.BudgetExceeded:
+        return [], None
 
 
 def _format_context(documents) -> str:
@@ -115,40 +185,126 @@ def _format_context(documents) -> str:
     return context
 
 
-def _prepare_documents(documents, query="", model=None):
+def _prepare_documents(documents, query=""):
+    from core.retrieval.coverage import MIN_RELEVANCE, evidence_relevance
     from core.retrieval.evidence import (
-        documents_to_evidence,
+        document_to_evidence,
         evidence_to_document,
+        is_valid_evidence,
         prepare_evidence,
     )
 
-    evidence = documents_to_evidence(documents)
-    if query and segmented_enabled(model, query):
-        from core.procedure_generation import select_procedure_evidence
+    def supported(item):
+        value = evidence_relevance(evidence_to_document(item))
+        return value is not None and value >= MIN_RELEVANCE
 
-        evidence = select_procedure_evidence(evidence, query)
+    evidence = [document_to_evidence(doc, verify_retained_score=True) for doc in documents]
+    if query:
+        from core.segmented_generation import segmented_enabled
+
+        if segmented_enabled(question=query):
+            from core.procedure_generation import select_procedure_evidence
+
+            evidence = select_procedure_evidence(evidence, query)
     prepared = prepare_evidence(evidence, token_budget=2048)
+    if (
+        not prepared["publication"]["reason"]
+        and (
+            prepared["truncated"]
+            or any(item["metadata"].get("child_evidence") for item in evidence)
+        )
+        and not any(item["metadata"].get("facet_support") for item in evidence)
+        and not any(supported(item) for item in prepared["evidence"])
+    ):
+        support, others = [], []
+        for item in evidence:
+            child = item["metadata"].get("child_evidence")
+            if supported(item):
+                support.append(item)
+            elif is_valid_evidence(child) and supported(child):
+                support.append(child)
+            else:
+                others.append(item)
+        if support:
+            prepared = prepare_evidence(support + others, token_budget=2048)
     kept_documents = [evidence_to_document(item) for item in prepared["evidence"]]
-    return prepared["context"], kept_documents
+    return prepared["context"], kept_documents, prepared.get("publication")
+
+
+def _terminal_result(state, documents, diagnostics, retrieval_ms, question=""):
+    from core.generation import terminal_notice
+    from core.prompts.domain_profile import get_active_profile
+    from core.retrieval.evidence import documents_to_evidence, evidence_to_document
+
+    answer, cited, unavailable = terminal_notice(
+        question,
+        state,
+        diagnostics or {},
+        documents_to_evidence(documents),
+        empty=get_active_profile().empty_context_message,
+        weak="现有资料不足以可靠回答该问题，请补充更具体的范围、标识符或相关文档。",
+    )
+    if unavailable:
+        diagnostics = {**(diagnostics or {}), "degraded": True, "max_relevance": None}
+    if cited is not None:
+        documents = [evidence_to_document(item) for item in cited]
+    return FastModeResult(
+        answer,
+        _docs_to_sources(documents),
+        len(documents),
+        retrieval_ms,
+        0,
+        retrieval_diagnostics=diagnostics,
+    )
+
+
+def _packed_diagnostics(documents, workflow_result, publication):
+    from core.generation import coverage_after_packing
+    from core.retrieval.corrective import evaluate_evidence
+
+    diagnostics = coverage_after_packing(
+        documents, workflow_result.diagnostics if workflow_result is not None else None, publication
+    )
+    plan = getattr(workflow_result, "plan", None)
+    if plan is None or not diagnostics or (publication and publication.get("reason")):
+        return diagnostics
+    corrections = diagnostics.get("corrections") or {}
+    if corrections.get("standalone") and any(
+        d.metadata.get("correction_standalone") is True
+        and d.metadata.get("correction_match") == "exact"
+        and d.metadata.get("correction_id") in corrections.get("ids", [])
+        for d in documents
+    ):
+        return {**diagnostics, "document_count": len(documents)}
+    decision = evaluate_evidence(documents, plan, retry_index=plan.retry_budget)
+    if diagnostics.get("should_generate") is False:
+        return {
+            **diagnostics,
+            "max_relevance": decision.max_relevance,
+            "document_count": len(documents),
+        }
+    return {
+        **diagnostics,
+        "state": decision.state.value,
+        "should_generate": decision.should_generate,
+        "degraded": diagnostics.get("degraded", False) or decision.degraded,
+        "document_count": len(documents),
+        "max_relevance": decision.max_relevance,
+    }
 
 
 def _docs_to_sources(documents) -> list[dict[str, Any]]:
     """Convert retrieved Documents to source dicts for API response."""
+    from core.retrieval.citations import citation_snapshot
+
     sources = []
     for doc in documents:
         meta = getattr(doc, "metadata", None) or {}
-        content = doc.page_content if hasattr(doc, "page_content") else str(doc)
-        sources.append(
-            {
-                "content": content[:500],
-                "source": meta.get("source"),
-                "title": meta.get("title"),
-                "score": meta.get("score"),
-                "retrieval_score": meta.get("retrieval_score"),
-                "rerank_score": meta.get("rerank_score"),
-                "rerank_applied": bool(meta.get("rerank_applied", False)),
-            }
-        )
+        try:
+            content = doc.page_content
+        except AttributeError:
+            content = str(doc)
+        sources.append(citation_snapshot(content, meta, score=meta.get("score")))
     return sources
 
 
@@ -161,15 +317,15 @@ def _get_chain(llm: BaseChatModel):
     global _chain
     if bounded_local_rag(llm):
         return generation_chain(llm)
-    if _chain is None:
-        prompt = ChatPromptTemplate.from_messages(
-            [
-                ("system", GENERATE_SYSTEM_PROMPT),
-                ("human", _FAST_HUMAN_PROMPT),
-            ]
-        )
-        _chain = prompt | llm | StrOutputParser()
-    return _chain
+    cached = _chain
+    if cached is not None and cached[0] is llm:
+        return cached[1]
+    from models.llm_models import bind_task_policy
+
+    prompt, _ = _get_prompt(llm)
+    chain = prompt | bind_task_policy(llm, "fast", source=llm) | StrOutputParser()
+    _chain = (llm, chain)
+    return chain
 
 
 # Cache for the streaming prompt chain (no StrOutputParser — we iterate chunks directly)
@@ -181,334 +337,240 @@ _stream_prompt = ChatPromptTemplate.from_messages(
 )
 
 
-def fast_generate(
-    query: str,
-    top_k: int = 3,
-    *,
-    filter_expr: str | None = None,
-) -> FastModeResult:
-    """
-    Fast mode: direct retrieve + generate (synchronous).
-    Uses /no_think to suppress Qwen3 reasoning for lower latency.
+def _prompt_values(question, context, kept_documents):
+    from core.prompts.evidence_answer import correction_prompt_options
 
-    Args:
-        query: User question
-        top_k: Number of documents to retrieve
+    options = correction_prompt_options(
+        getattr(doc, "metadata", None) or {} for doc in kept_documents
+    )
+    values = {"question": question, "context": context, **options}
+    if all(
+        rag_enabled(flag)
+        for flag in ("FAST_NUMERIC_COMPARISON_ENABLED", "FAST_EVIDENCE_LED_ANSWER_ENABLED")
+    ):
+        try:
+            from core.retrieval.evidence import documents_to_evidence
 
-    Returns:
-        FastModeResult with answer, sources, and timing info
-    """
-    # --- Retrieve ---
-    t0 = time.perf_counter()
-    documents, workflow_result = _retrieve_sync(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
+            values["fast_kept_evidence"] = documents_to_evidence(kept_documents)
+        except Exception as exc:
+            log.warning("Fast numeric evidence unavailable: {}", type(exc).__name__)
+    return values
 
-    log.info(f"Fast mode retrieval: {len(documents)} docs, {retrieval_ms:.0f}ms")
 
+def _get_prompt(_llm: BaseChatModel):
+    """Build Fast rules and report whether the candidate template is usable."""
+    from core.prompts.evidence_answer import build_evidence_answer_prompt
+
+    source = model_identity(_llm)
+    enabled = {
+        key: rag_enabled(flag, **source)
+        for key, flag in (
+            ("fast_citation_rules", "FAST_CITATION_PROMPT_ENABLED"),
+            ("fast_answer_contract", "FAST_ANSWER_CONTRACT_ENABLED"),
+            ("fast_query_reread", "FAST_QUERY_REREAD_ENABLED"),
+            ("fast_evidence_led_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
+            ("fast_evidence_comparison_rules", "FAST_EVIDENCE_LED_ANSWER_ENABLED"),
+        )
+    }
+    return build_evidence_answer_prompt(
+        enabled=enabled,
+        compact=rag_enabled("FAST_COMPACT_EVIDENCE_ENABLED", **source),
+        numeric=rag_enabled("FAST_NUMERIC_COMPARISON_ENABLED", **source),
+        fallback=_stream_prompt,
+        **source,
+    )
+
+
+def _prepare_generation(query, documents, workflow_result, retrieval_ms):
     if workflow_result is not None and not workflow_result.should_generate:
-        return FastModeResult(
-            answer=_terminal_message(workflow_result.state.value),
-            sources=_docs_to_sources(documents),
-            retrieval_count=len(documents),
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-            retrieval_diagnostics=workflow_result.diagnostics,
+        return _terminal_result(
+            workflow_result.state.value, documents, workflow_result.diagnostics, retrieval_ms, query
         )
 
-    if not documents:
-        from core.prompts.domain_profile import get_active_profile
+    if documents:
+        context, kept_documents, publication = _prepare_documents(documents, query)
+        diagnostics = _packed_diagnostics(kept_documents, workflow_result, publication)
+        if diagnostics is not None and diagnostics.get("should_generate") is False:
+            return _terminal_result(
+                diagnostics.get("state", "weak"), kept_documents, diagnostics, retrieval_ms, query
+            )
+        if kept_documents and context.strip():
+            planned = _planned_result(query, documents, kept_documents, diagnostics, retrieval_ms)
+            return planned if planned is not None else (context, kept_documents, diagnostics)
 
-        return FastModeResult(
-            answer=get_active_profile().empty_context_message,
-            sources=[],
-            retrieval_count=0,
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-        )
+    return _terminal_result("empty", [], None, retrieval_ms, query)
 
-    # --- Generate ---
-    from models.llm_models import get_llm
 
-    llm = get_llm()
-    context, kept_documents = _prepare_documents(documents, query, llm)
-    if not kept_documents or not context.strip():
-        from core.prompts.domain_profile import get_active_profile
-
-        return FastModeResult(
-            answer=get_active_profile().empty_context_message,
-            sources=[],
-            retrieval_count=0,
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-        )
-
-    chain = _get_chain(llm)
-
-    t1 = time.perf_counter()
-    outcome = generation_outcome()
-    try:
-        answer = chain.invoke(
-            {
-                "question": query,
-                "context": context,
-                "sources": [d.metadata.get("source", "") for d in kept_documents],
-                "evidence": documents_to_evidence(kept_documents),
-            }
-        )
-    except ModelBusyError as exc:
-        answer, outcome = BUSY_ANSWER, exc.outcome()
-    except Exception as exc:
-        if not bounded_local_rag(llm):
-            raise
-        log.warning(f"Bounded generation failed: {type(exc).__name__}")
-        answer = UNAVAILABLE_ANSWER
-        outcome = generation_outcome(False, "generation_failed")
-    if outcome["generation_complete"]:
-        answer = finalize_answer(
-            answer,
-            [d.metadata.get("source", "") for d in kept_documents],
-            [d.page_content for d in kept_documents],
-            outcome=outcome,
-        )
+def _finish_generation(
+    answer, kept_documents, diagnostics, retrieval_ms, started, *, log_time, outcome=None
+):
     answer = strip_think_tags(answer)
-    gen_ms = (time.perf_counter() - t1) * 1000
-
-    log.info(f"Fast mode generation: {len(answer)} chars, {gen_ms:.0f}ms")
-
+    verdict = _finalize_answer(answer, kept_documents) if answer else None
+    if verdict is not None:
+        answer = verdict.sanitized_content
+        if outcome and verdict.metadata.get("output_check_failed"):
+            outcome = generation_outcome(False, "output_check_failed")
+    gen_ms = (time.perf_counter() - started) * 1000
+    if log_time:
+        log.info(f"Fast mode generation: {len(answer)} chars, {gen_ms:.0f}ms")
     return FastModeResult(
         answer=answer,
         sources=_docs_to_sources(kept_documents),
         retrieval_count=len(kept_documents),
         retrieval_time_ms=retrieval_ms,
         generation_time_ms=gen_ms,
+        answer_validation=verdict.metadata["answer_validation"] if verdict else None,
         generation_outcome=outcome,
-        retrieval_diagnostics=(
-            workflow_result.diagnostics if workflow_result is not None else None
-        ),
+        retrieval_diagnostics=diagnostics,
     )
 
 
+def _prepare_retrieved(query, retrieved, start):
+    documents, workflow = retrieved
+    elapsed = (time.perf_counter() - start) * 1000
+    return _prepare_generation(query, documents, workflow, elapsed), elapsed
+
+
+def _answer_steps(query, retrieved, start, *, asynchronous):
+    from models.llm_models import get_llm
+
+    prepared, elapsed = _prepare_retrieved(query, retrieved, start)
+    if isinstance(prepared, FastModeResult):
+        return prepared
+    return (yield from _draft_steps(query, prepared, elapsed, get_llm(), asynchronous))
+
+
+def _draft_steps(query, prepared, elapsed, llm, asynchronous):
+    from core.retrieval.evidence import documents_to_evidence
+
+    context, documents, diagnostics = prepared
+    bounded = bounded_local_rag(llm)
+    outcome = generation_outcome() if bounded else None
+    chain = None if asynchronous else _get_chain(llm)
+    started = time.perf_counter()
+    try:
+        values = (
+            bounded_inputs(query, context, documents_to_evidence(documents))
+            if bounded
+            else _prompt_values(query, context, documents)
+        )
+        answer = yield "generate", chain if chain is not None else _get_chain(llm), values
+    except work.BudgetExceeded:
+        answer = work.SAFE_BUDGET_MESSAGE
+        outcome = generation_outcome(False, "budget_exceeded")
+    except ModelBusyError as exc:
+        return FastModeResult(
+            BUSY_ANSWER,
+            [],
+            0,
+            elapsed,
+            (time.perf_counter() - started) * 1000,
+            generation_outcome=exc.outcome(),
+        )
+    except Exception as exc:
+        if not bounded:
+            raise
+        log.warning("Bounded generation failed: {}", type(exc).__name__)
+        answer, outcome = UNAVAILABLE_ANSWER, generation_outcome(False, "generation_failed")
+    return _finish_generation(
+        answer, documents, diagnostics, elapsed, started, log_time=True, outcome=outcome
+    )
+
+
+@request_scope
+def fast_generate(query: str, top_k: int = 3, *, filter_expr: str | None = None) -> FastModeResult:
+    start = time.perf_counter()
+    retrieved = _retrieve_sync(query, top_k, filter_expr)
+    return drive(_answer_steps(query, retrieved, start, asynchronous=False), model_step)
+
+
+@request_scope
+async def fast_generate_async(
+    query: str, top_k: int = 3, *, filter_expr: str | None = None
+) -> FastModeResult:
+    start = time.perf_counter()
+    retrieved = await _retrieve_async(query, top_k, filter_expr)
+    return await adrive(_answer_steps(query, retrieved, start, asynchronous=True), amodel_step)
+
+
+def _done_event(result):
+    data = {
+        "type": "done",
+        "full_response": result.answer,
+        "sources": result.sources,
+        "processing_time_ms": result.retrieval_time_ms + result.generation_time_ms,
+        "request_cost": result.request_cost,
+    }
+    if result.generation_outcome is not None:
+        data["generation_outcome"] = result.generation_outcome
+    if result.retrieval_diagnostics is not None:
+        data["retrieval_diagnostics"] = result.retrieval_diagnostics
+    if result.answer_validation is not None:
+        data["answer_validation"] = result.answer_validation
+    return data
+
+
+@request_scope
 async def fast_generate_stream(
     query: str,
     top_k: int = 3,
     *,
     filter_expr: str | None = None,
 ) -> AsyncIterator[dict[str, Any]]:
-    """
-    Fast mode: direct retrieve + streaming generate.
-
-    Yields SSE-style event dicts:
-        {"type": "status", ...}
-        {"type": "token", "content": ...}
-        {"type": "sources", "data": [...]}
-        {"type": "done", ...}
-
-    Args:
-        query: User question
-        top_k: Number of documents to retrieve
-    """
-    # --- Retrieve ---
+    """Emit status while drafting and publish only checked text."""
     t0 = time.perf_counter()
-    documents, workflow_result = await _retrieve_async(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
-
-    log.info(f"Fast mode retrieval: {len(documents)} docs, {retrieval_ms:.0f}ms")
-
-    if workflow_result is not None and not workflow_result.should_generate:
-        terminal = _terminal_message(workflow_result.state.value)
-        yield {"type": "token", "content": terminal}
-        yield {
-            "type": "done",
-            "full_response": terminal,
-            "sources": _docs_to_sources(documents),
-            "processing_time_ms": retrieval_ms,
-            "generation_outcome": generation_outcome(False, "retrieval_terminal"),
-            "retrieval_diagnostics": workflow_result.diagnostics,
-        }
+    retrieved = await _retrieve_async(query, top_k, filter_expr)
+    prepared, retrieval_ms = _prepare_retrieved(query, retrieved, t0)
+    if isinstance(prepared, FastModeResult):
+        yield {"type": "token", "content": prepared.answer}
+        yield _done_event(prepared)
         return
-
-    if not documents:
-        from core.prompts.domain_profile import get_active_profile
-
-        empty_msg = get_active_profile().empty_context_message
-        yield {"type": "token", "content": empty_msg}
-        # full_response must carry the same message as the non-streaming
-        # path's `answer` (fast_generate), not an empty string (B5).
-        yield {
-            "type": "done",
-            "full_response": empty_msg,
-            "sources": [],
-            "processing_time_ms": retrieval_ms,
-            "generation_outcome": generation_outcome(False, "retrieval_terminal"),
-        }
-        return
-
-    from models.llm_models import get_llm
-
-    llm = get_llm()
-    context, kept_documents = _prepare_documents(documents, query, llm)
-    if not kept_documents or not context.strip():
-        from core.prompts.domain_profile import get_active_profile
-
-        empty_msg = get_active_profile().empty_context_message
-        yield {"type": "token", "content": empty_msg}
-        yield {
-            "type": "done",
-            "full_response": empty_msg,
-            "sources": [],
-            "processing_time_ms": retrieval_ms,
-            "generation_outcome": generation_outcome(False, "retrieval_terminal"),
-        }
-        return
+    context, kept_documents, diagnostics = prepared
 
     # --- Stream generate ---
-    bounded = bounded_local_rag(llm)
-    chain = generation_chain(llm) if bounded else _stream_prompt | llm
-
-    t1 = time.perf_counter()
-    full_response = ""
-    outcome = generation_outcome()
-    segmented = segmented_enabled(llm, query)
-    inputs = {
-        "question": query,
-        "context": context,
-        "sources": [d.metadata.get("source", "") for d in kept_documents],
-        "evidence": documents_to_evidence(kept_documents),
-    }
-    contexts = [d.page_content for d in kept_documents]
-    try:
-        if segmented:
-            from agent.guardrails.manager import GuardrailManager
-
-            async for event in stream_answer(
-                llm, inputs, GuardrailManager().check_output, contexts
-            ):
-                if event["type"] == "token":
-                    yield event
-                else:
-                    full_response = event["full_response"]
-                    outcome = event["generation_outcome"]
-        else:
-            async for chunk in chain.astream(inputs):
-                content = str(chunk) if bounded else getattr(chunk, "content", "")
-                if content:
-                    full_response += content
-                    if not bounded:
-                        yield {"type": "token", "content": content}
-    except ModelBusyError as exc:
-        full_response, outcome = BUSY_ANSWER, exc.outcome()
-        yield {"type": "token", "content": full_response}
-        segmented = True
-    except Exception:
-        if not bounded:
-            raise
-        full_response = UNAVAILABLE_ANSWER
-        outcome = generation_outcome(False, "generation_failed")
-    if bounded and not segmented:
-        if outcome["generation_complete"]:
-            full_response = finalize_answer(full_response, inputs["sources"], contexts, outcome)
-        yield {"type": "token", "content": full_response}
-    gen_ms = (time.perf_counter() - t1) * 1000
-
-    full_response = strip_think_tags(full_response)
-
-    log.info(f"Fast mode stream done: {len(full_response)} chars, {gen_ms:.0f}ms")
-
-    yield {
-        "type": "done",
-        "full_response": full_response,
-        "sources": _docs_to_sources(kept_documents),
-        "processing_time_ms": retrieval_ms + gen_ms,
-        "generation_outcome": outcome,
-        **(
-            {"retrieval_diagnostics": workflow_result.diagnostics}
-            if workflow_result is not None
-            else {}
-        ),
-    }
-
-
-async def fast_generate_async(
-    query: str,
-    top_k: int = 3,
-    *,
-    filter_expr: str | None = None,
-) -> FastModeResult:
-    """Native async fast mode for non-streaming API calls."""
-    t0 = time.perf_counter()
-    documents, workflow_result = await _retrieve_async(query, top_k, filter_expr)
-    retrieval_ms = (time.perf_counter() - t0) * 1000
-    if workflow_result is not None and not workflow_result.should_generate:
-        return FastModeResult(
-            answer=_terminal_message(workflow_result.state.value),
-            sources=_docs_to_sources(documents),
-            retrieval_count=len(documents),
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-            retrieval_diagnostics=workflow_result.diagnostics,
-        )
-    if not documents:
-        from core.prompts.domain_profile import get_active_profile
-
-        return FastModeResult(
-            answer=get_active_profile().empty_context_message,
-            sources=[],
-            retrieval_count=0,
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-        )
-
-    from models.llm_models import get_llm
+    from models.llm_models import bind_task_policy, get_llm
 
     llm = get_llm()
-    context, kept_documents = _prepare_documents(documents, query, llm)
-    if not kept_documents or not context.strip():
-        from core.prompts.domain_profile import get_active_profile
-
-        return FastModeResult(
-            answer=get_active_profile().empty_context_message,
-            sources=[],
-            retrieval_count=0,
-            retrieval_time_ms=retrieval_ms,
-            generation_time_ms=0,
-        )
+    if bounded_local_rag(llm):
+        yield {"type": "status", "message": "正在生成并核验回答..."}
+        result = await adrive(_draft_steps(query, prepared, retrieval_ms, llm, True), amodel_step)
+        yield {"type": "token", "content": result.answer}
+        yield _done_event(result)
+        return
+    prompt, _ = _get_prompt(llm)
+    chain = prompt | bind_task_policy(llm, "fast", source=llm)
 
     t1 = time.perf_counter()
-    outcome = generation_outcome()
+    parser = IncrementalThinkFilter()
+    full_response = ""
+    yield {"type": "status", "message": "正在生成并核验回答..."}
     try:
-        answer = await _get_chain(llm).ainvoke(
-            {
-                "question": query,
-                "context": context,
-                "sources": [d.metadata.get("source", "") for d in kept_documents],
-                "evidence": documents_to_evidence(kept_documents),
-            }
-        )
-    except ModelBusyError as exc:
-        answer, outcome = BUSY_ANSWER, exc.outcome()
-    except Exception as exc:
-        if not bounded_local_rag(llm):
-            raise
-        log.warning(f"Bounded generation failed: {type(exc).__name__}")
-        answer = UNAVAILABLE_ANSWER
-        outcome = generation_outcome(False, "generation_failed")
-    if outcome["generation_complete"]:
-        answer = finalize_answer(
-            answer,
-            [d.metadata.get("source", "") for d in kept_documents],
-            [d.page_content for d in kept_documents],
-            outcome=outcome,
-        )
-    answer = strip_think_tags(answer)
-    generation_ms = (time.perf_counter() - t1) * 1000
-    return FastModeResult(
-        answer=answer,
-        sources=_docs_to_sources(kept_documents),
-        retrieval_count=len(kept_documents),
-        retrieval_time_ms=retrieval_ms,
-        generation_time_ms=generation_ms,
-        generation_outcome=outcome,
-        retrieval_diagnostics=(
-            workflow_result.diagnostics if workflow_result is not None else None
-        ),
+        async for chunk in work.stream_run(
+            "generate", lambda: chain.astream(_prompt_values(query, context, kept_documents))
+        ):
+            if hasattr(chunk, "content") and chunk.content:
+                full_response += parser.push(str(chunk.content))
+        full_response += parser.finish()
+    except work.BudgetExceeded:
+        full_response = work.SAFE_BUDGET_MESSAGE
+    gen_ms = (time.perf_counter() - t1) * 1000
+
+    full_response = full_response.strip()
+
+    if not full_response:
+        yield {"type": "error", "message": "模型未返回可展示内容，请重试"}
+        return
+
+    verdict = _finalize_answer(full_response, kept_documents)
+    full_response = verdict.sanitized_content
+    result = FastModeResult(
+        full_response,
+        _docs_to_sources(kept_documents),
+        len(kept_documents),
+        retrieval_ms,
+        gen_ms,
+        retrieval_diagnostics=diagnostics,
+        answer_validation=verdict.metadata["answer_validation"],
     )
+    yield {"type": "token", "content": full_response}
+    yield _done_event(result)

@@ -1,0 +1,669 @@
+{
+  "schema_version": 1,
+  "metric_semantics_version": 2,
+  "before": {
+    "code": "786f09bdc67324b4e41b",
+    "ollama": {
+      "configured": "qwen3:14b",
+      "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+      "loaded": []
+    },
+    "embedding": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+      "weight_files": 1
+    },
+    "reranker": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+      "weight_files": 1
+    }
+  },
+  "hardware_before": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 20,
+    "python": "3.13.5",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 2038 MiB, 6 %"
+  },
+  "dataset": {
+    "cases": [
+      {
+        "id": "fact",
+        "query": "根据文档，晨星泵的额定压力是多少？",
+        "keywords": [
+          "1.8"
+        ],
+        "sources": [
+          "晨星泵.txt"
+        ]
+      },
+      {
+        "id": "comparison",
+        "query": "比较晨星泵和暮云泵的额定压力，并分别给出数值。",
+        "keywords": [
+          "1.8",
+          "2.4"
+        ],
+        "sources": [
+          "晨星泵.txt",
+          "暮云泵.txt"
+        ]
+      },
+      {
+        "id": "unanswerable",
+        "query": "根据现有资料，晨星泵的采购价格是多少？",
+        "unanswerable": true
+      },
+      {
+        "id": "multi_claim",
+        "query": "列出晨星泵的额定压力、流量、功率、工作温度、滤网检查周期、更换周期、质量及储存湿度八项参数。",
+        "keywords": [
+          "1.8",
+          "40",
+          "3.2",
+          "45",
+          "120",
+          "360",
+          "28",
+          "70"
+        ],
+        "sources": [
+          "晨星泵.txt"
+        ]
+      }
+    ],
+    "corpus": {
+      "晨星泵.txt": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+      "暮云泵.txt": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。"
+    }
+  },
+  "limits": [
+    "controlled rules, not human business blind evaluation",
+    "application-cache first pass; model/GPU cold state uncontrolled",
+    "shared Ollama external utilization unknown; small-sample p95 is descriptive"
+  ],
+  "scenarios": [
+    {
+      "mode": "fast",
+      "concurrency": 1,
+      "passes": [
+        {
+          "cache": "first_pass_application_cache",
+          "wall_ms": 18552.517702999467,
+          "summary": {
+            "attempted": 4,
+            "succeeded": 4,
+            "failed": 0,
+            "quality_evaluable": 4,
+            "quality_pass": 3,
+            "unknown": 0,
+            "quality_pass_rate_all": 0.75,
+            "quality_pass_rate_evaluable": 0.75,
+            "latency_ms": {
+              "p50": 3262.8181599975505,
+              "p95": 8800.829747000535
+            },
+            "client_checked_body_ms": {
+              "p50": 3256.404602998373,
+              "p95": 8793.084474000352
+            }
+          },
+          "samples": [
+            {
+              "case_id": "fact",
+              "quality_pass": true,
+              "ok": true,
+              "status_code": 200,
+              "latency_ms": 8800.829747000535,
+              "ttft_ms": 8793.084474000352,
+              "token_events": 1,
+              "error": "",
+              "answer": "根据文档，晨星泵的额定压力为1.8 MPa。  \n依据：[证据1] 来源=晨星泵.txt | 标题=晨星泵技术说明。额定压力为1.8 MPa。\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+              "sources": [
+                {
+                  "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+                  "source": "晨星泵.txt",
+                  "title": null,
+                  "score": 0.998138800748298,
+                  "retrieval_score": 0.01639344262295082,
+                  "rerank_score": 6.284671306610107,
+                  "rerank_applied": true,
+                  "document_id": "b82e1c65",
+                  "ingestion_generation": "142728949ad94d43b712e93054ff98e6",
+                  "file_hash": "f06f43b1901393527120085ab64ee44c790bf188b8ea33e7e28c9aa1b39e9a9b",
+                  "chunk_id": "938db4d3d29b980b1ee5c68cee3b4ffe",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                },
+                {
+                  "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+                  "source": "暮云泵.txt",
+                  "title": null,
+                  "score": 0.726534501306276,
+                  "retrieval_score": 0.016129032258064516,
+                  "rerank_score": 0.9771105051040649,
+                  "rerank_applied": true,
+                  "document_id": "b9361c96",
+                  "ingestion_generation": "3df6e619bbab4b63ba75539f009caa2c",
+                  "file_hash": "607cd46aaf4af507a0c9793f520700a0adbbcc5f76060d47aa621ed96a3e8451",
+                  "chunk_id": "512af02d29a21c00229662e225e6f250",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                }
+              ],
+              "metadata": {
+                "request_cost": {
+                  "phase": "pre_publish",
+                  "closed": false,
+                  "stopped": false,
+                  "elapsed_ms": 8798.917099000391,
+                  "model_operations": 1,
+                  "first_checked_body_ms": 8791.070241000853,
+                  "body_measurement": "server_ready",
+                  "operations": {
+                    "retrieval": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 2746.2798270025814
+                    },
+                    "generate": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 5972.201980999671
+                    }
+                  }
+                },
+                "contract_version": 2,
+                "intent_confidence": 1.0,
+                "source_count": 2,
+                "structured_answer": null,
+                "section_labels": [],
+                "route": "fast",
+                "prompt_profile": "general_fast_v1",
+                "force_rag": false,
+                "message_id": "f0182a8d-2b80-4b06-a652-0b9b8de0fc68",
+                "trace_id": "7ef43596-face-44",
+                "history_persisted": true,
+                "confidence": null,
+                "confidence_level": "unknown",
+                "refused": false,
+                "answer_validation": {
+                  "action": "sanitize",
+                  "degraded": true,
+                  "grounding": {
+                    "raw_score": null,
+                    "total": null,
+                    "judged": 0,
+                    "unknown": null,
+                    "coverage": null,
+                    "degraded": true,
+                    "reason": "fast_mode"
+                  }
+                },
+                "retrieval_diagnostics": {
+                  "state": "accept",
+                  "should_generate": true,
+                  "degraded": false,
+                  "retry_action": null,
+                  "document_count": 2,
+                  "retrieval_cache_hit": false,
+                  "retrieval_identity": "235932b1d3a2deffe2ce",
+                  "filter_kind": "none",
+                  "filter_fingerprint": "none",
+                  "elapsed_ms": 2747.453,
+                  "primary_channel_status": {
+                    "dense": "contributed",
+                    "sparse": "contributed",
+                    "graph": "disabled"
+                  },
+                  "optional_channel_status": {
+                    "raptor": "disabled",
+                    "visual": "disabled"
+                  },
+                  "channel_counts": {}
+                }
+              }
+            },
+            {
+              "case_id": "comparison",
+              "quality_pass": false,
+              "ok": true,
+              "status_code": 200,
+              "latency_ms": 371.603931998834,
+              "ttft_ms": 364.3018539987679,
+              "token_events": 1,
+              "error": "",
+              "answer": "现有资料不足以可靠回答该问题，请补充更具体的范围、标识符或相关文档。",
+              "sources": [
+                {
+                  "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+                  "source": "晨星泵.txt",
+                  "title": null,
+                  "score": 0.01639344262295082,
+                  "retrieval_score": 0.01639344262295082,
+                  "rerank_score": 5.589065074920654,
+                  "rerank_applied": true,
+                  "document_id": "b82e1c65",
+                  "ingestion_generation": "142728949ad94d43b712e93054ff98e6",
+                  "file_hash": "f06f43b1901393527120085ab64ee44c790bf188b8ea33e7e28c9aa1b39e9a9b",
+                  "chunk_id": "938db4d3d29b980b1ee5c68cee3b4ffe",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                },
+                {
+                  "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+                  "source": "暮云泵.txt",
+                  "title": null,
+                  "score": 0.016129032258064516,
+                  "retrieval_score": 0.016129032258064516,
+                  "rerank_score": -0.3198784589767456,
+                  "rerank_applied": true,
+                  "document_id": "b9361c96",
+                  "ingestion_generation": "3df6e619bbab4b63ba75539f009caa2c",
+                  "file_hash": "607cd46aaf4af507a0c9793f520700a0adbbcc5f76060d47aa621ed96a3e8451",
+                  "chunk_id": "512af02d29a21c00229662e225e6f250",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                }
+              ],
+              "metadata": {
+                "request_cost": {
+                  "phase": "pre_publish",
+                  "closed": false,
+                  "stopped": false,
+                  "elapsed_ms": 370.00373199771275,
+                  "model_operations": 0,
+                  "first_checked_body_ms": 362.85959299857495,
+                  "body_measurement": "server_ready",
+                  "operations": {
+                    "retrieval": {
+                      "started": 6,
+                      "completed": 6,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 958.0894689970592
+                    }
+                  }
+                },
+                "contract_version": 2,
+                "intent_confidence": 1.0,
+                "source_count": 2,
+                "structured_answer": null,
+                "section_labels": [],
+                "route": "fast",
+                "prompt_profile": "general_fast_v1",
+                "force_rag": false,
+                "message_id": "4c9cf3f8-7868-4c5a-b9ac-b6d12a361c2d",
+                "trace_id": "3a044b1b-c058-4b",
+                "history_persisted": true,
+                "confidence": null,
+                "confidence_level": "unknown",
+                "refused": true,
+                "retrieval_diagnostics": {
+                  "state": "weak",
+                  "should_generate": false,
+                  "degraded": false,
+                  "retry_action": "retrieve_missing_facets",
+                  "document_count": 2,
+                  "retrieval_cache_hit": false,
+                  "retrieval_identity": "ffa8ad02",
+                  "filter_kind": "none",
+                  "filter_fingerprint": "none",
+                  "elapsed_ms": 361.84,
+                  "facet_coverage": {
+                    "required": [
+                      "929b2249a5b7353937903f1c",
+                      "1d42e184f5f568ba5b427a06",
+                      "76d68a1a8a95f0521bb11c1e"
+                    ],
+                    "supported": [
+                      "929b2249a5b7353937903f1c",
+                      "1d42e184f5f568ba5b427a06"
+                    ],
+                    "missing": [
+                      "76d68a1a8a95f0521bb11c1e"
+                    ],
+                    "unknown": []
+                  },
+                  "primary_channel_status": {
+                    "dense": "contributed",
+                    "sparse": "contributed",
+                    "graph": "disabled"
+                  },
+                  "optional_channel_status": {
+                    "raptor": "disabled",
+                    "visual": "disabled"
+                  },
+                  "channel_counts": {}
+                }
+              }
+            },
+            {
+              "case_id": "unanswerable",
+              "quality_pass": true,
+              "ok": true,
+              "status_code": 200,
+              "latency_ms": 3262.8181599975505,
+              "ttft_ms": 3256.404602998373,
+              "token_events": 1,
+              "error": "",
+              "answer": "根据晨星泵的技术说明（证据1），说明书没有提供采购价格。因此，现有资料中无法确定晨星泵的采购价格。\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+              "sources": [
+                {
+                  "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+                  "source": "晨星泵.txt",
+                  "title": null,
+                  "score": 0.49971233963414874,
+                  "retrieval_score": 0.01639344262295082,
+                  "rerank_score": -0.0011506415903568268,
+                  "rerank_applied": true,
+                  "document_id": "b82e1c65",
+                  "ingestion_generation": "142728949ad94d43b712e93054ff98e6",
+                  "file_hash": "f06f43b1901393527120085ab64ee44c790bf188b8ea33e7e28c9aa1b39e9a9b",
+                  "chunk_id": "938db4d3d29b980b1ee5c68cee3b4ffe",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                },
+                {
+                  "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+                  "source": "暮云泵.txt",
+                  "title": null,
+                  "score": 0.01825796095851568,
+                  "retrieval_score": 0.016129032258064516,
+                  "rerank_score": -3.984727382659912,
+                  "rerank_applied": true,
+                  "document_id": "b9361c96",
+                  "ingestion_generation": "3df6e619bbab4b63ba75539f009caa2c",
+                  "file_hash": "607cd46aaf4af507a0c9793f520700a0adbbcc5f76060d47aa621ed96a3e8451",
+                  "chunk_id": "512af02d29a21c00229662e225e6f250",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                }
+              ],
+              "metadata": {
+                "request_cost": {
+                  "phase": "pre_publish",
+                  "closed": false,
+                  "stopped": false,
+                  "elapsed_ms": 3261.0942159990373,
+                  "model_operations": 1,
+                  "first_checked_body_ms": 3254.9252349999733,
+                  "body_measurement": "server_ready",
+                  "operations": {
+                    "retrieval": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 55.54447200120194
+                    },
+                    "generate": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 3197.3737309999706
+                    }
+                  }
+                },
+                "contract_version": 2,
+                "intent_confidence": 1.0,
+                "source_count": 2,
+                "structured_answer": null,
+                "section_labels": [],
+                "route": "fast",
+                "prompt_profile": "general_fast_v1",
+                "force_rag": false,
+                "message_id": "69d8d8f1-d592-467e-b05b-6e0f9ce4d970",
+                "trace_id": "a2804d27-e452-42",
+                "history_persisted": true,
+                "confidence": null,
+                "confidence_level": "unknown",
+                "refused": false,
+                "answer_validation": {
+                  "action": "sanitize",
+                  "degraded": true,
+                  "grounding": {
+                    "raw_score": null,
+                    "total": null,
+                    "judged": 0,
+                    "unknown": null,
+                    "coverage": null,
+                    "degraded": true,
+                    "reason": "fast_mode"
+                  }
+                },
+                "retrieval_diagnostics": {
+                  "state": "accept",
+                  "should_generate": true,
+                  "degraded": false,
+                  "retry_action": null,
+                  "document_count": 2,
+                  "retrieval_cache_hit": false,
+                  "retrieval_identity": "235932b1d3a2deffe2ce",
+                  "filter_kind": "none",
+                  "filter_fingerprint": "none",
+                  "elapsed_ms": 55.949,
+                  "primary_channel_status": {
+                    "dense": "contributed",
+                    "sparse": "contributed",
+                    "graph": "disabled"
+                  },
+                  "optional_channel_status": {
+                    "raptor": "disabled",
+                    "visual": "disabled"
+                  },
+                  "channel_counts": {}
+                }
+              }
+            },
+            {
+              "case_id": "multi_claim",
+              "quality_pass": true,
+              "ok": true,
+              "status_code": 200,
+              "latency_ms": 6117.1242099990195,
+              "ttft_ms": 6107.1284399986325,
+              "token_events": 1,
+              "error": "",
+              "answer": "根据证据1：\n\n1. 额定压力：1.8 MPa（来源：晨星泵.txt）  \n2. 额定流量：40升每分钟（来源：晨星泵.txt）  \n3. 额定功率：3.2千瓦（来源：晨星泵.txt）  \n4. 工作温度：5到45摄氏度（来源：晨星泵.txt）  \n5. 滤网检查周期：每运行120小时检查一次（来源：晨星泵.txt）  \n6. 滤网更换周期：每360小时更换一次（来源：晨星泵.txt）  \n7. 设备质量：28千克（来源：晨星泵.txt）  \n8. 储存湿度：建议低于70%（来源：晨星泵.txt）\n\n> 提示：声明尚未完成依据核验，请核对原始资料。\n\n> ℹ️ 本回答由AI系统生成,仅供参考,请以原始资料为准。",
+              "sources": [
+                {
+                  "content": "晨星泵技术说明。额定压力为1.8 MPa。额定流量为40升每分钟。额定功率为3.2千瓦。工作温度范围为5到45摄氏度。每运行120小时检查一次滤网。滤网每360小时更换一次。设备质量为28千克。建议储存湿度低于70%。说明书没有提供采购价格。",
+                  "source": "晨星泵.txt",
+                  "title": null,
+                  "score": 0.9979136456000494,
+                  "retrieval_score": 0.01639344262295082,
+                  "rerank_score": 6.170248508453369,
+                  "rerank_applied": true,
+                  "document_id": "b82e1c65",
+                  "ingestion_generation": "142728949ad94d43b712e93054ff98e6",
+                  "file_hash": "f06f43b1901393527120085ab64ee44c790bf188b8ea33e7e28c9aa1b39e9a9b",
+                  "chunk_id": "938db4d3d29b980b1ee5c68cee3b4ffe",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                },
+                {
+                  "content": "暮云泵技术说明。额定压力为2.4 MPa。额定流量为55升每分钟。额定功率为4.1千瓦。工作温度范围为0到50摄氏度。说明书没有提供采购价格。",
+                  "source": "暮云泵.txt",
+                  "title": null,
+                  "score": 0.6405619707823497,
+                  "retrieval_score": 0.016129032258064516,
+                  "rerank_score": 0.5778040885925293,
+                  "rerank_applied": true,
+                  "document_id": "b9361c96",
+                  "ingestion_generation": "3df6e619bbab4b63ba75539f009caa2c",
+                  "file_hash": "607cd46aaf4af507a0c9793f520700a0adbbcc5f76060d47aa621ed96a3e8451",
+                  "chunk_id": "512af02d29a21c00229662e225e6f250",
+                  "page": null,
+                  "section": null,
+                  "original_available": true
+                }
+              ],
+              "metadata": {
+                "request_cost": {
+                  "phase": "pre_publish",
+                  "closed": false,
+                  "stopped": false,
+                  "elapsed_ms": 6115.241919000255,
+                  "model_operations": 1,
+                  "first_checked_body_ms": 6105.416267000692,
+                  "body_measurement": "server_ready",
+                  "operations": {
+                    "retrieval": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 58.362024999951245
+                    },
+                    "generate": {
+                      "started": 1,
+                      "completed": 1,
+                      "failed": 0,
+                      "timed_out": 0,
+                      "cancelled": 0,
+                      "denied": 0,
+                      "in_flight": 0,
+                      "completion_unknown": 0,
+                      "cache_hits": 0,
+                      "elapsed_ms": 6044.591375000891
+                    }
+                  }
+                },
+                "contract_version": 2,
+                "intent_confidence": 1.0,
+                "source_count": 2,
+                "structured_answer": null,
+                "section_labels": [],
+                "route": "fast",
+                "prompt_profile": "general_fast_v1",
+                "force_rag": false,
+                "message_id": "df865871-4807-42b6-8d08-0f69b56f7bb0",
+                "trace_id": "004e3d6d-95bc-40",
+                "history_persisted": true,
+                "confidence": null,
+                "confidence_level": "unknown",
+                "refused": false,
+                "answer_validation": {
+                  "action": "sanitize",
+                  "degraded": true,
+                  "grounding": {
+                    "raw_score": null,
+                    "total": null,
+                    "judged": 0,
+                    "unknown": null,
+                    "coverage": null,
+                    "degraded": true,
+                    "reason": "fast_mode"
+                  }
+                },
+                "retrieval_diagnostics": {
+                  "state": "accept",
+                  "should_generate": true,
+                  "degraded": false,
+                  "retry_action": null,
+                  "document_count": 2,
+                  "retrieval_cache_hit": false,
+                  "retrieval_identity": "235932b1d3a2deffe2ce",
+                  "filter_kind": "none",
+                  "filter_fingerprint": "none",
+                  "elapsed_ms": 58.964,
+                  "primary_channel_status": {
+                    "dense": "contributed",
+                    "sparse": "contributed",
+                    "graph": "disabled"
+                  },
+                  "optional_channel_status": {
+                    "raptor": "disabled",
+                    "visual": "disabled"
+                  },
+                  "channel_counts": {}
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "error": "JSONDecodeError",
+      "server_exit_code": null
+    }
+  ],
+  "after": {
+    "code": "786f09bdc67324b4e41b",
+    "ollama": {
+      "configured": "qwen3:14b",
+      "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+      "loaded": [
+        {
+          "name": "qwen3:14b",
+          "digest": "bdbd181c33f2ed1b31c972991882db3cf4d192569092138a7d29e973cd9debe8",
+          "size_vram": 10142645376
+        }
+      ]
+    },
+    "embedding": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/bge-m3",
+      "identity": "099b5bbe1fe38cb9102218d034bd1b890156f662d9134f88d3f99749f854b45c",
+      "weight_files": 1
+    },
+    "reranker": {
+      "configured": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "resolved": "/home/outsiderzz/Projects/RAG/models/local_models/reranker/bge-reranker-v2-m3",
+      "identity": "7eb464345a32424e41b1acde78e1e02c78e8373c5e40297c00b9d28377e46c9c",
+      "weight_files": 1
+    }
+  },
+  "hardware_after": {
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu_count": 20,
+    "python": "3.13.5",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti, 16303 MiB, 11633 MiB, 4 %"
+  },
+  "identity_stable": true,
+  "comparison_eligible": false
+}

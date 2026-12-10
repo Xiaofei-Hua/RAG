@@ -10,6 +10,8 @@ from typing import Any
 
 from langchain_core.documents import Document
 
+from core.retrieval.settings import env_enabled
+
 __all__ = [
     "CONTEXTUAL_INDEX_VERSION",
     "ContextualText",
@@ -95,14 +97,7 @@ def contextualize_document(document: Document, **kwargs: Any) -> Document:
 
 def contextualize_documents_if_enabled(documents: list[Document]) -> list[Document]:
     """Prepare both Milvus and BM25 inputs when the isolated contextual index is enabled."""
-    import os
-
-    if os.getenv("CONTEXTUAL_INDEX_ENABLED", "false").strip().lower() not in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }:
+    if not env_enabled("CONTEXTUAL_INDEX_ENABLED"):
         return documents
     return [contextualize_document(document) for document in documents]
 

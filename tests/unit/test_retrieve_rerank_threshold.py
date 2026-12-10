@@ -36,6 +36,38 @@ def _doc(rerank_score=None, rerank_applied=None, score=0.5):
     return Document(page_content=f"doc-{rerank_score}", metadata=meta)
 
 
+@pytest.mark.parametrize("asynchronous", [False, True])
+def test_retrieval_completion_preserves_absent_diagnostics_and_unknown_score(
+    monkeypatch, asynchronous
+):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from langchain_core.documents import Document
+    from langchain_core.messages import HumanMessage
+
+    from agent.skills.base import SkillContext, SkillStatus
+    from agent.skills.retrieve.skill import RetrieveSkill
+
+    monkeypatch.setenv("RETRIEVAL_WORKFLOW_ENABLED", "true")
+    skill = RetrieveSkill()
+    record = Document(page_content="未评分的记录", metadata={"source": "未评分.md"})
+    retrieved = SimpleNamespace(documents=[record], diagnostics=None)
+    skill._workflow = SimpleNamespace(
+        retrieve=lambda *a, **kw: retrieved, aretrieve=AsyncMock(return_value=retrieved)
+    )
+    state = {"retrieval_relevance": 0.9}
+    ctx = SkillContext(messages=[HumanMessage(content="记录是什么？")], shared_state=state)
+    result = (
+        asyncio.run(skill._aexecute_single(ctx)) if asynchronous else skill._execute_single(ctx)
+    )
+    assert result.status is SkillStatus.SUCCESS
+    assert result.next_action == "grade"
+    assert ("retrieval_diagnostics" in result.metadata) is (not asynchronous)
+    assert result.state_updates["shared_state"]["retrieval_relevance"] is None
+
+
 # ===========================================================================
 # Sigmoid helper
 # ===========================================================================
@@ -186,3 +218,39 @@ class TestMaxRerankProbSignal:
 
         skill = RetrieveSkill()
         assert skill._compute_max_rerank_prob([]) is None
+
+
+def test_strongest_logit_needs_one_probability_conversion(monkeypatch):
+    from agent.skills.retrieve.skill import RetrieveSkill
+    from core.retrieval import scoring
+
+    sigmoid = scoring.stable_sigmoid
+    calls = []
+
+    def observe(value):
+        calls.append(value)
+        return sigmoid(value)
+
+    docs = [_doc(rerank_score=x, rerank_applied=True) for x in (-9.0, -8.0, -7.0)]
+    monkeypatch.setattr(scoring, "stable_sigmoid", observe)
+    assert RetrieveSkill()._compute_max_rerank_prob(docs) == sigmoid(-7.0)
+    assert calls == [-7.0]
+
+
+def test_unavailable_maximum_probability_still_checks_other_documents(monkeypatch):
+    from agent.skills.retrieve import skill as retrieval
+
+    def probability(score):
+        if score == 4.0:
+            raise ValueError("unavailable")
+        return 0.7
+
+    monkeypatch.setattr(retrieval, "_sigmoid", probability)
+    skill = retrieval.RetrieveSkill(
+        retrieval.RetrieveSkillConfig(
+            min_rerank_prob=0.35,
+            min_rerank_score=0,
+        )
+    )
+    docs = [_doc(rerank_score=s, rerank_applied=True) for s in (4, 2)]
+    assert skill._filter_by_rerank_score(docs) == [docs[1]]

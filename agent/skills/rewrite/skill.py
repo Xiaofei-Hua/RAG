@@ -1,9 +1,8 @@
 """
 Rewrite Skill
 
-Wraps the existing RewriteNode logic as a skill.
 Rewrites the user's question for better retrieval results,
-then routes back to the agent node for another attempt.
+with bounded retries and request-budget handling.
 """
 
 from __future__ import annotations
@@ -11,15 +10,17 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 
-from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
-from agent.context.state import get_last_human_message
-from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus
+from agent.context.state import latest_question
+from agent.skills.base import BaseSkill, SkillContext, SkillResult, SkillStatus, budget_failure
 from agent.skills.rewrite.prompts import REWRITE_PROMPT
+from core import request_budget as work
+from core.model_steps import amodel_step, model_attempts, model_step
+from core.workflow_steps import adrive, drive
 from models.local_model_queue import ModelBusyError
-from models.local_rag_policy import control_kwargs
 from utils.log_utils import log
 from utils.think_tag_utils import strip_think_tags
 
@@ -40,13 +41,12 @@ class RewriteSkill(BaseSkill):
     """
     Skill that rewrites the user's question for better retrieval.
 
-    Wraps RewriteNode from graph/rewrite_node.py:
     1. Extracts the original question from messages
     2. Uses the LLM to rewrite it for better search
     3. Returns the rewritten question and increments rewrite_count
 
-    After rewriting, the orchestrator routes back to the agent node
-    for another retrieval attempt.
+    The orchestrator routes successful rewrites back to the agent;
+    rewrite-limit and budget terminal paths proceed to generation.
     """
 
     name = "rewrite"
@@ -64,193 +64,93 @@ class RewriteSkill(BaseSkill):
     @property
     def chain(self):
         """Get the rewrite chain (lazy, cached)."""
-        policy = control_kwargs(self.llm)
-        if self._chain is None or getattr(self, "_control_policy", {}) != policy:
+        if self._chain is None:
             prompt = ChatPromptTemplate.from_template(self._skill_config.rewrite_prompt)
+            from models.llm_models import bind_task_policy
+
             self._chain = (
-                prompt | (self.llm.bind(**policy) if policy else self.llm) | StrOutputParser()
+                prompt | bind_task_policy(self.llm, "rewrite", source=self.llm) | StrOutputParser()
             )
-            self._control_policy = policy
         return self._chain
 
-    def execute(self, context: SkillContext) -> SkillResult:
-        """Execute the rewrite skill synchronously."""
+    def _rewrite_steps(self, context, *, use_history):
         start = time.perf_counter()
-        messages = context.messages
-
-        rewrite_count = context.rewrite_count
-        max_rewrites = context.max_rewrites
-
-        log.info(f"RewriteSkill: rewrite ({rewrite_count + 1}/{max_rewrites})")
-
-        # Safety: check if we've exceeded max rewrites
-        if rewrite_count >= max_rewrites:
-            log.warning(f"RewriteSkill: max rewrites reached ({rewrite_count}/{max_rewrites})")
+        count = context.rewrite_count
+        if count >= context.max_rewrites:
             return SkillResult(
                 status=SkillStatus.SKIPPED,
                 next_action="generate",
-                state_updates={"rewrite_count": rewrite_count},
+                state_updates={"rewrite_count": count},
             )
-
-        # Extract original question
-        original_question = self._extract_question(messages)
-
-        # REQ-CR-003: resolve coreferences using conversation history before rewrite.
-        # E.g. "那第二条呢？" + history → "分析振动频率的具体步骤". No-op when no
-        # history or no coreference markers (avoids extra LLM call).
-        history = (context.shared_state or {}).get("conversation_history") or []
+        question = self._extract_question(context.messages)
+        history = context.shared_state.get("conversation_history") if use_history else None
         if history:
             try:
                 from core.retrieval.query_transform import condense_query
 
-                original_question = condense_query(original_question, history)
+                question = condense_query(question, history)
             except ModelBusyError:
                 raise
-            except Exception:  # noqa: BLE001 — degrade to original question
-                pass
+            except Exception as exc:
+                log.debug("History condensation unavailable: {}", type(exc).__name__)
+        try:
+            rewritten = yield from model_attempts(
+                "rewrite", lambda: self.chain, {"original_question": question}, self._skill_config
+            )
+            result = (
+                self._failed(question, count)
+                if self._skill_config.max_retries < 0
+                else self._success(question, rewritten, count, start)
+            )
+        except work.BudgetExceeded:
+            return budget_failure()
+        except ModelBusyError:
+            raise
+        except Exception as exc:
+            result = self._failed(question, count, exc)
+        if result.next_action == "agent":
+            from core.generation import source_before_rewrite
 
-        # Rewrite with retry
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                rewritten = self.chain.invoke({"original_question": original_question})
-                rewritten = strip_think_tags(rewritten)
+            source = source_before_rewrite(context)
+            if source:
+                result.state_updates["shared_state"] = {"retrieval_checked_source": source}
+        return result
 
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"RewriteSkill: '{original_question[:50]}...' -> "
-                    f"'{rewritten[:50]}...', {elapsed:.0f}ms"
-                )
-
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[HumanMessage(content=rewritten)],
-                    state_updates={"rewrite_count": rewrite_count + 1},
-                    next_action="agent",
-                    metadata={
-                        "original": original_question,
-                        "rewritten": rewritten,
-                        "elapsed_ms": elapsed,
-                    },
-                )
-
-            except ModelBusyError:
-                raise
-            except Exception as e:
-                log.warning(f"Rewrite attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    time.sleep(self._skill_config.retry_delay * (attempt + 1))
-                else:
-                    log.error(
-                        f"RewriteSkill failed after {self._skill_config.max_retries + 1} attempts"
-                    )
-
-                    if self._skill_config.preserve_original_on_failure:
-                        return SkillResult(
-                            status=SkillStatus.PARTIAL,
-                            messages=[HumanMessage(content=original_question)],
-                            state_updates={"rewrite_count": rewrite_count + 1},
-                            next_action="agent",
-                            error=str(e),
-                        )
-
-                    return SkillResult(
-                        status=SkillStatus.FAILURE,
-                        messages=[AIMessage(content="查询重写失败，请重新提问。")],
-                        state_updates={"rewrite_count": rewrite_count + 1},
-                        next_action="generate",
-                        error=str(e),
-                    )
-
-        # Should not reach here, but just in case
-        return SkillResult(
-            status=SkillStatus.PARTIAL,
-            messages=[HumanMessage(content=original_question)],
-            state_updates={"rewrite_count": rewrite_count + 1},
-            next_action="agent",
-        )
+    def execute(self, context: SkillContext) -> SkillResult:
+        return drive(self._rewrite_steps(context, use_history=True), model_step)
 
     async def aexecute(self, context: SkillContext) -> SkillResult:
-        """Execute the rewrite skill asynchronously."""
-        start = time.perf_counter()
-        messages = context.messages
+        return await adrive(self._rewrite_steps(context, use_history=False), amodel_step)
 
-        rewrite_count = context.rewrite_count
-        max_rewrites = context.max_rewrites
-
-        if rewrite_count >= max_rewrites:
-            return SkillResult(
-                status=SkillStatus.SKIPPED,
-                next_action="generate",
-                state_updates={"rewrite_count": rewrite_count},
-            )
-
-        original_question = self._extract_question(messages)
-
-        import asyncio
-
-        for attempt in range(self._skill_config.max_retries + 1):
-            try:
-                rewritten = await self.chain.ainvoke({"original_question": original_question})
-                rewritten = strip_think_tags(rewritten)
-
-                elapsed = (time.perf_counter() - start) * 1000
-                log.info(
-                    f"RewriteSkill (async): '{original_question[:50]}...' -> "
-                    f"'{rewritten[:50]}...', {elapsed:.0f}ms"
-                )
-
-                return SkillResult(
-                    status=SkillStatus.SUCCESS,
-                    messages=[HumanMessage(content=rewritten)],
-                    state_updates={"rewrite_count": rewrite_count + 1},
-                    next_action="agent",
-                    metadata={
-                        "original": original_question,
-                        "rewritten": rewritten,
-                        "elapsed_ms": elapsed,
-                    },
-                )
-
-            except ModelBusyError:
-                raise
-            except Exception as e:
-                log.warning(f"Async rewrite attempt {attempt + 1} failed: {e}")
-                if attempt < self._skill_config.max_retries:
-                    await asyncio.sleep(self._skill_config.retry_delay * (attempt + 1))
-                else:
-                    if self._skill_config.preserve_original_on_failure:
-                        return SkillResult(
-                            status=SkillStatus.PARTIAL,
-                            messages=[HumanMessage(content=original_question)],
-                            state_updates={"rewrite_count": rewrite_count + 1},
-                            next_action="agent",
-                            error=str(e),
-                        )
-                    return SkillResult(
-                        status=SkillStatus.FAILURE,
-                        messages=[AIMessage(content="查询重写失败，请重新提问。")],
-                        state_updates={"rewrite_count": rewrite_count + 1},
-                        next_action="generate",
-                        error=str(e),
-                    )
-
+    @staticmethod
+    def _success(question, rewritten, count, started):
+        rewritten = strip_think_tags(rewritten)
+        elapsed = (time.perf_counter() - started) * 1000
+        log.info("RewriteSkill completed in {:.0f}ms", elapsed)
         return SkillResult(
-            status=SkillStatus.PARTIAL,
-            messages=[HumanMessage(content=original_question)],
-            state_updates={"rewrite_count": rewrite_count + 1},
+            status=SkillStatus.SUCCESS,
+            messages=[HumanMessage(content=rewritten)],
+            state_updates={"rewrite_count": count + 1},
             next_action="agent",
+            metadata={"original": question, "rewritten": rewritten, "elapsed_ms": elapsed},
+        )
+
+    def _failed(self, question, count, exc=None):
+        recover = exc is None or self._skill_config.preserve_original_on_failure
+        return SkillResult(
+            status=SkillStatus.PARTIAL if recover else SkillStatus.FAILURE,
+            messages=[
+                HumanMessage(content=question)
+                if recover
+                else AIMessage(content="查询重写失败，请重新提问。")
+            ],
+            state_updates={"rewrite_count": count + 1},
+            next_action="agent" if recover else "generate",
+            error=str(exc) if exc is not None else None,
         )
 
     # ------------------------------------------------------------------
     # Internal
     # ------------------------------------------------------------------
 
-    @staticmethod
-    def _extract_question(messages: list[BaseMessage]) -> str:
-        """Extract the original question from messages."""
-        try:
-            return get_last_human_message(messages).content
-        except ModelBusyError:
-            raise
-        except Exception:
-            return messages[-1].content if messages else ""
+    _extract_question = staticmethod(latest_question)

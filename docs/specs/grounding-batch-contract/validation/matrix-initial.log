@@ -1,0 +1,65 @@
+........................................................................ [  2%]
+........................................................................ [  5%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+............................ss.......................................... [ 18%]
+..................................................................F..... [ 21%]
+......F................................................................. [ 23%]
+........................................................................ [ 26%]
+........................................................................ [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 39%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 47%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 55%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 71%]
+....................................................ss.................. [ 73%]
+........................................................................ [ 76%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 92%]
+........................................................................ [ 95%]
+........................................................................ [ 97%]
+ss...........................................................            [100%]
+=================================== FAILURES ===================================
+______________ test_token_compatibility_is_an_independent_factor _______________
+tests/unit/test_control_call_policy.py:133: in test_token_compatibility_is_an_independent_factor
+    assert "reasoning_effort" not in seen[0]
+E   AssertionError: assert 'reasoning_effort' not in {'max_completion_tokens': 4096, 'max_tokens': 4096, 'messages': [{'content': '判断相关性', 'role': 'user'}], 'model': 'qwen3:14b', ...}
+_________ test_other_endpoints_and_disabled_policies_preserve_original _________
+tests/unit/test_control_call_policy.py:181: in test_other_endpoints_and_disabled_policies_preserve_original
+    assert bind_task_policy(model, "grade", source=model) is model
+E   AssertionError: assert RunnableWithFallbacks(runnable=RunnableBinding(bound=ChatOpenAI(output_version=None, client=<openai.resources.chat.com..._async_client=<httpx.AsyncClient object at 0x74f096980dd0>)], exceptions_to_handle=(<class 'openai.BadRequestError'>,)) is ChatOpenAI(output_version=None, client=<openai.resources.chat.completions.completions.Completions object at 0x74f0968f...6, http_client=<httpx.Client object at 0x74f096a2bc50>, http_async_client=<httpx.AsyncClient object at 0x74f096980dd0>)
+E    +  where RunnableWithFallbacks(runnable=RunnableBinding(bound=ChatOpenAI(output_version=None, client=<openai.resources.chat.com..._async_client=<httpx.AsyncClient object at 0x74f096980dd0>)], exceptions_to_handle=(<class 'openai.BadRequestError'>,)) = <function bind_task_policy at 0x74f362f5a980>(ChatOpenAI(output_version=None, client=<openai.resources.chat.completions.completions.Completions object at 0x74f0968f...6, http_client=<httpx.Client object at 0x74f096a2bc50>, http_async_client=<httpx.AsyncClient object at 0x74f096980dd0>), 'grade', source=ChatOpenAI(output_version=None, client=<openai.resources.chat.completions.completions.Completions object at 0x74f0968f...6, http_client=<httpx.Client object at 0x74f096a2bc50>, http_async_client=<httpx.AsyncClient object at 0x74f096980dd0>))
+=============================== warnings summary ===============================
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+
+tests/unit/test_audit_parent_lifecycle.py::test_reindex_normalizes_children_and_exact_parent_references
+  <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+
+tests/unit/test_audit_stage2_concurrency.py::test_b7_bm25_concurrent_add_and_retrieve_no_errors
+  /home/outsiderzz/Projects/RAG/.venv/lib/python3.13/site-packages/jieba/_compat.py:18: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to Setuptools<81.
+    import pkg_resources
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/unit/test_control_call_policy.py::test_token_compatibility_is_an_independent_factor
+FAILED tests/unit/test_control_call_policy.py::test_other_endpoints_and_disabled_policies_preserve_original
+2 failed, 2717 passed, 6 skipped, 3 warnings in 143.46s (0:02:23)
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

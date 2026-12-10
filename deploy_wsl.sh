@@ -63,7 +63,7 @@ usage() {
 Usage: ./deploy_wsl.sh [options]
 
   --dry-run          Validate WSL, tools, GPU visibility and Ollama without writing
-  --skip-downloads   Require all local models to exist; do not download missing assets
+  --skip-downloads   Skip model assets only; Python/npm sync may still use the network
   --no-start         Install files but do not enable or start the application service
   --with-ocr         Include the locked OCR dependency extra
   --with-doc         Include the locked Office document dependency extra
@@ -131,9 +131,10 @@ require_version() {
     uv) actual="$(uv --version | /usr/bin/awk '{print $2}')" ;;
     node) actual="$(node --version | /usr/bin/sed 's/^v//')" ;;
     npm) actual="$(npm --version)" ;;
-    ollama) actual="$(ollama --version | /usr/bin/awk '{print $NF}')" ;;
+    ollama) actual="$(ollama --version | /usr/bin/awk '$1 == "ollama" && $2 == "version" {print $NF}')" ;;
     *) fail "unsupported version check: $name" ;;
   esac
+  if [[ "$name" == ollama && "$actual" == "$expected-format-backport" ]]; then return; fi
   [[ "$actual" == "$expected" ]] || fail "$name $expected is required (found $actual)"
 }
 
@@ -354,6 +355,15 @@ prepare_release() {
   /usr/bin/chmod 0444 "$stage/.rag-release"
   /usr/bin/mv -T "$stage" "$release"
   printf '%s\n' "$release"
+}
+
+verify_flagembedding_runtime() {
+  local release="$1"
+  (
+    cd "$release"
+    UV_PROJECT_ENVIRONMENT="$release/.venv" UV_PYTHON_DOWNLOADS=never \
+      uv run --frozen --no-sync python scripts/verify_flagembedding.py --runtime-import
+  )
 }
 
 prepare_local_models() {
@@ -690,6 +700,7 @@ main() {
   commit="$(/usr/bin/git -C "$PROJECT_DIR" rev-parse --verify HEAD)"
   [[ "$commit" =~ ^[0-9a-f]{40,64}$ ]] || fail "invalid source commit"
   release="$(prepare_release "$commit")"
+  verify_flagembedding_runtime "$release"
   prepare_local_models "$release"
   verify_torch_gpu "$release"
   model="$(read_env_value LLM_MODEL)"

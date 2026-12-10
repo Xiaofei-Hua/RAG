@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Sequence
 from dataclasses import dataclass
+from itertools import zip_longest
 from pathlib import Path
 
 from langchain_core.documents import Document
@@ -73,7 +73,7 @@ def parse_pdf_to_documents(file_path: str, filename: str) -> list[Document]:
 
     pdfium_pages, pdfium_errors = _extract_pages_with_pdfium(file_path)
     needs_fallback = not pdfium_pages or any(
-        not _has_enough_text(page.text) for page in pdfium_pages
+        page is None or not _has_enough_text(page.text) for page in pdfium_pages
     )
 
     pypdf_pages: list[PDFPageContent | None] = []
@@ -82,14 +82,11 @@ def parse_pdf_to_documents(file_path: str, filename: str) -> list[Document]:
         pypdf_pages, pypdf_errors = _extract_pages_with_pypdf(file_path)
 
     total_pages = max(len(pdfium_pages), len(pypdf_pages))
-    page_contents: list[PDFPageContent] = []
+    page_blocks: list[tuple[PDFPageContent, list[PDFBlock]]] = []
     ocr_attempted = 0
     ocr_succeeded = 0
 
-    for index in range(total_pages):
-        pdfium_page = _get_page(pdfium_pages, index)
-        pypdf_page = _get_page(pypdf_pages, index)
-
+    for index, (pdfium_page, pypdf_page) in enumerate(zip_longest(pdfium_pages, pypdf_pages)):
         if pdfium_page and _has_enough_text(pdfium_page.text):
             page = pdfium_page
         elif pypdf_page and _has_enough_text(pypdf_page.text):
@@ -108,26 +105,29 @@ def parse_pdf_to_documents(file_path: str, filename: str) -> list[Document]:
                 continue
             ocr_succeeded += 1
 
-        page_contents.append(page)
+        page_blocks.append((page, _blocks_from_page_text(page.text, page.page_number)))
 
+    # 旧索引在关闭表格识别时按文本段计数，保留公开的 pdf_table_count。
     table_count = sum(
-        len(_blocks_from_page_text(page.text, page.page_number, count_only=True))
-        for page in page_contents
+        1
+        for _, blocks in page_blocks
+        for block in blocks
+        if not PDF_EXTRACT_TABLES or block.content_type == "table"
     )
 
     stats = PDFExtractionStats(
         total_pages=total_pages,
-        pages_with_text=len(page_contents),
-        pages_without_text=max(total_pages - len(page_contents), 0),
+        pages_with_text=len(page_blocks),
+        pages_without_text=max(total_pages - len(page_blocks), 0),
         pages_ocr_attempted=ocr_attempted,
         pages_ocr_succeeded=ocr_succeeded,
-        pages_with_images=sum(1 for page in page_contents if page.image_count > 0),
+        pages_with_images=sum(1 for page, _ in page_blocks if page.image_count > 0),
         table_count=table_count,
         pdfium_failed_pages=pdfium_errors,
         pypdf_failed_pages=pypdf_errors,
     )
 
-    if not page_contents:
+    if not page_blocks:
         raise PDFTextExtractionError(
             "PDF 未提取到可索引文本；该文件可能是扫描件、纯图片 PDF，或图片内容需要 OCR。"
             "请设置 PDF_OCR_ENABLED=true 并安装 OCR 引擎，或先对 PDF 进行 OCR。"
@@ -156,8 +156,8 @@ def parse_pdf_to_documents(file_path: str, filename: str) -> list[Document]:
         )
 
     documents: list[Document] = []
-    for page in page_contents:
-        for block in _blocks_from_page_text(page.text, page.page_number):
+    for page, blocks in page_blocks:
+        for block in blocks:
             content_type = block.content_type
             if page.parser == "ocr" and content_type == "text":
                 content_type = "ocr_text"
@@ -267,12 +267,6 @@ def _extract_pages_with_pypdf(file_path: str) -> tuple[list[PDFPageContent | Non
     return pages, failed_pages
 
 
-def _get_page(pages: Sequence[PDFPageContent | None], index: int) -> PDFPageContent | None:
-    if index >= len(pages):
-        return None
-    return pages[index]
-
-
 def _has_enough_text(text: str) -> bool:
     return len(_normalize_text(text)) >= PDF_OCR_MIN_TEXT_CHARS
 
@@ -280,27 +274,11 @@ def _has_enough_text(text: str) -> bool:
 def _normalize_text(text: str) -> str:
     text = text.replace("\x00", "")
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    lines = [line.strip() for line in text.split("\n")]
-
-    normalized: list[str] = []
-    blank_seen = False
-    for line in lines:
-        if line:
-            normalized.append(line)
-            blank_seen = False
-        elif normalized and not blank_seen:
-            normalized.append("")
-            blank_seen = True
-
-    return "\n".join(normalized).strip()
+    lines = (line.strip() for line in text.split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
-def _blocks_from_page_text(
-    text: str,
-    page_number: int,
-    *,
-    count_only: bool = False,
-) -> list[PDFBlock]:
+def _blocks_from_page_text(text: str, page_number: int) -> list[PDFBlock]:
     if not text.strip():
         return []
 
@@ -361,31 +339,27 @@ def _blocks_from_page_text(
     flush_table()
     flush_text()
 
-    if count_only:
-        return [block for block in blocks if block.content_type == "table"]
     return blocks
 
 
 def _split_page_text(text: str) -> list[str]:
-    paragraphs = [part.strip() for part in re.split(r"\n\s*\n+", text) if part.strip()]
-    if paragraphs:
-        return [_collapse_inline_spaces(part) for part in paragraphs if part.strip()]
-    return [_collapse_inline_spaces(text.strip())] if text.strip() else []
+    return [_collapse_inline_spaces(part) for part in re.split(r"\n\s*\n+", text) if part.strip()]
 
 
 def _looks_like_table_row(line: str) -> bool:
-    cells = _split_table_row(line)
-    return len(cells) >= 2 and sum(1 for cell in cells if cell) >= 2
+    return len(_split_table_row(line)) >= 2
 
 
 def _split_table_row(line: str) -> list[str]:
     if "|" in line:
-        return [cell.strip() for cell in line.strip("|").split("|") if cell.strip()]
-    if "\t" in line:
-        return [cell.strip() for cell in line.split("\t") if cell.strip()]
-    if re.search(r"\s{2,}", line):
-        return [cell.strip() for cell in re.split(r"\s{2,}", line) if cell.strip()]
-    return []
+        cells = line.strip("|").split("|")
+    elif "\t" in line:
+        cells = line.split("\t")
+    elif re.search(r"\s{2,}", line):
+        cells = re.split(r"\s{2,}", line)
+    else:
+        return []
+    return [cell.strip() for cell in cells if cell.strip()]
 
 
 def _rows_to_markdown(rows: list[list[str]]) -> str:

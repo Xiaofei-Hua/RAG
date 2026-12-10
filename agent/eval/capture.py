@@ -58,7 +58,7 @@ def _sources_to_docs(sources: list[Any]) -> list[dict[str, Any]]:
                     "content": getattr(s, "content", ""),
                     "source": getattr(s, "source", None),
                     "title": getattr(s, "title", None),
-                    "score": getattr(s, "score", 0.0),
+                    "score": getattr(s, "score", None),
                 }
             )
     return docs
@@ -112,6 +112,6 @@ def maybe_capture_inference(
         metadata["trace_id"] = tid
         metadata["message_id"] = record.message_id
         return tid
-    except Exception as e:  # noqa: BLE001 - capture must never break chat
-        log.warning(f"inference capture failed: {e}")
+    except Exception as exc:  # noqa: BLE001 - capture must never break chat
+        log.warning("inference capture failed: {}", type(exc).__name__)
         return None

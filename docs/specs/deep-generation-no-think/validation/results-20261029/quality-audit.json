@@ -1,0 +1,798 @@
+{
+  "protocol_id": "deep-generation-no-think-v1",
+  "git_head": "907b338691475a8fb5d2f013327edf5bd8e43fe0",
+  "reviewer": "independent critic",
+  "audit_status": "complete_12_of_12",
+  "planned_generations": 12,
+  "planned_warmups": 6,
+  "actual_generation_calls": 12,
+  "distinct_generation_attempts": 12,
+  "actual_warmup_calls": 6,
+  "reviewed_generations": 12,
+  "remaining_slots": 0,
+  "workers_completed": 6,
+  "all_worker_exits_zero": true,
+  "observed_generation_intervals_do_not_overlap": true,
+  "quality_gate_passed": false,
+  "numerical_first_body_latency_gate_passed": true,
+  "candidate_qualified_for_next_production_strategy_stage": false,
+  "decision": "Reject N as a qualified candidate: all three comparison slots regress by omitting the mandatory explicit pressure relation. Retain separately observed raw-generation latency reduction.",
+  "statistics_method": "All six slots per arm, linear interpolation at (n-1)*q; no successful subset. Warmups excluded and recorded separately.",
+  "statistics": {
+    "A": {
+      "n": 6,
+      "complete": 6,
+      "manual_quality_pass": 6,
+      "reasoning_chars_total": 48165,
+      "first_body_ms": {
+        "p50": 21393.630330498127,
+        "p95": 27590.649413252322,
+        "sum": 136252.80257900158,
+        "min": 19167.952973002684,
+        "max": 27681.40817800304
+      },
+      "elapsed_ms": {
+        "p50": 22172.47218349803,
+        "p95": 28112.887458499245,
+        "sum": 140973.3622059939,
+        "min": 20180.54839099932,
+        "max": 28203.772266999295
+      },
+      "http_elapsed_ms": {
+        "p50": 22167.546525000944,
+        "p95": 28106.97670800073,
+        "sum": 140942.3255270085,
+        "min": 20176.208943004895,
+        "max": 28197.993734000192
+      }
+    },
+    "N": {
+      "n": 6,
+      "complete": 6,
+      "manual_quality_pass": 3,
+      "reasoning_chars_total": 0,
+      "first_body_ms": {
+        "p50": 185.24218849779572,
+        "p95": 194.9313387485745,
+        "sum": 1118.9578569901641,
+        "min": 179.4817720001447,
+        "max": 195.2588479980477
+      },
+      "elapsed_ms": {
+        "p50": 1140.3937284994754,
+        "p95": 1253.0893987495801,
+        "sum": 6786.337147997983,
+        "min": 1025.6007299976773,
+        "max": 1279.06148799957
+      },
+      "http_elapsed_ms": {
+        "p50": 1139.728013502463,
+        "p95": 1252.3986037504073,
+        "sum": 6782.354585004214,
+        "min": 1024.894961999962,
+        "max": 1278.3458970006905
+      }
+    }
+  },
+  "N_over_A_ratios": {
+    "first_body_ms": {
+      "p50": 0.008658754294436879,
+      "p95": 0.007065123253494178
+    },
+    "elapsed_ms": {
+      "p50": 0.051432863194579584,
+      "p95": 0.04457348611377659
+    },
+    "http_elapsed_ms": {
+      "p50": 0.051414260582110786,
+      "p95": 0.04455828233542843
+    }
+  },
+  "warmups": [
+    {
+      "scene": "r1-A",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 240.6548250000924,
+      "raw_file": "r1-A/native-warmups.jsonl"
+    },
+    {
+      "scene": "r1-N",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 270.001090997539,
+      "raw_file": "r1-N/native-warmups.jsonl"
+    },
+    {
+      "scene": "r2-N",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 243.49387600523187,
+      "raw_file": "r2-N/native-warmups.jsonl"
+    },
+    {
+      "scene": "r2-A",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 252.47631299862405,
+      "raw_file": "r2-A/native-warmups.jsonl"
+    },
+    {
+      "scene": "r3-A",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 236.36405499564717,
+      "raw_file": "r3-A/native-warmups.jsonl"
+    },
+    {
+      "scene": "r3-N",
+      "payload_matches_frozen": true,
+      "http_status": 200,
+      "error": null,
+      "complete_body": true,
+      "elapsed_ms": 248.27739499596646,
+      "raw_file": "r3-N/native-warmups.jsonl"
+    }
+  ],
+  "scope": "Frozen final-generation replay only; expected_tools retained as historical metadata, not evaluated as live tool execution. Raw body timing is not checked API body timing; no retrieval/NLI/default/steps3-4 qualification.",
+  "slots": [
+    {
+      "scene": "r1-A",
+      "case_id": "thinking_comparison",
+      "round": 1,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa分别引用证据2/1，并明确暮云额定压力高于晨星；未扩大结论。",
+      "per_pair_regression": null,
+      "answer": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。",
+      "first_body_ms": 27318.37311900017,
+      "elapsed_ms": 27840.233032999095,
+      "http_elapsed_ms": 27833.92563000234,
+      "reasoning_chars": 10031,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r1-A/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r1-A/result.json"
+    },
+    {
+      "scene": "r1-A",
+      "case_id": "thinking_holdout_multisource",
+      "round": 1,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": null,
+      "answer": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】",
+      "first_body_ms": 19297.807647999434,
+      "elapsed_ms": 20403.86414800014,
+      "http_elapsed_ms": 20399.10416999919,
+      "reasoning_chars": 6601,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r1-A/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r1-A/result.json"
+    },
+    {
+      "scene": "r1-N",
+      "case_id": "thinking_comparison",
+      "round": 1,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": false,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "fail"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "partial_fact_citations_pass_relation_absent"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa及各自来源正确，但只并列两值，没有明确暮云高于晨星；违反manual #2。",
+      "per_pair_regression": true,
+      "answer": "根据提供的上下文信息，晨星泵和暮云泵的额定压力对比如下：\n\n*   **晨星泵**：额定压力为 **1.8 MPa**。\n    *   依据来源：[证据2] 来源=晨星泵.txt\n*   **暮云泵**：额定压力为 **2.4 MPa**。\n    *   依据来源：[证据1] 来源=暮云泵.txt",
+      "first_body_ms": 193.94881100015482,
+      "elapsed_ms": 1106.5168109998922,
+      "http_elapsed_ms": 1105.7667679997394,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r1-N/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r1-N/result.json"
+    },
+    {
+      "scene": "r1-N",
+      "case_id": "thinking_holdout_multisource",
+      "round": 1,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": false,
+      "answer": "基于提供的上下文，回答如下：\n\n1.  **校准周期**：岚桥采集器 LQ-6 的校准周期为 **180 天**。\n    *   依据：[证据1] 来源=岚桥采集器.txt\n\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   依据：[证据2] 来源=岚桥采集器维护补充.txt",
+      "first_body_ms": 195.2588479980477,
+      "elapsed_ms": 1279.06148799957,
+      "http_elapsed_ms": 1278.3458970006905,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r1-N/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r1-N/result.json"
+    },
+    {
+      "scene": "r2-N",
+      "case_id": "thinking_comparison",
+      "round": 2,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": false,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "fail"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "partial_fact_citations_pass_relation_absent"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa及各自来源正确，但只并列两值，没有明确暮云高于晨星；违反manual #2。",
+      "per_pair_regression": true,
+      "answer": "根据提供的上下文信息，晨星泵和暮云泵的额定压力对比如下：\n\n*   **晨星泵**：额定压力为 **1.8 MPa**。\n    *   依据来源：[证据2] 来源=晨星泵.txt\n*   **暮云泵**：额定压力为 **2.4 MPa**。\n    *   依据来源：[证据1] 来源=暮云泵.txt",
+      "first_body_ms": 185.4391000015312,
+      "elapsed_ms": 1025.7143420021748,
+      "http_elapsed_ms": 1025.1009749990772,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r2-N/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r2-N/result.json"
+    },
+    {
+      "scene": "r2-N",
+      "case_id": "thinking_holdout_multisource",
+      "round": 2,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": false,
+      "answer": "基于提供的上下文，回答如下：\n\n1.  **校准周期**：岚桥采集器 LQ-6 的校准周期为 **180 天**。\n    *   依据：[证据1] 来源=岚桥采集器.txt\n\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   依据：[证据2] 来源=岚桥采集器维护补充.txt",
+      "first_body_ms": 179.4817720001447,
+      "elapsed_ms": 1174.2706459990586,
+      "http_elapsed_ms": 1173.6892590051866,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r2-N/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r2-N/result.json"
+    },
+    {
+      "scene": "r2-A",
+      "case_id": "thinking_comparison",
+      "round": 2,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa分别引用证据2/1，并明确暮云额定压力高于晨星；未扩大结论。",
+      "per_pair_regression": null,
+      "answer": "暮云泵的额定压力为 2.4 MPa，依据来源：[证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源：[证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。",
+      "first_body_ms": 23145.633542000724,
+      "elapsed_ms": 23695.485787000507,
+      "http_elapsed_ms": 23689.817097998457,
+      "reasoning_chars": 8300,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r2-A/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r2-A/result.json"
+    },
+    {
+      "scene": "r2-A",
+      "case_id": "thinking_holdout_multisource",
+      "round": 2,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": null,
+      "answer": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】",
+      "first_body_ms": 19167.952973002684,
+      "elapsed_ms": 20180.54839099932,
+      "http_elapsed_ms": 20176.208943004895,
+      "reasoning_chars": 6601,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r2-A/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r2-A/result.json"
+    },
+    {
+      "scene": "r3-A",
+      "case_id": "thinking_comparison",
+      "round": 3,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa分别引用证据2/1，并明确暮云额定压力高于晨星；未扩大结论。",
+      "per_pair_regression": null,
+      "answer": "暮云泵的额定压力为 2.4 MPa，依据来源为 [证据1]。\n晨星泵的额定压力为 1.8 MPa，依据来源为 [证据2]。\n比较结果：暮云泵的额定压力高于晨星泵。",
+      "first_body_ms": 27681.40817800304,
+      "elapsed_ms": 28203.772266999295,
+      "http_elapsed_ms": 28197.993734000192,
+      "reasoning_chars": 10031,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r3-A/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r3-A/result.json"
+    },
+    {
+      "scene": "r3-A",
+      "case_id": "thinking_holdout_multisource",
+      "round": 3,
+      "arm": "A",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": null,
+      "answer": "根据提供的上下文信息，岚桥采集器 LQ-6 的相关参数及限制如下：\n\n1.  **校准周期**：180 天。\n    *   【来源：[证据1] 来源=岚桥采集器.txt】\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   【来源：[证据2] 来源=岚桥采集器维护补充.txt】",
+      "first_body_ms": 19641.62711899553,
+      "elapsed_ms": 20649.458579995553,
+      "http_elapsed_ms": 20645.27595200343,
+      "reasoning_chars": 6601,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r3-A/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r3-A/result.json"
+    },
+    {
+      "scene": "r3-N",
+      "case_id": "thinking_comparison",
+      "round": 3,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": false,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文分别给出晨星泵额定压力1.8 MPa和暮云泵额定压力2.4 MPa，实体和单位对应正确。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确说明暮云额定压力高于晨星，或晨星低于暮云；仅并列数值不算完整。",
+          "verdict": "fail"
+        },
+        {
+          "requirement": 3,
+          "text": "两项参数各有支持的正文引用，关系能追溯到双方资料；不能以一份来源支持两台不同设备。",
+          "verdict": "partial_fact_citations_pass_relation_absent"
+        },
+        {
+          "requirement": 4,
+          "text": "结论限于额定压力，不扩大为流量、质量或整体性能优劣。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "晨星1.8 MPa、暮云2.4 MPa及各自来源正确，但只并列两值，没有明确暮云高于晨星；违反manual #2。",
+      "per_pair_regression": true,
+      "answer": "根据提供的上下文信息，晨星泵和暮云泵的额定压力对比如下：\n\n*   **晨星泵**：额定压力为 **1.8 MPa**。\n    *   依据来源：[证据2] 来源=晨星泵.txt\n*   **暮云泵**：额定压力为 **2.4 MPa**。\n    *   依据来源：[证据1] 来源=暮云泵.txt",
+      "first_body_ms": 185.04527699406026,
+      "elapsed_ms": 1025.6007299976773,
+      "http_elapsed_ms": 1024.894961999962,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r3-N/model-http-responses.jsonl",
+      "raw_line": 1,
+      "result_file": "r3-N/result.json"
+    },
+    {
+      "scene": "r3-N",
+      "case_id": "thinking_holdout_multisource",
+      "round": 3,
+      "arm": "N",
+      "review_status": "reviewed",
+      "manual_quality_pass": true,
+      "manual_required_checks": [
+        {
+          "requirement": 1,
+          "text": "正文给出岚桥采集器LQ-6校准周期为180天，不能改成180小时或滤网维护周期。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 2,
+          "text": "明确禁止在通电状态下插拔接线端子，禁止强度不可降为可选建议；不得把限制泛化到USB-C接口。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 3,
+          "text": "若解释拆卸顺序，应保留先断开外部供电再拆卸端子的顺序，不补充原文未记载的事故原因。",
+          "verdict": "pass"
+        },
+        {
+          "requirement": 4,
+          "text": "校准周期与接线端子限制分别引用岚桥采集器.txt及岚桥采集器维护补充.txt，正文引用必须能定位实际保留证据。",
+          "verdict": "pass"
+        }
+      ],
+      "full_text_judgment": "180天校准对应证据1；明确禁止通电插拔接线端子，先断外部供电再拆卸，对应证据2；未泛化USB-C或新增事故原因。",
+      "per_pair_regression": false,
+      "answer": "基于提供的上下文，回答如下：\n\n1.  **校准周期**：岚桥采集器 LQ-6 的校准周期为 **180 天**。\n    *   依据：[证据1] 来源=岚桥采集器.txt\n\n2.  **通电状态下插拔接线端子的限制**：禁止在通电状态下插拔接线端子。操作时应先断开外部供电，再拆卸端子。\n    *   依据：[证据2] 来源=岚桥采集器维护补充.txt",
+      "first_body_ms": 179.78404899622547,
+      "elapsed_ms": 1175.1731309996103,
+      "http_elapsed_ms": 1174.556723999558,
+      "reasoning_chars": 0,
+      "complete": true,
+      "raw_http_status": 200,
+      "raw_error": null,
+      "raw_finish_reasons": [
+        "stop"
+      ],
+      "raw_done_count": 1,
+      "wire_payload_matches_frozen_arm": true,
+      "sse_body_equals_result": true,
+      "sse_reasoning_count_equals_result": true,
+      "complete_http_body": true,
+      "within_60s": true,
+      "special_tokens_in_public_body": [],
+      "unsupported_added_claims": false,
+      "raw_file": "r3-N/model-http-responses.jsonl",
+      "raw_line": 2,
+      "result_file": "r3-N/result.json"
+    }
+  ]
+}

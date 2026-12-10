@@ -42,12 +42,21 @@ def test_bounded_api_checks_before_publishing(
     model, calls, output = bounded_local_model
     value = json.loads(output["text"])
     value["conclusion"]["text"] = "周期120日，联系人电话13800138000。"
+    value["conclusion"]["source_ids"] = [2, 3]
     output["text"] = json.dumps(value, ensure_ascii=False)
     documents = [
         Document(
             page_content="正常连续使用周期120日。",
             metadata={"source": "维护记录.txt", "rerank_prob": 0.9},
-        )
+        ),
+        Document(
+            page_content="校准间隔为120日。",
+            metadata={"source": "维护记录.txt", "rerank_prob": 0.9},
+        ),
+        Document(
+            page_content="连续使用按120日校准。",
+            metadata={"source": "说明书.txt", "rerank_prob": 0.9},
+        ),
     ]
     diagnostics = {"state": "accept"}
     retrieval = SimpleNamespace(documents=documents, should_generate=True, diagnostics=diagnostics)
@@ -99,7 +108,7 @@ def test_bounded_api_checks_before_publishing(
     if check_fails:
         assert "输出检查" in body
     else:
-        assert "120" in body and "维护记录.txt" in body
+        assert "120" in body and "[维护记录.txt][说明书.txt]" in body
     assert metadata["grounding_faithfulness"] is None
     assert metadata["confidence_degraded"] is True
     assert sum(c.get("response_format", {}).get("type") == "json_schema" for c in calls) == 1

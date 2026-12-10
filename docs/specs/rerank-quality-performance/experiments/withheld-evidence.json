@@ -1,0 +1,352 @@
+{
+  "scope": "Post-hoc deterministic evidence-controller analysis of saved actual CPU logits; remove labeled evidence without rerunning retrieval, model or generation; legacy activation reproduced algebraically.",
+  "input_report": "round-0-cache-0.json",
+  "input_sha256": "bf2438d231cbe437f613fca692b0beb3c3468f7b578184a0acfca67b14f34273",
+  "threshold": 0.35,
+  "rows": [
+    {
+      "case": "gen_water_boiling_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "phys_boiling_water"
+      ],
+      "remaining_ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "max_raw_score": 5.321313381195068,
+      "corrected_probability": 0.9951374282468525,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7301014655291549,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_water_boiling_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "phys_boiling_water"
+      ],
+      "remaining_ids": [
+        "phys_photosynthesis",
+        "chem_table_salt",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "geo_france_capital",
+        "phys_speed_of_light"
+      ],
+      "max_raw_score": -10.058725357055664,
+      "corrected_probability": 4.2808744447817235e-05,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000107021861103,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "phys_speed_of_light"
+      ],
+      "remaining_ids": [
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "max_raw_score": 6.565777778625488,
+      "corrected_probability": 0.9985942502903384,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7307821017048477,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_speed_of_light_en",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "phys_speed_of_light"
+      ],
+      "remaining_ids": [
+        "phys_boiling_water",
+        "phys_photosynthesis",
+        "geo_amazon_river",
+        "hist_great_wall",
+        "chem_table_salt",
+        "geo_france_capital",
+        "bio_dna_structure"
+      ],
+      "max_raw_score": -9.170648574829102,
+      "corrected_probability": 0.00010403817920806081,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000260095447785,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "phys_photosynthesis"
+      ],
+      "remaining_ids": [
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "max_raw_score": 7.584242820739746,
+      "corrected_probability": 0.9994918587465887,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7309586602665074,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_photosynthesis_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "phys_photosynthesis"
+      ],
+      "remaining_ids": [
+        "phys_speed_of_light",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "geo_france_capital"
+      ],
+      "max_raw_score": -5.659555435180664,
+      "corrected_probability": 0.00347196888008916,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.500867991348084,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "bio_dna_structure"
+      ],
+      "remaining_ids": [
+        "bio_dna_structure",
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "max_raw_score": 4.8571038246154785,
+      "corrected_probability": 0.9922869897566102,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7295394089070487,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_dna_structure_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "bio_dna_structure"
+      ],
+      "remaining_ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light",
+        "phys_boiling_water"
+      ],
+      "max_raw_score": -10.6845121383667,
+      "corrected_probability": 2.2896304523789688e-05,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000057240761308,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "geo_france_capital"
+      ],
+      "remaining_ids": [
+        "geo_france_capital",
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "max_raw_score": 6.527466773986816,
+      "corrected_probability": 0.9985394298587729,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7307713162174385,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_france_capital_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "geo_france_capital"
+      ],
+      "remaining_ids": [
+        "hist_great_wall",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_photosynthesis",
+        "phys_speed_of_light",
+        "phys_boiling_water",
+        "chem_table_salt"
+      ],
+      "max_raw_score": -5.8896484375,
+      "corrected_probability": 0.0027603092362359044,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5006900768709001,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "geo_amazon_river"
+      ],
+      "remaining_ids": [
+        "geo_amazon_river",
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "max_raw_score": 8.722634315490723,
+      "corrected_probability": 0.9998371689112578,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7310265628903815,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_amazon_river_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "geo_amazon_river"
+      ],
+      "remaining_ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "phys_speed_of_light",
+        "chem_table_salt",
+        "phys_photosynthesis"
+      ],
+      "max_raw_score": -8.942020416259766,
+      "corrected_probability": 0.00013075944974333213,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000326898623892,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "hist_great_wall"
+      ],
+      "remaining_ids": [
+        "hist_great_wall",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "max_raw_score": 6.490505218505859,
+      "corrected_probability": 0.9984845181682739,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7307605125019749,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_great_wall_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "hist_great_wall"
+      ],
+      "remaining_ids": [
+        "geo_france_capital",
+        "geo_amazon_river",
+        "bio_dna_structure",
+        "phys_boiling_water",
+        "chem_table_salt",
+        "phys_speed_of_light",
+        "phys_photosynthesis"
+      ],
+      "max_raw_score": -9.889162063598633,
+      "corrected_probability": 5.071885699169841e-05,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000126797142452,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "scenario": "all_evidence",
+      "expected_ids": [
+        "chem_table_salt"
+      ],
+      "remaining_ids": [
+        "chem_table_salt",
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "max_raw_score": 7.581204414367676,
+      "corrected_probability": 0.9994903132471534,
+      "corrected_state": "accept",
+      "legacy_effective_probability": 0.7309583563314206,
+      "legacy_state": "accept"
+    },
+    {
+      "case": "gen_table_salt_zh",
+      "scenario": "gold_evidence_withheld",
+      "expected_ids": [
+        "chem_table_salt"
+      ],
+      "remaining_ids": [
+        "phys_photosynthesis",
+        "bio_dna_structure",
+        "hist_great_wall",
+        "phys_boiling_water",
+        "geo_france_capital",
+        "geo_amazon_river",
+        "phys_speed_of_light"
+      ],
+      "max_raw_score": -9.408878326416016,
+      "corrected_probability": 8.198614274298498e-05,
+      "corrected_state": "weak",
+      "legacy_effective_probability": 0.5000204965356743,
+      "legacy_state": "accept"
+    }
+  ]
+}

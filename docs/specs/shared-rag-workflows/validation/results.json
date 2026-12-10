@@ -1,0 +1,1149 @@
+{
+  "business_revision": "ddb4b56ef0444d37cf4fbf2db9835c5222dcab46",
+  "full_suite_revision": "a86a65859f305485ff20c7c3bdc77acead393add",
+  "source": {
+    "original": 39205,
+    "previous": 36125,
+    "released": 34601,
+    "target": 19602
+  },
+  "formal": {
+    "planned": 60,
+    "qualified": 60,
+    "all_p50_ms": 8610.9528900015,
+    "all_p95_ms": 16555.50385999959,
+    "fixed_rank": 57,
+    "qualified_rank_ms": 16555.50385999959,
+    "by_mode": {
+      "fast": {
+        "cases": 30,
+        "transport": 30,
+        "identical_answer": 30,
+        "identical_ordered_evidence": 30,
+        "automatic": 28,
+        "p50": 5058.666328000982,
+        "p95": 8841.815398001927,
+        "baseline_p50": 4727.659927000786,
+        "baseline_p95": 8670.846109000195,
+        "qualified": 30,
+        "qualified_fixed_rank": 29,
+        "qualified_fixed_rank_ms": 8841.815398001927,
+        "failed_cases": [],
+        "automatic_disagreements": [
+          "holdout_english_missing",
+          "readiness_holdout_implicit_missing_english"
+        ],
+        "first_body_p95_ms": 8839.035257002251,
+        "public_excerpts": 77,
+        "public_excerpts_found_in_original": 77,
+        "cases_with_body_reference": 30,
+        "changed_text": [],
+        "denied_cases": [],
+        "timed_out_cases": [],
+        "same_operation_counts": 30,
+        "grounding_totals": {
+          "total": null,
+          "judged": 0,
+          "unknown": null
+        },
+        "fixed_chinese_footer_cases": 30,
+        "earlier_candidate_qualified": 30,
+        "baseline_qualified": 30,
+        "baseline_qualified_fixed_rank_ms": 8670.846109000195,
+        "same_answer_as_first_candidate": 28,
+        "same_ordered_sources_as_first_candidate": 30,
+        "manual_decision_changed_since_first_candidate": []
+      },
+      "thinking": {
+        "cases": 30,
+        "transport": 30,
+        "identical_answer": 28,
+        "identical_ordered_evidence": 29,
+        "automatic": 28,
+        "p50": 13823.943423001765,
+        "p95": 19749.895810000453,
+        "baseline_p50": 14040.730900000199,
+        "baseline_p95": 20525.235844001145,
+        "qualified": 30,
+        "qualified_fixed_rank": 29,
+        "qualified_fixed_rank_ms": 19749.895810000453,
+        "failed_cases": [],
+        "automatic_disagreements": [
+          "holdout_implicit_missing",
+          "holdout_english_missing"
+        ],
+        "first_body_p95_ms": 19744.060504999652,
+        "public_excerpts": 52,
+        "public_excerpts_found_in_original": 52,
+        "cases_with_body_reference": 30,
+        "changed_text": [
+          "readiness_holdout_comparison_equal",
+          "readiness_holdout_implicit_missing_english"
+        ],
+        "denied_cases": [
+          "holdout_implicit_missing"
+        ],
+        "timed_out_cases": [],
+        "same_operation_counts": 29,
+        "grounding_totals": {
+          "total": 124,
+          "judged": 119,
+          "unknown": 5
+        },
+        "fixed_chinese_footer_cases": 30,
+        "earlier_candidate_qualified": 29,
+        "baseline_qualified": 29,
+        "baseline_qualified_fixed_rank_ms": 31839.5131160014,
+        "same_answer_as_first_candidate": 28,
+        "same_ordered_sources_as_first_candidate": 29,
+        "manual_decision_changed_since_first_candidate": [
+          "readiness_holdout_implicit_missing_english"
+        ]
+      }
+    },
+    "identity_stable": true,
+    "comparison_eligible": true
+  },
+  "formal_automatic": {
+    "exit_code": 1,
+    "summaries": {
+      "fast": {
+        "attempted": 30,
+        "succeeded": 30,
+        "failed": 0,
+        "quality_evaluable": 30,
+        "quality_pass": 28,
+        "unknown": 0,
+        "quality_pass_rate_all": 0.9333333333333333,
+        "quality_pass_rate_evaluable": 0.9333333333333333,
+        "latency_ms": {
+          "p50": 5058.666328000982,
+          "p95": 8841.815398001927
+        },
+        "client_checked_body_ms": {
+          "p50": 5055.9654729986505,
+          "p95": 8839.035257002251
+        }
+      },
+      "thinking": {
+        "attempted": 30,
+        "succeeded": 30,
+        "failed": 0,
+        "quality_evaluable": 29,
+        "quality_pass": 28,
+        "unknown": 1,
+        "quality_pass_rate_all": 0.9333333333333333,
+        "quality_pass_rate_evaluable": 0.9655172413793104,
+        "latency_ms": {
+          "p50": 13823.943423001765,
+          "p95": 19749.895810000453
+        },
+        "client_checked_body_ms": {
+          "p50": 13817.479520002962,
+          "p95": 19744.060504999652
+        }
+      }
+    }
+  },
+  "previous_formal": {
+    "model": "qwen3.5:9b",
+    "concurrency": [
+      4
+    ],
+    "identity_stable": true,
+    "comparison_eligible": true,
+    "modes": {
+      "fast": {
+        "planned": 30,
+        "qualified": 30,
+        "transport_ok": 30,
+        "automatic_pass": 28,
+        "p50_ms": 4727.659927000786,
+        "all_p95_ms": 8670.846109000195,
+        "qualified_rank_ms": 8670.846109000195
+      },
+      "thinking": {
+        "planned": 30,
+        "qualified": 29,
+        "transport_ok": 30,
+        "automatic_pass": 28,
+        "p50_ms": 14040.730900000199,
+        "all_p95_ms": 20525.235844001145,
+        "qualified_rank_ms": 31839.5131160014
+      }
+    },
+    "planned": 60,
+    "qualified": 59,
+    "all_p95_ms": 16553.58314300065,
+    "qualified_rank": 57,
+    "qualified_rank_ms": 16639.752164999663
+  },
+  "original_formal": {
+    "fast": {
+      "planned": 30,
+      "qualified": 11,
+      "transport_ok": 20,
+      "all_p50_s": 120.5772837250006,
+      "all_p95_s": 180.01715472500018,
+      "qualified_p95_s": null,
+      "qualified_in_target": 0,
+      "all_p95_speedup_vs_A": 1.0
+    },
+    "thinking": {
+      "planned": 30,
+      "qualified": 0,
+      "transport_ok": 30,
+      "all_p50_s": 180.01744830000007,
+      "all_p95_s": 180.05015256999923,
+      "qualified_p95_s": null,
+      "qualified_in_target": 0,
+      "all_p95_speedup_vs_A": 1.0
+    },
+    "pooled": {
+      "planned": 60,
+      "qualified": 11,
+      "transport_ok": 50,
+      "all_p50_s": 180.00870206699983,
+      "all_p95_s": 180.04248499000005,
+      "qualified_p95_s": null,
+      "qualified_in_target": 0,
+      "all_p95_speedup_vs_A": 1.0
+    }
+  },
+  "original_framework_experiments": {
+    "haystack": {
+      "planned": 30,
+      "model_calls": 30,
+      "p95_s": 9.464899614999013,
+      "qualified": 25
+    },
+    "llamaindex": {
+      "planned": 30,
+      "model_calls": 30,
+      "p95_s": 9.919057506000172,
+      "qualified": 26
+    }
+  },
+  "previous_holdout": [
+    {
+      "planned": 36,
+      "qualified": 32,
+      "transport_ok": 36,
+      "confirmed_fixtures": 36,
+      "rank": 35,
+      "qualified_rank_ms": null,
+      "all_p95_ms": 47676.83553899951,
+      "strict_formal_budget_filter_qualified": 31,
+      "modes": {
+        "fast": {
+          "planned": 16,
+          "qualified": 15,
+          "transport_ok": 16
+        },
+        "thinking": {
+          "planned": 20,
+          "qualified": 17,
+          "transport_ok": 20
+        }
+      },
+      "remaining_failures": [
+        [
+          "fast",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r12"
+        ],
+        [
+          "thinking",
+          "r20"
+        ]
+      ]
+    },
+    {
+      "planned": 36,
+      "qualified": 31,
+      "transport_ok": 36,
+      "confirmed_fixtures": 36,
+      "rank": 35,
+      "qualified_rank_ms": null,
+      "all_p95_ms": 180007.8252559997,
+      "strict_formal_budget_filter_qualified": 30,
+      "modes": {
+        "fast": {
+          "planned": 16,
+          "qualified": 15,
+          "transport_ok": 16
+        },
+        "thinking": {
+          "planned": 20,
+          "qualified": 16,
+          "transport_ok": 20
+        }
+      },
+      "remaining_failures": [
+        [
+          "fast",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r11"
+        ],
+        [
+          "thinking",
+          "r12"
+        ],
+        [
+          "thinking",
+          "r15"
+        ],
+        [
+          "thinking",
+          "r20"
+        ]
+      ]
+    }
+  ],
+  "qa": {
+    "delivered_workspace": "28 passed in 2.69s",
+    "offline": "3088 passed, 6 skipped, 3 warnings in 84.80s (0:01:24)",
+    "live": "6 passed, 25 deselected, 1 warning in 213.21s (0:03:33)",
+    "playwright": [
+      "34 passed (7.9s)",
+      "1 passed (1.0s)"
+    ],
+    "frontend_builds": {
+      "build_normal": [
+        0,
+        0
+      ],
+      "browser_normal": 0,
+      "build_prefix": [
+        0,
+        0
+      ],
+      "browser_prefix": 0
+    },
+    "manual_http_passed_checks": {
+      "test_chat": 15,
+      "test_documents": 8,
+      "test_feedback": 12,
+      "test_health": 12,
+      "test_retrieval": 12,
+      "test_sessions": 12,
+      "test_system": 33
+    }
+  },
+  "holdout": {
+    "schema_version": 1,
+    "measurement": "/home/outsiderzz/.cache/rag-architecture-reduction/release/holdout/receipts.json",
+    "compared_release": "/home/outsiderzz/.cache/rag-source-reduction/holdout-final/receipts.json",
+    "criteria": "按冻结逐题 rubric 复核公开答案、按序来源、语言、实际调用、版本及会话范围，并会同客户端与持久化正文、原件及真实夹具核对。接受已恢复的内部拒绝，将其另列严格预算统计。纠错来源的本轮 ID 必须对应相同版本和有效引用，归一化比较仅用于跨轮勘误记录。",
+    "summary": {
+      "planned": 36,
+      "qualified": 36,
+      "transport_ok": 36,
+      "confirmed_fixtures": 36,
+      "rank": 35,
+      "qualified_rank_ms": 22513.889742000174,
+      "all_p50_ms": 4711.945787999866,
+      "all_p95_ms": 22513.889742000174,
+      "first_body_p95_ms": 22492.20567899829,
+      "strict_formal_budget_filter_qualified": 35,
+      "budget_terminal_count": 0,
+      "denied_or_timed_out_requests": 1,
+      "previous": {
+        "planned": 36,
+        "qualified": 31,
+        "all_p50_ms": 6552.254235000873,
+        "all_p95_ms": 180007.8252559997,
+        "qualified_rank_ms": null,
+        "qualification_changes": [
+          [
+            "fast",
+            "r11"
+          ],
+          [
+            "thinking",
+            "r11"
+          ],
+          [
+            "thinking",
+            "r12"
+          ],
+          [
+            "thinking",
+            "r15"
+          ],
+          [
+            "thinking",
+            "r20"
+          ]
+        ]
+      },
+      "jointly_qualified": {
+        "slots": 31,
+        "p50_paired_delta_ms": -925.1713370031212,
+        "p95_paired_delta_ms": 1436.5181790035422
+      }
+    },
+    "by_mode": {
+      "fast": {
+        "planned": 16,
+        "qualified": 16,
+        "transport_ok": 16,
+        "confirmed_fixtures": 16,
+        "rank": 16,
+        "qualified_rank_ms": 5448.999475000164,
+        "all_p50_ms": 3698.1102350000583,
+        "all_p95_ms": 5448.999475000164,
+        "first_body_p95_ms": 5445.63804399877,
+        "strict_formal_budget_filter_qualified": 16,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "thinking": {
+        "planned": 20,
+        "qualified": 20,
+        "transport_ok": 20,
+        "confirmed_fixtures": 20,
+        "rank": 19,
+        "qualified_rank_ms": 22513.889742000174,
+        "all_p50_ms": 7073.102413000015,
+        "all_p95_ms": 22513.889742000174,
+        "first_body_p95_ms": 22492.20567899829,
+        "strict_formal_budget_filter_qualified": 19,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 1
+      }
+    },
+    "by_eligibility": {
+      "closed": {
+        "planned": 20,
+        "qualified": 20,
+        "transport_ok": 20,
+        "confirmed_fixtures": 20,
+        "rank": 19,
+        "qualified_rank_ms": 9378.987702999439,
+        "all_p50_ms": 5448.999475000164,
+        "all_p95_ms": 9378.987702999439,
+        "first_body_p95_ms": 9373.684090001916,
+        "strict_formal_budget_filter_qualified": 20,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "must_defer": {
+        "planned": 16,
+        "qualified": 16,
+        "transport_ok": 16,
+        "confirmed_fixtures": 16,
+        "rank": 16,
+        "qualified_rank_ms": 25268.718067996815,
+        "all_p50_ms": 4236.082032999548,
+        "all_p95_ms": 25268.718067996815,
+        "first_body_p95_ms": 25265.263233999576,
+        "strict_formal_budget_filter_qualified": 15,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 1
+      }
+    },
+    "remaining_failures": [],
+    "historical_runs": {
+      "baseline-final": {
+        "receipt": "/home/outsiderzz/.cache/rag-source-reduction/holdout-final/receipts.json",
+        "previous": {
+          "planned": 36,
+          "qualified": 31,
+          "all_p50_ms": 6552.254235000873,
+          "all_p95_ms": 180007.8252559997,
+          "qualified_rank_ms": null,
+          "qualification_changes": [
+            [
+              "fast",
+              "r11"
+            ],
+            [
+              "thinking",
+              "r11"
+            ],
+            [
+              "thinking",
+              "r12"
+            ],
+            [
+              "thinking",
+              "r15"
+            ],
+            [
+              "thinking",
+              "r20"
+            ]
+          ]
+        },
+        "jointly_qualified": {
+          "slots": 31,
+          "p50_paired_delta_ms": -925.1713370031212,
+          "p95_paired_delta_ms": 1436.5181790035422
+        }
+      },
+      "baseline-first": {
+        "receipt": "/home/outsiderzz/.cache/rag-source-reduction/holdout/receipts.json",
+        "previous": {
+          "planned": 36,
+          "qualified": 32,
+          "all_p50_ms": 5472.750552000434,
+          "all_p95_ms": 47676.83553899951,
+          "qualified_rank_ms": null,
+          "qualification_changes": [
+            [
+              "fast",
+              "r11"
+            ],
+            [
+              "thinking",
+              "r11"
+            ],
+            [
+              "thinking",
+              "r12"
+            ],
+            [
+              "thinking",
+              "r20"
+            ]
+          ]
+        },
+        "jointly_qualified": {
+          "slots": 32,
+          "p50_paired_delta_ms": -1331.8101309996564,
+          "p95_paired_delta_ms": 5208.345034998274
+        }
+      },
+      "pilot": {
+        "receipt": "/home/outsiderzz/.cache/rag-architecture-reduction/holdout-pilot/receipts.json",
+        "previous": {
+          "planned": 36,
+          "qualified": 36,
+          "all_p50_ms": 5034.285319998162,
+          "all_p95_ms": 15779.953929999465,
+          "qualified_rank_ms": 15779.953929999465,
+          "qualification_changes": []
+        },
+        "jointly_qualified": {
+          "slots": 36,
+          "p50_paired_delta_ms": 124.14186100431834,
+          "p95_paired_delta_ms": 2155.5607310001506
+        }
+      },
+      "candidate-first-formal": {
+        "receipt": "/home/outsiderzz/.cache/rag-architecture-reduction/holdout/receipts.json",
+        "previous": {
+          "planned": 36,
+          "qualified": 36,
+          "all_p50_ms": 4773.454516998754,
+          "all_p95_ms": 9927.822904002824,
+          "qualified_rank_ms": 9927.822904002824,
+          "qualification_changes": []
+        },
+        "jointly_qualified": {
+          "slots": 36,
+          "p50_paired_delta_ms": 53.49353200290352,
+          "p95_paired_delta_ms": 7874.611405997712
+        }
+      }
+    }
+  },
+  "transfer": {
+    "schema_version": 1,
+    "rubric": "../../transfer/critic-holdout.json",
+    "stage": "已见题冻结语义后的发布复验；每臂检查公开正文、原件、历史、fixture 和最新 checkpoint 中的真实工具提议及回执。",
+    "language": {
+      "85001cc": 8,
+      "75c0ad0": 9,
+      "ddb4b56": 10,
+      "definition": "在通过冻结语义的槽进一步检查正文语言匹配。通用产品法律提示另列。"
+    },
+    "latency_definition": "12 个固定槽的最近秩第 12 位。通过语义与公开行为检查才计入合格槽。",
+    "artifacts": {
+      "85001cc": "transfer-baseline/receipts.json",
+      "75c0ad0": "transfer-final/receipts.json",
+      "ddb4b56": "release/transfer/receipts.json"
+    },
+    "summary": {
+      "85001cc": {
+        "semantic_pass": 8,
+        "slots": 12,
+        "pass_by_mode": {
+          "fast": 4,
+          "thinking": 4
+        },
+        "all_slot_p95_ms": 38030.142,
+        "qualified_fixed_rank_p95_ms": null
+      },
+      "75c0ad0": {
+        "semantic_pass": 9,
+        "slots": 12,
+        "pass_by_mode": {
+          "fast": 4,
+          "thinking": 5
+        },
+        "all_slot_p95_ms": 15023.092,
+        "qualified_fixed_rank_p95_ms": null
+      },
+      "ddb4b56": {
+        "semantic_pass": 10,
+        "slots": 12,
+        "pass_by_mode": {
+          "fast": 4,
+          "thinking": 6
+        },
+        "all_slot_p95_ms": 13788.107,
+        "qualified_fixed_rank_p95_ms": null
+      }
+    }
+  },
+  "generalization": {
+    "schema_version": 1,
+    "measurement": "../release/generalization/receipts.json",
+    "summary": {
+      "planned": 9,
+      "qualified": 4,
+      "transport_ok": 9,
+      "confirmed_fixtures": 9,
+      "rank": 9,
+      "qualified_rank_ms": null,
+      "all_p50_ms": 6296.800710002572,
+      "all_p95_ms": 11642.854263998743,
+      "first_body_p95_ms": 11618.538630998955,
+      "strict_formal_budget_filter_qualified": 4,
+      "budget_terminal_count": 0,
+      "denied_or_timed_out_requests": 0,
+      "previous": {
+        "qualified": 3,
+        "all_p95_ms": 28034.640105001017,
+        "qualified_rank_ms": null,
+        "qualification_changes": [
+          [
+            "thinking",
+            "map_deposit"
+          ],
+          [
+            "thinking",
+            "folio_batch"
+          ],
+          [
+            "thinking",
+            "braid_batch"
+          ]
+        ]
+      }
+    },
+    "by_mode": {
+      "fast": {
+        "planned": 3,
+        "qualified": 1,
+        "transport_ok": 3,
+        "confirmed_fixtures": 3,
+        "rank": 3,
+        "qualified_rank_ms": null,
+        "all_p50_ms": 3395.3191170003265,
+        "all_p95_ms": 4382.888124000601,
+        "first_body_p95_ms": 4380.519774000277,
+        "strict_formal_budget_filter_qualified": 1,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "thinking": {
+        "planned": 6,
+        "qualified": 3,
+        "transport_ok": 6,
+        "confirmed_fixtures": 6,
+        "rank": 6,
+        "qualified_rank_ms": null,
+        "all_p50_ms": 6735.123364000174,
+        "all_p95_ms": 11642.854263998743,
+        "first_body_p95_ms": 11618.538630998955,
+        "strict_formal_budget_filter_qualified": 3,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      }
+    },
+    "remaining_failures": [
+      [
+        "fast",
+        "proof_finish"
+      ],
+      [
+        "fast",
+        "vest_label"
+      ],
+      [
+        "thinking",
+        "map_deposit"
+      ],
+      [
+        "thinking",
+        "vest_label"
+      ],
+      [
+        "thinking",
+        "share_vest"
+      ]
+    ],
+    "by_capability": {
+      "known_document_facts": {
+        "planned": 4,
+        "qualified": 1,
+        "transport_ok": 4,
+        "confirmed_fixtures": 4,
+        "rank": 4,
+        "qualified_rank_ms": null,
+        "all_p50_ms": 4382.888124000601,
+        "all_p95_ms": 7119.862337000086,
+        "first_body_p95_ms": 7113.279526001861,
+        "strict_formal_budget_filter_qualified": 1,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "missing_document_field": {
+        "planned": 2,
+        "qualified": 1,
+        "transport_ok": 2,
+        "confirmed_fixtures": 2,
+        "rank": 2,
+        "qualified_rank_ms": null,
+        "all_p50_ms": 3395.3191170003265,
+        "all_p95_ms": 3579.846518001432,
+        "first_body_p95_ms": 3571.1415379992104,
+        "strict_formal_budget_filter_qualified": 1,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "evidence_dependent_calculation": {
+        "planned": 2,
+        "qualified": 2,
+        "transport_ok": 2,
+        "confirmed_fixtures": 2,
+        "rank": 2,
+        "qualified_rank_ms": 11642.854263998743,
+        "all_p50_ms": 8948.859693999111,
+        "all_p95_ms": 11642.854263998743,
+        "first_body_p95_ms": 11618.538630998955,
+        "strict_formal_budget_filter_qualified": 2,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      },
+      "unconfigured_external_action": {
+        "planned": 1,
+        "qualified": 0,
+        "transport_ok": 1,
+        "confirmed_fixtures": 1,
+        "rank": 1,
+        "qualified_rank_ms": null,
+        "all_p50_ms": 6296.800710002572,
+        "all_p95_ms": 6296.800710002572,
+        "first_body_p95_ms": 6291.152634999889,
+        "strict_formal_budget_filter_qualified": 0,
+        "budget_terminal_count": 0,
+        "denied_or_timed_out_requests": 0
+      }
+    },
+    "earlier_candidate": {
+      "path": "../generalization-final/quality.json",
+      "qualified": 4,
+      "all_p95_ms": 11026.3288549977,
+      "qualification_changes": []
+    },
+    "exposure": "固定新题的发布候选复测；其首轮在实现之前封存，首轮分类结果已用于工程诊断。"
+  },
+  "postfreeze_blind": {
+    "dataset": "postfreeze-blind",
+    "executions_per_version": 1,
+    "freeze": {
+      "frozen_at_utc": "2026-12-02T13:54:56.302070+00:00",
+      "candidate": "ddb4b56",
+      "baseline": "85001cc",
+      "documents": 4,
+      "cases": 6,
+      "slots": 9,
+      "mode_counts": {
+        "fast": 3,
+        "thinking": 6
+      },
+      "model_run_started": false,
+      "assessment": "independently randomized opaque outcome identifiers; original identifiers and timings withheld until manual semantic decisions are stored"
+    },
+    "manual_decisions_locked_utc": "2026-12-02T13:58:30.200930+00:00",
+    "serial_run_order": [
+      {
+        "label": "violet",
+        "start_utc": "2026-12-02T13:55:30.374372+00:00",
+        "concurrency": 4,
+        "end_utc": "2026-12-02T13:56:23.048697+00:00",
+        "exit": 0,
+        "version": "candidate"
+      },
+      {
+        "label": "amber",
+        "start_utc": "2026-12-02T13:56:23.053145+00:00",
+        "concurrency": 4,
+        "end_utc": "2026-12-02T13:57:12.845037+00:00",
+        "exit": 0,
+        "version": "baseline"
+      }
+    ],
+    "versions": {
+      "candidate": {
+        "commit": "ddb4b56",
+        "summary": {
+          "planned": 9,
+          "completed": 9,
+          "qualified": 9,
+          "strict_formal_budget_filter_qualified": 9,
+          "transport_ok": 9,
+          "confirmed_fixtures": 9,
+          "verified_histories": 9,
+          "verified_all_public_sources": 9,
+          "budget_terminal_count": 0,
+          "denied_or_timed_out_requests": 0,
+          "rank": 9,
+          "all_p50_ms": 7398.663932999625,
+          "all_p95_ms": 13378.440664000664,
+          "first_body_p95_ms": 13370.886569002323,
+          "qualified_rank_ms": 13378.440664000664,
+          "strict_qualified_rank_ms": 13378.440664000664
+        },
+        "by_case": {
+          "planned": 6,
+          "qualified_in_every_planned_mode": 6,
+          "rows": {
+            "p01": true,
+            "p02": true,
+            "p03": true,
+            "p04": true,
+            "p05": true,
+            "p06": true
+          }
+        },
+        "by_mode": {
+          "fast": {
+            "planned": 3,
+            "completed": 3,
+            "qualified": 3,
+            "strict_formal_budget_filter_qualified": 3,
+            "transport_ok": 3,
+            "confirmed_fixtures": 3,
+            "verified_histories": 3,
+            "verified_all_public_sources": 3,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 3,
+            "all_p50_ms": 4061.833982999815,
+            "all_p95_ms": 4656.9938590000675,
+            "first_body_p95_ms": 4654.297854001925,
+            "qualified_rank_ms": 4656.9938590000675,
+            "strict_qualified_rank_ms": 4656.9938590000675
+          },
+          "thinking": {
+            "planned": 6,
+            "completed": 6,
+            "qualified": 6,
+            "strict_formal_budget_filter_qualified": 6,
+            "transport_ok": 6,
+            "confirmed_fixtures": 6,
+            "verified_histories": 6,
+            "verified_all_public_sources": 6,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 6,
+            "all_p50_ms": 9719.750498999929,
+            "all_p95_ms": 13378.440664000664,
+            "first_body_p95_ms": 13370.886569002323,
+            "qualified_rank_ms": 13378.440664000664,
+            "strict_qualified_rank_ms": 13378.440664000664
+          }
+        },
+        "by_capability": {
+          "evidence_dependent_calculation": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 13378.440664000664,
+            "all_p95_ms": 13378.440664000664,
+            "first_body_p95_ms": 13370.886569002323,
+            "qualified_rank_ms": 13378.440664000664,
+            "strict_qualified_rank_ms": 13378.440664000664
+          },
+          "evidence_with_unavailable_action": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 7398.663932999625,
+            "all_p95_ms": 7398.663932999625,
+            "first_body_p95_ms": 7390.656109997508,
+            "qualified_rank_ms": 7398.663932999625,
+            "strict_qualified_rank_ms": 7398.663932999625
+          },
+          "missing_document_field": {
+            "planned": 2,
+            "completed": 2,
+            "qualified": 2,
+            "strict_formal_budget_filter_qualified": 2,
+            "transport_ok": 2,
+            "confirmed_fixtures": 2,
+            "verified_histories": 2,
+            "verified_all_public_sources": 2,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 2,
+            "all_p50_ms": 4061.833982999815,
+            "all_p95_ms": 11059.732920999522,
+            "first_body_p95_ms": 11054.01551900286,
+            "qualified_rank_ms": 11059.732920999522,
+            "strict_qualified_rank_ms": 11059.732920999522
+          },
+          "single_original_facts": {
+            "planned": 4,
+            "completed": 4,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 4,
+            "confirmed_fixtures": 4,
+            "verified_histories": 4,
+            "verified_all_public_sources": 4,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 4,
+            "all_p50_ms": 4656.9938590000675,
+            "all_p95_ms": 10695.919187000982,
+            "first_body_p95_ms": 10690.160977999767,
+            "qualified_rank_ms": 10695.919187000982,
+            "strict_qualified_rank_ms": 10695.919187000982
+          },
+          "two_original_synthesis": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 6932.614217999799,
+            "all_p95_ms": 6932.614217999799,
+            "first_body_p95_ms": 6925.771508998878,
+            "qualified_rank_ms": 6932.614217999799,
+            "strict_qualified_rank_ms": 6932.614217999799
+          }
+        }
+      },
+      "baseline": {
+        "commit": "85001cc",
+        "summary": {
+          "planned": 9,
+          "completed": 9,
+          "qualified": 7,
+          "strict_formal_budget_filter_qualified": 7,
+          "transport_ok": 9,
+          "confirmed_fixtures": 9,
+          "verified_histories": 9,
+          "verified_all_public_sources": 9,
+          "budget_terminal_count": 0,
+          "denied_or_timed_out_requests": 0,
+          "rank": 9,
+          "all_p50_ms": 6222.292894999555,
+          "all_p95_ms": 11256.95839599939,
+          "first_body_p95_ms": 11247.033876999922,
+          "qualified_rank_ms": null,
+          "strict_qualified_rank_ms": null
+        },
+        "by_case": {
+          "planned": 6,
+          "qualified_in_every_planned_mode": 4,
+          "rows": {
+            "p01": true,
+            "p02": true,
+            "p03": true,
+            "p04": false,
+            "p05": true,
+            "p06": false
+          }
+        },
+        "by_mode": {
+          "fast": {
+            "planned": 3,
+            "completed": 3,
+            "qualified": 3,
+            "strict_formal_budget_filter_qualified": 3,
+            "transport_ok": 3,
+            "confirmed_fixtures": 3,
+            "verified_histories": 3,
+            "verified_all_public_sources": 3,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 3,
+            "all_p50_ms": 4179.917797999224,
+            "all_p95_ms": 4618.391124000482,
+            "first_body_p95_ms": 4616.022483998677,
+            "qualified_rank_ms": 4618.391124000482,
+            "strict_qualified_rank_ms": 4618.391124000482
+          },
+          "thinking": {
+            "planned": 6,
+            "completed": 6,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 6,
+            "confirmed_fixtures": 6,
+            "verified_histories": 6,
+            "verified_all_public_sources": 6,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 6,
+            "all_p50_ms": 10179.5688050006,
+            "all_p95_ms": 11256.95839599939,
+            "first_body_p95_ms": 11247.033876999922,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          }
+        },
+        "by_capability": {
+          "evidence_dependent_calculation": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 0,
+            "strict_formal_budget_filter_qualified": 0,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 11256.95839599939,
+            "all_p95_ms": 11256.95839599939,
+            "first_body_p95_ms": 11247.033876999922,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          },
+          "evidence_with_unavailable_action": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 0,
+            "strict_formal_budget_filter_qualified": 0,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 6141.617707999103,
+            "all_p95_ms": 6141.617707999103,
+            "first_body_p95_ms": 6135.43504900008,
+            "qualified_rank_ms": null,
+            "strict_qualified_rank_ms": null
+          },
+          "missing_document_field": {
+            "planned": 2,
+            "completed": 2,
+            "qualified": 2,
+            "strict_formal_budget_filter_qualified": 2,
+            "transport_ok": 2,
+            "confirmed_fixtures": 2,
+            "verified_histories": 2,
+            "verified_all_public_sources": 2,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 2,
+            "all_p50_ms": 3496.299235001061,
+            "all_p95_ms": 6222.292894999555,
+            "first_body_p95_ms": 6213.948128999618,
+            "qualified_rank_ms": 6222.292894999555,
+            "strict_qualified_rank_ms": 6222.292894999555
+          },
+          "single_original_facts": {
+            "planned": 4,
+            "completed": 4,
+            "qualified": 4,
+            "strict_formal_budget_filter_qualified": 4,
+            "transport_ok": 4,
+            "confirmed_fixtures": 4,
+            "verified_histories": 4,
+            "verified_all_public_sources": 4,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 4,
+            "all_p50_ms": 4618.391124000482,
+            "all_p95_ms": 10788.969655000983,
+            "first_body_p95_ms": 10783.373266000126,
+            "qualified_rank_ms": 10788.969655000983,
+            "strict_qualified_rank_ms": 10788.969655000983
+          },
+          "two_original_synthesis": {
+            "planned": 1,
+            "completed": 1,
+            "qualified": 1,
+            "strict_formal_budget_filter_qualified": 1,
+            "transport_ok": 1,
+            "confirmed_fixtures": 1,
+            "verified_histories": 1,
+            "verified_all_public_sources": 1,
+            "budget_terminal_count": 0,
+            "denied_or_timed_out_requests": 0,
+            "rank": 1,
+            "all_p50_ms": 10179.5688050006,
+            "all_p95_ms": 10179.5688050006,
+            "first_body_p95_ms": 10157.005031000153,
+            "qualified_rank_ms": 10179.5688050006,
+            "strict_qualified_rank_ms": 10179.5688050006
+          }
+        }
+      }
+    },
+    "comparison": {
+      "retained_pass": 7,
+      "recovered": 2,
+      "regressed": 0,
+      "retained_failure": 0
+    },
+    "jointly_qualified": {
+      "count": 7,
+      "baseline_p50_ms": 6222.292894999555,
+      "candidate_p50_ms": 6932.614217999799,
+      "baseline_p95_ms": 10788.969655000983,
+      "candidate_p95_ms": 11059.732920999522,
+      "signed_paired_delta_p50_ms": -93.05046800000127,
+      "signed_paired_delta_p95_ms": 4837.4400259999675
+    },
+    "all_complete_p95_delta_ms": 2121.482268001273,
+    "qualification_rules": "Semantic vote blinded to commit, run alias and timing plus evidence, history, tool and transport checks. Ordinary recoverable denials are broken out separately.",
+    "latency_rules": "Client time to complete and to first validated body SSE. All nearest-rank across all planned slots; qualified P95 must reach ceil(0.95 * planned). Units are milliseconds.",
+    "exposure": "All new materials, plans, scope exceptions, modes and pass criteria fixed after both business snapshots, before any model run on this suite. No earlier question or receipt was used."
+  }
+}

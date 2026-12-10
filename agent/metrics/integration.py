@@ -50,13 +50,7 @@ def create_token_tracking_hook(
         context: SkillContext,
         result: SkillResult,
     ) -> None:
-        # Find the AIMessage in the result
-        ai_message: AIMessage | None = None
-        for msg in result.messages:
-            if isinstance(msg, AIMessage):
-                ai_message = msg
-                break
-
+        ai_message = next((msg for msg in result.messages if isinstance(msg, AIMessage)), None)
         if ai_message is None:
             return
 
@@ -121,6 +115,11 @@ def create_quality_tracking_hook(
     """
     _collector = collector or get_metrics_collector()
 
+    def record(skill_name, signal_type, value):
+        _collector.record_quality(
+            QualitySignal(skill_name=skill_name, signal_type=signal_type, value=value)
+        )
+
     def quality_tracking_hook(
         skill_name: str,
         context: SkillContext,
@@ -132,44 +131,20 @@ def create_quality_tracking_hook(
             # Record relevance signal from grade skill
             is_relevant = meta.get("is_relevant")
             if is_relevant is not None:
-                _collector.record_quality(
-                    QualitySignal(
-                        skill_name=skill_name,
-                        signal_type="is_relevant",
-                        value=1.0 if is_relevant else 0.0,
-                    )
-                )
+                record(skill_name, "is_relevant", 1.0 if is_relevant else 0.0)
 
         elif skill_name == "rewrite":
             # Record rewrite attempt
-            _collector.record_quality(
-                QualitySignal(
-                    skill_name=skill_name,
-                    signal_type="rewrite_attempt",
-                    value=1.0,
-                )
-            )
+            record(skill_name, "rewrite_attempt", 1.0)
 
         elif skill_name == "generate":
             # Record answer length
             answer = meta.get("answer", "")
             if answer:
-                _collector.record_quality(
-                    QualitySignal(
-                        skill_name=skill_name,
-                        signal_type="answer_length",
-                        value=float(len(answer)),
-                    )
-                )
+                record(skill_name, "answer_length", float(len(answer)))
 
             # Record whether reasoning was present
             has_reasoning = meta.get("has_reasoning", False)
-            _collector.record_quality(
-                QualitySignal(
-                    skill_name=skill_name,
-                    signal_type="has_reasoning",
-                    value=1.0 if has_reasoning else 0.0,
-                )
-            )
+            record(skill_name, "has_reasoning", 1.0 if has_reasoning else 0.0)
 
     return quality_tracking_hook

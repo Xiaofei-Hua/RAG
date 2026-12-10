@@ -1,0 +1,28 @@
+FF................................F.....                                 [100%]
+=================================== FAILURES ===================================
+___________________ test_optional_retrieval_decision_golden ____________________
+tests/unit/test_intent_retrieval_decision.py:10: in test_optional_retrieval_decision_golden
+    assert DomainProfile.general().prompts["intent_retrieval_decision"] == fixture["instruction"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'intent_retrieval_decision'
+______________ test_request_boundary_clears_prior_intent_decision ______________
+tests/unit/test_intent_retrieval_decision.py:23: in test_request_boundary_clears_prior_intent_decision
+    assert _build_request_shared_state()["intent_retrieval_only"] is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'intent_retrieval_only'
+... full log: data/performance-runs/reasoning-cost-v3-red.log
+E   KeyError: 'intent_retrieval_only'
+_________ test_default_utilities_require_explicit_retrieval_only[True] _________
+tests/unit/test_direct_retrieval_dispatch.py:120: in test_default_utilities_require_explicit_retrieval_only
+    assert (result.metadata.get("direct_retrieval") is True) is (decision is True)
+E   AssertionError: assert (None is True) is (True is True)
+E    +  where None = <built-in method get of dict object at 0x72f0b5106cc0>('direct_retrieval')
+E    +    where <built-in method get of dict object at 0x72f0b5106cc0> = {'attempt': 0, 'elapsed_ms': 0.0631219991191756, 'no_tool_call_nudged': 0}.get
+E    +      where {'attempt': 0, 'elapsed_ms': 0.0631219991191756, 'no_tool_call_nudged': 0} = SkillResult(status=<SkillStatus.SUCCESS: 'success'>, messages=[AIMessage(content='', additional_kwargs={}, response_me...execution_time_ms=0.0, error=None, metadata={'attempt': 0, 'elapsed_ms': 0.0631219991191756, 'no_tool_call_nudged': 0}).metadata
+----------------------------- Captured stdout call -----------------------------
+20261024 21:13:22 | MainProcess | MainThread | skill.execute:103 | INFO: AgentSkill: messages=1, rewrites=0/3
+=========================== short test summary info ============================
+FAILED tests/unit/test_intent_retrieval_decision.py::test_optional_retrieval_decision_golden
+FAILED tests/unit/test_intent_retrieval_decision.py::test_request_boundary_clears_prior_intent_decision
+FAILED tests/unit/test_direct_retrieval_dispatch.py::test_default_utilities_require_explicit_retrieval_only[True]
+3 failed, 37 passed in 1.77s

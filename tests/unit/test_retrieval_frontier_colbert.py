@@ -117,5 +117,7 @@ def test_bge_m3_document_colbert_encoding_uses_one_bounded_forward():
 
     assert len(model.calls) == 1
     assert model.calls[0][1]["return_colbert_vecs"] is True
+    assert model.calls[0][1]["return_dense"] is False
+    assert model.calls[0][1]["return_sparse"] is False
     assert model.calls[0][1]["batch_size"] == 2
     assert all(len(item) == 3 for item in vectors)

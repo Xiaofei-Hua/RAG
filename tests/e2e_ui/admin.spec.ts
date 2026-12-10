@@ -40,6 +40,9 @@ test.describe("Admin UI", () => {
 
   test("degradation mode buttons switch active state", async ({ page }) => {
     await page.goto("/admin");
+    if (process.env.ADMIN_API_KEY) {
+      await page.getByTestId("admin-key").fill(process.env.ADMIN_API_KEY);
+    }
     // Default mode is 'full' (active).
     await expect(page.getByTestId("degradation-mode-full")).toHaveClass(/active/);
 
@@ -80,4 +83,15 @@ test.describe("Admin UI", () => {
 
     await screenshot(page, SHOT_DIR, "reranker-ready-neutral");
   });
+  test("renders supplied metrics in order, including a zero collection count", async ({ page }) => {
+    await page.route("**/api/admin/metrics", route => route.fulfill({ json: {
+      memory: { rss_mb: 0, vms_mb: 48.24 }, gc: { collections: 0 }, uptime: 3603,
+    } }));
+    await page.goto("/admin");
+    const section = page.getByTestId("admin-section-metrics");
+    await expect(section.locator(".metric-label")).toHaveText(["虚拟内存", "GC 次数", "运行时间"]);
+    await expect(section.locator(".metric-value")).toHaveText(["48.2 MB", "0", "1h 0m"]);
+    await screenshot(page, SHOT_DIR, "partial-metrics");
+  });
+
 });

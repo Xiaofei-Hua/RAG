@@ -35,64 +35,24 @@ class OutputGuardrail:
         )
 
     def _check_structure(self, answer: str) -> GuardrailResult:
-        """
-        Check that substantive answers (> 50 chars) follow the expected
-        structured format for the active domain.
-
-        The expected section markers come from the domain profile's
-        ``section_template``; when the profile defines no sections (e.g. the
-        general profile), this check is a no-op (free-form answers are fine).
-        """
+        """Add the profile hint when an answer omits its opening or closing sections."""
         if not self._config.enable_structure_check:
             return GuardrailResult(action=GuardrailAction.ALLOW)
-
         from core.prompts.domain_profile import get_active_profile
 
         profile = get_active_profile()
         sections = profile.section_template
-        # No section template -> do not enforce structure (general profile).
-        if not sections:
+        if not sections or len(answer) <= 50:
             return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        if len(answer) <= 50:
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        # An answer is "structured" if it contains the leading section marker.
-        has_conclusion = any(f"【{s}】" in answer or s in answer for s in sections[:2])
-
-        # Truncation signal (Stage C, REQ-RC-007): if the answer has a leading
-        # section but is missing the *last* sections (信息缺口/依据来源), it was
-        # likely cut mid-generation. Append the structure hint so the user sees
-        # the expected completion and the gap is visible (was: leading-only check
-        # let truncated answers pass silently).
-        last_sections = sections[-2:] if len(sections) >= 2 else sections
-        has_completion = any(f"【{s}】" in answer or s in answer for s in last_sections)
-
-        if has_conclusion and has_completion:
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        if has_conclusion and not has_completion:
-            # Leading section present but ending missing -> truncated; nudge.
-            hint = profile.structure_hint
-            if hint:
-                return GuardrailResult(
-                    action=GuardrailAction.SANITIZE,
-                    reason="回答疑似被截断(缺少末段结构)",
-                    sanitized_content=answer + hint,
-                    confidence=0.7,
-                )
-            return GuardrailResult(action=GuardrailAction.ALLOW)
-
-        # Short / unstructured answer -- append the profile's structure hint
-        # (empty hint => no append, just allow).
-        hint = profile.structure_hint
-        if not hint:
+        opening = any(s in answer for s in sections[:2])
+        ending = any(s in answer for s in sections[-2:])
+        if (opening and ending) or not profile.structure_hint:
             return GuardrailResult(action=GuardrailAction.ALLOW)
         return GuardrailResult(
             action=GuardrailAction.SANITIZE,
-            reason="回答缺少结构化内容",
-            sanitized_content=answer + hint,
-            confidence=0.8,
+            reason="回答疑似被截断(缺少末段结构)" if opening else "回答缺少结构化内容",
+            sanitized_content=answer + profile.structure_hint,
+            confidence=0.7 if opening else 0.8,
         )
 
     def _check_hallucination(
@@ -101,42 +61,47 @@ class OutputGuardrail:
         sources: list[str] | None = None,
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
+        grounding_assessment: dict | None = None,
+        numbered_evidence: bool = False,
     ) -> GuardrailResult:
-        """
-        Verify the answer is grounded in the retrieved evidence.
-
-        Two modes, in priority order:
-          1. Semantic grounding (NLI) — when ``contexts`` are available and
-             ``enable_grounding_check`` is on, reuse the eval LLMJudge to check
-             that the answer's hard claims are entailed by the contexts. This
-             is the trustworthy path. When ``cached_faith`` is provided (the
-             generate skill already ran the judge), it is used directly instead
-             of re-invoking the judge — avoids a duplicate per-claim round trip.
-          2. Legacy regex check — falls back when grounding is disabled or the
-             judge is unavailable. Compares cited source names against the
-             actual sources list (best-effort substring match).
-        """
+        """Use available grounding receipts, then check source references on fallback."""
         if not self._config.enable_hallucination_check:
             return GuardrailResult(action=GuardrailAction.ALLOW)
 
         # --- Mode 1: semantic grounding (NLI) ---
-        from models.local_rag_policy import bounded_local_rag
-
-        if (
-            self._config.enable_grounding_check
-            and not bounded_local_rag()
-            and (contexts or cached_faith is not None)
+        assessment = grounding_assessment
+        if self._config.enable_grounding_check and (
+            contexts or cached_faith is not None or assessment is not None
         ):
             try:
                 # Use the cached verdict when available; otherwise compute it.
                 supported = total = None
-                if cached_faith is not None:
+                if assessment is not None:
+                    faith = assessment.get("raw_score")
+                    meta = {"grounding": dict(assessment)}
+                    partial = self._partial_grounding_result(answer, assessment)
+                    if partial is not None:
+                        return partial
+                    if faith is None or assessment.get("degraded"):
+                        raise RuntimeError("grounding incomplete")
+                elif cached_faith is not None:
                     faith = cached_faith
                     meta = {"grounding": {"faithfulness": faith, "cached": True}}
                 else:
                     from agent.guardrails.grounding_guardrail import check_grounding
 
                     result = check_grounding(answer, contexts or [])
+                    assessment = {
+                        "raw_score": result.faithfulness,
+                        "total": result.total,
+                        "judged": getattr(result, "judged", result.total),
+                        "unknown": getattr(result, "unknown", 0),
+                        "coverage": getattr(result, "coverage", None),
+                        "degraded": result.degraded,
+                    }
+                    partial = self._partial_grounding_result(answer, assessment)
+                    if partial is not None:
+                        return partial
                     if not result.available:
                         # judge unavailable — fall through to regex.
                         raise RuntimeError("grounding degraded")
@@ -171,8 +136,44 @@ class OutputGuardrail:
                     metadata=meta,
                 )
             except Exception as e:  # noqa: BLE001 - never block on grounding
-                log.debug(f"Grounding check unavailable, falling back to regex: {e}")
+                log.debug(
+                    "Grounding check unavailable, falling back to regex: {}", type(e).__name__
+                )
 
+        result = self._check_source_references(answer, sources, numbered_evidence=numbered_evidence)
+        if assessment is not None:
+            result.metadata["grounding"] = dict(assessment)
+            if assessment.get("degraded") and result.action == GuardrailAction.ALLOW:
+                result.action = GuardrailAction.SANITIZE
+                result.sanitized_content = (
+                    answer + "\n\n> 提示：声明尚未完成依据核验，请核对原始资料。"
+                )
+        return result
+
+    def _partial_grounding_result(self, answer: str, assessment: dict) -> GuardrailResult | None:
+        if not assessment.get("degraded") or not assessment.get("judged"):
+            return None
+        faith = assessment.get("raw_score")
+        meta = {"grounding": dict(assessment)}
+        if faith is not None and faith <= self._config.grounding_escalate_threshold:
+            return GuardrailResult(
+                action=GuardrailAction.ESCALATE,
+                reason=f"已评估声明未经支持；另有 {assessment.get('unknown', 0)} 条尚未核验",
+                confidence=0.8,
+                metadata=meta,
+            )
+        return GuardrailResult(
+            action=GuardrailAction.SANITIZE,
+            reason="grounding coverage incomplete",
+            sanitized_content=answer + "\n\n> 提示：部分声明尚未完成依据核验，请核对原始资料。",
+            confidence=0.7,
+            metadata=meta,
+        )
+
+    @staticmethod
+    def _check_source_references(
+        answer: str, sources: list[str] | None, *, numbered_evidence: bool = False
+    ) -> GuardrailResult:
         # --- Mode 2: legacy regex check (fallback) ---
         # If no sources provided, we cannot verify -- allow through.
         if not sources:
@@ -195,24 +196,30 @@ class OutputGuardrail:
         mismatched = []
         # Extract potential source references (e.g. document names / IDs).
         # Simple heuristic: look for quoted strings or bracketed references.
-        cited_refs = re.findall(r"[《\[](.*?)[》\]]", source_section)
+        cited_refs = re.findall(r"([《\[])(.*?)([》\]])", source_section)
         if not cited_refs:
-            cited_refs = re.findall(r"来源[：:]\s*(.+?)(?:\n|$)", source_section)
+            cited_refs = [
+                ("", name, "") for name in re.findall(r"来源[：:]\s*(.+?)(?:\n|$)", source_section)
+            ]
 
-        for cited in cited_refs:
+        for opening, cited, closing in cited_refs:
+            if numbered_evidence and opening == "[" and closing == "]":
+                index = re.fullmatch(r"证据([0-9]+)", cited)
+                if index:
+                    if not 1 <= int(index[1]) <= len(sources):
+                        mismatched.append(cited)
+                    continue
             cited_lower = cited.strip().lower()
             if not any(cited_lower in src.lower() or src.lower() in cited_lower for src in sources):
                 mismatched.append(cited)
 
         if mismatched:
-            log.warning(
-                f"OutputGuardrail: potential hallucination - mismatched sources: {mismatched}"
-            )
+            log.warning("OutputGuardrail: mismatched source count={}", len(mismatched))
             return GuardrailResult(
                 action=GuardrailAction.ESCALATE,
-                reason=f"回答引用了不存在的来源: {mismatched}",
+                reason="回答引用了不存在的来源",
                 confidence=0.7,
-                metadata={"mismatched_sources": mismatched},
+                metadata={"mismatched_source_count": len(mismatched)},
             )
 
         return GuardrailResult(action=GuardrailAction.ALLOW)
@@ -227,6 +234,8 @@ class OutputGuardrail:
         sources: list[str] | None = None,
         contexts: list[str] | None = None,
         cached_faith: float | None = None,
+        grounding_assessment: dict | None = None,
+        numbered_evidence: bool = False,
     ) -> GuardrailResult:
         """Run all output checks in sequence; return the most restrictive result."""
         # Priority order: BLOCK > ESCALATE > SANITIZE > ALLOW
@@ -234,46 +243,44 @@ class OutputGuardrail:
 
         # 1. Hallucination check (can produce ESCALATE)
         result = self._check_hallucination(
-            answer, sources, contexts=contexts, cached_faith=cached_faith
+            answer,
+            sources,
+            contexts=contexts,
+            cached_faith=cached_faith,
+            grounding_assessment=grounding_assessment,
+            numbered_evidence=numbered_evidence,
         )
-        if result.action == GuardrailAction.ESCALATE:
-            worst = result
-        elif result.action.value > worst.action.value:
+        grounding_metadata = result.metadata.get("grounding")
+        if result.sanitized_content is not None:
+            answer = result.sanitized_content
+        if result.action != GuardrailAction.ALLOW:
             worst = result
 
         # 2. Safety disclaimer (can produce SANITIZE)
         result = self._check_safety_disclaimer(answer)
-        if result.action == GuardrailAction.SANITIZE and worst.action == GuardrailAction.ALLOW:
-            worst = result
-            answer = result.sanitized_content or answer  # use sanitized for subsequent checks
+        if result.action == GuardrailAction.SANITIZE:
+            answer = result.sanitized_content or answer
+            if worst.action == GuardrailAction.ALLOW:
+                worst = result
+            else:
+                worst.sanitized_content = answer
 
         # 3. Structure check (can produce SANITIZE -- use potentially sanitized content)
         result = self._check_structure(answer)
         if result.action == GuardrailAction.SANITIZE and worst.action == GuardrailAction.ALLOW:
             worst = result
 
-        # 4. PII redaction (P3.1): redact any PII in the answer before it
-        #    reaches the user. Composes with the worst action found so far
-        #    rather than pre-empting it: a hallucinated answer (ESCALATE) that
-        #    also contains PII must STAY ESCALATE *and* be redacted, so the
-        #    served/escalated text never leaks the PII. Previously this branch
-        #    returned early and silently discarded an ESCALATE verdict.
+        # 升级审核的正文也需要脱敏。
         if self._config.enable_pii_check:
-            from agent.guardrails.pii import detect_pii, redact_pii
+            from agent.guardrails.pii import detect_pii, redact_matches
 
             pii_matches = detect_pii(answer)
             if pii_matches:
-                redacted = redact_pii(answer)
+                redacted = redact_matches(answer, pii_matches)
                 log.info(
                     f"OutputGuardrail: redacting {len(pii_matches)} PII "
                     f"({', '.join(m.kind for m in pii_matches)})"
                 )
-                # Attach the redacted content + PII metadata to whichever action
-                # was worst so far. ESCALATE stays ESCALATE (the safety signal
-                # is preserved) but carries the redacted payload; SANITIZE/ALLOW
-                # are promoted to a SANITIZE carrying the redacted text. Either
-                # way the consumer applies `sanitized_content` to the served
-                # message (see GuardrailManager.create_after_hook).
                 pii_meta = {"pii": [m.kind for m in pii_matches]}
                 if worst.action == GuardrailAction.ESCALATE:
                     worst.sanitized_content = redacted
@@ -284,10 +291,11 @@ class OutputGuardrail:
                         reason=f"redacted {len(pii_matches)} PII occurrence(s)",
                         sanitized_content=redacted,
                         confidence=1.0,
-                        metadata=pii_meta,
+                        metadata={**worst.metadata, **pii_meta},
                     )
-                answer = redacted  # downstream checks see the redacted text
 
+        if grounding_metadata is not None:
+            worst.metadata["grounding"] = grounding_metadata
         if worst.action != GuardrailAction.ALLOW:
             log.info(f"OutputGuardrail: {worst.action.value} - {worst.reason}")
 

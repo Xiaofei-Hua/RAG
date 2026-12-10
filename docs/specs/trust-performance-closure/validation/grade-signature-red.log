@@ -1,0 +1,179 @@
+F.FF                                                                     [100%]
+=================================== FAILURES ===================================
+___ TestPromptSignatureCoversIntent.test_signature_aggregates_intent_prompt ____
+
+self = <test_prompt_signature.TestPromptSignatureCoversIntent object at 0x7829d576f390>
+
+    def test_signature_aggregates_intent_prompt(self):
+        """The prompt-status signature must hash both generate and intent
+        prompts, so changing either is detectable."""
+        from core.prompts.profile_prompts import (
+            GENERATE_SYSTEM_PROMPT,
+            GRADE_HUMAN_PROMPT,
+            GRADE_SYSTEM_PROMPT,
+            INTENT_CLASSIFICATION_PROMPT,
+            PER_DOC_GRADE_HUMAN_PROMPT,
+            PER_DOC_GRADE_SYSTEM_PROMPT,
+        )
+    
+        client = pytest.importorskip("fastapi.testclient").TestClient
+        # Reuse the in-process app (the conftest client fixture disables the
+        # reranker but the prompt-status endpoint is independent of retrieval).
+        from api.main import app
+    
+        with client(app) as c:
+            resp = c.get("/api/chat/prompt-status")
+            assert resp.status_code == 200
+            actual_sig = resp.json()["generate_prompt_signature"]
+    
+        # The expected signature aggregates generate + intent prompts.
+        expected = hashlib.sha1(
+            (
+                GENERATE_SYSTEM_PROMPT
+                + INTENT_CLASSIFICATION_PROMPT
+                + PER_DOC_GRADE_SYSTEM_PROMPT
+                + PER_DOC_GRADE_HUMAN_PROMPT
+                + GRADE_SYSTEM_PROMPT
+                + GRADE_HUMAN_PROMPT
+            ).encode("utf-8")
+        ).hexdigest()[:12]
+>       assert actual_sig == expected, (
+            "signature must aggregate generate + intent prompts (F-05); "
+            f"got {actual_sig}, expected {expected}"
+        )
+E       AssertionError: signature must aggregate generate + intent prompts (F-05); got 588be349634d, expected 21ef7814eae4
+E       assert '588be349634d' == '21ef7814eae4'
+E         
+E         - 21ef7814eae4
+E         + 588be349634d
+
+tests/unit/test_prompt_signature.py:70: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 23:19:54 | MainProcess | MainThread | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+----------------------------- Captured stdout call -----------------------------
+20261022 23:19:55 | MainProcess | MainThread | opentelemetry.setup_opentelemetry:58 | INFO: OpenTelemetry tracing disabled
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:168 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:169 | INFO: Enterprise RAG Platform Starting...
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:170 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:173 | INFO: Deployment environment: test
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | redis_memory.__init__:644 | INFO: SQLite session store initialized: ./data/sessions.db
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | redis_memory.get_session_memory:902 | DEBUG: Created new RedisSessionMemory instance
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'llm_service' created
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | circuit_breaker.__init__:110 | DEBUG: CircuitBreaker 'retriever_service' created
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:186 | INFO: LLM Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:187 | INFO: Retriever Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:201 | INFO: Domain Profile: general (label=general_v1, sig=588be349634d)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:207 | INFO: Runtime Config: 9319249d55ac
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.__init__:82 | INFO: MCPServer initialized: rag-retrieval-server
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.register_tool:99 | DEBUG: Tool registered: rag_retrieve
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.register_tool:99 | DEBUG: Tool registered: rag_search_dense
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.register_tool:99 | DEBUG: Tool registered: rag_search_sparse
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | retrieval_server._register_tools:142 | INFO: MCPRetrievalServer: 3 retrieval tools registered
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | client.add_server:68 | INFO: MCPClient: added server 'rag-retrieval-server' (3 tools)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.__init__:82 | INFO: MCPServer initialized: utility
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.register_tool:99 | DEBUG: Tool registered: calculator
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | server.register_tool:99 | DEBUG: Tool registered: unit_convert
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | tools_registry.register_server:49 | INFO: Tool registry: added server 'utility'
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | client.add_server:68 | INFO: MCPClient: added server 'utility' (2 tools)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | llm_models.get_llm:121 | INFO: Creating LLM instance: model=qwen3:14b
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | llm_models.get_llm:134 | DEBUG: LLM instance created successfully
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | registry.register:32 | INFO: Skill registered: agent
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | registry.register:32 | INFO: Skill registered: retrieve
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | registry.register:32 | INFO: Skill registered: grade
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | registry.register:32 | INFO: Skill registered: rewrite
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | registry.register:32 | INFO: Skill registered: generate
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | orchestrator.register_defaults:411 | INFO: AgentHarness: 5 default skills registered (MCP tools wired)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | orchestrator.build_graph:458 | INFO: AgentHarness: building graph...
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | orchestrator.build_graph:541 | INFO: AgentHarness: graph built successfully
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | orchestrator.astart:914 | INFO: AgentHarness: async SQLite checkpoint enabled
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:221 | INFO: Startup complete!
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | tracing.dispatch:63 | INFO: [240a0bdc-1ba2-4f] GET /api/chat/prompt-status - 200 (0.7ms)
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 1.0253719992761035, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:226 | INFO: Shutting down...
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | hybrid_retriever.__init__:418 | DEBUG: HybridRetriever created: dense_weight=0.5, sparse_weight=0.5, parallel_workers=4
+20261022 23:19:55 | MainProcess | asyncio-portal-7828e16427b0 | main.lifespan:323 | INFO: Shutdown complete
+_ TestPromptSignatureCoversIntent.test_grade_prompt_change_detected_by_signature[GRADE_SYSTEM_PROMPT] _
+
+self = <test_prompt_signature.TestPromptSignatureCoversIntent object at 0x7829d5776190>
+client = <starlette.testclient.TestClient object at 0x78299ffacfc0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7828db993890>
+field = 'GRADE_SYSTEM_PROMPT'
+
+    @pytest.mark.parametrize("field", ["GRADE_SYSTEM_PROMPT", "GRADE_HUMAN_PROMPT"])
+    def test_grade_prompt_change_detected_by_signature(self, client, monkeypatch, field):
+        import api.routers.chat as chat_mod
+    
+        base_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        monkeypatch.setattr(chat_mod, field, getattr(chat_mod, field, "") + " changed", raising=False)
+        mutated_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+>       assert base_sig != mutated_sig
+E       AssertionError: assert '588be349634d' != '588be349634d'
+
+tests/unit/test_prompt_signature.py:105: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:168 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:169 | INFO: Enterprise RAG Platform Starting...
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:170 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:173 | INFO: Deployment environment: test
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:186 | INFO: LLM Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:187 | INFO: Retriever Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:201 | INFO: Domain Profile: general (label=general_v1, sig=588be349634d)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:207 | INFO: Runtime Config: 9319249d55ac
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:221 | INFO: Startup complete!
+----------------------------- Captured stdout call -----------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | tracing.dispatch:63 | INFO: [ef0094e6-dfd8-4f] GET /api/chat/prompt-status - 200 (0.1ms)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 0.4133200018259231, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | tracing.dispatch:63 | INFO: [3344ad3a-674c-4c] GET /api/chat/prompt-status - 200 (0.1ms)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 0.34034399868687615, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+--------------------------- Captured stdout teardown ---------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:226 | INFO: Shutting down...
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:253 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffadba0 | main.lifespan:323 | INFO: Shutdown complete
+_ TestPromptSignatureCoversIntent.test_grade_prompt_change_detected_by_signature[GRADE_HUMAN_PROMPT] _
+
+self = <test_prompt_signature.TestPromptSignatureCoversIntent object at 0x7829d57762c0>
+client = <starlette.testclient.TestClient object at 0x7828e02bbbb0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7828e15f8380>
+field = 'GRADE_HUMAN_PROMPT'
+
+    @pytest.mark.parametrize("field", ["GRADE_SYSTEM_PROMPT", "GRADE_HUMAN_PROMPT"])
+    def test_grade_prompt_change_detected_by_signature(self, client, monkeypatch, field):
+        import api.routers.chat as chat_mod
+    
+        base_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+        monkeypatch.setattr(chat_mod, field, getattr(chat_mod, field, "") + " changed", raising=False)
+        mutated_sig = client.get("/api/chat/prompt-status").json()["generate_prompt_signature"]
+>       assert base_sig != mutated_sig
+E       AssertionError: assert '588be349634d' != '588be349634d'
+
+tests/unit/test_prompt_signature.py:105: AssertionError
+---------------------------- Captured stdout setup -----------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:168 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:169 | INFO: Enterprise RAG Platform Starting...
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:170 | INFO: ==================================================
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:173 | INFO: Deployment environment: test
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:186 | INFO: LLM Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:187 | INFO: Retriever Circuit: closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | domain_profile.load_domain_profile:288 | INFO: Domain profile loaded: general (label=general)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:201 | INFO: Domain Profile: general (label=general_v1, sig=588be349634d)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:207 | INFO: Runtime Config: 9319249d55ac
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:221 | INFO: Startup complete!
+----------------------------- Captured stdout call -----------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | tracing.dispatch:63 | INFO: [3e185fa5-08e6-41] GET /api/chat/prompt-status - 200 (0.1ms)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 0.34598700221977197, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | tracing.dispatch:63 | INFO: [2bc31e7c-9b76-4d] GET /api/chat/prompt-status - 200 (0.1ms)
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | request_scope.close:31 | DEBUG: Request work closed: {'phase': 'closed', 'closed': True, 'stopped': False, 'elapsed_ms': 0.3636510009528138, 'model_operations': 0, 'first_checked_body_ms': None, 'body_measurement': 'server_ready', 'operations': {}}
+--------------------------- Captured stdout teardown ---------------------------
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:226 | INFO: Shutting down...
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | redis_memory.close:593 | DEBUG: Session backends closed
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:253 | DEBUG: Hybrid retriever close skipped: '_FakeRetriever' object has no attribute 'close'
+20261022 23:19:55 | MainProcess | asyncio-portal-78299ffac9d0 | main.lifespan:323 | INFO: Shutdown complete
+=========================== short test summary info ============================
+FAILED tests/unit/test_prompt_signature.py::TestPromptSignatureCoversIntent::test_signature_aggregates_intent_prompt
+FAILED tests/unit/test_prompt_signature.py::TestPromptSignatureCoversIntent::test_grade_prompt_change_detected_by_signature[GRADE_SYSTEM_PROMPT]
+FAILED tests/unit/test_prompt_signature.py::TestPromptSignatureCoversIntent::test_grade_prompt_change_detected_by_signature[GRADE_HUMAN_PROMPT]
+3 failed, 1 passed in 2.44s

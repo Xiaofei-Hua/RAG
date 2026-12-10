@@ -1,12 +1,9 @@
 from __future__ import annotations
 
-import os
-import sqlite3
 import threading
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from agent.feedback.types import FeedbackEntry, FeedbackType
+from agent.memory_db import AgentMemoryDatabase
 from utils.log_utils import log
 
 # Module-level path so tests/conftest.py can redirect it to tmp_path
@@ -14,28 +11,11 @@ from utils.log_utils import log
 DEFAULT_DB_PATH = "./data/agent_memory.db"
 
 
-class FeedbackCollector:
-    def __init__(self, db_path: str = DEFAULT_DB_PATH):
-        self._db_path = db_path
-        os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
-        self._conn = sqlite3.connect(db_path, check_same_thread=False)
-        self._conn.row_factory = sqlite3.Row
-        # WAL + locking: this collector shares agent_memory.db with MemoryStore.
-        # Without synchronisation, concurrent feedback writes interleave with
-        # memory reads on the same file and intermittently raise
-        # "database is locked". See agent/memory/store.py for the same fix.
-        try:
-            self._conn.execute("PRAGMA journal_mode=WAL")
-        except Exception as e:  # noqa: BLE001
-            log.debug(f"FeedbackCollector: WAL mode unavailable: {e}")
-        self._lock = threading.RLock()
+class FeedbackCollector(AgentMemoryDatabase):
+    def __init__(self, db_path: str | None = None):
+        super().__init__(db_path or DEFAULT_DB_PATH)
         with self._lock:
             self._init_table()
-
-    @contextmanager
-    def _locked(self) -> Iterator[None]:
-        with self._lock:
-            yield
 
     def _init_table(self):
         self._conn.execute("""
@@ -50,46 +30,74 @@ class FeedbackCollector:
                 timestamp REAL
             )
         """)
+        self._conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_feedback_message "
+            "ON feedback (session_id, message_id, timestamp, id)"
+        )
         self._conn.commit()
 
+    def _insert(self, entry: FeedbackEntry, session_id: str, message_id: str) -> None:
+        self._conn.execute(
+            "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, "
+            "original_answer, corrected_answer, timestamp) VALUES (:id, :session_id, "
+            ":message_id, :feedback_type, :content, :original_answer, :corrected_answer, :timestamp)",
+            {
+                **vars(entry),
+                "session_id": session_id,
+                "message_id": message_id,
+                "feedback_type": entry.feedback_type.value,
+            },
+        )
+
     def record(self, entry: FeedbackEntry) -> str:
-        with self._locked():
-            self._conn.execute(
-                "INSERT INTO feedback (id, session_id, message_id, feedback_type, content, original_answer, corrected_answer, timestamp) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (
-                    entry.id,
-                    entry.session_id,
-                    entry.message_id,
-                    entry.feedback_type.value,
-                    entry.content,
-                    entry.original_answer,
-                    entry.corrected_answer,
-                    entry.timestamp,
-                ),
-            )
+        with self._lock:
+            self._insert(entry, entry.session_id, entry.message_id)
             self._conn.commit()
         log.debug(f"FeedbackCollector: recorded feedback {entry.id}")
         return entry.id
 
+    def record_once(self, entry: FeedbackEntry) -> tuple[str, bool]:
+        """Record one vote or legacy correction per non-empty message pair.
+
+        ``BEGIN IMMEDIATE`` serializes the lookup+insert across independent
+        SQLite connections without imposing a migration-breaking UNIQUE
+        constraint on databases that may already contain legacy duplicates.
+        """
+        session_id = entry.session_id.strip()
+        message_id = entry.message_id.strip()
+        if not session_id or not message_id:
+            return self.record(entry), True
+
+        with self._locked(), self._conn:
+            self._conn.execute("BEGIN IMMEDIATE")
+            existing = self._conn.execute(
+                "SELECT id FROM feedback "
+                "WHERE session_id = ? AND message_id = ? "
+                + (
+                    "AND feedback_type = ? "
+                    if entry.feedback_type == FeedbackType.CORRECTION
+                    else "AND feedback_type != ? "
+                )
+                + "ORDER BY timestamp ASC, id ASC LIMIT 1",
+                (session_id, message_id, FeedbackType.CORRECTION.value),
+            ).fetchone()
+            if existing:
+                return str(existing["id"]), False
+            self._insert(entry, session_id, message_id)
+        log.debug(f"FeedbackCollector: recorded feedback {entry.id}")
+        return entry.id, True
+
     def get_feedback(self, session_id: str) -> list[FeedbackEntry]:
-        with self._locked():
-            rows = self._conn.execute(
-                "SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC",
-                (session_id,),
-            ).fetchall()
-            return [self._row_to_entry(row) for row in rows]
+        rows = self._rows(
+            "SELECT * FROM feedback WHERE session_id = ? ORDER BY timestamp DESC", (session_id,)
+        )
+        return [self._row_to_entry(row) for row in rows]
 
     def get_stats(self) -> dict:
-        with self._locked():
-            total = self._conn.execute("SELECT COUNT(*) FROM feedback").fetchone()[0]
-            by_type = {}
-            for row in self._conn.execute(
-                "SELECT feedback_type, COUNT(*) as cnt FROM feedback GROUP BY feedback_type"
-            ).fetchall():
-                by_type[row["feedback_type"]] = row["cnt"]
+        by_type = dict(self._rows("SELECT feedback_type, COUNT(*) FROM feedback GROUP BY feedback_type"))
+        total = sum(by_type.values())
         positive = by_type.get(FeedbackType.THUMBS_UP.value, 0)
-        positive_rate = positive / total if total > 0 else 0.0
-        return {"total": total, "by_type": by_type, "positive_rate": positive_rate}
+        return {"total": total, "by_type": by_type, "positive_rate": positive / total if total else 0.0}
 
     def _row_to_entry(self, row) -> FeedbackEntry:
         return FeedbackEntry(
@@ -102,18 +110,6 @@ class FeedbackCollector:
             corrected_answer=row["corrected_answer"] or "",
             timestamp=row["timestamp"],
         )
-
-    def close(self) -> None:
-        """Close the underlying SQLite connection. Idempotent."""
-        with self._lock:
-            conn = getattr(self, "_conn", None)
-            if conn is None:
-                return
-            self._conn = None
-            try:
-                conn.close()
-            except Exception:  # noqa: BLE001
-                pass
 
 
 _feedback_collector: FeedbackCollector | None = None

@@ -259,3 +259,40 @@ def test_rrf_preserves_duplicate_text_with_stable_chunk_ids_and_tie_order():
         retriever.close()
 
     assert [result.document.metadata["chunk_id"] for result in fused] == ["a", "b"]
+
+
+def test_filtered_channel_status_and_context_across_entry_points(monkeypatch):
+    from contextvars import ContextVar
+
+    trace = ContextVar("channel_trace")
+    expression = "  page >= 3  "
+    for mode in ("sequential", "threads", "async"):
+        retriever = HybridRetriever(
+            config=_config(enable_graph=True, enable_parallel=mode == "threads")
+        )
+        calls = []
+
+        def dense(query, filter_expr, **kwargs):
+            calls.append((query, filter_expr, trace.get()))
+            return []
+
+        monkeypatch.setattr(retriever, "_dense_retrieve", dense)
+        monkeypatch.setattr(retriever, "_needs_shared_representation", lambda scope: False)
+        token = trace.set(mode)
+        try:
+            if mode == "async":
+                outcome = asyncio.run(retriever.aretrieve_with_info(mode, filter_expr=expression))
+            else:
+                outcome = retriever.retrieve_with_info(mode, filter_expr=expression)
+        finally:
+            trace.reset(token)
+            retriever.close()
+        expected_filter = expression.strip() if mode == "async" else expression
+        excluded = "disabled" if mode == "sequential" else "unavailable_or_no_match"
+        assert calls == [(mode, expected_filter, mode)]
+        assert outcome.execution.channel_status == {
+            "dense": "unavailable_or_no_match",
+            "sparse": excluded,
+            "graph": excluded,
+        }
+        assert outcome.execution.degraded and outcome.execution.relevance_score is None

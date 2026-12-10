@@ -147,6 +147,8 @@ fi
 validate_env_file "$ENV_FILE"
 
 (cd "$PROJECT_DIR" && uv sync --frozen "${extras[@]}")
+(cd "$PROJECT_DIR" && uv run --frozen --no-sync python \
+  scripts/verify_flagembedding.py --runtime-import)
 
 if [[ "$SKIP_EMBEDDING" == false ]]; then
   (cd "$PROJECT_DIR" && uv run --frozen --no-sync python scripts/download_bge_m3.py)
@@ -215,8 +217,11 @@ build_offline_bundle() {
   trap 'rm -rf "$cache_venv"' RETURN
   (
     cd "$staging/project"
-    UV_CACHE_DIR="$staging/uv-cache" UV_PROJECT_ENVIRONMENT="$cache_venv/venv" \
+    UV_PROJECT_ENVIRONMENT="$cache_venv/venv" UV_CACHE_DIR="$staging/uv-cache" \
       UV_PYTHON_DOWNLOADS=never uv sync --frozen "${extras[@]}"
+    UV_PROJECT_ENVIRONMENT="$cache_venv/venv" UV_CACHE_DIR="$staging/uv-cache" \
+      UV_PYTHON_DOWNLOADS=never uv run --frozen --offline --no-sync python \
+        scripts/verify_flagembedding.py --runtime-import --offline
   )
   rm -rf "$cache_venv"
   trap - RETURN

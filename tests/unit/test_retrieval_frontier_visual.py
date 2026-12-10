@@ -199,3 +199,42 @@ def test_visual_ingestion_helper_indexes_pdf_even_when_text_chunks_exist(monkeyp
     _build_visual_if_enabled(documents, "/tmp/report.pdf", "report.pdf", "file-hash")
 
     assert calls == [("report.pdf", "report.pdf", "file-hash", {1: "text layer"})]
+
+
+def test_default_index_is_detached_before_failed_close(monkeypatch, tmp_path):
+    from core.retrieval import raptor_store, visual_retriever
+
+    monkeypatch.setenv("COLPALI_MODEL_PATH", str(tmp_path / "missing"))
+    for module, cls_name, get, reset in (
+        (
+            raptor_store,
+            "RaptorStore",
+            raptor_store.get_raptor_store,
+            raptor_store.reset_raptor_store,
+        ),
+        (
+            visual_retriever,
+            "VisualRetriever",
+            visual_retriever.get_visual_retriever,
+            visual_retriever.reset_visual_retriever,
+        ),
+    ):
+        opened = []
+
+        class Local:
+            def __init__(self, *args, **kwargs):
+                opened.append(self)
+
+            def close(self):
+                if self is opened[0]:
+                    get()
+                    raise OSError("close failed")
+
+        reset()
+        monkeypatch.setattr(module, cls_name, Local)
+        first = get()
+        assert get() is first
+        reset()
+        assert len(opened) == 2
+        assert get() is opened[1]
+        reset()

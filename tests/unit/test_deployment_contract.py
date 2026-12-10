@@ -18,6 +18,10 @@ def _read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
 
 
+def _flatten_shell(content: str) -> str:
+    return re.sub(r"\\\n[ \t]*", "", content)
+
+
 def test_locked_installers_do_not_use_legacy_package_paths() -> None:
     scripts = {name: _read(name) for name in ("run.sh", "deploy.sh", "scripts/install_offline.sh")}
     for name, content in scripts.items():
@@ -35,6 +39,77 @@ def test_locked_installers_do_not_use_legacy_package_paths() -> None:
     trap_release = scripts["run.sh"].index("trap - ERR INT TERM")
     assert "uv run --frozen --no-sync python" in scripts["run.sh"][health_probe:trap_release]
     assert health_probe < trap_release
+
+
+def test_uv_lock_is_the_only_flagembedding_dependency_source() -> None:
+    assert not (ROOT / "requirements.txt").exists()
+    pyproject = _read("pyproject.toml")
+    lock = _read("uv.lock")
+    local_extra = pyproject.split("local-models = [", 1)[1].split("]", 1)[0]
+    assert '"flagembedding>=1.4.0"' in local_extra
+    assert re.search(
+        r'(?ms)^\[\[package\]\]\s*\nname = "flagembedding"\s*\nversion = "1\.4\.0"$',
+        lock,
+    )
+
+
+def test_flagembedding_verifier_guards_only_local_entry_points() -> None:
+    verifier = "scripts/verify_flagembedding.py"
+    run = _read("run.sh")
+    deploy = _flatten_shell(_read("deploy.sh"))
+
+    local_guard = (
+        'if [[ "$PROFILE" == "local" ]]; then\n'
+        '  (cd "$PROJECT_DIR" && uv run --frozen --no-sync python '
+        f'{verifier})\nfi'
+    )
+    assert local_guard in run
+    assert run.index(local_guard) < run.index('info "starting backend')
+
+    sync = deploy.index('(cd "$PROJECT_DIR" && uv sync --frozen "${extras[@]}")')
+    smoke = deploy.index(
+        f'uv run --frozen --no-sync python {verifier} --runtime-import'
+    )
+    first_model_operation = min(
+        deploy.index('python scripts/download_bge_m3.py'),
+        deploy.index('python scripts/download_reranker.py'),
+        deploy.index('"$PROJECT_DIR/deploy_ollama.sh"'),
+        deploy.index('npm ci && npm run build'),
+    )
+    assert sync < smoke < first_model_operation
+
+
+def test_offline_bundle_and_target_use_their_own_venv_for_runtime_smoke() -> None:
+    builder = _flatten_shell(_read("deploy.sh"))
+    installer = _flatten_shell(_read("scripts/install_offline.sh"))
+    command = (
+        "uv run --frozen --offline --no-sync python "
+        "scripts/verify_flagembedding.py --runtime-import --offline"
+    )
+
+    cache_sync = builder.index('UV_PROJECT_ENVIRONMENT="$cache_venv/venv"')
+    cache_smoke = builder.index(command, cache_sync)
+    cache_delete = builder.index('rm -rf "$cache_venv"', cache_smoke)
+    bundle_hash = builder.index("find . -type f ! -name SHA256SUMS")
+    assert cache_sync < cache_smoke < cache_delete < bundle_hash
+    assert 'UV_CACHE_DIR="$staging/uv-cache"' in builder[cache_sync:cache_delete]
+    assert 'UV_PROJECT_ENVIRONMENT="$cache_venv/venv"' in builder[cache_sync:cache_delete]
+
+    target_sync = installer.index("uv sync --frozen --offline")
+    target_smoke = installer.index(command, target_sync)
+    success = installer.index("offline installation completed")
+    assert target_sync < target_smoke < success
+    assert 'UV_PROJECT_ENVIRONMENT="$TARGET_DIR/.venv"' in installer[target_sync:target_smoke]
+    assert 'UV_CACHE_DIR="$BUNDLE_DIR/uv-cache"' in installer[target_sync:target_smoke]
+
+
+def test_offline_upgrade_backup_is_validated_before_target_mutation() -> None:
+    installer = _read("scripts/install_offline.sh")
+    backup = installer.index('tar -C "$backup_parent" -czf "$backup_archive"')
+    validation = installer.index('tar -tzf "$backup_archive"', backup)
+    mutation = installer.index('cp -a "$BUNDLE_DIR/project"/. "$TARGET_DIR"/')
+    assert backup < validation < mutation
+    assert "restore the validated backup" in installer
 
 
 def test_toolchain_is_pinned_and_remote_installers_are_absent() -> None:
@@ -367,6 +442,89 @@ def test_offline_installer_rejects_a_broad_system_target(tmp_path: Path) -> None
     assert "top-level system, home, or bundle path" in result.stderr
 
 
+def test_offline_upgrade_smoke_failure_keeps_validated_backup_and_never_claims_success(
+    tmp_path: Path,
+) -> None:
+    bundle = tmp_path / "bundle"
+    target = tmp_path / "target"
+    (bundle / "bin").mkdir(parents=True)
+    (bundle / "project" / "scripts").mkdir(parents=True)
+    target.mkdir()
+    _copy_executable(ROOT / "scripts" / "install_offline.sh", bundle / "install_offline.sh")
+    (bundle / "project" / ".env.example").write_text(
+        "DEPLOYMENT_ENV=production\n", encoding="utf-8"
+    )
+    (bundle / "project" / "new.txt").write_text("new", encoding="utf-8")
+    (bundle / "project" / "scripts" / "verify_flagembedding.py").write_text(
+        "# verifier fixture\n", encoding="utf-8"
+    )
+    (target / "old.txt").write_text("old", encoding="utf-8")
+
+    fake_uv = bundle / "bin" / "uv"
+    fake_uv.write_text(
+        """#!/usr/bin/env bash
+set -euo pipefail
+if [[ "${1:-}" == "--version" ]]; then echo 'uv 0.11.8 (fixture)'; exit 0; fi
+if [[ "${1:-}" == "sync" ]]; then mkdir -p "$UV_PROJECT_ENVIRONMENT"; exit 0; fi
+if [[ "${1:-}" == "run" ]]; then exit 23; fi
+exit 2
+""",
+        encoding="utf-8",
+    )
+    fake_uv.chmod(0o755)
+    os_release = {}
+    for raw in Path("/etc/os-release").read_text(encoding="utf-8").splitlines():
+        if "=" in raw:
+            key, value = raw.split("=", 1)
+            os_release[key] = value.strip('"')
+    (bundle / "bundle-metadata.env").write_text(
+        "\n".join(
+            (
+                f"OS_ID={os_release['ID']}",
+                f"OS_VERSION={os_release['VERSION_ID']}",
+                f"ARCH={os.uname().machine}",
+                f"PYTHON_VERSION={platform.python_version()}",
+                f"PYTHON_ABI={sysconfig.get_config_var('SOABI') or 'unknown'}",
+                "UV_VERSION=0.11.8",
+                "WITH_OCR=false",
+                "WITH_DOC=false",
+                f"SOURCE_COMMIT={'0' * 40}",
+            )
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    checksums = subprocess.run(
+        ["bash", "-c", "find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum"],
+        cwd=bundle,
+        check=True,
+        text=True,
+        capture_output=True,
+    ).stdout
+    (bundle / "SHA256SUMS").write_text(checksums, encoding="utf-8")
+
+    result = subprocess.run(
+        [str(bundle / "install_offline.sh"), str(target), "--upgrade"],
+        cwd=bundle,
+        text=True,
+        capture_output=True,
+    )
+
+    assert result.returncode != 0
+    assert "restore the validated backup" in result.stderr
+    assert "offline installation completed" not in result.stdout + result.stderr
+    backups = list(tmp_path.glob("target.backup.*.tar.gz"))
+    assert len(backups) == 1
+    verified = subprocess.run(
+        ["tar", "-tzf", str(backups[0])],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    assert "target/old.txt" in verified.stdout
+    assert (target / "new.txt").read_text(encoding="utf-8") == "new"
+
+
 def test_offline_bundle_build_and_install_round_trip_is_hermetic(tmp_path: Path) -> None:
     project = tmp_path / "project"
     bin_dir = tmp_path / "bin"
@@ -379,6 +537,14 @@ def test_offline_bundle_build_and_install_round_trip_is_hermetic(tmp_path: Path)
     _copy_executable(ROOT / "deploy.sh", project / "deploy.sh")
     _copy_executable(
         ROOT / "scripts" / "install_offline.sh", project / "scripts/install_offline.sh"
+    )
+    _copy_executable(
+        ROOT / "scripts" / "verify_flagembedding.py",
+        project / "scripts/verify_flagembedding.py",
+    )
+    shutil.copy2(
+        ROOT / "models" / "flagembedding_dependency.py",
+        project / "models/flagembedding_dependency.py",
     )
     (project / "uv.lock").write_text("fixture\n", encoding="utf-8")
     (project / "pyproject.toml").write_text(
@@ -400,8 +566,20 @@ if [[ "${1:-}" == "--version" ]]; then
   exit 0
 fi
 if [[ "${1:-}" == "sync" ]]; then
-  if [[ -n "${UV_CACHE_DIR:-}" ]]; then mkdir -p "$UV_CACHE_DIR"; echo ok >"$UV_CACHE_DIR/fixture"; fi
-  if [[ -n "${UV_PROJECT_ENVIRONMENT:-}" ]]; then mkdir -p "$UV_PROJECT_ENVIRONMENT"; echo ok >"$UV_PROJECT_ENVIRONMENT/synced"; fi
+  if [[ -n "${UV_CACHE_DIR:-}" ]]; then
+    mkdir -p "$UV_CACHE_DIR"
+    echo ok >"$UV_CACHE_DIR/fixture"
+  fi
+  if [[ -n "${UV_PROJECT_ENVIRONMENT:-}" ]]; then
+    mkdir -p "$UV_PROJECT_ENVIRONMENT"
+    echo ok >"$UV_PROJECT_ENVIRONMENT/synced"
+  fi
+  exit 0
+fi
+if [[ "${1:-}" == "run" ]]; then
+  if [[ -n "${UV_PROJECT_ENVIRONMENT:-}" ]]; then
+    printf 'run|%s|%s\n' "$UV_PROJECT_ENVIRONMENT" "$*" >>"$UV_FIXTURE_LOG"
+  fi
   exit 0
 fi
 exit 2
@@ -427,7 +605,12 @@ exit 2
     )
     untracked_secret = project / "operator-secret.txt"
     untracked_secret.write_text("offline-untracked-canary", encoding="utf-8")
-    environment = {**os.environ, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+    uv_fixture_log = tmp_path / "uv-fixture.log"
+    environment = {
+        **os.environ,
+        "PATH": f"{bin_dir}:{os.environ['PATH']}",
+        "UV_FIXTURE_LOG": str(uv_fixture_log),
+    }
     arguments = [
         str(project / "deploy.sh"),
         "--skip-model",
@@ -469,10 +652,14 @@ exit 2
     assert not (bundle / "project" / untracked_secret.name).exists()
     assert "offline-untracked-canary" not in build.stdout + build.stderr
     assert (tmp_path / "offline-staging.tar.gz").is_file()
+    build_smokes = uv_fixture_log.read_text(encoding="utf-8").splitlines()
+    assert len(build_smokes) == 1
+    assert re.search(r"run\|.+/venv\|run --frozen --offline --no-sync", build_smokes[0])
 
     install = subprocess.run(
         [str(bundle / "install_offline.sh"), str(target)],
         cwd=bundle,
+        env=environment,
         text=True,
         capture_output=True,
     )
@@ -480,6 +667,9 @@ exit 2
     assert (target / ".venv" / "synced").is_file()
     assert (target / "models" / "local_models" / "model.bin").read_bytes() == b"fixture-model"
     assert (target / "web" / "dist" / "index.html").read_text(encoding="utf-8") == "fixture"
+    all_smokes = uv_fixture_log.read_text(encoding="utf-8").splitlines()
+    assert len(all_smokes) == 2
+    assert all_smokes[-1].startswith(f"run|{target}/.venv|run --frozen --offline --no-sync")
 
     preserved_env = "DEPLOYMENT_ENV=production\nADMIN_API_KEY=preserve-without-printing\n"
     (target / ".env").write_text(preserved_env, encoding="utf-8")
@@ -487,6 +677,7 @@ exit 2
     upgrade = subprocess.run(
         [str(bundle / "install_offline.sh"), str(target), "--upgrade"],
         cwd=bundle,
+        env=environment,
         text=True,
         capture_output=True,
     )
@@ -494,3 +685,4 @@ exit 2
     assert (target / ".env").read_text(encoding="utf-8") == preserved_env
     assert "preserve-without-printing" not in upgrade.stdout + upgrade.stderr
     assert len(list(tmp_path.glob("installed.backup.*.tar.gz"))) == 1
+    assert len(uv_fixture_log.read_text(encoding="utf-8").splitlines()) == 3

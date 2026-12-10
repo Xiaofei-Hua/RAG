@@ -22,29 +22,23 @@ sys.path.insert(0, ".")
 
 
 class TestPIIComposesWithEscalate:
-    def test_producer_keeps_escalate_and_attaches_redacted_content(self):
+    def test_producer_keeps_escalate_and_attaches_redacted_content(self, monkeypatch):
+        from agent.guardrails.grounding_guardrail import GroundingResult
         from agent.guardrails.output_guardrails import OutputGuardrail
         from agent.guardrails.prompts import INJECTION_PATTERNS  # noqa: F401
         from agent.guardrails.types import GuardrailAction, GuardrailConfig
 
-        # Force a hallucination ESCALATE via a very low escalate threshold +
-        # supply contexts that contradict the answer. We construct the scenario
-        # directly: an answer with PII that the grounding check would escalate.
-        cfg = GuardrailConfig()
+        cfg = GuardrailConfig(enable_grounding_check=True, grounding_escalate_threshold=0.0)
         og = OutputGuardrail(cfg)
-
-        # We cannot easily force ESCALATE through the full grounding path without
-        # a judge; instead, inject an ESCALATE-shaped worst by calling validate
-        # with an answer containing PII and assert the PII branch attaches
-        # sanitized_content. The ESCALATE-preservation is exercised via the
-        # manager-level test below with a stubbed guard result.
+        monkeypatch.setattr(
+            "agent.guardrails.grounding_guardrail.check_grounding",
+            lambda *args: GroundingResult(faithfulness=0.0, supported=0, total=1),
+        )
         answer = "联系工程师，电话 13812345678。"
         result = og.validate(answer, sources=["manual"], contexts=["无关上下文"])
-        # Either ESCALATE (grounding fired) or SANITIZE (PII only). Either way
-        # the redacted content must be present and the raw phone must NOT be.
-        if result.sanitized_content is not None:
-            assert "13812345678" not in result.sanitized_content
-            assert "已脱敏" in result.sanitized_content
+        assert result.action == GuardrailAction.ESCALATE
+        assert "13812345678" not in result.sanitized_content
+        assert "已脱敏" in result.sanitized_content
 
     def test_consumer_applies_sanitization_on_escalate_path(self):
         """The manager's after-hook must redact the served message even when the
@@ -92,3 +86,26 @@ class TestPIIComposesWithEscalate:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_public_redaction_reuses_offsets_from_one_scan(monkeypatch):
+    from agent.guardrails import pii
+    from agent.guardrails.output_guardrails import OutputGuardrail
+    from agent.guardrails.types import GuardrailConfig
+
+    scan = pii.detect_pii
+    scanned = []
+
+    def record(text):
+        scanned.append(text)
+        return scan(text)
+
+    monkeypatch.setattr(pii, "detect_pii", record)
+    guard = OutputGuardrail(
+        GuardrailConfig(enable_safety_check=False, enable_structure_check=False)
+    )
+    text = "联系人 alice@example.test，备用地址 bob@example.test。"
+    result = guard.validate(text)
+    assert result.sanitized_content == "联系人 [已脱敏:email]，备用地址 [已脱敏:email]。"
+    assert result.metadata["pii"] == ["email", "email"]
+    assert scanned == [text]

@@ -6,14 +6,6 @@ generate) and scores each case with the combined rule-based + LLM-as-judge
 scorer. Supports both synchronous (legacy) and asynchronous, concurrency-
 bounded execution.
 
-Key fixes vs. the original implementation:
-  - intent / source_count are extracted from the actual graph result instead
-    of reading non-existent ``shared_state`` keys.
-  - reuses the shared agent harness singleton instead of building a new one
-    per case (which leaked checkpointer connections).
-  - captures retrieved contexts so the judge can score faithfulness /
-    hallucination / context precision.
-  - adds ``run_all_async`` with an asyncio.Semaphore for bounded concurrency.
 """
 
 from __future__ import annotations
@@ -21,10 +13,12 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import time
+from threading import Lock
 from typing import Any
 
 from agent.eval.scorer import EvalScorer
-from agent.eval.types import EvalCase, EvalReport, EvalResult
+from agent.eval.types import SUMMARY_METRICS, EvalCase, EvalReport, EvalResult
+from core.async_work import await_owned
 from utils.log_utils import log
 
 __all__ = ["EvalRunner", "DEFAULT_PASS_THRESHOLD", "DEFAULT_CONCURRENCY"]
@@ -64,9 +58,35 @@ def _extract_contexts(messages: list) -> list[str]:
     return contexts
 
 
-def _count_sources(messages: list) -> int:
-    """Count distinct retrieved source documents in the result messages."""
-    return len(_extract_contexts(messages))
+def _structured_evidence(items: Any) -> tuple[list[str], int, list[str]]:
+    """Read explicit evidence without falling back to composite tool text."""
+    if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+        raise ValueError("invalid structured evaluation evidence")
+    contexts, identities = [], []
+    sources = set()
+    for item in items:
+        content = item.get("content")
+        if not isinstance(content, str):
+            raise ValueError("evaluation evidence content must be text")
+        if not content.strip():
+            continue
+        metadata = item.get("metadata") or {}
+        if not isinstance(metadata, dict):
+            raise ValueError("invalid evaluation evidence metadata")
+        identity = item.get("chunk_id") or metadata.get("chunk_id") or _content_id(content)
+        contexts.append(content)
+        identities.append(str(identity))
+        source = item.get("source") or metadata.get("source")
+        if source:
+            sources.add(str(source))
+    return contexts, len(sources), identities
+
+
+def _generation_contexts(result: dict | None, fallback: list[str]) -> list[str]:
+    shared = (result or {}).get("shared_state") or {}
+    if "generation_evidence" in shared:
+        return _structured_evidence(shared["generation_evidence"])[0]
+    return fallback
 
 
 class EvalRunner:
@@ -84,6 +104,7 @@ class EvalRunner:
         use_checkpoint: bool = True,
     ):
         self._scorer = scorer or EvalScorer()
+        self._scoring = Lock()
         self.pass_threshold = pass_threshold
         # When False, the harness is built WITHOUT a SQLite checkpointer. The
         # async checkpoint path depends on a langgraph-checkpoint-sqlite /
@@ -139,27 +160,25 @@ class EvalRunner:
         answer = ""
         if messages:
             last = messages[-1]
-            answer = getattr(last, "content", str(last)) or ""
+            answer = (last.content if hasattr(last, "content") else str(last)) or ""
 
-        contexts = _extract_contexts(messages)
-
-        # Fast mode attaches sources as a structured list under _sources.
-        fast_sources = result.get("_sources")
-        if isinstance(fast_sources, list):
-            sources_count = len(fast_sources)
-            # Also fold fast-mode source content into contexts for the judge.
-            for s in fast_sources:
-                if isinstance(s, dict):
-                    snippet = s.get("content") or s.get("text")
-                    if snippet and snippet not in contexts:
-                        contexts.append(snippet)
+        shared = result.get("shared_state") or {}
+        if "retrieval_evidence" in shared:
+            contexts, sources_count, context_ids = _structured_evidence(
+                shared["retrieval_evidence"]
+            )
         else:
-            sources_count = _count_sources(messages)
-
-        # Deterministic chunk ids from the retrieved context texts (Stage D
-        # REQ-RD-001). Mirrors the golden expected_context_ids algorithm so the
-        # set-overlap precision/recall in scorer.score_context_ids works.
-        context_ids = [_content_id(c) for c in contexts if c]
+            contexts = _extract_contexts(messages)
+            fast_sources = result.get("_sources")
+            sources_count = len(contexts)
+            if isinstance(fast_sources, list):
+                sources_count = len(fast_sources)
+                for source in fast_sources:
+                    if isinstance(source, dict):
+                        snippet = source.get("content") or source.get("text")
+                        if snippet and snippet not in contexts:
+                            contexts.append(snippet)
+            context_ids = [_content_id(content) for content in contexts if content]
 
         # Intent: classify the query directly (Stage D REQ-RD-003). The graph
         # has no intent node, and eval bypasses the API router where intent is
@@ -181,6 +200,44 @@ class EvalRunner:
 
         return answer, intent, sources_count, contexts, context_ids
 
+    def _score_result(self, case: EvalCase, result: dict, start: float) -> EvalResult:
+        result = result or {}
+        answer, intent, sources, contexts, context_ids = self._extract_result(result, case.query)
+        observed = {
+            "actual_answer": answer,
+            "actual_intent": intent,
+            "actual_sources": sources,
+            "retrieved_contexts": contexts,
+        }
+        kept = (result.get("shared_state") or {}).get("generation_evidence")
+        if kept is None and result.get("_fast_mode"):
+            kept = result.get("_sources")
+        score = self._scorer.score(
+            case=case,
+            retrieved_context_ids=context_ids,
+            generation_contexts=_generation_contexts(result, contexts),
+            generation_evidence=kept,
+            **observed,
+        )
+        return EvalResult(
+            case_id=case.id,
+            score=score,
+            execution_time_ms=(time.perf_counter() - start) * 1000,
+            **observed,
+        )
+
+    def _score_case(self, case, result, start):
+        # 独立图可继续异步执行，同一评分器和用户回调保持原先的串行使用。
+        with self._scoring:
+            return self._score_result(case, result, start)
+
+    @staticmethod
+    def _case_error(case: EvalCase, exc: Exception, start: float) -> EvalResult:
+        log.error("EvalRunner: case {} failed: {}", case.id, exc)
+        return EvalResult(
+            case_id=case.id, execution_time_ms=(time.perf_counter() - start) * 1000, error=str(exc)
+        )
+
     # ------------------------------------------------------------------ sync
 
     def run_case(self, case: EvalCase) -> EvalResult:
@@ -189,35 +246,9 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = harness.invoke(case.query, thread_id=f"eval_{case.id}")
-            answer, intent, sources, contexts, context_ids = self._extract_result(
-                result, case.query
-            )
-
-            score = self._scorer.score(
-                case=case,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                retrieved_context_ids=context_ids,
-            )
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            return EvalResult(
-                case_id=case.id,
-                score=score,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                execution_time_ms=elapsed_ms,
-            )
-        except Exception as e:  # noqa: BLE001 - per-case isolation
-            log.error(f"EvalRunner: case {case.id} failed: {e}")
-            return EvalResult(
-                case_id=case.id,
-                execution_time_ms=(time.perf_counter() - start) * 1000,
-                error=str(e),
-            )
+            return self._score_case(case, result, start)
+        except Exception as exc:
+            return self._case_error(case, exc, start)
 
     def run_all(self, cases: list[EvalCase] | None = None) -> EvalReport:
         """Run all cases synchronously (legacy entry point)."""
@@ -226,7 +257,7 @@ class EvalRunner:
 
             cases = load_dataset()
 
-        results: list[EvalResult] = []
+        results = []
         for case in cases:
             log.info(f"EvalRunner: running case {case.id} - {case.query[:30]}...")
             results.append(self.run_case(case))
@@ -240,35 +271,9 @@ class EvalRunner:
         try:
             harness = self._get_harness(case)
             result = await harness.ainvoke(case.query, thread_id=f"eval_{case.id}")
-            answer, intent, sources, contexts, context_ids = self._extract_result(
-                result, case.query
-            )
-
-            score = self._scorer.score(
-                case=case,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                retrieved_context_ids=context_ids,
-            )
-            elapsed_ms = (time.perf_counter() - start) * 1000
-            return EvalResult(
-                case_id=case.id,
-                score=score,
-                actual_answer=answer,
-                actual_intent=intent,
-                actual_sources=sources,
-                retrieved_contexts=contexts,
-                execution_time_ms=elapsed_ms,
-            )
-        except Exception as e:  # noqa: BLE001
-            log.error(f"EvalRunner: case {case.id} failed (async): {e}")
-            return EvalResult(
-                case_id=case.id,
-                execution_time_ms=(time.perf_counter() - start) * 1000,
-                error=str(e),
-            )
+            return await await_owned(self._score_case, case, result, start, check_budget=False)
+        except Exception as exc:
+            return self._case_error(case, exc, start)
 
     async def run_all_async(
         self,
@@ -288,36 +293,32 @@ class EvalRunner:
                 log.info(f"EvalRunner: running case {case.id} - {case.query[:30]}...")
                 return await self.run_case_async(case)
 
-        tasks = [asyncio.create_task(_bounded(c)) for c in cases]
-        results = await asyncio.gather(*tasks)
-        return self._build_report(list(results))
+        results = await asyncio.gather(*(_bounded(case) for case in cases))
+        return self._build_report(results)
 
     # ------------------------------------------------------------------ report
 
     def _build_report(self, results: list[EvalResult]) -> EvalReport:
-        total = len(results)
-        valid = [r for r in results if r.error is None]
-        passed = sum(1 for r in valid if r.score.overall_score >= self.pass_threshold)
-        failed = total - passed
-        avg_score = sum(r.score.overall_score for r in valid) / len(valid) if valid else 0.0
+        return build_report(results, self.pass_threshold, getattr(self._scorer, "_use_judge", None))
 
-        def _avg(attr: str) -> float | None:
-            vals = [getattr(r.score, attr) for r in valid if getattr(r.score, attr) is not None]
-            return sum(vals) / len(vals) if vals else None
 
-        report = EvalReport(
-            total_cases=total,
-            passed=passed,
-            failed=failed,
-            average_score=avg_score,
-            avg_faithfulness=_avg("faithfulness"),
-            avg_answer_relevancy=_avg("answer_relevancy"),
-            avg_hallucination=_avg("hallucination_score"),
-            avg_context_precision=_avg("context_precision"),
-            avg_context_recall=_avg("context_recall"),
-            results=results,
-        )
-        log.info(
-            f"EvalRunner: {total} cases, {passed} passed, {failed} failed, avg={avg_score:.3f}"
-        )
-        return report
+def build_report(
+    results: list[EvalResult], threshold: float, judge_requested: bool | None
+) -> EvalReport:
+    valid = [r for r in results if r.error is None]
+    measured = [r.score.overall_score for r in valid if r.score.overall_score is not None]
+    passed = sum(score > 0 and score >= threshold for score in measured)
+    unknown = len(valid) - len(measured)
+    averages = {}
+    for name, attribute in SUMMARY_METRICS.items():
+        values = [value for r in valid if (value := getattr(r.score, attribute)) is not None]
+        averages[name] = sum(values) / len(values) if values else None
+    return EvalReport(
+        total_cases=len(results),
+        passed=passed,
+        failed=len(results) - passed - unknown,
+        unevaluated=unknown,
+        **averages,
+        results=results,
+        judge_requested=judge_requested,
+    )

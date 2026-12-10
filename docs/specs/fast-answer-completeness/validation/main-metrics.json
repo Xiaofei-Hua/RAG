@@ -1,0 +1,319 @@
+{
+  "groups": [
+    {
+      "arm": "A14",
+      "concurrency": 1,
+      "attempts": 54,
+      "http_ok": 54,
+      "raw_quality_pass": 39,
+      "missing_body": 0,
+      "generated": 48,
+      "first_body_ms": {
+        "p50": 4509.490663000179,
+        "p95": 6102.825507001398
+      },
+      "completion_ms": {
+        "p50": 4520.157053999355,
+        "p95": 6148.641847999897
+      },
+      "generated_first_body_ms": {
+        "p50": 4911.440943000343,
+        "p95": 6102.825507001398
+      }
+    },
+    {
+      "arm": "A14",
+      "concurrency": 4,
+      "attempts": 54,
+      "http_ok": 54,
+      "raw_quality_pass": 39,
+      "missing_body": 0,
+      "generated": 48,
+      "first_body_ms": {
+        "p50": 18060.13268999959,
+        "p95": 20726.800643999013
+      },
+      "completion_ms": {
+        "p50": 18107.25728399848,
+        "p95": 20737.972986000386
+      },
+      "generated_first_body_ms": {
+        "p50": 18208.92395499868,
+        "p95": 20726.800643999013
+      }
+    },
+    {
+      "arm": "F9",
+      "concurrency": 1,
+      "attempts": 54,
+      "http_ok": 54,
+      "raw_quality_pass": 39,
+      "missing_body": 0,
+      "generated": 48,
+      "first_body_ms": {
+        "p50": 1455.198236999422,
+        "p95": 3251.1244060005993
+      },
+      "completion_ms": {
+        "p50": 1463.745007000398,
+        "p95": 3258.3376960010355
+      },
+      "generated_first_body_ms": {
+        "p50": 1478.0927179999708,
+        "p95": 3251.1244060005993
+      }
+    },
+    {
+      "arm": "F9",
+      "concurrency": 4,
+      "attempts": 54,
+      "http_ok": 54,
+      "raw_quality_pass": 39,
+      "missing_body": 0,
+      "generated": 48,
+      "first_body_ms": {
+        "p50": 5172.431279999728,
+        "p95": 7670.482905999961
+      },
+      "completion_ms": {
+        "p50": 5178.087023999979,
+        "p95": 7675.881389999631
+      },
+      "generated_first_body_ms": {
+        "p50": 5490.963967000425,
+        "p95": 7670.482905999961
+      }
+    }
+  ],
+  "physical_http": [
+    {
+      "run": "v4-p1-A14",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p1-A14",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p1-F9",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p1-F9",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p2-A14",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p2-A14",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p2-F9",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p2-F9",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p3-A14",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p3-A14",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3:14b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 0,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p3-F9",
+      "c": 1,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    },
+    {
+      "run": "v4-p3-F9",
+      "c": 4,
+      "attempts": 16,
+      "models": [
+        "qwen3.5:9b"
+      ],
+      "kinds": [
+        "generate"
+      ],
+      "none": 16,
+      "max_tokens_present": 0
+    }
+  ],
+  "reverse_pairs": [
+    {
+      "pair": 1,
+      "c": 1,
+      "id": "holdout_comparison_one_side_missing",
+      "A14_ms": 594.7921459992358,
+      "F9_ms": 611.7858910001814
+    },
+    {
+      "pair": 1,
+      "c": 4,
+      "id": "unanswerable",
+      "A14_ms": 6598.522784999659,
+      "F9_ms": 7870.4422720002185
+    },
+    {
+      "pair": 2,
+      "c": 1,
+      "id": "holdout_comparison_units_conditions",
+      "A14_ms": 828.482212000381,
+      "F9_ms": 845.4659070011985
+    }
+  ],
+  "runs": [
+    {
+      "run": "v4-p1-A14",
+      "comparison_eligible": true
+    },
+    {
+      "run": "v4-p1-F9",
+      "comparison_eligible": true
+    },
+    {
+      "run": "v4-p2-A14",
+      "comparison_eligible": true
+    },
+    {
+      "run": "v4-p2-F9",
+      "comparison_eligible": true
+    },
+    {
+      "run": "v4-p3-A14",
+      "comparison_eligible": true
+    },
+    {
+      "run": "v4-p3-F9",
+      "comparison_eligible": true
+    }
+  ],
+  "quality": "Final independent semantic audit: quality gate failed; see quality-summary.json.",
+  "quality_counts": {
+    "A14": {
+      "reviewed": 108,
+      "strict_pass": 64
+    },
+    "F9": {
+      "reviewed": 108,
+      "strict_pass": 78
+    }
+  },
+  "performance_gate_pass": true,
+  "performance_improvement": [
+    {
+      "concurrency": 1,
+      "first_body_p50_reduction_percent": 67.73031932543631,
+      "first_body_p95_reduction_percent": 46.7275542734954
+    },
+    {
+      "concurrency": 4,
+      "first_body_p50_reduction_percent": 71.35994862948127,
+      "first_body_p95_reduction_percent": 62.99244134322882
+    }
+  ]
+}

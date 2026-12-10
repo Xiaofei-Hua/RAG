@@ -1,0 +1,109 @@
+{
+  "revision": 3,
+  "cases": 30,
+  "case_order": [
+    "fact",
+    "comparison",
+    "unanswerable",
+    "multi_claim",
+    "details",
+    "negation",
+    "holdout_implicit_missing",
+    "holdout_partial",
+    "holdout_multisource",
+    "holdout_negative",
+    "holdout_distractor",
+    "holdout_english_missing",
+    "holdout_comparison_reverse",
+    "holdout_comparison_equal",
+    "holdout_comparison_negative",
+    "holdout_comparison_units_conditions",
+    "holdout_comparison_one_side_missing",
+    "holdout_comparison_english",
+    "readiness_holdout_comparison_reverse",
+    "readiness_holdout_comparison_equal",
+    "readiness_holdout_comparison_negative",
+    "readiness_holdout_comparison_units_conditions",
+    "readiness_holdout_comparison_missing",
+    "readiness_holdout_comparison_english_boundary",
+    "readiness_holdout_prohibition",
+    "readiness_holdout_runtime_advice",
+    "readiness_holdout_multisource",
+    "readiness_holdout_implicit_missing_english",
+    "readiness_holdout_partial_missing",
+    "readiness_holdout_purchase_scope"
+  ],
+  "input_selection": "Fixed first sample for each query in fast-formal-v1-r1-CR4/fast-c1, exact actual context with wrapper and numbered distractor sources. The one weak/no-generation case uses the separately frozen real capture. No successful output selection or ideal evidence formatter. Captured context is identical for both prompt arms.",
+  "capture": {
+    "protocol": "capture-protocol-v1.json",
+    "qa_requests": 1,
+    "native_warmups": 1,
+    "scope": "capture only, all physical attempts counted"
+  },
+  "development": {
+    "arm_orders": [
+      [
+        "E2",
+        "E3"
+      ],
+      [
+        "E3",
+        "E2"
+      ]
+    ],
+    "measured_calls": 120,
+    "native_warmups": 4,
+    "concurrency": 1,
+    "new_process_each_arm": true,
+    "model": "qwen3.5:9b",
+    "temperature": 0,
+    "reasoning_effort": "none",
+    "legacy_max_completion_tokens": 4096,
+    "actual_generation_cap": "legacy field known ignored; intentionally same as original Fast comparison",
+    "timeout_seconds": 60,
+    "sdk_max_retries": 1,
+    "keep_all_attempts": true
+  },
+  "exact_flags": {
+    "shared": {
+      "FAST_LLM_NO_THINK_ENABLED": true,
+      "FAST_CITATION_PROMPT_ENABLED": true,
+      "FAST_QUERY_REREAD_ENABLED": true,
+      "RETRIEVAL_TYPED_COMPARISON_ENABLED": true,
+      "OLLAMA_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "JUDGE_TOKEN_LIMIT_COMPAT_ENABLED": false,
+      "JUDGE_LLM_NO_THINK_ENABLED": false,
+      "CONTROL_LLM_NO_THINK_ENABLED": false
+    },
+    "E2": {
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": true
+    },
+    "E3": {
+      "FAST_ANSWER_CONTRACT_ENABLED": false,
+      "FAST_EVIDENCE_LED_ANSWER_ENABLED": true
+    }
+  },
+  "quality_gate": "Every original manual requirement, condition/version/unit/negation/advice/scope/citation plus every extra factual assertion supported. This new phase requires English substantive body for all English questions, with original quoted evidence and fixed application disclaimer excepted. Explicit requested language wins. Exact quotes must match actual evidence (formatting/spacing immaterial). Old360 verdict remains original language contract. Candidate must pass all 60 repeated samples and have no per-item regression; no candidate selected otherwise.",
+  "metrics": [
+    "first_model_token_ms",
+    "first_checked_body_ms",
+    "elapsed_ms",
+    "usage",
+    "physical_calls",
+    "errors",
+    "full_answer",
+    "actual_context"
+  ],
+  "scope": "Prompt-only replay of retained real application evidence; retrieval cost and publication availability excluded. Not a substitute for 504-request end-to-end protocol with 12 newly frozen holdouts after candidate selection. No performance/default qualification based solely on replay.",
+  "execution_status": "frozen before any v3 model calls; pending implementation review and local tests",
+  "prompt_revisions": {
+    "E2": "evidence-rules-v2.txt exact frozen profile override, same prior request-scoped language hint",
+    "E3": "evidence-rules-v3.txt plus evidence-comparison-rules-v3.txt, production DomainProfile and conservative per-question comparison/language hints"
+  },
+  "preparation_failure": "Record native request/status/body/error and actual elapsed. All unexecuted planned case slots remain with null measured latency, answer, and usage; never zero-filled or silently replaced. A rerun uses another output directory.",
+  "observation": "Use existing tested transparent response observer. No stream_options or extra model calls. Native warmup excluded from measured 120 generation slots but all 4 attempts retained. headers_received_ms for nonstream includes body receipt, not TTFT. Streaming chunks additionally retain consumed-byte arrival elapsed_ms, byte length and cumulative byte offset. This is an observation upper bound for complete SSE events/paragraphs; not provider queue, token generation or semantic publication time.",
+  "environment": "Before generation verify WSL GPU restored and actual Ollama CUDA layer offload; /api/ps size_vram alone is not sufficient. Preserve prior CPU-fallback failure archive.",
+  "inputs": "development-inputs-v3.json; same case order/questions/actual contexts/evidence/manual as actual-inputs-v1.json",
+  "inputs_path": "docs/specs/rag-evidence-led-answer/validation/development-inputs-v3.json"
+}

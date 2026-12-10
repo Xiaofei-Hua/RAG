@@ -1,0 +1,6 @@
+[
+  {"name":"reordered","response":{"verdicts":[{"id":2,"supported":true},{"id":0,"supported":false},{"id":1,"supported":true}]},"expected":[false,true,true]},
+  {"name":"duplicate_missing","response":{"verdicts":[{"id":0,"supported":true},{"id":0,"supported":false},{"id":2,"supported":false}]},"expected":[null,null,false]},
+  {"name":"strict_types","response":{"verdicts":[{"id":0,"supported":"true"},{"id":true,"supported":true},{"id":1,"supported":false},{"id":8,"supported":true}]},"expected":[null,false,null]},
+  {"name":"wrong_shape","response":{"supported":true},"expected":[null,null,null]}
+]

@@ -61,7 +61,7 @@ def test_graph_busy_replaces_previous_success(monkeypatch, entry):
     from models.local_model_queue import ModelBusyError
 
     harness = AgentHarness(config=HarnessConfig(use_memory=False))
-    graph = Mock()
+    graph = Mock(checkpointer=None)
     graph.invoke.side_effect = ModelBusyError("queue_timeout")
     graph.ainvoke = AsyncMock(side_effect=ModelBusyError("queue_timeout"))
     graph.stream.side_effect = ModelBusyError("queue_timeout")

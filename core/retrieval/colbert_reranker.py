@@ -9,6 +9,7 @@ from typing import Any
 import numpy as np
 from langchain_core.documents import Document
 
+from core.retrieval.settings import env_enabled
 from utils.log_utils import log
 
 __all__ = [
@@ -172,9 +173,4 @@ class ColBERTReranker:
 
 
 def colbert_rerank_enabled() -> bool:
-    return os.getenv("COLBERT_RERANK_ENABLED", "false").strip().lower() in {
-        "1",
-        "true",
-        "yes",
-        "on",
-    }
+    return env_enabled("COLBERT_RERANK_ENABLED")
