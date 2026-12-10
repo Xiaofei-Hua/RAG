@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Thinking attribute support
+
+- Thinking 首轮核对容易混用的限定属性，避免把租用期限移作免费试用或退换期限。一次模型选择保留同义回答与真实来源，不新增模型调用。沿用 `LOCAL_RAG_SINGLE_PASSAGE=false` 回滚。[迁移对照和限制](docs/specs/thinking-attribute-support/validation.md)
+
 ### Fixed — Release checks
 
 - 干净开发环境显式安装 PHM 测试使用的 `tokenizers`，API-only 依赖不变。Web 工作区在原版本范围内将 DOMPurify 锁更新至 3.5.1。[安装、审计与回归](docs/specs/main-ci-dependency-refresh/validation.md)

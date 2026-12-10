@@ -67,7 +67,7 @@ Fast 模式跳过外层 Agent、Grade 和 Rewrite 节点，但复用同一 `Retr
 
 [主线整合验证](docs/specs/main-integration/validation.md)分别列出真实检索、固定证据下的本地生成和缺证样本。[六项修复记录](docs/specs/retained-evidence/validation.md)覆盖装包复判、缺分、补检、规则评测、版本范围和 MMR。
 
-`LOCAL_RAG_SINGLE_PASSAGE=true` 默认开启。仅在本地有界生成与个人自适应合成都适用，且一个高相关短句完整保留时，模型才一次判断能否原句回答中文量值问题。确认后展示整句和来源，无法确认则明确说明缺项。没有独立评分、发生补检或改写、比较与多问时沿用原路径。设为 `false` 并重启即可单独回退。
+`LOCAL_RAG_SINGLE_PASSAGE=true` 默认开启。本地有界生成与个人自适应合成均启用时，模型可以一次判断能否引用高相关短句。Thinking 首轮遇到同一对象、同一单位、限定属性不同的短量值题时，也可用这次生成核对完整属性是否同义。明确同义才引用原句，无法确认时说明所问属性缺证并引用核对过的来源。原有补检机会、Fast 和 API-only 策略不变。设为 `false` 并重启可关闭两种选择。[适用条件和实测](docs/specs/thinking-attribute-support/validation.md)
 
 本地已合格的Qwen3.5:9b/general运行时使用有界RAG：最终作答最多一次模型调用，意图/工具/相关性控制每次256 tokens，最终生成2048 tokens；两种产品模式都关闭模型隐藏思考，深度模式的区别是检索编排。线上不逐句重复调用模型核验，缺失grounding分数为`None/degraded`，来源、结构、PII检查保留。
 
@@ -390,7 +390,7 @@ location /rag/ {
 | `OPENAI_API_KEY` | `ollama` | LLM API Key |
 | `LLM_MODEL` | `qwen3.5:9b` | 问答模型名称 |
 | `LOCAL_RAG_POLICY` | `auto` | 仅合格本地运行时启用有界生成，`legacy` 回退 |
-| `LOCAL_RAG_SINGLE_PASSAGE` | `true` | 高相关单段量值问答可选原句，关闭后恢复完整生成 |
+| `LOCAL_RAG_SINGLE_PASSAGE` | `true` | 单段量值原句选择和 Thinking 首轮属性核对，关闭后恢复完整生成 |
 | `THINKING_RETRIEVAL_EARLY_STOP_ENABLED` | `true` | 保留首次补检，后续仅在证据可比、支持未改善且核验明确否定时停止改写。[实测与边界](docs/specs/thinking-retrieval-progress/validation.md) |
 | `RETRIEVAL_SUPPORT_GRADE_ENABLED` | `false` | API embedding 缺分时每请求至多一次三段判别 |
 | `LLM_API_DIALECT` | `openai` | 可选 `ollama`，按提供方映射生成上限 |
