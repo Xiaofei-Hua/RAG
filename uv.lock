@@ -5107,6 +5107,7 @@ dev = [
     { name = "coverage" },
     { name = "mypy" },
     { name = "pytest" },
+    { name = "tokenizers" },
 ]
 doc = [
     { name = "beautifulsoup4" },
@@ -5193,6 +5194,7 @@ requires-dist = [
     { name = "sentence-transformers", marker = "extra == 'local-models'", specifier = ">=3.0.0" },
     { name = "tenacity", specifier = ">=8.0.0" },
     { name = "tiktoken", specifier = ">=0.5.0" },
+    { name = "tokenizers", marker = "extra == 'dev'", specifier = ">=0.22.2" },
     { name = "torch", marker = "extra == 'local-models'", specifier = ">=2.0.0", index = "https://mirrors.aliyun.com/pytorch-wheels/cu132" },
     { name = "transformers", marker = "extra == 'local-models'", specifier = ">=4.40.0" },
     { name = "unstructured", specifier = ">=0.15.0" },

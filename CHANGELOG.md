@@ -7,6 +7,10 @@ starting from 0.1.0.
 
 ## [Unreleased]
 
+### Fixed — Release checks
+
+- 干净开发环境显式安装 PHM 测试使用的 `tokenizers`，API-only 依赖不变。Web 工作区在原版本范围内将 DOMPurify 锁更新至 3.5.1。[安装、审计与回归](docs/specs/main-ci-dependency-refresh/validation.md)
+
 ### Changed — Thinking retrieval
 
 - [breaking] 默认启用 `THINKING_RETRIEVAL_EARLY_STOP_ENABLED`。保留首次补检，同范围证据无改善且核验仍否定时减少重复改写。内部 `shared_state.thinking_rewrite_round` 和检索诊断 `thinking_progress` 按请求重置，旧检查点无需迁移。依赖原改写次数的部署可设为 `false` 并重启。[验证与适用范围](docs/specs/thinking-retrieval-progress/validation.md)
