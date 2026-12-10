@@ -16,7 +16,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 
@@ -30,6 +30,7 @@ from agent.skills.retrieve.progress import stalled_question
 from core import request_budget as work
 from core.local_rag_generation import (
     UNAVAILABLE_ANSWER,
+    attribute_pair,
     bounded_inputs,
     complete_draft,
     generation_chain,
@@ -114,6 +115,24 @@ def _generation_updates(state):
     return {
         "shared_state": {key: value for key, value in state.items() if key in _GENERATION_FIELDS}
     }
+
+
+def _plain_attribute_lookup(context: SkillContext, question: str) -> bool:
+    """Only the original question and a single retrieval call can select one field."""
+    from agent.mcp.tool_calls import RETRIEVAL_TOOL_NAMES, current_tool_calls
+
+    shared = context.shared_state
+    calls = current_tool_calls(context.messages)
+    return (
+        context.mode == "thinking"
+        and context.rewrite_count == 0
+        and question == shared.get("correction_original_question")
+        and not shared.get("document_action")
+        and not shared.get("relevant_memories")
+        and len(calls) == 1
+        and calls[0].get("name") in RETRIEVAL_TOOL_NAMES
+        and sum(isinstance(m, HumanMessage) for m in context.messages) == 1
+    )
 
 
 class GenerateSkill(BaseSkill):
@@ -429,6 +448,8 @@ class GenerateSkill(BaseSkill):
                         diagnostics=shared.get("retrieval_diagnostics"),
                         original_text=original[0].get("content") if can_quote else None,
                     )
+                    if can_quote and _plain_attribute_lookup(context, question):
+                        values["attribute_pair"] = attribute_pair(self.llm, values)
                     draft = yield "bounded", (generation_chain(self.llm), values)
                     answer, shared["generation_outcome"] = complete_draft(draft, values)
                 elif answer is None:

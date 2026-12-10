@@ -108,7 +108,21 @@ def test_local_turn_cost(client, monkeypatch):
     model.cache = False
     selection = os.getenv("RAG_PROBE_HOLDOUT")
     cases = {"1": HOLDOUT, "answerable": HOLDOUT[:3]}.get(selection, CASES)
-    paired = os.getenv("RAG_PROBE_PROGRESS") == "1"
+    attributes = selection == "attributes"
+    if attributes:
+        sample = json.loads(
+            (Path(__file__).parents[1] / "fixtures/attribute_choice.json").read_text()
+        )
+        cases = [
+            (
+                "出借须知.txt",
+                item["question"],
+                sample["text"],
+                "6周" if item["supported"] else ("租用", item["attribute"][:-2], "6周"),
+            )
+            for item in sample["cases"]
+        ]
+    paired = attributes or os.getenv("RAG_PROBE_PROGRESS") == "1"
     calls, steps = [], []
     choices = []
     original = httpx.AsyncClient.send
@@ -181,14 +195,18 @@ def test_local_turn_cost(client, monkeypatch):
     try:
         for idx in range(-1, int(os.getenv("RAG_PROBE_ROUNDS", "2")) * len(cases)):
             name, question, passage, value = cases[idx % len(cases)]
+            score = sample["cases"][idx % len(cases)]["score"] if attributes else 0.98
+            if attributes:
+                result.diagnostics["max_relevance"] = score
             result.documents = [
                 Document(
                     page_content=passage,
                     metadata={
                         "source": name,
-                        "rerank_prob": 0.98,
+                        "rerank_prob": score,
                         "rerank_applied": True,
-                        "rerank_score": 4.0,
+                        "rerank_score": score if attributes else 4.0,
+                        **({"rerank_output_space": "probability"} if attributes else {}),
                     },
                 )
             ]
@@ -202,7 +220,10 @@ def test_local_turn_cost(client, monkeypatch):
                 mode = "thinking" if paired else variant
                 if paired:
                     monkeypatch.setenv(
-                        "THINKING_RETRIEVAL_EARLY_STOP_ENABLED", str(variant == "on")
+                        "LOCAL_RAG_SINGLE_PASSAGE"
+                        if attributes
+                        else "THINKING_RETRIEVAL_EARLY_STOP_ENABLED",
+                        str(variant == "on"),
                     )
                 steps.clear()
                 first[0], started = None, time.perf_counter()
@@ -255,6 +276,13 @@ def test_local_turn_cost(client, monkeypatch):
                     )
     finally:
         harness.close()
+    if attributes:
+        # 关闭组保留错误样本，专门测量同一题、同一模型的旧路径。
+        assert all(
+            row["calls"] == 3 and row["retrievals"] == 1 and row["rewrites"] == 0 for row in rows
+        )
+        rows = [row for row in rows if row["arm"] == "on"]
+        assert rows and all(row["single_passage"] for row in rows)
     assert all(row["correct"] for row in rows)
     for row in rows:
         if row["single_passage"] and isinstance(cases[row["case"]][-1], tuple):

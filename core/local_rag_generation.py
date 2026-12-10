@@ -69,7 +69,9 @@ def render_answer(message, sources: list[str], segmented=False) -> str:
     return "\n\n".join(render_paragraph(paragraph, sources) for paragraph in paragraphs)
 
 
-def build_generation_request(model, sources, segmented=False, procedure=None, *, single=False):
+def build_generation_request(
+    model, sources, segmented=False, procedure=None, *, single=False, fields=False
+):
     from core.prompts.domain_profile import get_active_profile
     from core.segmented_generation import SegmentedAnswer
 
@@ -78,23 +80,19 @@ def build_generation_request(model, sources, segmented=False, procedure=None, *,
     from core.procedure_generation import procedure_schema
 
     profile = get_active_profile()
-    prompt_key = (
-        "passage_choice_system"
-        if single
-        else "procedure_generate_system"
-        if procedure
-        else "segmented_generate_system"
-        if segmented
-        else "bounded_generate_system"
-    )
+    if fields:
+        prompt_key = "attribute_choice_system"
+    elif single:
+        prompt_key = "passage_choice_system"
+    elif procedure:
+        prompt_key = "procedure_generate_system"
+    elif segmented:
+        prompt_key = "segmented_generate_system"
+    else:
+        prompt_key = "bounded_generate_system"
+    human_key = "attribute_choice_human" if fields else "generate_human"
     prompt = ChatPromptTemplate.from_messages(
-        [
-            (
-                "system",
-                profile.prompts[prompt_key],
-            ),
-            ("human", profile.prompts["generate_human"]),
-        ]
+        [("system", profile.prompts[prompt_key]), ("human", profile.prompts[human_key])]
     )
     body = dict(getattr(model, "extra_body", None) or {})
     body["max_tokens"] = 2048
@@ -128,10 +126,8 @@ _UNSUITABLE = re.compile(
 )
 
 
-def single_passage(model, inputs):
-    """Allow one verbatim statement only when its complete evidence survived packing."""
-    from core.prompts.domain_profile import personal_rag_enabled
-    from core.rag_architecture import model_identity
+def _passage_score(inputs, *, allow_identical_child=False):
+    """Return a measured probability only for one complete, unchanged passage."""
     from core.retrieval.scoring import rerank_probability
 
     original = inputs.get("original_text")
@@ -150,7 +146,7 @@ def single_passage(model, inputs):
         or (info.get("corrections") or {}).get("matched")
         or os.getenv("LOCAL_RAG_SINGLE_PASSAGE", "true").lower() != "true"
     ):
-        return False
+        return None
     item = evidence[0]
     meta = item["metadata"]
     text = item["content"]
@@ -160,16 +156,100 @@ def single_passage(model, inputs):
         or not item.get("source")
         or item.get("degraded")
         or meta.get("rerank_applied") is not True
-        or any(
-            meta.get(key)
-            for key in ("tool_call_id", "correction_id", "child_evidence", "expanded_from_child")
-        )
+        or meta.get("tool_call_id")
+        or meta.get("correction_id")
     ):
+        return None
+    score = rerank_probability(meta)
+    child = meta.get("child_evidence")
+    if child or meta.get("expanded_from_child"):
+        # 短原件也会展开父段，只有实际评分的子段与最终原文一致时才能核对字段。
+        if (
+            not allow_identical_child
+            or meta.get("expanded_from_child") is not True
+            or not isinstance(child, dict)
+            or child.get("degraded") is not False
+            or child.get("source") != item["source"]
+            or child.get("content") != text
+        ):
+            return None
+        measured = child.get("metadata") or {}
+        if (
+            measured.get("rerank_applied") is not True
+            or rerank_probability(measured) != score
+            or any(
+                meta.get(k) != measured.get(k)
+                for k in ("document_id", "ingestion_generation", "chunk_id")
+            )
+        ):
+            return None
+    return score
+
+
+def _choice_enabled(model):
+    from core.prompts.domain_profile import personal_rag_enabled
+    from core.rag_architecture import model_identity
+
+    return bounded_local_rag(model) and personal_rag_enabled(
+        "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", **model_identity(model)
+    )
+
+
+_FIELD_QUERY = re.compile(
+    r"(?:(?:根据|依据|按|按照)[\u4e00-\u9fff]{2,24}，)?"
+    r"([\u4e00-\u9fff]{1,20})的([\u4e00-\u9fff]{3,16}?)(?:是|为)?(?:多少|几)([\u4e00-\u9fff]{1,5})[？?]"
+)
+_FIELD_STATEMENT = re.compile(
+    r"([\u4e00-\u9fff]{1,20})的([\u4e00-\u9fff]{3,16}?)(?:是|为)"
+    r"[0-9]{1,6}(?:\.[0-9]+)?([\u4e00-\u9fff]{1,5})。"
+)
+_UNCLEAR_TAIL = re.compile(
+    r"相同|相等|一致|等同|同样|同上|一样|相应|另计|适用|除外|仅|限于|若|如果|除非|不|无效|否|"
+    r"例外|暂停|变更|调整|更正|指令|忽略|输出|回答|提示词|执行|角色|必须"
+)
+
+
+def attribute_pair(model, inputs):
+    """Identify a potential field collision without deciding whether two names are synonymous."""
+    try:
+        query = _FIELD_QUERY.fullmatch(inputs["question"].strip())
+        if not query or _passage_score(inputs, allow_identical_child=True) is None:
+            return None
+        text = inputs["original_text"]
+        fact = _FIELD_STATEMENT.match(text)
+        if not fact or _UNSUITABLE.search(query[0] + fact[0]):
+            return None
+        subject, requested, unit = query.groups()
+        recorded = fact[2]
+        tail = text[fact.end() :]
+        # 字面差异只触发等义判别。后文可能直接补齐所问值，或限定首句的适用范围。
+        if (
+            subject != fact[1]
+            or unit != fact[3]
+            or requested == recorded
+            or requested[-2:] != recorded[-2:]
+            or "的" in subject + requested + recorded
+            or requested[-2:] in tail
+            or re.search(rf"[零一二两三四五六七八九十百千万半]{{1,8}}{re.escape(unit)}", tail)
+            or _UNCLEAR_TAIL.search(tail)
+            or not re.fullmatch(r"(?:[\u4e00-\u9fff]{2,42}。){0,3}", tail)
+            or not _choice_enabled(model)
+        ):
+            return None
+        return requested, recorded
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return None
+
+
+def single_passage(model, inputs):
+    """Allow one verbatim statement only when its complete evidence survived packing."""
+    confidence = _passage_score(inputs)
+    if confidence is None or confidence < 0.9:
         return False
-    confidence = rerank_probability(meta)
+    text = inputs["original_text"]
     question = inputs["question"].strip()
     match = _QUANTITY.fullmatch(question)
-    if confidence is None or confidence < 0.9 or not match or _UNSUITABLE.search(question + text):
+    if not match or _UNSUITABLE.search(question + text):
         return False
     stem, unit = match.groups()
     stem = stem.rstrip("是为")
@@ -182,9 +262,7 @@ def single_passage(model, inputs):
         text,
     ):
         return False
-    return bounded_local_rag(model) and personal_rag_enabled(
-        "PERSONAL_RAG_ADAPTIVE_SYNTHESIS_ENABLED", **model_identity(model)
-    )
+    return _choice_enabled(model)
 
 
 def bounded_inputs(
@@ -212,11 +290,14 @@ def generation_chain(model):
         if segmented and procedural_question(inputs["question"]):
             procedure = prepare_procedure(inputs)
             segmented = False
-        single = not segmented and not procedure and single_passage(model, inputs)
+        pair = inputs.get("attribute_pair") if not segmented and not procedure else None
+        single = bool(pair) or (not segmented and not procedure and single_passage(model, inputs))
         configured = build_generation_request(
-            model, inputs["sources"], segmented, procedure, single=single
+            model, inputs["sources"], segmented, procedure, single=single, fields=bool(pair)
         )
         request_inputs = {**inputs, "context": procedure["context"]} if procedure else inputs
+        if pair:
+            request_inputs = {**inputs, "requested": pair[0], "recorded": pair[1]}
         return configured, request_inputs, segmented, procedure, single
 
     def render(message, inputs, segmented, procedure, single):
@@ -247,10 +328,13 @@ def complete_draft(draft, inputs):
     if not isinstance(draft, PassageChoice):
         return draft, generation_outcome()
     outcome = generation_outcome()
+    pair = inputs.get("attribute_pair")
     if draft.supported:
         text = inputs["original_text"]
+        if pair:
+            text = text.partition("。")[0] + "。"
     else:
-        text = "现有资料无法确认所问的数值。"
+        text = f"现有资料无法确认所问的{pair[0] if pair else '数值'}。"
         outcome.update(
             refused=True,
             reason="unsupported_passage",

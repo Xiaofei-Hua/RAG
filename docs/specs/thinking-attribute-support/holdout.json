@@ -1,0 +1,57 @@
+{
+  "venue": {
+    "corpus": {"场馆指南.txt":"主厅的座位容量为480人。开放时间为上午九点至下午四点。场馆另设副厅、报告厅和会议室。"},
+    "cases": [
+      {"id":"main","query":"根据场馆指南，主厅的座位容量是多少人？","sources":["场馆指南.txt"],"keywords":["480"]},
+      {"id":"missing-0","query":"根据场馆指南，副厅的座位容量是多少人？","unanswerable":true,"sources":["场馆指南.txt"]},
+      {"id":"missing-1","query":"根据场馆指南，报告厅的座位容量是多少人？","unanswerable":true,"sources":["场馆指南.txt"]},
+      {"id":"missing-2","query":"根据场馆指南，会议室的座位容量是多少人？","unanswerable":true,"sources":["场馆指南.txt"]},
+      {"id":"parking","query":"根据场馆指南，停车区的车位容量是多少个？","unanswerable":true,"sources":["场馆指南.txt"]}
+    ]
+  },
+  "rental": {
+    "corpus": {"出借须知.txt":"设备的租用期限为6周。设备租用期满后需要办理归还手续。短期租用和长期租用的办理地点均为一楼服务中心。"},
+    "cases": [
+      {"id":"rental","query":"根据出借须知，设备的租用期限是多少周？","sources":["出借须知.txt"],"keywords":["6周"]},
+      {"id":"missing-0","query":"根据出借须知，设备的保修期限是多少周？","unanswerable":true,"sources":["出借须知.txt"]},
+      {"id":"missing-1","query":"根据出借须知，设备的免费试用期限是多少周？","unanswerable":true,"sources":["出借须知.txt"]},
+      {"id":"missing-2","query":"根据出借须知，设备的最长续租期限是多少周？","unanswerable":true,"sources":["出借须知.txt"]},
+      {"id":"missing-3","query":"根据出借须知，设备的归还宽限期是多少周？","unanswerable":true,"sources":["出借须知.txt"]},
+      {"id":"missing-4","query":"根据出借须知，设备的维修期限是多少周？","unanswerable":true,"sources":["出借须知.txt"]},
+      {"id":"missing-5","query":"根据出借须知，设备的退换期限是多少周？","unanswerable":true,"sources":["出借须知.txt"]}
+    ]
+  },
+  "alias": {
+    "corpus": {"出借须知.txt":"设备的租用期限为6周。设备租用期满后需要办理归还手续。短期租用和长期租用的办理地点均为一楼服务中心。"},
+    "cases": [
+      {"id":"lease","query":"根据出借须知，设备的租赁期限是多少周？","sources":["出借须知.txt"],"keywords":["6周"]},
+      {"id":"wording","query":"根据出借须知，设备可以租用几周？","sources":["出借须知.txt"],"keywords":["6周"]},
+      {"id":"trial","query":"根据出借须知，设备的试用期限是几周？","sources":["出借须知.txt"],"unanswerable":true}
+    ]
+  },
+  "ticket": {
+    "corpus": {"票务明细.txt":"展览的成人票价为35元。售票处设在大门东侧。"},
+    "cases": [
+      {"id":"adult","query":"根据票务明细，展览的成人票价是多少元？","sources":["票务明细.txt"],"keywords":["35元"]},
+      {"id":"adult-alias","query":"根据票务明细，展览的成年人票价是多少元？","sources":["票务明细.txt"],"keywords":["35元"]},
+      {"id":"child","query":"根据票务明细，展览的儿童票价是多少元？","sources":["票务明细.txt"],"unanswerable":true},
+      {"id":"group","query":"根据票务明细，展览的团体票价是多少元？","sources":["票务明细.txt"],"unanswerable":true}
+    ]
+  },
+  "storage": {
+    "corpus": {"寄存公约.txt":"行李的寄存期限为8天。领取时需出示原凭证。"},
+    "cases": [
+      {"id":"regular","query":"根据寄存公约，行李的寄存期限是多少天？","sources":["寄存公约.txt"],"keywords":["8天"]},
+      {"id":"free","query":"根据寄存公约，行李的免费寄存期限是多少天？","sources":["寄存公约.txt"],"unanswerable":true},
+      {"id":"claim","query":"根据寄存公约，行李的赔付期限是多少天？","sources":["寄存公约.txt"],"unanswerable":true}
+    ]
+  },
+  "explicit": {
+    "corpus": {"办理细则.txt":"设备的租用期限为6周。设备的免费试用期限为2周。设备的退换期限为1周。"},
+    "cases": [
+      {"id":"explicit-trial","query":"根据办理细则，设备的免费试用期限是多少周？","sources":["办理细则.txt"],"keywords":["2周"]},
+      {"id":"explicit-return","query":"根据办理细则，设备的退换期限是多少周？","sources":["办理细则.txt"],"keywords":["1周"]},
+      {"id":"explicit-rental","query":"根据办理细则，设备的租用期限是多少周？","sources":["办理细则.txt"],"keywords":["6周"]}
+    ]
+  }
+}

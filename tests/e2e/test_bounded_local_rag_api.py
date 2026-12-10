@@ -22,10 +22,13 @@ def close_inference_store():
             sampler._store = None
 
 
-@pytest.mark.parametrize("mode", ["fast", "thinking"])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize("check_fails", [False, True])
-@pytest.mark.parametrize("choice", [None, True, False])
+@pytest.mark.parametrize(
+    "mode,choice",
+    [(mode, choice) for mode in ("fast", "thinking") for choice in (None, True, False)]
+    + [("thinking", field) for field in ("免费试用期限", "退换期限", "租赁期限")],
+)
 def test_bounded_api_checks_before_publishing(
     client,
     monkeypatch,
@@ -69,6 +72,32 @@ def test_bounded_api_checks_before_publishing(
         documents = [documents[1]]
         documents[0].metadata.update(rerank_score=4, rerank_applied=True)
         diagnostics.update(should_generate=True, degraded=False, document_count=1)
+    if isinstance(choice, str):
+        question = f"根据出借须知，设备的{choice}是多少周？"
+        output["text"] = json.dumps({"supported": choice == "租赁期限"})
+        documents[0].page_content = (
+            "设备的租用期限为6周。设备租用期满后需要办理归还手续。"
+            "短期租用和长期租用的办理地点均为一楼服务中心。"
+        )
+        documents[0].metadata = {
+            "source": "出借须知.txt",
+            "rerank_score": 0.583 if choice == "免费试用期限" else 0.752,
+            "rerank_output_space": "probability",
+            "rerank_applied": True,
+        }
+        if choice != "租赁期限":
+            meta = documents[0].metadata
+            meta.update(
+                expanded_from_child=True,
+                child_evidence={
+                    "content": documents[0].page_content,
+                    "source": meta["source"],
+                    "title": "",
+                    "metadata": dict(meta),
+                    "score": meta["rerank_score"],
+                    "degraded": False,
+                },
+            )
     retrieval = SimpleNamespace(documents=documents, should_generate=True, diagnostics=diagnostics)
     monkeypatch.setattr(
         "core.retrieval.workflow.get_retrieval_workflow",
@@ -119,6 +148,16 @@ def test_bounded_api_checks_before_publishing(
         assert "输出检查" in body
     elif choice is None:
         assert "120" in body and "[维护记录.txt][说明书.txt]" in body
+    elif isinstance(choice, str):
+        if choice == "租赁期限":
+            assert body.startswith("设备的租用期限为6周。[出借须知.txt]")
+            assert not metadata.get("refused")
+        else:
+            assert body.startswith(f"现有资料无法确认所问的{choice}。[出借须知.txt]")
+            assert "6" not in body.split("[出借须知.txt]")[0]
+            assert metadata["refused"] is True
+            assert metadata["reason"] == "unsupported_passage"
+            assert metadata["confidence"] is None and metadata["confidence_level"] == "unknown"
     elif choice:
         assert body.startswith("校准间隔为120日。[维护记录.txt]")
     else:
@@ -133,4 +172,6 @@ def test_bounded_api_checks_before_publishing(
     getter.assert_not_called()
     history = asyncio.run(fake_session_memory.get_messages("bounded-api"))
     assert all("13800138000" not in message.content for message in history)
+    if isinstance(choice, str):
+        assert history[0].content == body
     harness.close()
