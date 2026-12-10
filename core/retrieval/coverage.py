@@ -6,7 +6,7 @@ import hashlib
 
 from langchain_core.documents import Document
 
-from core.retrieval.scoring import probability, raw_logit_probability
+from core.retrieval.scoring import probability, rerank_probability
 
 MIN_RELEVANCE = 0.35
 
@@ -23,7 +23,7 @@ def evidence_relevance(document: Document) -> float | None:
         if value is not None:
             return value
     if metadata.get("rerank_applied") is True:
-        return raw_logit_probability(metadata.get("rerank_score"))
+        return rerank_probability(metadata)
     return None
 
 

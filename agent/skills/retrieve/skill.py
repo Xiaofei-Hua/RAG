@@ -58,14 +58,8 @@ class RetrieveSkillConfig:
     max_context_length: int = 2500
     # When True, returns results as ToolMessage (for graph compat)
     return_as_tool_message: bool = True
-    # Bug2 Layer ④ — rerank score dual sieve. rerank_score is a raw
-    # cross-encoder logit (unbounded, can be negative; see
-    # core/retrieval/reranker.py:204). min_rerank_prob is the SIGMOID ABSOLUTE
-    # floor: sigmoid(score) < this -> dropped (cuts all-weak batches that pure
-    # min-max cannot filter, since min-max forces the batch-top to 1.0). The
-    # min-max-relative min_rerank_score is a batch-internal secondary filter.
-    # Both default off-effect when <= 0. Reranker-degraded docs (rerank_applied
-    # is not True) bypass filtering; empty-set handling is delegated to Layer ⑤.
+    # 已标注概率直接使用，原始 logit 转为概率后再过绝对下限。相对阈值仅在批内比较。
+    # 缺测的候选保留给后续核验。
     min_rerank_score: float = 0.3
     min_rerank_prob: float = 0.35
 
@@ -506,15 +500,19 @@ class RetrieveSkill(BaseSkill):
         rel_thr = self._skill_config.min_rerank_score
         prob_floor = self._skill_config.min_rerank_prob
         from core.retrieval.coverage import coverage
-        from core.retrieval.scoring import finite_real
+        from core.retrieval.scoring import finite_real, rerank_probability
 
         plan = (diagnostics or {}).get("plan") or {}
         required = plan.get("facet_ids") or []
         reranked: list[tuple[Document, float]] = []
         others = []
+        calibrated = any(d.metadata.get("rerank_output_space") == "probability" for d in documents)
         for document in documents:
-            raw_score = document.metadata.get("rerank_score")
-            score = finite_real(raw_score)
+            score = (
+                rerank_probability(document.metadata)
+                if calibrated
+                else finite_real(document.metadata.get("rerank_score"))
+            )
             if document.metadata.get("rerank_applied") is True and score is not None:
                 reranked.append((document, score))
             else:
@@ -525,7 +523,7 @@ class RetrieveSkill(BaseSkill):
 
         def probability(score):
             try:
-                return _sigmoid(score)
+                return score if calibrated else _sigmoid(score)
             except ValueError:
                 return None
 
@@ -554,15 +552,26 @@ class RetrieveSkill(BaseSkill):
         return kept + others
 
     def _compute_max_rerank_prob(self, documents: list[Document]) -> float | None:
-        """Convert the strongest applied logit once, retaining None when all signals are missing."""
-        from core.retrieval.scoring import finite_real, raw_logit_probability
+        """Convert only the strongest logit and compare it with measured probabilities."""
+        from core.retrieval.scoring import finite_real, probability, raw_logit_probability
 
-        scores = (
-            finite_real(doc.metadata.get("rerank_score"))
-            for doc in documents
-            if doc.metadata.get("rerank_applied") is True
-        )
-        return raw_logit_probability(max((score for score in scores if score is not None), default=None))
+        logit = measured = None
+        for doc in documents:
+            if doc.metadata.get("rerank_applied") is not True:
+                continue
+            value = doc.metadata.get("rerank_score")
+            if doc.metadata.get("rerank_output_space") == "probability":
+                score = probability(value)
+                if score is not None and (measured is None or score > measured):
+                    measured = score
+            else:
+                score = finite_real(value)
+                if score is not None and (logit is None or score > logit):
+                    logit = score
+        converted = raw_logit_probability(logit)
+        if converted is None:
+            return measured
+        return converted if measured is None else max(converted, measured)
 
     def _retrieve(self, query: str, filter_expr=None, transform=None, top_k=None):
         from agent.mcp.retrieval_server import legacy_retrieve

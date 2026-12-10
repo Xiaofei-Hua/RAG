@@ -324,3 +324,8 @@ def test_safety_text_composes_with_grounding_and_pii(score, action):
     assert "13812345678" not in result.sanitized_content
     if score is None:
         assert "尚未完成依据核验" in result.sanitized_content
+
+
+@pytest.mark.parametrize("text", ["", "   ", "\n\t", None])
+def test_empty_entailment_remains_unmeasured(text):
+    assert LLMJudge._entail_verdict(text) is None

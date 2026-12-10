@@ -254,3 +254,20 @@ def test_unavailable_maximum_probability_still_checks_other_documents(monkeypatc
     )
     docs = [_doc(rerank_score=s, rerank_applied=True) for s in (4, 2)]
     assert skill._filter_by_rerank_score(docs) == [docs[1]]
+
+
+def test_measured_probability_is_not_sigmoided_again():
+    from agent.skills.grade.per_doc_scoring import _get_rerank_score
+    from agent.skills.retrieve.skill import RetrieveSkill, RetrieveSkillConfig
+    from core.retrieval.coverage import evidence_relevance
+    from core.retrieval.evidence import document_to_evidence
+
+    skill = RetrieveSkill(RetrieveSkillConfig(min_rerank_prob=0.35, min_rerank_score=0))
+    weak = _doc(rerank_score=0.001, rerank_applied=True)
+    strong = _doc(rerank_score=0.98, rerank_applied=True)
+    for doc in (weak, strong):
+        doc.metadata["rerank_output_space"] = "probability"
+    assert skill._filter_by_rerank_score([weak, strong]) == [strong]
+    assert skill._compute_max_rerank_prob([weak, strong]) == 0.98
+    assert _get_rerank_score(weak) == evidence_relevance(weak) == 0.001
+    assert document_to_evidence(strong)["score"] == 0.98

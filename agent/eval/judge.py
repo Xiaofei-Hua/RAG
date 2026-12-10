@@ -587,10 +587,11 @@ class LLMJudge:
 
     @staticmethod
     def _entail_verdict(text):
-        if text is None:
+        text = (text or "").strip()
+        if not text:
             return None
         data = _extract_json(text)
-        verdict = _bool_verdict(text.strip(), data, "supported")
+        verdict = _bool_verdict(text, data, "supported")
         if verdict is None:
             return None
         return JudgeVerdict(supported=verdict, rationale=str((data or {}).get("rationale", "")))
@@ -727,7 +728,9 @@ class LLMJudge:
         # 字节数是该本机 tokenizer 的保守上界，给消息模板和输出预留空间。
         if len(prompt.encode("utf-8")) > 3500 or self._model_config.max_tokens < 12 * len(keys) + 4:
             return None
-        return prompt, _response_format("online_claims_v1", {k: {"type": ["boolean", "null"]} for k in keys})
+        return prompt, _response_format(
+            "online_claims_v1", {k: {"type": ["boolean", "null"]} for k in keys}
+        )
 
     def online_entail(self, prompt, schema):
         text = self._ask(prompt, response_format=schema)

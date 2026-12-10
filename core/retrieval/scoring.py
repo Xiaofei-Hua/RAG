@@ -36,6 +36,14 @@ def probability(value: object) -> float | None:
     return result
 
 
+def rerank_probability(metadata: dict) -> float | None:
+    """Decode a measured score once, preserving the legacy unmarked logit contract."""
+    value = metadata.get("rerank_score")
+    if metadata.get("rerank_output_space") == "probability":
+        return probability(value)
+    return raw_logit_probability(value)
+
+
 def lexical_terms(text: str) -> set[str]:
     """Extract Latin word tokens and individual Chinese characters for lexical scoring."""
     return {word.casefold() for word in re.findall(r"[A-Za-z0-9_]+|[\u4e00-\u9fff]", text or "")}

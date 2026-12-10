@@ -34,6 +34,7 @@ _MCP_METADATA_KEYS = {
     "grade_score",
     "support_quote",
     "rerank_score",
+    "rerank_output_space",
     "rerank_prob",
     "rerank_applied",
     "rrf_score",
@@ -123,7 +124,7 @@ def document_to_evidence(
     if metadata is _MISSING or not isinstance(metadata, dict):
         metadata = {}
         degraded = True
-    from core.retrieval.scoring import probability, raw_logit_probability
+    from core.retrieval.scoring import probability, rerank_probability
 
     content = str(document.page_content or "")
     if verify_retained_score and (len(content) > 4000 or metadata.get("expanded_from_child")):
@@ -142,7 +143,7 @@ def document_to_evidence(
     if score is None:
         score = probability(metadata.get("rerank_prob"))
     if score is None:
-        score = raw_logit_probability(metadata.get("rerank_score"))
+        score = rerank_probability(metadata)
     source = str(metadata.get("source") or "")
     title = str(metadata.get("title") or "")
     degraded |= len(content) > 4000 or len(source) > 500 or len(title) > 500

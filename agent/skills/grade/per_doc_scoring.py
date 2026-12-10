@@ -78,12 +78,12 @@ async def _allm_grade_document(get_chain, question: str, doc_text: str) -> float
 
 def _get_rerank_score(doc: Document) -> float | None:
     """Return a valid reranker signal on a common [0, 1] scale."""
-    from core.retrieval.scoring import probability, raw_logit_probability
+    from core.retrieval.scoring import probability, rerank_probability
 
     value = probability(doc.metadata.get("rerank_prob"))
     if value is not None:
         return value
-    return raw_logit_probability(doc.metadata.get("rerank_score"))
+    return rerank_probability(doc.metadata)
 
 
 def _fused_score(
