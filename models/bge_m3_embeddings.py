@@ -150,6 +150,9 @@ class BGEM3Embeddings(Embeddings):
         self._flag_load_lock = threading.Lock()
         # FlagEmbedding.encode 会迁移共享模型设备，不能并发进入。
         self._flag_encode_lock = threading.Lock()
+        from core.retrieval.cache import LRUCache
+
+        self._mmr_batches = LRUCache(maxsize=32)
         self._query_forward_count = 0
         self._query_count_lock = threading.Lock()
         self.hybrid_heads_available = bge_m3_hybrid_assets_ready(model_path)
@@ -284,6 +287,43 @@ class BGEM3Embeddings(Embeddings):
         """Encode dense vectors without computing lexical weights."""
         dense = self._encode(texts)["dense_vecs"]
         return [dense[i].tolist() for i in range(len(texts))]
+
+    def embed_mmr_batch(self, texts: list[str]):
+        """Reuse an identical ordered document batch only within this BGE-M3 instance."""
+        import numpy as np
+
+        from core.retrieval.cache import get_retrieval_cache_version
+
+        key = None
+        enabled = os.getenv("RETRIEVAL_MMR_BATCH_CACHE_ENABLED", "true").lower() == "true"
+        if enabled and 1 < len(texts) <= 16:
+            model = self._ensure_flag_model()
+            try:
+                # 保留候选顺序和批次边界，避免重新组批引入浮点差异。缓存不持有原文。
+                key = (
+                    get_retrieval_cache_version(),
+                    id(model),
+                    self.max_length,
+                    self.batch_size,
+                    self.use_fp16,
+                    self.device,
+                    tuple(hashlib.sha256(text.encode("utf-8")).digest() for text in texts),
+                )
+                cached = self._mmr_batches.get(key)
+                if cached is not None:
+                    return cached
+            except Exception:
+                key = None
+        result = np.array(self._encode(texts)["dense_vecs"], dtype=np.float32, copy=True)
+        if result.ndim != 2 or result.shape[0] != len(texts) or not np.isfinite(result).all():
+            raise ValueError("invalid MMR document vectors")
+        if key is not None and result.shape[1] == 1024:
+            result.flags.writeable = False
+            try:
+                self._mmr_batches.put(key, result)
+            except Exception:
+                log.debug("MMR vector cache write failed")
+        return result
 
     def encode_hybrid(self, text: str) -> tuple[list[float], dict[int, float]]:
         """Encode a single dense vector and Milvus-compatible sparse weights in one forward pass."""

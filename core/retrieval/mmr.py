@@ -39,7 +39,14 @@ def mmr_rerank(
         log.debug(f"MMR embeddings unavailable, returning relevance order: {e}")
         return documents[:top_k]
     try:
-        doc_vecs = np.asarray(emb.embed_documents([d.page_content for d in pool]), dtype=np.float32)
+        from models.bge_m3_embeddings import BGEM3Embeddings
+
+        texts = [d.page_content for d in pool]
+        doc_vecs = (
+            emb.embed_mmr_batch(texts)
+            if isinstance(emb, BGEM3Embeddings)
+            else np.asarray(emb.embed_documents(texts), dtype=np.float32)
+        )
         q_vec = np.asarray(
             query_vector if query_vector is not None else emb.embed_query(query), dtype=np.float32
         )
